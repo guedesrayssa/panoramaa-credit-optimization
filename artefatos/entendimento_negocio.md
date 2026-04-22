@@ -10,16 +10,22 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 ### Artefatos Desenvolvidos
 
-* **Matriz de Avaliação de Valor**
+* **1. Matriz de Avaliação de Valor**
   Estruturada com base na estratégia do Oceano Azul, essa matriz destaca os atributos mais relevantes para o cliente e orienta decisões estratégicas por meio das ações de **reduzir**, **eliminar**, **aumentar** e **criar**.
 
-* **Matriz de Riscos**
+* **2. Matriz de Riscos**
   Apresenta os principais riscos identificados no projeto, incluindo suas respectivas classificações e as justificativas que fundamentam cada avaliação.
 
-* **Canvas de Proposta de Valor**
+* **3. Canvas de Proposta de Valor**
   Detalha as dores atuais do cliente e explicita os ganhos esperados com a implementação da solução proposta, evidenciando a relação entre problema e valor entregue.
 
-* **Análise Financeira do Projeto**
+* **4. Análise Financeira do Projeto**
   Apresenta uma ánalise preliminar financeira da solução proposta, detalhando investimento inicial, custos operacionais anuais, benefícios ecônomicos estimados e calculo de ROI.
 
 ---
+## 2. Matriz de Riscos
+
+### 2.1 Introdução
+A Matriz de Riscos desempenha um papel central na elaboração de projetos e soluções, ao possibilitar a identificação das principais ameaças e oportunidades associadas ao desenvolvimento. A partir desse mapeamento, torna-se viável analisar cenários e definir ações estratégicas para mitigar riscos ou potencializar oportunidades. Além disso, essa ferramenta contribui para que os stakeholders avaliem de forma mais precisa o nível de risco envolvido no projeto.
+
+No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essencial na construção da solução, a partir da identificação das principais ameaças e oportunidades envolvendo o modelo de Pesquisa Operacional . Essa identificação leva à análise de ações a serem tomadas pelo time de Data Science para mitigar vulnerabilidades técnicas, como a inviabilidade matemática ou ofertas inadequadas de crédito, ao mesmo tempo que auxilia os principais stakeholders a mensurarem os impactos financeiros e operacionais do desenvolvimento
