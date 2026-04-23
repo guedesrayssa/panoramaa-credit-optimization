@@ -45,6 +45,10 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 #### 3.1. Tarefas do Cliente
 &ensp; No fundo, o time de crédito do banco precisa responder a uma pergunta difícil toda vez que um cliente elegível aparece: quanto de limite ofertar? Essa decisão envolve equilibrar risco de inadimplência e retorno esperado, monitorar continuamente o comportamento da carteira e ainda garantir que tudo isso seja documentado e auditável. Esse último ponto virou obrigação legal com a Lei nº 14.181/2021, que exige que as instituições avaliem a real capacidade de pagamento do cliente antes de conceder crédito. No cenário atual, onde a inadimplência do rotativo do cartão atingiu 64,7% em dezembro de 2025, recorde histórico desde 2011, com juros médios de 438% ao ano (Infomoney, 2026), a tarefa de definir limites pré-aprovados se torna ainda mais crítica e complexa.
 
+#### 3.2. Dores
+&ensp; O processo atual tem um problema central: os limites são definidos por regras construídas ao longo do tempo, com base em experiência acumulada, e não por uma lógica matemática que otimize risco e retorno simultaneamente. Na prática, isso significa que risco e retorno acabam sendo avaliados de forma separada e sequencial. Primeiro filtra-se pelo score, depois define-se um faixa de limite, sem capturar a interdependência entre as duas dimensões.
+
+&ensp; O resultado mais visível desse processo é a concessão inadequada, ou seja, clientes bons recebem limites menores do que poderiam, e clientes mais arriscados recebem limites que não deveriam ter. Dados do Observatório do Sistema Financeiro da UFRJ mostram que a inadimplência de tomadores de até dois salários mínimos é cerca de 40% maior do que a de tomadores de três a cinco salários, evidência de que esse descompasso entre perfil de risco e limite concedido é um problema estrutural, não pontual. Por fim, sem uma formulação explícita, o processo não escala e não se audita, o que é cada vez mais um risco regulatório real.
 
 
 
