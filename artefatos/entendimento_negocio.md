@@ -56,7 +56,11 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 #### 3.4. Produtos e Serviços
 &ensp; A solução é um software de otimização linear desenvolvido em Python, que recebe a base de clientes elegíveis e devolve, para cada um, o limite pré-aprovado ótimo. O modelo pode operar de forma individualizada ou em clusters e considera como função objetivo a maximização do retorno esperado da carteira. Os limites sugeridos são sempre múltiplos de R$50, com piso de R$$200, e o modelo respeita restrições de risco, capacidade de pagamento e política de crédito definidas pelo banco.
 
+#### 3.5. Aliviadores de Dor e Criadores de Ganho
 
+&ensp; Cada dor mapeada tem um aliviador direto na solução, e cada ganho esperado tem um mecanismo concreto que o gera. A decisão empírica é substituída por uma formulação matemática explícita e auditável. O tratamento sequencial de risco e retorno dá lugar a uma função objetivo única que considera os dois simultaneamente. As concessões inadequadas são evitadas por restrições de alavancagem diferenciadas por perfil de risco ou seja, clientes melhores podem ter limites proporcionalmente maiores, clientes mais arriscados são protegidos por um teto mais conservador. E o processo ganha escala e rastreabilidade por ser desenvolvido em Python, integrável diretamente ao motor de crédito interno do banco.
+
+&ensp; Do lado dos ganhos, a alavancagem diferenciada por faixa de risco é o que garante adequação do limite ao perfil do cliente. As restrições de PD financeiro embutidas no modelo são o que assegura que a inadimplência da carteira não piore. A maximização do interchange líquido de perda esperada é o que gera o maior retorno possível dentro dos limites de risco aceitos. E a formulação documentada é o que torna a decisão rastreável e defensável perante reguladores e stakeholders.
 
 
 
