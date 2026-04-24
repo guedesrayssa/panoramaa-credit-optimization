@@ -1,0 +1,98 @@
+# Entendimento da Experiência do Usuário
+
+&emsp;[Escreva aqui uma visão geral do entendimento da experiência do usuário no contexto do projeto.]
+
+## Sumário
+
+1. [Introdução](#1-introdução)
+2. [Persona 1](#2-persona-1)
+
+	2.1. [User Stories da Persona 1](#21-user-stories-da-persona-1)
+
+	2.2. [Mapa da Jornada da Persona 1](#22-mapa-da-jornada-da-persona-1)
+
+3. [Persona 2](#3-persona-2)
+
+	3.1. [User Stories da Persona 2](#31-user-stories-da-persona-2)
+
+	3.2. [Mapa da Jornada da Persona 2](#32-mapa-da-jornada-da-persona-2)
+
+4. [Conclusão](#4-conclusão)
+5. [Anexos](#5-anexos)
+6. [Referências](#6-referências)
+
+## 1. Introdução
+
+&emsp;[Descreva aqui o contexto do projeto e a importância do entendimento da experiência do usuário.]
+
+&emsp;[Explique as metodologias adotadas para construir personas, user stories e jornadas.]
+
+## 2. Persona 1
+
+&emsp;[Descreva aqui o perfil da Persona 1, incluindo responsabilidades, dores e necessidades.]
+
+
+
+### 2.1. User Stories da Persona 1
+
+&emsp;[Explique aqui como as user stories foram estruturadas para a Persona 1.]
+
+&emsp;[Descreva aqui como o método INVEST foi utilizado.]
+
+| **ID** | **User Story** | **Critérios de Aceite** | **Método INVEST** |
+|:------:|:---------------|:------------------------|:------------------|
+| US01 | [Preencher] | [Preencher] | [Preencher] |
+| US02 | [Preencher] | [Preencher] | [Preencher] |
+| US03 | [Preencher] | [Preencher] | [Preencher] |
+| US04 | [Preencher] | [Preencher] | [Preencher] |
+|
+&emsp;[Adicione aqui uma síntese das user stories da Persona 1.]
+
+### 2.2. Mapa da Jornada da Persona 1
+
+&emsp;[Apresente aqui os elementos do mapa de jornada da Persona 1 e o objetivo da análise.]
+
+&emsp;[Adicione aqui a síntese dos ganhos esperados para a Persona 1.]
+
+## 3. Persona 2
+
+&emsp;[Descreva aqui o perfil da Persona 2, incluindo responsabilidades, dores e necessidades.]
+
+
+### 3.1. User Stories da Persona 2
+
+&emsp;[Explique aqui como as user stories foram estruturadas para a Persona 2.]
+
+| **ID** | **User Story** | **Critérios de Aceite** | **Método INVEST** |
+|:------:|:---------------|:------------------------|:------------------|
+| US01 | [Preencher] | [Preencher] | [Preencher] |
+| US02 | [Preencher] | [Preencher] | [Preencher] |
+| US03 | [Preencher] | [Preencher] | [Preencher] |
+| US04 | [Preencher] | [Preencher] | [Preencher] |
+| US05 | [Preencher] | [Preencher] | [Preencher] |
+| US06 | [Preencher] | [Preencher] | [Preencher] |
+
+&emsp;[Adicione aqui uma síntese das user stories da Persona 2.]
+
+### 3.2. Mapa da Jornada da Persona 2
+
+&emsp;[Apresente aqui os elementos do mapa de jornada da Persona 2 e o objetivo da análise.]
+
+
+&emsp;[Adicione aqui a síntese dos ganhos esperados para a persona.]
+
+## 4. Conclusão
+
+&emsp;[Escreva aqui a conclusão geral do entendimento de UX, conectando dores, necessidades e valor da solução.]
+
+## 5. Anexos
+
+[Anexo 1 - Mapa da Jornada do Usuário](#)
+
+[Anexo 2 - Material Complementar](#)
+
+## <a id="sec-referencias"></a> 6. Referências
+
+1. [Referência 1 - Preencher conforme norma adotada]
+2. [Referência 2 - Preencher conforme norma adotada]
+3. [Referência 3 - Preencher conforme norma adotada]
