@@ -53,6 +53,11 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 #### 3.3. Ganhos
 &ensp; Em essência, o banco ganha três coisas com a solução. Primeiro, limites mais adequados ao perfil de cada cliente, o que reduz o risco de superendividamento e aumenta a chance de o produto ser bem utilizado. Segundo, uma carteira com inadimplência controlada: as restrições do modelo garantem que os indicadores de inadimplência física e financeira não piorem em relação ao patamar atual, algo especialmente relevante num cenário em que o endividamento das famílias brasileiras atingiu 80,2% em março de 2026, o maior índice da série histórica desde 2010. Terceiro, um processo padronizado, rastreável e integrável ao motor de crédito interno, que transforma uma decisão que hoje depende de julgamento individual em algo replicável, auditável e escalável.
 
+#### 3.4. Produtos e Serviços
+&ensp; A solução é um software de otimização linear desenvolvido em Python, que recebe a base de clientes elegíveis e devolve, para cada um, o limite pré-aprovado ótimo. O modelo pode operar de forma individualizada ou em clusters e considera como função objetivo a maximização do retorno esperado da carteira. Os limites sugeridos são sempre múltiplos de R$50, com piso de R$$200, e o modelo respeita restrições de risco, capacidade de pagamento e política de crédito definidas pelo banco.
+
+
+
 
 
 * **4. Análise Financeira do Projeto**
