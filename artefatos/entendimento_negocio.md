@@ -40,7 +40,7 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 **Cliente Direto: Times Internos do Banco PAN**
 &ensp; O usuário imediato da solução é o time de Data Science da área de crédito, que utilizará o modelo no motor de crédito interno, em conjunto com o time de estratégia e políticas de crédito. São eles que alimentam o modelo com dados, calibram parâmetros, interpretam os resultados e decidem pela implantação. O TAPI confirma esse papel ao afirmar que "o uso da solução é feito de maneira conjunta entre o time de Data Science e o time de estratégia de crédito, todos inseridos dentro da estrutura de crédito do banco". Times de TI e Segurança da Informação também são stakeholders relevantes na etapa de integração e governança.
 **Cliente Final: Correntistas Elegíveis ao Cartão**
-&ensp; O cliente final é impactado indiretamente. O Banco PAN já atende mais de 6 milhões de clientes de cartão no Brasil, com foco declarado em democratização financeira para perfis de renda média e baixa (Browse Bitz, 2025). A qualidade do limite pré-aprovado que cada cliente recebe depende diretamente da eficácia do modelo — um limite bem calibrado aumenta a atratividade do produto e reduz o risco de superendividamento.
+&ensp; O cliente final é impactado indiretamente. O Banco PAN já atende mais de 6 milhões de clientes de cartão no Brasil, com foco declarado em democratização financeira para perfis de renda média e baixa (Browse Bitz, 2025). A qualidade do limite pré-aprovado que cada cliente recebe depende diretamente da eficácia do modelo, um limite bem calibrado aumenta a atratividade do produto e reduz o risco de superendividamento.
 
 #### 3.1. Tarefas do Cliente
 &ensp; No fundo, o time de crédito do banco precisa responder a uma pergunta difícil toda vez que um cliente elegível aparece: quanto de limite ofertar? Essa decisão envolve equilibrar risco de inadimplência e retorno esperado, monitorar continuamente o comportamento da carteira e ainda garantir que tudo isso seja documentado e auditável. Esse último ponto virou obrigação legal com a Lei nº 14.181/2021, que exige que as instituições avaliem a real capacidade de pagamento do cliente antes de conceder crédito. No cenário atual, onde a inadimplência do rotativo do cartão atingiu 64,7% em dezembro de 2025, recorde histórico desde 2011, com juros médios de 438% ao ano (Infomoney, 2026), a tarefa de definir limites pré-aprovados se torna ainda mais crítica e complexa.
@@ -49,6 +49,9 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 &ensp; O processo atual tem um problema central: os limites são definidos por regras construídas ao longo do tempo, com base em experiência acumulada, e não por uma lógica matemática que otimize risco e retorno simultaneamente. Na prática, isso significa que risco e retorno acabam sendo avaliados de forma separada e sequencial. Primeiro filtra-se pelo score, depois define-se um faixa de limite, sem capturar a interdependência entre as duas dimensões.
 
 &ensp; O resultado mais visível desse processo é a concessão inadequada, ou seja, clientes bons recebem limites menores do que poderiam, e clientes mais arriscados recebem limites que não deveriam ter. Dados do Observatório do Sistema Financeiro da UFRJ mostram que a inadimplência de tomadores de até dois salários mínimos é cerca de 40% maior do que a de tomadores de três a cinco salários, evidência de que esse descompasso entre perfil de risco e limite concedido é um problema estrutural, não pontual. Por fim, sem uma formulação explícita, o processo não escala e não se audita, o que é cada vez mais um risco regulatório real.
+
+#### 3.3. Ganhos
+&ensp; Em essência, o banco ganha três coisas com a solução. Primeiro, limites mais adequados ao perfil de cada cliente, o que reduz o risco de superendividamento e aumenta a chance de o produto ser bem utilizado. Segundo, uma carteira com inadimplência controlada: as restrições do modelo garantem que os indicadores de inadimplência física e financeira não piorem em relação ao patamar atual, algo especialmente relevante num cenário em que o endividamento das famílias brasileiras atingiu 80,2% em março de 2026, o maior índice da série histórica desde 2010. Terceiro, um processo padronizado, rastreável e integrável ao motor de crédito interno, que transforma uma decisão que hoje depende de julgamento individual em algo replicável, auditável e escalável.
 
 
 
@@ -59,4 +62,6 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 ## Referências
 
-https://www.infomoney.com.br/economia/inadimplencia-cartao-credito-rotativo-recorde-2025/
+INFOMONEY. Inadimplência no cartão teve recorde em 2025 mesmo com desemprego baixo. Veja motivos. InfoMoney, São Paulo, 9 fev. 2026. Disponível em: https://www.infomoney.com.br/economia/inadimplencia-cartao-credito-rotativo-recorde-2025/. Acesso em: 23 abr. 2026.
+
+IEDI – INSTITUTO DE ESTUDOS PARA O DESENVOLVIMENTO INDUSTRIAL. Carta IEDI n. 1256. IEDI, São Paulo, 2024. Disponível em: https://www.iedi.org.br/cartas/carta_iedi_n_1256.html. Acesso em: 23 abr. 2026.
