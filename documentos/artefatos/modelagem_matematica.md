@@ -251,6 +251,14 @@ A tabela a seguir mostra como a rentabilidade total esperada da carteira e o per
 
 ---
 
+## 8. Análise crítica e sensibilidade
+
+Ao ser reaizada um análise crítica do modelo foram identificadas duas limitações principais: (i) `pd_produto` pode estar mal calibrado ou apresentar instabilidade entre safras, comprometendo a qualidade das decisões; (ii) a suposição de receita proporcional ao limite ($r\cdot L_i$) e de LGD uniforme simplifica excessivamente comportamentos de uso e severidade entre segmentos.
+
+Outro fator importante é o impacto de variações em parâmetros relevantes, como por exemplo um aumento em `r` torna clientes de PD limítrofe economicamente rentáveis, ampliando o volume ofertado e elevando o risco médio da carteira, em contra partida uma redução em `r` tem o efeito oposto, restringindo aprovações e concentrando exposição em perfis de baixa PD. Além disso, a elevação de $\alpha_k$ permite limites maiores para faixas de menor risco, aumentando potencial de retorno, mas pode tornar ativa a restrição R5 e demandar reavaliação de $\overline{PD}^{\text{ref}}$ e de LGD.
+
+É recomendado ficar atento durante testes e hipóteses ao comportamento dessa variáveis, podendo ser necessário recalibrar PD e LGD por segmento, incorporar uma função de uso $u_i(L)$ quando disponível e executar mais análises de cenário para `r` e $\alpha_k$ antes da implantação operacional.
+
 ## Referências
 
 HILLIER, F. S.; LIEBERMAN, G. J. **Introduction to Operations Research**. 10. ed. New York: McGraw-Hill, 2015.
