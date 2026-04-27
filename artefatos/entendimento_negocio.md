@@ -23,6 +23,94 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
   Apresenta uma ánalise preliminar financeira da solução proposta, detalhando investimento inicial, custos operacionais anuais, benefícios ecônomicos estimados e calculo de ROI.
 
 ---
+
+## 1. Matriz de Avaliação de Valor — Oceano Azul
+
+### 1.1. Contexto e Comparação
+
+A Estratégia do Oceano Azul, proposta por W. Chan Kim e Renée Mauborgne (2005), fundamenta-se na premissa de que organizações podem romper o *trade-off* entre diferenciação e baixo custo, criando novos espaços de mercado onde a concorrência se torna irrelevante. A Matriz de Avaliação de Valor (ou Curva de Valor) é a ferramenta gráfica central dessa estratégia, comparando visualmente os fatores de competição entre abordagens concorrentes.
+
+No contexto do projeto de otimização de limites de crédito do Banco Pan, a comparação é realizada entre três abordagens distintas para a definição de limites pré-aprovados de cartão de crédito:
+
+| Abordagem | Descrição |
+|---|---|
+| **Prática Tradicional (Heurística)** | Método predominante no mercado bancário brasileiro. Analistas de políticas de crédito definem limites com base em matrizes empíricas, intuição profissional e segmentação demográfica genérica. A decisão é altamente subjetiva e dependente da experiência individual do analista. |
+| **Regras Fixas (Scorecards Estáticos)** | Evolução parcial do modelo tradicional. Utiliza scorecards baseados em *credit scoring* (ex.: FICO, Serasa) com faixas fixas de concessão. Reduz a subjetividade, mas opera com segmentação rígida e não otimiza o balanceamento entre risco e retorno da carteira como um todo. |
+| **Solução Proposta (Otimização Linear)** | Motor de Pesquisa Operacional prescritiva que formula a concessão de limites como um problema de programação linear, maximizando o retorno ajustado ao risco da carteira inteira, sujeito a restrições de inadimplência, capacidade de pagamento e regras regulatórias. |
+
+### 1.2. Definição e Justificativa dos 8 Atributos de Valor
+
+Os 8 atributos foram selecionados com base na sua relevância direta para o problema de negócio do Banco Pan e para a proposta de valor entregue ao cliente final. A escala de avaliação varia de 1 (muito baixo) a 5 (muito alto).
+
+| # | Atributo | Definição | Prática Tradicional | Regras Fixas | Solução Proposta | Justificativa da Diferença |
+|---|----------|-----------|:---:|:---:|:---:|---|
+| A1 | Subjetividade Decisória | Nível de interferência humana e vieses cognitivos na definição do limite de crédito. Quanto maior o valor, mais subjetivo é o processo. | 5 | 3 | 1 | A prática tradicional depende integralmente do julgamento humano. Scorecards reduzem a subjetividade, mas ainda dependem de faixas definidas por analistas. O modelo de otimização elimina a subjetividade ao basear cada decisão em cálculos matemáticos com função objetivo explícita. |
+| A2 | Controle de Risco da Carteira | Capacidade de manter a inadimplência dentro dos tetos definidos pelo apetite de risco da tesouraria, considerando tanto o risco físico (volume de defaults) quanto o risco financeiro (PDD). | 2 | 3 | 5 | Heurísticas não garantem equilíbrio global da carteira. Scorecards aplicam travas por faixa, mas não otimizam a carteira como um todo. O modelo proposto impõe restrições matemáticas que garantem que o portfólio inteiro respeite os limites de risco definidos pelo banco. |
+| A3 | Explicabilidade e Governança | Facilidade de rastrear, auditar e justificar cada decisão de limite perante áreas de compliance, auditorias do Bacen e requisitos da LGPD. | 2 | 3 | 5 | Decisões empíricas são difíceis de documentar e justificar. Scorecards possuem rastreabilidade parcial. A programação linear gera inequações perfeitamente dedutíveis: cada limite sugerido pode ser explicado pela combinação das restrições ativas, o que é um diferencial para *model risk management*. |
+| A4 | Agilidade de Atualização | Velocidade com que a política de crédito pode ser recalibrada diante de choques macroeconômicos (ex.: alta da Selic, crise setorial). | 1 | 2 | 5 | Revisar matrizes empíricas exige semanas de análise manual. Scorecards precisam de recalibração estatística. O modelo de otimização ajusta milhares de limites em horas, alterando apenas os vetores de restrição (ex.: novo teto de inadimplência ou nova taxa de retorno mínima). |
+| A5 | Personalização do Limite | Grau de adequação do crédito à realidade financeira individual do cliente, ao invés de agrupamentos demográficos genéricos. | 1 | 2 | 5 | A prática tradicional utiliza segmentação por faixas amplas (ex.: renda A, B, C). Scorecards refinam, mas ainda operam por bandas fixas. O otimizador calcula o limite ótimo contínuo para cada perfil, integrando múltiplas variáveis simultaneamente na função objetivo. |
+| A6 | Retorno Ajustado ao Risco | Capacidade de maximizar a receita da carteira (via interchange e juros) garantindo que o retorno esperado compense o risco assumido em cada concessão. | 2 | 3 | 5 | Heurísticas não possuem mecanismo formal de maximização. Scorecards controlam risco, mas não otimizam retorno. A solução proposta resolve explicitamente o problema de maximização de retorno sujeito a restrições de risco — o que é, por definição, a função da programação linear. |
+| A7 | Escalabilidade Operacional | Viabilidade de expandir o volume de concessões sem crescimento proporcional de custos fixos ou *headcount* de analistas. | 2 | 3 | 4 | O modelo tradicional escala linearmente com o número de analistas. Scorecards automatizam parcialmente. O motor de otimização processa milhares de clientes por execução, mas recebe nota 4 (e não 5) pelo custo computacional do solver em escala muito grande, que exige infraestrutura de nuvem. |
+| A8 | Aderência à Capacidade de Pagamento | Proteção contra superendividamento do cliente, integrando o fluxo de caixa e comprometimento de renda nas decisões de limite. | 1 | 2 | 5 | Modelos tradicionais raramente incorporam dados de capacidade de pagamento em tempo real. Scorecards utilizam renda declarada como proxy estático. O modelo proposto integra multiplicadores de contenção e restrições de comprometimento de renda como variáveis diretas do problema de otimização. |
+
+### 1.3. Curva de Valor
+
+A Curva de Valor a seguir sintetiza graficamente a comparação entre as três abordagens. O eixo horizontal representa os 8 atributos definidos e o eixo vertical a intensidade de entrega de cada atributo (escala 1–5). A divergência acentuada entre a curva da solução proposta (azul) e as demais evidencia a inovação de valor alcançada.
+
+<div align="center">
+
+<sup>Figura 4: Curva de Valor — Comparação entre Abordagens de Concessão de Crédito</sup>
+
+<img src="assets/CurvaDeValor.png" alt="Curva de Valor comparando Prática Tradicional, Regras Fixas e Solução Proposta"/>
+
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+
+</div>
+
+**Análise da Curva:** A curva da solução proposta (azul) apresenta formato claramente divergente em relação às práticas tradicional (coral) e de regras fixas (cinza). Os pontos de maior diferenciação concentram-se em Agilidade de Atualização (A4), Personalização do Limite (A5) e Aderência à Capacidade de Pagamento (A8) — atributos onde as abordagens vigentes entregam valor mínimo. Em contrapartida, a Subjetividade Decisória (A1) é o único atributo onde a solução proposta registra o menor valor, o que é desejável, pois indica a eliminação de vieses humanos do processo.
+
+### 1.4. Matriz ERRC (Eliminar, Reduzir, Aumentar, Criar)
+
+A Matriz ERRC sistematiza as quatro ações estratégicas que fundamentam a inovação de valor proposta, reconstruindo a fronteira de competição do produto de crédito pré-aprovado:
+
+<div align="center">
+
+<sup>Figura 5: Matriz ERRC — Ações Estratégicas da Solução Proposta</sup>
+
+<img src="assets/MatrizERRC.png" alt="Matriz ERRC com as ações Eliminar, Reduzir, Aumentar e Criar"/>
+
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+
+</div>
+
+#### Eliminar
+- **Decisões empíricas sem fundamentação matemática:** A prática de conceder crédito com base exclusivamente na intuição de analistas ou em agrupamentos demográficos genéricos é completamente suprimida. Cada limite sugerido pelo modelo é resultado de uma solução ótima do problema de programação linear.
+- **Concessão padronizada sem segmentação por perfil:** Elimina-se o conceito de "régua única" de crédito, onde clientes com perfis distintos recebem o mesmo limite baseado apenas na faixa de renda declarada.
+- **Critérios subjetivos e não rastreáveis:** Remove-se o risco de critérios ocultos ou inconsistentes, garantindo que toda decisão seja explicável pelas restrições e pela função objetivo do modelo.
+
+#### Reduzir
+- **Subjetividade na definição de limites:** A interferência humana na ponta do processo de concessão é drasticamente reduzida, restringindo-se à definição dos parâmetros e restrições do modelo (responsabilidade estratégica), e não à decisão caso a caso.
+- **Exposição desnecessária a riscos de inadimplência:** Reduz-se a parcela da carteira exposta a clientes de alto risco com limites inflacionados, por meio de restrições matemáticas que impedem o estouro de tetos de PDD.
+- **Retrabalho analítico e recálculos manuais:** A equipe de Risco e Data Science deixa de gastar milhares de horas em recálculos de tabelas estáticas e passa a focar na calibração estratégica do modelo e na análise de resultados.
+
+#### Aumentar
+- **Personalização do limite por perfil do cliente:** O grau de adequação do crédito à realidade financeira individual é elevado substancialmente, com o otimizador calculando o limite ótimo contínuo para cada perfil, resultando em maior satisfação do cliente e redução de evasão para concorrentes.
+- **Controle de risco da carteira:** O monitoramento e equilíbrio entre risco físico e risco financeiro da carteira é aumentado para níveis sem precedentes, com restrições que garantem diversificação e respeito aos tetos regulatórios.
+- **Uso de dados na tomada de decisão:** A transição de um modelo reativo (baseado em experiência) para um modelo prescritivo (baseado em dados e otimização) eleva a qualidade da decisão em todas as faixas de risco.
+
+#### Criar
+- **Otimização matemática de limites de crédito:** O modelo cria uma capacidade inexistente no processo atual: a definição simultânea e ótima de limites para toda a carteira, balanceando risco e retorno em uma única formulação matemática.
+- **Balanceamento simultâneo entre risco e retorno:** Cria-se a possibilidade de maximizar a receita (interchange, juros) sujeita a restrições de inadimplência — algo que não é possível com heurísticas ou scorecards isolados, que otimizam apenas um dos lados.
+- **Restrições de negócio explícitas e auditáveis:** Inaugura-se uma cultura onde políticas de crédito abstratas (ex.: "não expor mais de X% da carteira ao risco Y") são traduzidas em restrições formais do modelo, verificáveis por compliance e auditoria a qualquer momento.
+
+### 1.5. Conclusão da Diferenciação Estratégica
+
+A aplicação da Matriz de Avaliação de Valor evidencia que a solução proposta afasta o Banco Pan do "Oceano Vermelho" — caracterizado pela competição baseada em práticas homogêneas de concessão de crédito — e o posiciona em um "Oceano Azul" de inovação de valor. A curva divergente demonstra que o modelo de otimização linear não compete nos mesmos termos das abordagens tradicionais: enquanto estas investem em subjetividade e padronização, a solução proposta entrega personalização, controle de risco e explicabilidade em níveis que as práticas vigentes não alcançam.
+
+A combinação das quatro ações ERRC (Eliminar decisões empíricas, Reduzir exposição ao risco, Aumentar personalização e controle, Criar otimização matemática integrada) produz uma proposta de valor que atende simultaneamente às necessidades do Banco Pan (rentabilidade, conformidade regulatória, eficiência operacional) e do cliente final (crédito justo, adequado à capacidade de pagamento e transparente).
+
+---
+
 ## 2. Matriz de Riscos e Oportunidade
 
 ### 2.1 Introdução
@@ -46,7 +134,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <sup>Figura 2: Matriz de Risco</sup>
 
-<img src="assets/matrix-risco.png" alt="Matriz de Risco"/>
+<img src="assets/MatrizDeRisco.png" alt="Matriz de Risco"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
@@ -73,7 +161,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <sup>Figura 3: Matriz de Oportunidade</sup>
 
-<img src="assets/matrix-oportunidade.png" alt="Matriz de Oportunidade"/>
+<img src="assets/MatrizOportunidades.png" alt="Matriz de Oportunidade"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
