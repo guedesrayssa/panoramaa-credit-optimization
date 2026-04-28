@@ -130,7 +130,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <sup>Figura 2: Visão Geral — Matrizes de Risco e Oportunidade</sup>
 
-<img src="assets/matrix-visao-geral.png" alt="Visão Geral das Matrizes de Risco e Oportunidade"/>
+<img src="assets/VisaoGeral.png" alt="Visão Geral das Matrizes de Risco e Oportunidade"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
