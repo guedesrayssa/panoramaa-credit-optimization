@@ -38,9 +38,9 @@
 
 ### 2.1. User Stories da Persona 1
 
-&emsp;[Explique aqui como as user stories foram estruturadas para a Persona 1.]
+&emsp;As user stories da Persona 1 foram estruturadas a partir das dores e necessidades mapeadas no perfil de Joana Amorim, seguindo o formato padrão: *"Como [perfil], eu quero [ação] para que [benefício]"*. Cada story representa uma necessidade funcional distinta, com critérios de aceite objetivos que permitem validação sem ambiguidade.
 
-&emsp;[Descreva aqui como o método INVEST foi utilizado.]
+&emsp;O método INVEST foi aplicado para garantir a qualidade de cada user story: **I**ndependente (pode ser desenvolvida sem depender de outra), **N**egociável (o escopo pode ser ajustado em diálogo com o time), **V**aliosa (entrega valor direto ao usuário), **E**stimável (é possível dimensionar o esforço de implementação), **S**mall (tem escopo delimitado e entregável em um ciclo), e **T**estável (os critérios de aceite permitem verificação objetiva).
 
 | **ID** | **User Story** | **Critérios de Aceite** | **Método INVEST** |
 |:------:|:---------------|:------------------------|:------------------|
