@@ -89,15 +89,7 @@ Os 8 atributos foram selecionados com base na sua relevância direta para o prob
 
 A Matriz ERRC sistematiza as quatro ações estratégicas que fundamentam a inovação de valor proposta, reconstruindo a fronteira de competição do produto de crédito pré-aprovado:
 
-<div align="center">
 
-<sup>Figura 2: Matriz ERRC — Ações Estratégicas da Solução Proposta</sup>
-
-<img src="assets/MatrizERRC.png" alt="Matriz ERRC com as ações Eliminar, Reduzir, Aumentar e Criar"/>
-
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
-
-</div>
 
 #### Eliminar
 - **Decisões empíricas sem fundamentação matemática:** A prática de conceder crédito com base exclusivamente na intuição de analistas ou em agrupamentos demográficos genéricos é completamente suprimida. Cada limite sugerido pelo modelo é resultado de uma solução ótima do problema de programação linear.
@@ -136,7 +128,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <div align="center">
 
-<sup>Figura 3: Visão Geral — Matrizes de Risco e Oportunidade</sup>
+<sup>Figura 2: Visão Geral — Matrizes de Risco e Oportunidade</sup>
 
 <img src="assets/matrix-visao-geral.png" alt="Visão Geral das Matrizes de Risco e Oportunidade"/>
 
@@ -148,7 +140,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <div align="center">
 
-<sup>Figura 4: Matriz de Risco</sup>
+<sup>Figura 3: Matriz de Risco</sup>
 
 <img src="assets/MatrizDeRisco.png" alt="Matriz de Risco"/>
 
@@ -175,7 +167,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <div align="center">
 
-<sup>Figura 5: Matriz de Oportunidade</sup>
+<sup>Figura 4: Matriz de Oportunidade</sup>
 
 <img src="assets/MatrizOportunidades.png" alt="Matriz de Oportunidade"/>
 
