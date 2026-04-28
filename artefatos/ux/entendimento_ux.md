@@ -23,9 +23,9 @@
 
 ## 1. Introdução
 
-&emsp;[Descreva aqui o contexto do projeto e a importância do entendimento da experiência do usuário.]
+&emsp;Este documento apresenta o entendimento da experiência do usuário para a solução de otimização de limites de crédito desenvolvida para o Banco Pan/BTG. A compreensão aprofundada do perfil, das dores e das necessidades dos usuários é fundamental para garantir que a solução entregue valor real ao negócio e seja adotada com confiança pelo time de políticas de crédito.
 
-&emsp;[Explique as metodologias adotadas para construir personas, user stories e jornadas.]
+&emsp;Para estruturar esse entendimento, foram utilizadas três metodologias complementares: personas, que representam arquétipos dos usuários reais com base em perfis, comportamentos e dores mapeados; user stories, que traduzem as necessidades dos usuários em requisitos funcionais orientados a valor; e jornadas do usuário, que mapeiam as rotinas de ocorrência do problema e de uso da solução, contribuindo para o alinhamento do time e dos stakeholders e norteando o desenvolvimento em relação às interações necessárias para o sucesso do usuário. As user stories foram validadas pelo método INVEST, garantindo que sejam Independentes, Negociáveis, Valiosas, Estimáveis, Small (pequenas) e Testáveis.
 
 ## 2. Persona 1
 
