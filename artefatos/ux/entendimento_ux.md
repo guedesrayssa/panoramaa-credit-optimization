@@ -28,10 +28,13 @@
 &emsp;Para estruturar esse entendimento, foram utilizadas três metodologias complementares: personas, que representam arquétipos dos usuários reais com base em perfis, comportamentos e dores mapeados; user stories, que traduzem as necessidades dos usuários em requisitos funcionais orientados a valor; e jornadas do usuário, que mapeiam as rotinas de ocorrência do problema e de uso da solução, contribuindo para o alinhamento do time e dos stakeholders e norteando o desenvolvimento em relação às interações necessárias para o sucesso do usuário. As user stories foram validadas pelo método INVEST, garantindo que sejam Independentes, Negociáveis, Valiosas, Estimáveis, Small (pequenas) e Testáveis.
 
 ## 2. Persona 1
+### **Joana Amorim**, 63 anos
 
-&emsp;[Descreva aqui o perfil da Persona 1, incluindo responsabilidades, dores e necessidades.]
+&emsp;É Analista de Crédito no time de políticas de crédito do Banco Pan/BTG. Com formação em Economia, Joana utiliza ferramentas analíticas no dia a dia, mas não possui perfil técnico de desenvolvimento. Seu papel central na solução é receber as sugestões de limite geradas pelo modelo de otimização e decidir, com autonomia e embasamento, se as incorpora às políticas de concessão do banco.
 
+&emsp;Suas principais dores decorrem da dependência estrutural do time de Data Science: qualquer simulação de cenário ou ajuste de parâmetro exige uma requisição técnica, gerando fila e atraso que comprometem a agilidade do time de políticas. Além disso, Joana enfrenta a ausência de um referencial comparativo estruturado entre os limites sugeridos pelo modelo e a política vigente do banco, o que dificulta o teste de sanidade e a tomada de decisão. Por fim, o equilíbrio entre metas de produção e controle de inadimplência — objetivos inversamente proporcionais — é feito de forma artesanal, sem uma ferramenta que identifique o ponto ótimo entre os dois e permita configurar metas com flexibilidade.
 
+&emsp;A solução impacta diretamente Joana ao viabilizar a execução autônoma de testes de cenário, ao oferecer comparativos diretos entre o output do modelo e a política atual, e ao estruturar o processo de teste de sanidade antes de qualquer incorporação às políticas de concessão.
 
 ### 2.1. User Stories da Persona 1
 
