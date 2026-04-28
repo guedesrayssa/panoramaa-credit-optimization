@@ -31,14 +31,17 @@ Personas são perfis fictícios baseados em dados reais, representando os usuár
 É importante afirmar que as informações/dados que originaram a persona foram retirados do TAPI e das falas e informações compartilhadas conosco pelos parceiros em momentos de encontro como o Onboarding e Workshop.
 
 ## 2. Persona 1
+### **Joana Amorim**, 63 anos
 
-&emsp;[Descreva aqui o perfil da Persona 1, incluindo responsabilidades, dores e necessidades.]
+&emsp;É Analista de Crédito no time de políticas de crédito do Banco Pan/BTG. Com formação em Economia, Joana utiliza ferramentas analíticas no dia a dia, mas não possui perfil técnico de desenvolvimento. Seu papel central na solução é receber as sugestões de limite geradas pelo modelo de otimização e decidir, com autonomia e embasamento, se as incorpora às políticas de concessão do banco.
 
+&emsp;Suas principais dores decorrem da dependência estrutural do time de Data Science: qualquer simulação de cenário ou ajuste de parâmetro exige uma requisição técnica, gerando fila e atraso que comprometem a agilidade do time de políticas. Além disso, Joana enfrenta a ausência de um referencial comparativo estruturado entre os limites sugeridos pelo modelo e a política vigente do banco, o que dificulta o teste de sanidade e a tomada de decisão. Por fim, o equilíbrio entre metas de produção e controle de inadimplência — objetivos inversamente proporcionais — é feito de forma artesanal, sem uma ferramenta que identifique o ponto ótimo entre os dois e permita configurar metas com flexibilidade.
 
+&emsp;A solução impacta diretamente Joana ao viabilizar a execução autônoma de testes de cenário, ao oferecer comparativos diretos entre o output do modelo e a política atual, e ao estruturar o processo de teste de sanidade antes de qualquer incorporação às políticas de concessão.
 
 ### 2.1. User Stories da Persona 1
 
-&emsp;[Explique aqui como as user stories foram estruturadas para a Persona 1.]
+&emsp;As user stories da Persona 1 foram estruturadas a partir das dores e necessidades mapeadas no perfil de Joana Amorim, seguindo o formato padrão: *"Como [perfil], eu quero [ação] para que [benefício]"*. Cada story representa uma necessidade funcional distinta, com critérios de aceite objetivos que permitem validação sem ambiguidade.
 
 
 
