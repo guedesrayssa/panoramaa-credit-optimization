@@ -34,7 +34,7 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 </div>
 
-#### 3. Segmento de Cliente
+#### 3.1. Segmento de Cliente
 &ensp; O Canvas da Proposta de Valor parte da premissa de que qualquer solução bem desenhada deve ser ancorada em uma compreensão precisa de quem é o cliente, quais tarefas ele precisa realizar, quais dores enfrenta e quais ganhos busca. No contexto deste projeto, o segmento de cliente opera em dois níveis distintos, ambos relevantes para a avaliação da proposta de valor.
 
 **Cliente Direto: Times Internos do Banco PAN**
@@ -42,21 +42,21 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 **Cliente Final: Correntistas Elegíveis ao Cartão**
 &ensp; O cliente final é impactado indiretamente. O Banco PAN já atende mais de 6 milhões de clientes de cartão no Brasil, com foco declarado em democratização financeira para perfis de renda média e baixa (Browse Bitz, 2025). A qualidade do limite pré-aprovado que cada cliente recebe depende diretamente da eficácia do modelo, um limite bem calibrado aumenta a atratividade do produto e reduz o risco de superendividamento.
 
-#### 3.1. Tarefas do Cliente
+#### 3.2. Tarefas do Cliente
 &ensp; No fundo, o time de crédito do banco precisa responder a uma pergunta difícil toda vez que um cliente elegível aparece: quanto de limite ofertar? Essa decisão envolve equilibrar risco de inadimplência e retorno esperado, monitorar continuamente o comportamento da carteira e ainda garantir que tudo isso seja documentado e auditável. Esse último ponto virou obrigação legal com a Lei nº 14.181/2021, que exige que as instituições avaliem a real capacidade de pagamento do cliente antes de conceder crédito. No cenário atual, onde a inadimplência do rotativo do cartão atingiu 64,7% em dezembro de 2025, recorde histórico desde 2011, com juros médios de 438% ao ano (Infomoney, 2026), a tarefa de definir limites pré-aprovados se torna ainda mais crítica e complexa.
 
-#### 3.2. Dores
+#### 3.3. Dores
 &ensp; O processo atual tem um problema central: os limites são definidos por regras construídas ao longo do tempo, com base em experiência acumulada, e não por uma lógica matemática que otimize risco e retorno simultaneamente. Na prática, isso significa que risco e retorno acabam sendo avaliados de forma separada e sequencial. Primeiro filtra-se pelo score, depois define-se um faixa de limite, sem capturar a interdependência entre as duas dimensões.
 
 &ensp; O resultado mais visível desse processo é a concessão inadequada, ou seja, clientes bons recebem limites menores do que poderiam, e clientes mais arriscados recebem limites que não deveriam ter. Dados do Observatório do Sistema Financeiro da UFRJ mostram que a inadimplência de tomadores de até dois salários mínimos é cerca de 40% maior do que a de tomadores de três a cinco salários, evidência de que esse descompasso entre perfil de risco e limite concedido é um problema estrutural, não pontual. Por fim, sem uma formulação explícita, o processo não escala e não se audita, o que é cada vez mais um risco regulatório real.
 
-#### 3.3. Ganhos
+#### 3.4. Ganhos
 &ensp; Em essência, o banco ganha três coisas com a solução. Primeiro, limites mais adequados ao perfil de cada cliente, o que reduz o risco de superendividamento e aumenta a chance de o produto ser bem utilizado. Segundo, uma carteira com inadimplência controlada: as restrições do modelo garantem que os indicadores de inadimplência física e financeira não piorem em relação ao patamar atual, algo especialmente relevante num cenário em que o endividamento das famílias brasileiras atingiu 80,2% em março de 2026, o maior índice da série histórica desde 2010. Terceiro, um processo padronizado, rastreável e integrável ao motor de crédito interno, que transforma uma decisão que hoje depende de julgamento individual em algo replicável, auditável e escalável.
 
-#### 3.4. Produtos e Serviços
-&ensp; A solução é um software de otimização linear desenvolvido em Python, que recebe a base de clientes elegíveis e devolve, para cada um, o limite pré-aprovado ótimo. O modelo pode operar de forma individualizada ou em clusters e considera como função objetivo a maximização do retorno esperado da carteira. Os limites sugeridos são sempre múltiplos de R$50, com piso de R$$200, e o modelo respeita restrições de risco, capacidade de pagamento e política de crédito definidas pelo banco.
+#### 3.5. Produtos e Serviços
+&ensp; A solução é um software de otimização linear desenvolvido em Python, que recebe a base de clientes elegíveis e devolve, para cada um, o limite pré-aprovado ótimo. O modelo pode operar de forma individualizada ou em clusters e considera como função objetivo a maximização do retorno esperado da carteira. Os limites sugeridos são sempre múltiplos de R\$50, com piso de R\$200, e o modelo respeita restrições de risco, capacidade de pagamento e política de crédito definidas pelo banco.
 
-#### 3.5. Aliviadores de Dor e Criadores de Ganho
+#### 3.6. Aliviadores de Dor e Criadores de Ganho
 
 &ensp; Cada dor mapeada tem um aliviador direto na solução, e cada ganho esperado tem um mecanismo concreto que o gera. A decisão empírica é substituída por uma formulação matemática explícita e auditável. O tratamento sequencial de risco e retorno dá lugar a uma função objetivo única que considera os dois simultaneamente. As concessões inadequadas são evitadas por restrições de alavancagem diferenciadas por perfil de risco ou seja, clientes melhores podem ter limites proporcionalmente maiores, clientes mais arriscados são protegidos por um teto mais conservador. E o processo ganha escala e rastreabilidade por ser desenvolvido em Python, integrável diretamente ao motor de crédito interno do banco.
 
