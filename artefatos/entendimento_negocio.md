@@ -26,7 +26,38 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 ## 1. Matriz de Avaliação de Valor — Oceano Azul
 
-### 1.1. Contexto e Comparação
+### 1.1. Curva de Valor
+
+A Curva de Valor a seguir sintetiza graficamente a comparação entre as três abordagens. O eixo horizontal representa os 8 atributos definidos e o eixo vertical a intensidade de entrega de cada atributo (escala 1–5). A divergência acentuada entre a curva da solução proposta (azul) e as demais evidencia a inovação de valor alcançada.
+
+<div align="center">
+
+<sup>Figura 1: Curva de Valor — Comparação entre Abordagens de Concessão de Crédito</sup>
+
+<img src="assets/CurvaDeValor.png" width="600" alt="Curva de Valor comparando Prática Tradicional, Regras Fixas e Solução Proposta"/>
+
+<br>
+
+<div align="left" style="display: inline-block; text-align: left;">
+<b>Legenda:</b><br>
+<b>A1</b> - Subjetividade Decisória<br>
+<b>A2</b> - Controle de Risco da Carteira<br>
+<b>A3</b> - Explicabilidade e Governança<br>
+<b>A4</b> - Agilidade de Atualização<br>
+<b>A5</b> - Personalização do Limite<br>
+<b>A6</b> - Retorno Ajustado ao Risco<br>
+<b>A7</b> - Escalabilidade Operacional<br>
+<b>A8</b> - Aderência à Capacidade de Pagamento<br>
+</div>
+<br><br>
+
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
+
+</div>
+
+**Análise da Curva:** A curva da solução proposta (azul) apresenta formato claramente divergente em relação às práticas tradicional (coral) e de regras fixas (cinza). Os pontos de maior diferenciação concentram-se em Agilidade de Atualização (A4), Personalização do Limite (A5) e Aderência à Capacidade de Pagamento (A8) — atributos onde as abordagens vigentes entregam valor mínimo. Em contrapartida, a Subjetividade Decisória (A1) é o único atributo onde a solução proposta registra o menor valor, o que é desejável, pois indica a eliminação de vieses humanos do processo.
+
+### 1.2. Contexto e Comparação
 
 A Estratégia do Oceano Azul, proposta por W. Chan Kim e Renée Mauborgne (2005), fundamenta-se na premissa de que organizações podem romper o *trade-off* entre diferenciação e baixo custo, criando novos espaços de mercado onde a concorrência se torna irrelevante. A Matriz de Avaliação de Valor (ou Curva de Valor) é a ferramenta gráfica central dessa estratégia, comparando visualmente os fatores de competição entre abordagens concorrentes.
 
@@ -38,7 +69,7 @@ No contexto do projeto de otimização de limites de crédito do Banco Pan, a co
 | **Regras Fixas (Scorecards Estáticos)** | Evolução parcial do modelo tradicional. Utiliza scorecards baseados em *credit scoring* (ex.: FICO, Serasa) com faixas fixas de concessão. Reduz a subjetividade, mas opera com segmentação rígida e não otimiza o balanceamento entre risco e retorno da carteira como um todo. |
 | **Solução Proposta (Otimização Linear)** | Motor de Pesquisa Operacional prescritiva que formula a concessão de limites como um problema de programação linear, maximizando o retorno ajustado ao risco da carteira inteira, sujeito a restrições de inadimplência, capacidade de pagamento e regras regulatórias. |
 
-### 1.2. Definição e Justificativa dos 8 Atributos de Valor
+### 1.3. Definição e Justificativa dos 8 Atributos de Valor
 
 Os 8 atributos foram selecionados com base na sua relevância direta para o problema de negócio do Banco Pan e para a proposta de valor entregue ao cliente final. A escala de avaliação varia de 1 (muito baixo) a 5 (muito alto).
 
@@ -53,21 +84,6 @@ Os 8 atributos foram selecionados com base na sua relevância direta para o prob
 | A7 | Escalabilidade Operacional | Viabilidade de expandir o volume de concessões sem crescimento proporcional de custos fixos ou *headcount* de analistas. | 2 | 3 | 4 | O modelo tradicional escala linearmente com o número de analistas. Scorecards automatizam parcialmente. O motor de otimização processa milhares de clientes por execução, mas recebe nota 4 (e não 5) pelo custo computacional do solver em escala muito grande, que exige infraestrutura de nuvem. |
 | A8 | Aderência à Capacidade de Pagamento | Proteção contra superendividamento do cliente, integrando o fluxo de caixa e comprometimento de renda nas decisões de limite. | 1 | 2 | 5 | Modelos tradicionais raramente incorporam dados de capacidade de pagamento em tempo real. Scorecards utilizam renda declarada como proxy estático. O modelo proposto integra multiplicadores de contenção e restrições de comprometimento de renda como variáveis diretas do problema de otimização. |
 
-### 1.3. Curva de Valor
-
-A Curva de Valor a seguir sintetiza graficamente a comparação entre as três abordagens. O eixo horizontal representa os 8 atributos definidos e o eixo vertical a intensidade de entrega de cada atributo (escala 1–5). A divergência acentuada entre a curva da solução proposta (azul) e as demais evidencia a inovação de valor alcançada.
-
-<div align="center">
-
-<sup>Figura 4: Curva de Valor — Comparação entre Abordagens de Concessão de Crédito</sup>
-
-<img src="assets/CurvaDeValor.png" alt="Curva de Valor comparando Prática Tradicional, Regras Fixas e Solução Proposta"/>
-
-<sup>Fonte: Material produzido pelos autores (2026)</sup>
-
-</div>
-
-**Análise da Curva:** A curva da solução proposta (azul) apresenta formato claramente divergente em relação às práticas tradicional (coral) e de regras fixas (cinza). Os pontos de maior diferenciação concentram-se em Agilidade de Atualização (A4), Personalização do Limite (A5) e Aderência à Capacidade de Pagamento (A8) — atributos onde as abordagens vigentes entregam valor mínimo. Em contrapartida, a Subjetividade Decisória (A1) é o único atributo onde a solução proposta registra o menor valor, o que é desejável, pois indica a eliminação de vieses humanos do processo.
 
 ### 1.4. Matriz ERRC (Eliminar, Reduzir, Aumentar, Criar)
 
@@ -75,7 +91,7 @@ A Matriz ERRC sistematiza as quatro ações estratégicas que fundamentam a inov
 
 <div align="center">
 
-<sup>Figura 5: Matriz ERRC — Ações Estratégicas da Solução Proposta</sup>
+<sup>Figura 2: Matriz ERRC — Ações Estratégicas da Solução Proposta</sup>
 
 <img src="assets/MatrizERRC.png" alt="Matriz ERRC com as ações Eliminar, Reduzir, Aumentar e Criar"/>
 
@@ -120,7 +136,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <div align="center">
 
-<sup>Figura 1: Visão Geral — Matrizes de Risco e Oportunidade</sup>
+<sup>Figura 3: Visão Geral — Matrizes de Risco e Oportunidade</sup>
 
 <img src="assets/matrix-visao-geral.png" alt="Visão Geral das Matrizes de Risco e Oportunidade"/>
 
@@ -132,7 +148,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <div align="center">
 
-<sup>Figura 2: Matriz de Risco</sup>
+<sup>Figura 4: Matriz de Risco</sup>
 
 <img src="assets/MatrizDeRisco.png" alt="Matriz de Risco"/>
 
@@ -159,7 +175,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <div align="center">
 
-<sup>Figura 3: Matriz de Oportunidade</sup>
+<sup>Figura 5: Matriz de Oportunidade</sup>
 
 <img src="assets/MatrizOportunidades.png" alt="Matriz de Oportunidade"/>
 
