@@ -112,7 +112,6 @@ O modelo transforma a concessão de limite de uma decisão baseada em regras emp
 |---|---|---|
 | $L_i$ | $[L_{\min},\ L_{\max}] = [200,\ 25.000]$ | Limite de crédito contínuo atribuído ao cliente $i$; convertido a múltiplo de R$ 50 em pós-processamento no código |
 | $x_i$ | $\{0, 1\}$ | Indicador de oferta: $x_i = 1$ se o cliente $i$ recebe oferta, 0 caso contrário |
-| $w_i$ | $\mathbb{R}_{\geq 0}$ | Variável auxiliar de linearização: $w_i = x_i \cdot L_i$ |
 
 ---
 
@@ -131,20 +130,11 @@ Note que $\pi_i > 0$ somente quando $PD_i < \frac{r \cdot u}{LGD}$. Clientes aci
 
 A propensão de conversão $p_i$ pondera a rentabilidade pelo fato de que o cliente precisa contratar o produto para gerar receita. A **função objetivo** é:
 
-$$\max \sum_{i=1}^{N} x_i \cdot p_i \cdot (r \cdot u - PD_i \cdot LGD) \cdot L_i$$
+$$\max \sum_{i=1}^{N} p_i \cdot (r \cdot u - PD_i \cdot LGD) \cdot L_i$$
 
-O produto $x_i \cdot L_i$ torna o modelo bilinear. Para preservar a linearidade, adota-se a substituição $w_i = x_i \cdot L_i$ com as restrições de linearização:
-
-$$w_i \leq L_{\max} \cdot x_i$$
-$$w_i \leq L_i$$
-$$w_i \geq L_i - L_{\max}(1 - x_i)$$
-$$w_i \geq 0$$
+A função objetivo é linear em $L_i$ dado que $p_i$, $r$, $u$, $LGD$ e $PD_i$ são constantes para cada cliente. Não é necessária variável auxiliar: a restrição de domínio R7 já garante que $L_i = 0$ sempre que $x_i = 0$, pois impõe $L_i \leq L_{\max} \cdot x_i$. Clientes não ofertados contribuem com zero ao somatório, de modo que o acoplamento entre a decisão de oferta ($x_i$) e o limite ($L_i$) é inteiramente capturado pelo domínio das variáveis, sem necessidade de restrições auxiliares.
 
 O resultado do modelo é $L_i \in [L_{\min}, L_{\max}]$ como valor contínuo. A conversão para múltiplos de R$ 50 é aplicada em pós-processamento no código, após a resolução do problema de otimização.
-
-Com isso, a função objetivo reescrita de forma linear é:
-
-$$\max \sum_{i=1}^{N} p_i \cdot (r \cdot u - PD_i \cdot LGD) \cdot w_i$$
 
 ---
 
@@ -204,7 +194,9 @@ $\overline{PD}^{\text{ref}}$ pode ser estimado inicialmente como a PD média dos
 
 A inadimplência financeira ponderada pelo limite concedido não pode superar o nível de referência.
 
-$$\sum_{i=1}^{N} x_i \cdot PD_i \cdot L_i \leq \overline{PD}^{\text{fin,ref}} \cdot \sum_{i=1}^{N} x_i \cdot L_i$$
+$$\sum_{i=1}^{N} PD_i \cdot L_i \leq \overline{PD}^{\text{fin,ref}} \cdot \sum_{i=1}^{N} L_i$$
+
+Como R7 garante $L_i = 0$ para clientes não ofertados, a somatória percorre efetivamente apenas os clientes com oferta ativa, sem necessidade de multiplicar por $x_i$ explicitamente.
 
 *Justificativa econômica:* controla a exposição financeira total ao risco. Um cliente com PD alta e limite alto representa perda esperada desproporcional; esta restrição impede que a carteira concentre esse perfil.
 
@@ -214,15 +206,23 @@ $$\sum_{i=1}^{N} x_i \cdot PD_i \cdot L_i \leq \overline{PD}^{\text{fin,ref}} \c
 
 O volume total de limite ofertado deve atingir a meta mínima estabelecida para a safra.
 
-$$\sum_{i=1}^{N} x_i \cdot L_i \geq V_{\min}$$
+$$\sum_{i=1}^{N} L_i \geq V_{\min}$$
+
+Como R7 garante $L_i = 0$ para clientes não ofertados, este somatório equivale ao volume total de limites atribuídos apenas aos clientes com oferta ativa.
 
 *Justificativa econômica:* o banco opera com objetivos estratégicos de crescimento de carteira. Uma solução matematicamente ótima que aprove muito poucos clientes pode não ser viável do ponto de vista de negócio. O valor de $V_{\min}$ será fornecido pelo banco por safra; como ponto de partida, pode-se usar a análise descritiva do volume historicamente concedido na base.
 
 ---
 
-**R7 — Não negatividade e domínio**
+**R7 — Domínio e acoplamento entre oferta e limite**
 
-$$L_{\min} \cdot x_i \leq L_i \leq L_{\max} \cdot x_i, \quad x_i \in \{0,1\}, \quad w_i \geq 0 \quad \forall\ i$$
+O limite de cada cliente é restrito ao intervalo $[L_{\min}, L_{\max}]$ quando há oferta, e forçado a zero quando não há.
+
+$$L_{\min} \cdot x_i \leq L_i \leq L_{\max} \cdot x_i \quad \forall\ i$$
+
+Esta restrição cumpre dois papéis simultaneamente: impõe o limite mínimo de R$ 200 e o máximo de R$ 25.000 para clientes ofertados ($x_i = 1$), e garante $L_i = 0$ para clientes não ofertados ($x_i = 0$) — eliminando a necessidade de qualquer variável auxiliar na função objetivo ou nas demais restrições.
+
+$$x_i \in \{0, 1\}, \quad L_i \geq 0 \quad \forall\ i$$
 
 ---
 
