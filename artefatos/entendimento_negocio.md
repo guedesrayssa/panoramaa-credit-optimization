@@ -16,7 +16,16 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 * **2. Matriz de Riscos**
   Apresenta os principais riscos identificados no projeto, incluindo suas respectivas classificações e as justificativas que fundamentam cada avaliação.
 
-### 3. Canvas de Proposta de Valor
+* **3. Canvas de Proposta de Valor**
+  Detalha as dores atuais do cliente e explicita os ganhos esperados com a implementação da solução proposta, evidenciando a relação entre problema e valor entregue.
+
+* **4. Análise Financeira do Projeto**
+  Apresenta uma ánalise preliminar financeira da solução proposta, detalhando investimento inicial, custos operacionais anuais, benefícios ecônomicos estimados e calculo de ROI.
+
+---
+
+
+## 3. Canvas de Proposta de Valor
 
 &ensp; O presente Canvas da Proposta de Valor foi construído com o objetivo de mapear, de forma estruturada, o valor gerado pela solução proposta para o desafio do Banco PAN: desenvolver um modelo de otimização linear para a definição de limites pré-aprovados de cartão de crédito. 
 
@@ -36,7 +45,7 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 </div>
 
-#### 3.1. Segmento de Cliente
+### 3.1. Segmento de Cliente
 &ensp; O Canvas da Proposta de Valor parte da premissa de que qualquer solução bem desenhada deve ser ancorada em uma compreensão precisa de quem é o cliente, quais tarefas ele precisa realizar, quais dores enfrenta e quais ganhos busca. No contexto deste projeto, o segmento de cliente opera em dois níveis distintos, ambos relevantes para a avaliação da proposta de valor.
 
 **Cliente Direto: Times Internos do Banco PAN**
@@ -44,47 +53,49 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 **Cliente Final: Correntistas Elegíveis ao Cartão**
 &ensp; O cliente final é impactado indiretamente: a qualidade do limite pré-aprovado que cada correntista recebe depende diretamente da eficácia do modelo. Um limite bem calibrado aumenta a atratividade do produto e reduz o risco de superendividamento. Ainda que esse nível não seja o foco da análise do canvas, seu reconhecimento reforça o impacto sistêmico da solução proposta.
 
-#### 3.2. Tarefas do Cliente
+### 3.2. Tarefas do Cliente
 &ensp; O time de crédito do Banco PAN executa, de forma contínua, um conjunto de tarefas que orientam toda a operação de concessão de cartão. A primeira e mais central delas é definir o limite pré-aprovado para cada cliente elegível, transformando dados de risco, renda e comportamento em uma decisão financeira concreta. Essa definição exige equilibrar risco de inadimplência e retorno esperado da carteira de forma simultânea — não como etapas sequenciais, mas como parte de uma mesma decisão.
 
 &ensp; Além disso, o time tem a responsabilidade de monitorar continuamente os indicadores de inadimplência da carteira, tanto em sua dimensão física (média da probabilidade de default dos clientes ofertados) quanto financeira (probabilidade de default ponderada pelo limite concedido). Esse monitoramento é uma exigência explícita do parceiro, conforme descrito no TAPI. Por fim, dado que as decisões de crédito operam dentro de um ambiente regulado e auditável, garantir a governança e a rastreabilidade das decisões é também parte estrutural do trabalho dessas equipes, o que se torna ainda mais relevante diante de exigências regulatórias como as da Lei nº 14.181/2021, que obriga as instituições a avaliarem a real capacidade de pagamento do cliente antes de conceder crédito.
 
-#### 3.3. Dores
+### 3.3. Dores
 &ensp; O processo atual tem um problema central: os limites são definidos por regras construídas ao longo do tempo, com base em experiência acumulada, e não por uma lógica matemática que otimize risco e retorno simultaneamente. Na prática, as regras existentes pertencem a duas categorias que operam de forma desconectada: restrições de risco, como cortes de score e faixas de probabilidade de default que elegibilizam ou bloqueiam clientes, e regras de capacidade de pagamento, como múltiplos de renda ou tetos de comprometimento que definem o intervalo do limite concedido. Essas duas dimensões são tratadas em etapas sequenciais, primeiro o filtro de risco, depois a definição do limite, sem que haja uma formulação que capture a interdependência entre elas. O resultado é que a decisão final não é ótima por construção: ela reflete a ordem em que as regras foram aplicadas, não a combinação que maximizaria retorno dado o risco aceito.
 
 &ensp; O resultado mais visível desse processo é a concessão inadequada, ou seja, clientes bons recebem limites menores do que poderiam, e clientes mais arriscados recebem limites que não deveriam ter. Dados do Observatório do Sistema Financeiro da UFRJ mostram que a inadimplência de tomadores de até dois salários mínimos é cerca de 40% maior do que a de tomadores de três a cinco salários, evidência de que esse descompasso entre perfil de risco e limite concedido é um problema estrutural, não pontual. Por fim, sem uma formulação explícita, o processo não escala e não se audita, o que é cada vez mais um risco regulatório real.
 
-#### 3.4. Ganhos
+### 3.4. Ganhos
 &ensp; Em essência, o banco ganha três coisas com a solução. Primeiro, limites mais adequados ao perfil de cada cliente, o que reduz o risco de superendividamento e aumenta a chance de o produto ser bem utilizado. Segundo, uma carteira com inadimplência controlada: as restrições do modelo garantem que os indicadores de inadimplência física e financeira não piorem em relação ao patamar atual, algo especialmente relevante num cenário em que o endividamento das famílias brasileiras atingiu 80,2% em março de 2026, o maior índice da série histórica desde 2010. Terceiro, um processo padronizado, rastreável e integrável ao motor de crédito interno, que transforma uma decisão que hoje depende de julgamento individual em algo replicável, auditável e escalável.
 
-#### 3.5. Produtos e Serviços
+### 3.5. Produtos e Serviços
 &ensp;  A solução proposta é um software de otimização linear desenvolvido em Python, que recebe a base de clientes elegíveis e devolve, para cada um, o limite pré-aprovado ótimo. O modelo pode operar de forma individualizada ou em clusters e tem como função objetivo a maximização do retorno esperado líquido de perda: as receitas são modeladas com base nas taxas de interchange, o que mantém o problema linear, e a perda esperada é calculada a partir da probabilidade de inadimplência (pd_produto) ponderada pela exposição ao risco representada pelo limite concedido.
 &ensp; O modelo respeita um conjunto de restrições formalizadas de risco, capacidade de pagamento e política de crédito: teto de inadimplência física e financeira da carteira ofertada, alavancagem diferenciada por perfil de risco, limite mínimo de R$200 e discretização dos valores sugeridos em múltiplos de R$50. Todas as restrições são documentadas com justificativa econômica, o que permite ao time de políticas compreendê-las, validá-las e apresentá-las a stakeholders executivos. A entrega em Python garante compatibilidade direta com o ambiente tecnológico do banco, viabilizando a integração ao motor de crédito sem necessidade de reescrita ou adaptação de linguagem.
 
-#### 3.6. Aliviadores de Dor 
+### 3.6. Aliviadores de Dor 
 
 &ensp; A formulação matemática explícita e auditável substitui o processo empírico de definição de limites. A partir do momento em que a função objetivo e as restrições estão definidas, qualquer revisão de política se torna uma questão de ajustar parâmetros, não de reconstruir a lógica do zero — o que torna o processo rastreável e passível de auditoria.
 &ensp; A função objetivo unifica risco e retorno em uma única decisão estruturada, eliminando a necessidade de avaliações sequenciais e desconectadas. Risco e retorno deixam de ser dimensões tratadas em etapas separadas e passam a ser considerados conjuntamente em cada decisão de limite.
 &ensp; As restrições de alavancagem diferenciadas por perfil de risco impedem que clientes mais arriscados recebam limites incompatíveis com sua capacidade de pagamento, e garantem que clientes de melhor perfil não sejam penalizados com ofertas excessivamente conservadoras. Isso resolve diretamente o problema da concessão inadequada identificado na análise das dores.
 &ensp; Por fim, o código Python configurável e integrável ao motor de crédito resolve o problema de escalabilidade operacional. A solução pode ser executada sobre a base completa de clientes elegíveis, com parâmetros ajustáveis para diferentes ciclos de política, sem depender de reprocessamento manual a cada revisão.
 
-#### 3.7. Criadores de Ganho
+### 3.7. Criadores de Ganho
 
 &ensp; A alavancagem diferenciada por faixa de risco é um dos principais diferenciais do modelo. Ao aplicar multiplicadores distintos sobre a capacidade de pagamento conforme o perfil de risco do cliente, a solução garante que a oferta seja ao mesmo tempo atraente para bons pagadores e conservadora para clientes com maior probabilidade de inadimplência, o que contribui diretamente para a qualidade e a sustentabilidade da carteira.
 &ensp; A maximização do interchange líquido de perda esperada é o mecanismo central de geração de valor financeiro. A função objetivo garante que, dentro das restrições estabelecidas, o banco sempre esteja ofertando o limite que maximiza o retorno esperado, algo que não é possível assegurar de forma sistemática em uma política baseada em regras fixas.
 &ensp; As restrições de PD físico e financeiro embutidas no modelo funcionam também como criadoras de ganho: ao garantir que a inadimplência da carteira ofertada não supere o patamar atual, a solução entrega uma carteira que pode ser defendida estrategicamente perante a liderança e instâncias de governança. Não se trata apenas de evitar deterioração, trata-se de oferecer ao time de políticas um resultado mensurável e apresentável.
 &ensp; Por fim, a formulação documentada e auditável por variável transforma a solução em um ativo institucional. Cada restrição tem uma justificativa econômica clara, o que permite ao time apresentar e defender as escolhas do modelo para stakeholders executivos, para o time de TI responsável pela integração e para qualquer instância de auditoria interna ou regulatória.
 
-#### Introdução
+## 4. Análise Financeira do Projeto
+
+### Introdução
 
 &ensp; Esta seção apresenta uma análise financeira preliminar da solução proposta, com horizonte de 1 ano após a implantação. O objetivo é demonstrar a viabilidade econômica do modelo de otimização de limites pré-aprovados de crédito do Banco PAN, a partir de premissas justificadas e ancoradas em dados públicos de mercado.
 
 &ensp; Como o TAPI não disponibiliza um orçamento fechado para o projeto, todos os valores foram construídos a partir de premissas justificadas, descritas explicitamente ao longo do texto. Nenhum número foi assumido de forma arbitrária — cada estimativa está ancorada em dados públicos do Banco Pan, referências do mercado de tecnologia e características descritas no escopo do próprio projeto.
 
 
-#### 4.1 Premissas adotadas
+### 4.1 Premissas adotadas
 
-##### Motivação dos valores escolhidos
+#### Motivação dos valores escolhidos
 
 &ensp; O projeto é, essencialmente, uma solução de software analítico desenvolvida internamente. O principal custo é, portanto, o tempo de trabalho de cientistas de dados e engenheiros de sistemas e não aquisição de equipamentos ou obras físicas.
 
@@ -97,12 +108,12 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 &ensp; Os benefícios foram estimados a partir de dois vetores principais, ancorados no volume da carteira do Banco PAN divulgado em seus relatórios públicos (Jornal de Brasília, 2025): a redução de perdas por inadimplência, via melhor calibração de limites ao perfil de risco do cliente, e o aumento incremental de receita de interchange, via maior adequação do limite à capacidade de uso. Ambos operam por mecanismos distintos e independentes, o que os torna aditivos sem risco de dupla contagem.
 
-##### Delimitação da carteira piloto
+#### Delimitação da carteira piloto
 
 &ensp; Os benefícios foram calculados sobre uma carteira piloto de R\$ 100 milhões, e não sobre a carteira total do banco. Essa escolha reflete a realidade de implantações de modelos analíticos em instituições financeiras. A solução é validada primeiro em produção nova (novos clientes aprovados no período), antes de ser estendida à base consolidada. A produção anual de novos cartões representa uma fração da carteira total, estimar 100 milhões como escopo do piloto é compatível com uma instituição do porte do Banco PAN e com o horizonte de 12 meses do projeto.
 
 
-#### 4.2 Investimento inicial
+### 4.2 Investimento inicial
 
 &ensp; O investimento inicial contempla tudo o que é necessário para que a solução saia do papel e chegue ao ambiente de produção do banco, do desenvolvimento até a homologação e integração com o motor de crédito interno.
 
@@ -116,7 +127,7 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 *Premissa declarada: os profissionais envolvidos no desenvolvimento são do próprio time de Data Science do banco (conforme indicado no TAPI), o que evita o custo adicional de consultorias externas. Os valores acima representam o custo de oportunidade do time dedicado ao projeto durante o período de desenvolvimento, isto é, o valor que esses profissionais deixam de gerar em outras iniciativas do banco enquanto estão alocados neste projeto. Os montantes foram calculados com base nas faixas salariais de cientistas de dados sênior, que variam entre R\$ 14.000 e R\$ 18.000 mensais (Portal Salário, 2026), acrescidas de encargos trabalhistas estimados em 70%, compatíveis com o regime CLT.*
 
 
-#### 4.3 Custos operacionais anuais
+### 4.3 Custos operacionais anuais
 
 &ensp; Após a implantação, a solução exige manutenção contínua para garantir que o modelo permaneça aderente à realidade da carteira e às eventuais mudanças nas políticas de crédito do banco.
 
@@ -128,11 +139,11 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 *Premissa declarada: o custo de infraestrutura de R\$ 60.000/ano (aproximadamente R\$ 5.000/mês) é uma estimativa conservadora para cargas computacionais de otimização linear sobre bases de dados de cartão de crédito em ambiente de nuvem, compatível com os preços praticados pelos principais provedores de computação em nuvem no Brasil.*
 
-#### 4.4 Benefícios econômicos estimados
+### 4.4 Benefícios econômicos estimados
 
 &ensp; Os benefícios do projeto se materializam por dois caminhos distintos, ambos diretamente ligados ao problema que o modelo resolve.
 
-##### Benefício 1: Redução de perdas esperadas na carteira piloto
+#### Benefício 1: Redução de perdas esperadas na carteira piloto
 
 **Premissa:** o modelo de otimização linear, ao calibrar os limites de crédito de forma mais precisa para cada perfil de cliente, reduz a exposição do banco a clientes com maior probabilidade de inadimplência.
 
@@ -146,7 +157,7 @@ Redução de perdas = R$ 500.000,00
 
 **Valor estimado: R$ 500.000,00**
 
-##### Benefício 2: Ganho incremental de receita com melhor adequação do limite e uso do cartão
+#### Benefício 2: Ganho incremental de receita com melhor adequação do limite e uso do cartão
 
 **Premissa:** o TAPI especifica que a receita do modelo deve ser modelada a partir da taxa de interchange, a remuneração do banco emissor sobre o volume transacionado no cartão. No Brasil, para cartão de crédito, essa taxa não possui teto regulatório, com média de mercado que pode superar 1% por transação (E-Commerce Brasil, 2023). Quando o limite ofertado é mais adequado ao perfil e à capacidade de pagamento do cliente, dois efeitos positivos se combinam:
 
@@ -186,7 +197,7 @@ Receita incremental total de interchange:
 
 **Valor estimado: R$ 190.000,00**
 
-##### Consolidação dos benefícios
+#### Consolidação dos benefícios
 
 | Origem do benefício | Valor estimado |
 |---|---|
@@ -195,7 +206,7 @@ Receita incremental total de interchange:
 | **Total de benefícios brutos anuais** | **R$ 690.000,00** |
 
 
-#### 4.5 Cálculo do ROI
+### 4.5 Cálculo do ROI
 
 &ensp; Com todos os componentes levantados, o cálculo do ROI segue a fórmula padrão:
 
@@ -220,7 +231,7 @@ ROI = 150%
 ```
 
 
-#### 4.6 Interpretação do resultado
+### 4.6 Interpretação do resultado
 
 &ensp; O ROI estimado de 150% representa um retorno líquido de R\$ 570.000,00 sobre um investimento inicial de R\$ 380.000,00, no horizonte de 1 ano, sob a simplificação didática de que o investimento inicial é integralmente amortizado no primeiro exercício. Traduzido por unidade: para cada R\$ 1,00 investido, o banco recupera o capital e ainda gera R\$ 1,50 adicionais dentro do mesmo período.
 
@@ -228,7 +239,7 @@ ROI = 150%
 
 &ensp; Em um contexto real de contabilidade corporativa, o investimento inicial seria amortizado ao longo de múltiplos exercícios fiscais. Isso reduziria o custo imputado a cada ano e elevaria o ROI anual calculado sobre a parcela amortizada, tornando o projeto ainda mais atrativo do que o número de 150% já sugere.
 
-#### 4.7 Análise de sensibilidade
+### 4.7 Análise de sensibilidade
 
 &ensp; Para demonstrar que a viabilidade do projeto não depende de um cenário único e otimista, a tabela abaixo apresenta o ROI sob três cenários distintos, variando apenas a premissa mais sensível do modelo: a redução de inadimplência aplicada à carteira piloto.
 
