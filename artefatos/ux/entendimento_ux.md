@@ -30,7 +30,8 @@ Personas são perfis fictícios baseados em dados reais, representando os usuár
 
 É importante afirmar que as informações/dados que originaram a persona foram retirados do TAPI e das falas e informações compartilhadas conosco pelos parceiros em momentos de encontro como o Onboarding e Workshop.
 
-## 2. Persona 1
+## 2. Joana Amorim - Persona Principal
+
 ### **Joana Amorim**, 63 anos
 
 &emsp;É Analista de Crédito no time de políticas de crédito do Banco Pan/BTG. Com formação em Economia, Joana utiliza ferramentas analíticas no dia a dia, mas não possui perfil técnico de desenvolvimento. Seu papel central na solução é receber as sugestões de limite geradas pelo modelo de otimização e decidir, com autonomia e embasamento, se as incorpora às políticas de concessão do banco.
@@ -39,9 +40,9 @@ Personas são perfis fictícios baseados em dados reais, representando os usuár
 
 &emsp;A solução impacta diretamente Joana ao viabilizar a execução autônoma de testes de cenário, ao oferecer comparativos diretos entre o output do modelo e a política atual, e ao estruturar o processo de teste de sanidade antes de qualquer incorporação às políticas de concessão.
 
-### 2.1. User Stories da Persona 1
+### 2.1. User Stories da Persona Principal
 
-&emsp;As user stories da Persona 1 foram estruturadas a partir das dores e necessidades mapeadas no perfil de Joana Amorim, seguindo o formato padrão: *"Como [perfil], eu quero [ação] para que [benefício]"*. Cada story representa uma necessidade funcional distinta, com critérios de aceite objetivos que permitem validação sem ambiguidade.
+As user stories estão em formato de texto e em imagens pra facilitar a leitura. Houveram alguns casos de problemas na leitura das imagens em projetos anteriores, por isso optamos por manter os dois formatos para garantir a legibilidade e clareza das informações, não como repetição de conteúdo.
 
 | **ID** | **User Story** | **Critérios de Aceite** | **Método INVEST** |
 |:------:|:---------------|:------------------------|:------------------|
@@ -51,7 +52,6 @@ Personas são perfis fictícios baseados em dados reais, representando os usuár
 | US04 | Como analista de crédito, eu quero salvar e comparar simultaneamente ao menos dois cenários de concessão com configurações de metas distintas — visualizando para cada um o volume aprovado, o limite médio ofertado, a inadimplência física e financeira projetadas e a rentabilidade agregada esperada — para que minha decisão sobre qual estratégia incorporar às políticas seja fundamentada em evidência e não em ajuste artesanal. | O sistema deve permitir salvar e exibir simultaneamente ao menos dois cenários, com métricas de produção (número de aprovados, volume total ofertado) e risco (inadimplência física e financeira) dispostas de forma comparável em uma mesma tabela exportável. Cada cenário deve indicar se as metas configuradas foram atendidas. | **I**: independente das demais stories, embora complemente a US03. **N**: número máximo de cenários simultâneos e formato de exportação são negociáveis. **V**: viabiliza decisão de política baseada em evidência comparativa. **E**: estimável — envolve persistência de cenários e camada de comparação. **S**: escopo delimitado à funcionalidade de salvar, comparar e exportar cenários. **T**: verificável pela exibição simultânea de ao menos dois cenários com todas as métricas requeridas. |
 
 ## 3. Lucas Ribeiro - Persona Auxiliar
-
 
 
 <div align="center">
@@ -71,7 +71,17 @@ Personas são perfis fictícios baseados em dados reais, representando os usuár
 
 
 
-### 3.1. User Stories da Persona 2
+### 3.1. User Stories da Persona Auxiliar
+
+As user stories estão em formato de texto e em imagens pra facilitar a leitura. Houveram alguns casos de problemas na leitura das imagens em projetos anteriores, por isso optamos por manter os dois formatos para garantir a legibilidade e clareza das informações, não como repetição de conteúdo.
+
+
+| **ID** | **User Story** | **Critérios de Aceite** | **Método INVEST** |
+|:------:|:---------------|:------------------------|:------------------|
+| US05 | Como cientista de dados, eu quero que parâmetros críticos do modelo, como o multiplicador de capacidade de pagamento por faixa de score interno e o teto máximo de crédito sejam configuráveis fora do código-fonte, para que o time de políticas consiga ajustá-los de forma autônoma, sem abrir chamado para o time de dados. | Ao alterar o multiplicador de uma faixa de score interno em um arquivo de configuração ou painel e reexecutar o modelo, os limites gerados devem refletir a nova restrição sem que nenhuma linha da lógica central seja modificada. | **I**: independente das demais stories. **N**: o meio de configuração (arquivo ou painel) é negociável. **V**: reduz dependência operacional do time de dados. **E**: estimável — envolve externalização de parâmetros críticos. **S**: escopo restrito à configuração de parâmetros do modelo. **T**: verificável ao comparar a saída antes e depois da alteração de configuração. |
+| US06 | Como cientista de dados, eu quero que o time de políticas simule de forma autônoma diferentes combinações de metas (quantidade mínima de clientes aprovados e volume financeiro ofertado) e compare a rentabilidade esperada de cada cenário, para que análises de trade-off entre produção e risco deixem de depender de requisições ao time de dados. | Ao variar as metas na interface, o modelo deve retornar, para cada cenário, a rentabilidade agregada esperada, a inadimplência física (média de PD) e a inadimplência financeira (média ponderada de PD pelo limite), permitindo comparação lado a lado de ao menos dois cenários. | **I**: independente das demais stories. **N**: a quantidade de cenários exibidos é negociável, desde que suporte pelo menos dois. **V**: elimina dependência técnica para análise de trade-off. **E**: estimável — envolve cálculo e comparação de múltiplos cenários. **S**: escopo restrito à simulação e comparação de cenários. **T**: verificável pela exibição lado a lado das métricas de pelo menos dois cenários. |
+| US07 | Como cientista de dados, eu quero que o modelo de otimização possa rodar sob demanda e obter resultados em tempo reduzido, para que o time de políticas consiga testar diferentes configurações de parâmetros de forma autônoma e rápida. | Ao disparar uma execução pela interface, o modelo deve retornar os resultados otimizados em tempo suficientemente curto para viabilizar ao menos dois ciclos completos de teste em uma única sessão de trabalho. | **I**: independente das demais stories. **N**: o tempo exato de resposta é negociável, desde que suporte iteração rápida. **V**: aumenta a autonomia e velocidade de teste do time de políticas. **E**: estimável — envolve otimização de desempenho da execução. **S**: escopo restrito à performance de execução do modelo. **T**: verificável pelo tempo de resposta em uma sessão de testes com ao menos dois ciclos completos. |
+
 
 <div align="center">
 	<img src="/assets/user-storie-05.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
@@ -88,9 +98,6 @@ Personas são perfis fictícios baseados em dados reais, representando os usuár
 	<img src="/assets/user-storie-07.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
 	<p><em>Figura X - User Story da Persona 2</em></p>
 </div>
-
-
-
 
 ## 4. Mapa da Jornada do Usuário
 
