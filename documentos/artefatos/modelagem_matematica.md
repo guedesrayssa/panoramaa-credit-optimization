@@ -1,18 +1,18 @@
 # Modelagem Matemática para Definição de Limites de Crédito
 
+***Observação: as seções 1 a 6 correspondem ao item a, enquanto as seções 7 e 8 correspondem ao item b.***
+
 ## 1. Contexto do problema
 
-O problema de otimização surge no contexto da definição eficiente de limites pré-aprovados de crédito para clientes de cartão do Banco Pan. Especificamente, trata-se da necessidade de determinar, para cada cliente elegível, um limite de crédito que maximize o retorno esperado do banco, ao mesmo tempo que controla o risco de inadimplência e respeita a capacidade de pagamento do cliente.
+O problema de otimização surge no contexto da definição eficiente de limites pré-aprovados de crédito para clientes de cartão do Banco Pan. Especificamente, trata-se da necessidade de determinar, para cada cliente elegível, um limite de crédito que maximize o retorno esperado do banco, ao mesmo tempo em que controla o risco de inadimplência e respeita as regras de elegibilidade e de concessão vigentes.
 
-Cada cliente possui características distintas, como score de crédito, probabilidade de inadimplência, renda estimada e capacidade de pagamento, que influenciam diretamente tanto o risco quanto o potencial de retorno associado à concessão de crédito. A decisão sobre qual limite conceder impacta não apenas a probabilidade de contratação e de uso do produto, mas também a exposição financeira do banco em caso de inadimplência.
+Cada cliente possui características distintas, como score de crédito, probabilidade de inadimplência, renda estimada, capacidade de pagamento e propensão à contratação, que influenciam diretamente tanto o risco quanto o potencial de retorno associado à concessão de crédito.
 
-Além disso, há restrições operacionais e de negócio que devem ser respeitadas. Entre elas, destacam-se limites mínimos e máximos de concessão, restrições de alavancagem em relação à capacidade de pagamento e a necessidade de manter o nível de risco da carteira dentro de patamares aceitáveis. Clientes com maior risco não devem receber, proporcionalmente, mais crédito do que clientes menos arriscados.
+Além disso, há restrições operacionais e de negócio que devem ser respeitadas. Entre elas, destacam-se a exclusão de perfis restritos, os limites mínimos e máximos de concessão e a necessidade de manter o nível de risco da carteira dentro de patamares aceitáveis. Clientes com maior risco não devem receber, proporcionalmente, mais crédito do que clientes menos arriscados.
 
-Diante disso, o desafio consiste em encontrar a atribuição ótima de limites de crédito em nível individual (ou por grupos de clientes), equilibrando retorno e risco sob múltiplas restrições. O objetivo é transformar uma decisão tradicionalmente baseada em regras empíricas em um processo estruturado, fundamentado em otimização matemática.
+Diante disso, o desafio consiste em encontrar a atribuição ótima de limites de crédito em nível individual, equilibrando retorno e risco sob múltiplas restrições. O objetivo é transformar uma decisão tradicionalmente baseada em regras empíricas em um processo estruturado, fundamentado em otimização matemática.
 
 Esse problema se enquadra na classe de problemas de alocação de recursos com restrições de risco e capacidade, sendo altamente relevante para instituições financeiras que buscam maximizar a rentabilidade de suas carteiras de crédito de forma sustentável e controlada.
-
-O modelo opera em regime **batch (BET)**, sendo executado tipicamente uma vez por mês sobre a base de clientes elegíveis. O tempo de processamento admissível é de até algumas horas; execuções que demandem dias são inviáveis para o ciclo de testes da equipe de políticas de crédito.
 
 ---
 
@@ -46,8 +46,6 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 | `flag_ativacao` | Indica se o cliente ativou o cartão após contratação (1 = ativou) | Validação do funil pós-concessão; base para calcular inadimplência observada |
 | `over30mob3` | Atraso superior a 30 dias nas 3 primeiras parcelas, calculado apenas para quem ativou o cartão (1 = inadimplente) | Validação out-of-sample da PD estimada; campo com alto percentual nulo — esperado, pois apenas quem contratou, ativou e usou pode ter marcação |
 
-> **Atenção:** utilizar variáveis ex-post como input de modelo constitui vazamento de dados (*data leakage*). Esses campos refletem eventos que ocorrem após a decisão de concessão e, portanto, não estariam disponíveis no momento real da tomada de decisão.
-
 ### 2.3 Parâmetros de negócio confirmados e a confirmar
 
 | Parâmetro | Valor | Status | Fonte |
@@ -56,10 +54,9 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 | `u` — taxa de utilização média do limite | **70%** (0,70); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
 | `L_min` — limite mínimo | **R$ 200** | Confirmado no TAP | Banco Pan |
 | `L_max` — limite máximo | **R$ 25.000** | Confirmado no kickoff | Banco Pan |
-| `LGD` — Loss Given Default | **0,60** (valor provisório em uso; substituir pelo valor fornecido pelo parceiro) | Fornecido pelo parceiro | Banco Pan |
-| `PD_ref` — teto de inadimplência física | Valor único fornecido diretamente pelo parceiro por safra; não calculado pelo modelo | Fornecido pelo parceiro | Banco Pan |
-| `PD_fin_ref` — teto de inadimplência financeira | Valor único fornecido diretamente pelo parceiro por safra; não calculado pelo modelo | Fornecido pelo parceiro | Banco Pan |
-| `V_min` — meta mínima de produção financeira | A ser fornecido por safra | A confirmar | Banco Pan |
+| `LGD` — Loss Given Default | **0,60** (valor provisório em uso, será substituido por um valor fornecido pelo parceiro) | Fornecido pelo parceiro | Banco Pan |
+| `PD_ref` — teto de inadimplência física | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
+| `PD_fin_ref` — teto de inadimplência financeira | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
 
 ---
 
@@ -92,14 +89,13 @@ O modelo transforma a concessão de limite de uma decisão baseada em regras emp
 | $C_i$ | Capacidade de pagamento do cliente $i$ | `capacidade_pagamento` ou `delta_capacidade_pagamento` (horizonte 30 dias) |
 | $p_i$ | Probabilidade de conversão do cliente $i$ dado que recebe oferta | `score_propensao_contrato` (normalizado para [0,1]) |
 | $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
-| $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) — confirmado no kickoff |
-| $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,70** (70%) — confirmado no kickoff |
+| $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) |
+| $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,70** (70%) |
 | $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,60** (provisório; será substituído pelo valor fornecido pelo parceiro) |
-| $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira — valor único fornecido pelo parceiro, não calculado pelo modelo | Fornecido pelo parceiro por safra |
-| $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada — valor único fornecido pelo parceiro, não calculado pelo modelo | Fornecido pelo parceiro por safra |
-| $V_{\min}$ | Meta mínima de produção financeira (volume total de limite ofertado) | A ser fornecido por safra |
+| $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira — valor único fornecido pelo parceiro | Fornecido pelo parceiro |
+| $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada — valor único a ser fornecido pelo parceiro | Fornecido pelo parceiro |
 | $L_{\min}$ | Limite mínimo de concessão | **R$ 200** |
-| $L_{\max}$ | Limite máximo de concessão | **R$ 25.000** — confirmado no kickoff |
+| $L_{\max}$ | Limite máximo de concessão | **R$ 25.000** |
 
 ### 4.3. Variáveis de decisão
 
@@ -114,20 +110,18 @@ O modelo transforma a concessão de limite de uma decisão baseada em regras emp
 
 A rentabilidade esperada de um cliente $i$ que recebe um limite $L_i$ é composta por dois termos:
 
-- **Receita esperada de interchange:** $r \cdot u \cdot L_i$, onde $r = 0{,}0175$ é a taxa fixa de interchange e $u = 0{,}70$ é a taxa de utilização média do limite. A introdução de $u$ corrige a superestimação da receita que ocorreria ao assumir utilização de 100% do limite. Modelar $u$ como função de $L_i$ tornaria o problema não-linear; adota-se portanto $u$ fixo, alinhado ao escopo do curso.
+- **Receita esperada de interchange:** $r \cdot u \cdot L_i$, onde $r = 0{,}0175$ é a taxa fixa de interchange e $u = 0{,}70$ é a taxa de utilização média do limite.
 - **Perda esperada (Expected Loss):** $PD_i \cdot LGD \cdot L_i$, representando a fração esperada do limite que será perdida em caso de inadimplência.
 
 Ambos os termos são lineares em $L_i$ dado que $r$, $u$, $LGD$ e $PD_i$ são constantes para cada cliente. A rentabilidade líquida esperada por unidade de limite é portanto:
 
 $$\pi_i = r \cdot u - PD_i \cdot LGD$$
 
-Note que $\pi_i > 0$ somente quando $PD_i < \frac{r \cdot u}{LGD}$. Clientes acima desse limiar têm $\pi_i < 0$, fazendo com que o modelo tenda a não ofertá-los ou a reduzir seus limites.
+Nota-se que $\pi_i > 0$ somente quando $PD_i < \frac{r \cdot u}{LGD}$. Clientes acima desse limiar têm $\pi_i < 0$, fazendo com que o modelo tenda a não ofertá-los ou a reduzir seus limites.
 
 A propensão de conversão $p_i$ pondera a rentabilidade pelo fato de que o cliente precisa contratar o produto para gerar receita. A **função objetivo** é:
 
 $$\max \sum_{i=1}^{N} p_i \cdot (r \cdot u - PD_i \cdot LGD) \cdot L_i$$
-
-A função objetivo é linear em $L_i$ dado que $p_i$, $r$, $u$, $LGD$ e $PD_i$ são constantes para cada cliente. Não é necessária variável auxiliar: a restrição de domínio R6 já garante que $L_i = 0$ sempre que $x_i = 0$, pois impõe $L_i \leq L_{\max} \cdot x_i$. Clientes não ofertados contribuem com zero ao somatório, de modo que o acoplamento entre a decisão de oferta ($x_i$) e o limite ($L_i$) é inteiramente capturado pelo domínio das variáveis.
 
 ---
 
@@ -163,7 +157,7 @@ A inadimplência física média da carteira ofertada não pode superar o teto $\
 
 $$\sum_{i=1}^{N} x_i \cdot PD_i \leq \overline{PD}^{\text{ref}} \cdot \sum_{i=1}^{N} x_i$$
 
-$\overline{PD}^{\text{ref}}$ é um parâmetro externo ao modelo, definido e fornecido pelo Banco Pan. O modelo o trata como constante; nenhum cálculo sobre os dados da base é necessário para obtê-lo.
+$\overline{PD}^{\text{ref}}$ é um parâmetro externo ao modelo, definido e fornecido pelo Banco Pan.
 
 *Justificativa econômica:* impede que a seleção de clientes ofertados resulte em uma carteira com perfil de risco médio pior do que o tolerado pelo banco. Controla o risco em termos de quantidade esperada de clientes inadimplentes.
 
@@ -181,19 +175,7 @@ $\overline{PD}^{\text{fin,ref}}$ é um parâmetro externo ao modelo, definido e 
 
 ---
 
-**R5 — Meta mínima de produção financeira**
-
-O volume total de limite ofertado deve atingir a meta mínima estabelecida para a safra.
-
-$$\sum_{i=1}^{N} L_i \geq V_{\min}$$
-
-Como R6 garante $L_i = 0$ para clientes não ofertados, este somatório equivale ao volume total de limites atribuídos apenas aos clientes com oferta ativa.
-
-*Justificativa econômica:* o banco opera com objetivos estratégicos de crescimento de carteira. Uma solução matematicamente ótima que aprove muito poucos clientes pode não ser viável do ponto de vista de negócio. O valor de $V_{\min}$ será fornecido pelo banco por safra; como ponto de partida, pode-se usar a análise descritiva do volume historicamente concedido na base.
-
----
-
-**R6 — Domínio e acoplamento entre oferta e limite**
+**R5 — Domínio e acoplamento entre oferta e limite**
 
 O limite de cada cliente é restrito ao intervalo $[L_{\min}, L_{\max}]$ quando há oferta, e forçado a zero quando não há.
 
@@ -226,13 +208,11 @@ Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 
 
 ## 8. Análise crítica
 
-O problema original estabelece que a solução deve ser formulada como otimização linear, que os scores de crédito são fornecidos como dados (não ajustados pelo projeto) e que as receitas de cartão rotativo com juros estão explicitamente fora do escopo por comprometerem a linearidade. A modelagem adotada é fiel a essas diretrizes, mas implica simplificações que devem ser compreendidas antes da implantação.
+O modelo é consistente com o escopo de otimização linear, mas possui limitações relevantes: (i) usa um $u$ fixo e um $LGD$ único, ignorando heterogeneidade de comportamento e de recuperação; (ii) assume estabilidade de $PD_i$ e $p_i$ dentro da safra, embora esses scores possam sofrer drift temporal e viés amostral.
 
-A receita é modelada exclusivamente como interchange sobre o volume transacionado, a uma taxa fixa $r$ e utilização média $u$ constantes para todos os clientes. Na prática, clientes distintos utilizam o limite de formas diferentes, e a receita real de um portfólio inclui juros rotativos, anuidades e outros encargos. Essa simplificação foi deliberada para manter a linearidade, mas significa que a função objetivo subestima a receita de clientes de alto giro e pode superestimar a de clientes com uso mais esporádico.
+Outra limitação é que a base histórica de limites ofertados é pequena e restrita, o que dificulta calibrar com precisão os parâmetros de referência e validar o modelo em toda a carteira elegível.
 
-A perda esperada é calculada como $PD_i \cdot LGD \cdot L_i$, onde $LGD$ é um parâmetro único fornecido pelo parceiro e aplicado uniformemente a toda a base. O valor provisório adotado é $LGD = 0{,}60$; ao receber o valor definitivo do Banco Pan, basta substituí-lo no modelo sem qualquer outra alteração estrutural. Vale notar que um LGD uniforme ignora a heterogeneidade de recuperação entre segmentos e safras, o que é uma simplificação consciente para manter a linearidade do problema.
-
-Por fim, o modelo define limites ótimos assumindo que os parâmetros de entrada ($PD_i$, $p_i$) são estáveis dentro de uma safra. Na prática, scores podem apresentar deriva ao longo do tempo. Recomenda-se monitorar a estabilidade dos scores entre safras antes de utilizar os parâmetros de uma safra para calibrar restrições de outra.
+Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_i \cdot LGD$ diminui, reduzindo o número de clientes rentáveis e, em geral, o volume aprovado; já uma queda em $LGD$ ou aumento em $u$ tende a ampliar a produção financeira, mas exige reforço no controle de risco.
 
 ## Referências
 
