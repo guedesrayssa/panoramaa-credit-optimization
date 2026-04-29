@@ -6,7 +6,9 @@ O problema de otimização surge no contexto da definição eficiente de limites
 
 Cada cliente possui características distintas, como score de crédito, probabilidade de inadimplência, renda estimada e capacidade de pagamento, que influenciam diretamente tanto o risco quanto o potencial de retorno associado à concessão de crédito. A decisão sobre qual limite conceder impacta não apenas a probabilidade de contratação e de uso do produto, mas também a exposição financeira do banco em caso de inadimplência.
 
-Além disso, há restrições operacionais e de negócio que devem ser respeitadas. Entre elas, destacam-se limites mínimos e máximos de concessão, discretização dos valores ofertados, restrições de alavancagem em relação à capacidade de pagamento e a necessidade de manter o nível de risco da carteira dentro de patamares aceitáveis. Clientes com maior risco não devem receber, proporcionalmente, mais crédito do que clientes menos arriscados.
+Além disso, há restrições operacionais e de negócio que devem ser respeitadas. Entre elas, destacam-se limites mínimos e máximos de concessão, restrições de alavancagem em relação à capacidade de pagamento e a necessidade de manter o nível de risco da carteira dentro de patamares aceitáveis. Clientes com maior risco não devem receber, proporcionalmente, mais crédito do que clientes menos arriscados.
+
+O modelo retorna o limite ótimo $L_i$ como variável contínua. A conversão para valores discretos (múltiplos de R$ 50, conforme exigido operacionalmente) é realizada em etapa de pós-processamento no código, fora do escopo da formulação matemática.
 
 Diante disso, o desafio consiste em encontrar a atribuição ótima de limites de crédito em nível individual (ou por grupos de clientes), equilibrando retorno e risco sob múltiplas restrições. O objetivo é transformar uma decisão tradicionalmente baseada em regras empíricas em um processo estruturado, fundamentado em otimização matemática.
 
@@ -52,16 +54,15 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 
 | Parâmetro | Valor | Status | Fonte |
 |---|---|---|---|
-| `r` — taxa de interchange | **1,75%** (0,0175) | ✅ Confirmado no kickoff | Banco Pan |
-| `u` — taxa de utilização média do limite | **70%** (0,70); intervalo aceitável: 70–80% | ✅ Confirmado no kickoff | Banco Pan |
-| `L_min` — limite mínimo | **R$ 200** | ✅ Confirmado no TAP | Banco Pan |
-| `L_max` — limite máximo | **R$ 25.000** | ✅ Confirmado no kickoff | Banco Pan |
-| `Δ` — passo de discretização | **R$ 50** | ✅ Confirmado no TAP | Banco Pan |
-| `α_k` — multiplicador de alavancagem por faixa | Baixo risco: até **1,7–1,8×** C_i; alto risco: **0,3–0,4×** C_i. Grupos devem propor a tabela completa; banco validará ao longo do projeto | ⚠️ A propor | Grupos → validação pelo banco |
-| `LGD` — Loss Given Default | A ser fornecido pelo banco | ❌ Pendente | Banco Pan |
-| `PD_ref` — teto de inadimplência física | A ser fornecido por safra | ⚠️ A confirmar | Banco Pan |
-| `PD_fin_ref` — teto de inadimplência financeira | A ser fornecido por safra | ⚠️ A confirmar | Banco Pan |
-| `V_min` — meta mínima de produção financeira | A ser fornecido por safra | ⚠️ A confirmar | Banco Pan |
+| `r` — taxa de interchange | **1,75%** (0,0175) | Confirmado no kickoff | Banco Pan |
+| `u` — taxa de utilização média do limite | **70%** (0,70); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
+| `L_min` — limite mínimo | **R$ 200** | Confirmado no TAP | Banco Pan |
+| `L_max` — limite máximo | **R$ 25.000** | Confirmado no kickoff | Banco Pan |
+| `α_k` — multiplicador de alavancagem por faixa | Baixo risco: até **1,7–1,8×** C_i; alto risco: **0,3–0,4×** C_i. Grupos devem propor a tabela completa; banco validará ao longo do projeto | A propor | Grupos → validação pelo banco |
+| `LGD` — Loss Given Default | A ser fornecido pelo banco | Pendente | Banco Pan |
+| `PD_ref` — teto de inadimplência física | A ser fornecido por safra | A confirmar | Banco Pan |
+| `PD_fin_ref` — teto de inadimplência financeira | A ser fornecido por safra | A confirmar | Banco Pan |
+| `V_min` — meta mínima de produção financeira | A ser fornecido por safra | A confirmar | Banco Pan |
 
 ---
 
@@ -97,22 +98,20 @@ O modelo transforma a concessão de limite de uma decisão baseada em regras emp
 | $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
 | $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) — confirmado no kickoff |
 | $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,70** (70%) — confirmado no kickoff |
-| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | ❌ Pendente — a ser fornecido pelo banco |
+| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | Pendente — a ser fornecido pelo banco |
 | $\alpha_k$ | Multiplicador de alavancagem para a faixa de risco $k$; decrescente em $k$ | A propor; referência: 1,7–1,8× para baixo risco; 0,3–0,4× para alto risco |
 | $\overline{PD}^{\text{ref}}$ | Inadimplência física máxima permitida para a carteira ofertada | A ser fornecido por safra |
 | $\overline{PD}^{\text{fin,ref}}$ | Inadimplência financeira máxima permitida (ponderada pelo limite) | A ser fornecido por safra |
 | $V_{\min}$ | Meta mínima de produção financeira (volume total de limite ofertado) | A ser fornecido por safra |
 | $L_{\min}$ | Limite mínimo de concessão | **R$ 200** |
 | $L_{\max}$ | Limite máximo de concessão | **R$ 25.000** — confirmado no kickoff |
-| $\Delta$ | Passo de discretização do limite | **R$ 50** |
 
 ### 4.3. Variáveis de decisão
 
 | Símbolo | Domínio | Descrição |
 |---|---|---|
-| $L_i$ | $\{0, 200, 250, 300, \ldots, 25.000\}$ | Limite de crédito atribuído ao cliente $i$ (múltiplo de R$ 50) |
+| $L_i$ | $[L_{\min},\ L_{\max}] = [200,\ 25.000]$ | Limite de crédito contínuo atribuído ao cliente $i$; convertido a múltiplo de R$ 50 em pós-processamento no código |
 | $x_i$ | $\{0, 1\}$ | Indicador de oferta: $x_i = 1$ se o cliente $i$ recebe oferta, 0 caso contrário |
-| $k_i$ | $\mathbb{Z}^+$ | Variável auxiliar inteira tal que $L_i = \Delta \cdot k_i$ |
 | $w_i$ | $\mathbb{R}_{\geq 0}$ | Variável auxiliar de linearização: $w_i = x_i \cdot L_i$ |
 
 ---
@@ -140,6 +139,8 @@ $$w_i \leq L_{\max} \cdot x_i$$
 $$w_i \leq L_i$$
 $$w_i \geq L_i - L_{\max}(1 - x_i)$$
 $$w_i \geq 0$$
+
+O resultado do modelo é $L_i \in [L_{\min}, L_{\max}]$ como valor contínuo. A conversão para múltiplos de R$ 50 é aplicada em pós-processamento no código, após a resolução do problema de otimização.
 
 Com isso, a função objetivo reescrita de forma linear é:
 
@@ -219,21 +220,9 @@ $$\sum_{i=1}^{N} x_i \cdot L_i \geq V_{\min}$$
 
 ---
 
-**R7 — Discretização do limite**
+**R7 — Não negatividade e domínio**
 
-O limite deve ser um múltiplo inteiro de R$ 50, com valor mínimo de R$ 200 e máximo de R$ 25.000.
-
-$$L_i = \Delta \cdot k_i, \quad k_i \in \mathbb{Z}^+, \quad 4 \cdot x_i \leq k_i \leq 500 \cdot x_i$$
-
-onde $\Delta = 50$, o limite inferior de 4 garante $L_i \geq 200$ e o superior de 500 garante $L_i \leq 25.000$.
-
-*Justificativa econômica:* valores discretizados simplificam a comunicação ao cliente, facilitam a operacionalização nos sistemas do banco e estão alinhados com as convenções do motor de crédito interno.
-
----
-
-**R8 — Não negatividade e domínio**
-
-$$L_i \geq 0, \quad x_i \in \{0,1\}, \quad k_i \in \mathbb{Z}^+, \quad w_i \geq 0 \quad \forall\ i$$
+$$L_{\min} \cdot x_i \leq L_i \leq L_{\max} \cdot x_i, \quad x_i \in \{0,1\}, \quad w_i \geq 0 \quad \forall\ i$$
 
 ---
 
@@ -243,7 +232,7 @@ $$L_i \geq 0, \quad x_i \in \{0,1\}, \quad k_i \in \mathbb{Z}^+, \quad w_i \geq 
 
 A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada, o resultado do modelo e a comparação com o limite anteriormente ofertado pela política vigente.
 
-Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}70$ (70% de utilização), $LGD = 0{,}60$, $\Delta = 50$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$. Multiplicadores α: baixo risco = 1,8; médio risco = 1,0; alto risco = 0,4.
+Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}70$ (70% de utilização), $LGD = 0{,}60$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$. Multiplicadores α: baixo risco = 1,8; médio risco = 1,0; alto risco = 0,4. Os limites ótimos apresentados são valores contínuos; a conversão para múltiplos de R$ 50 ocorre em pós-processamento.
 
 | Cliente | PD_i | C_i (R$) | p_i | Faixa de risco | α_k | Teto R3 (R$) | π_i = r·u − PD·LGD | Limite atual (R$) | Limite ótimo L_i* (R$) | Variação |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -291,7 +280,7 @@ A tabela a seguir mostra como a rentabilidade total esperada da carteira e o per
 
 ## 8. Análise crítica e sensibilidade
 
-Ao ser reaizada um análise crítica do modelo foram identificadas duas limitações principais: (i) `pd_produto` pode estar mal calibrado ou apresentar instabilidade entre safras, comprometendo a qualidade das decisões; (ii) a suposição de receita proporcional ao limite ($r\cdot L_i$) e de LGD uniforme simplifica excessivamente comportamentos de uso e severidade entre segmentos.
+Ao ser realizada uma análise crítica do modelo foram identificadas duas limitações principais: (i) `pd_produto` pode estar mal calibrado ou apresentar instabilidade entre safras, comprometendo a qualidade das decisões; (ii) a suposição de receita proporcional ao limite ($r \cdot u \cdot L_i$) e de LGD uniforme simplifica excessivamente comportamentos de uso e severidade entre segmentos.
 
 Outro fator importante é o impacto de variações em parâmetros relevantes, como por exemplo um aumento em `r` torna clientes de PD limítrofe economicamente rentáveis, ampliando o volume ofertado e elevando o risco médio da carteira, em contra partida uma redução em `r` tem o efeito oposto, restringindo aprovações e concentrando exposição em perfis de baixa PD. Além disso, a elevação de $\alpha_k$ permite limites maiores para faixas de menor risco, aumentando potencial de retorno, mas pode tornar ativa a restrição R5 e demandar reavaliação de $\overline{PD}^{\text{ref}}$ e de LGD.
 
