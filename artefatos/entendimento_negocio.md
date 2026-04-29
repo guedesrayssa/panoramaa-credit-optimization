@@ -55,6 +55,8 @@ A Curva de Valor a seguir sintetiza graficamente a comparação entre as três a
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
+</div>
+
 **Análise da Curva:** A curva da solução proposta (azul) apresenta formato claramente divergente em relação às práticas tradicional (coral) e de regras fixas (cinza). Os pontos de maior diferenciação concentram-se em Agilidade de Atualização (A4), Personalização do Limite (A5) e Aderência à Capacidade de Pagamento (A8) — atributos onde as abordagens vigentes entregam valor mínimo. Em contrapartida, a Subjetividade Decisória (A1) é o único atributo onde a solução proposta registra o menor valor, o que é desejável, pois indica a eliminação de vieses humanos do processo.
 
 ### 1.2. Contexto e Comparação
