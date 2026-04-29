@@ -1,0 +1,405 @@
+ROTEIRO DE DESENVOLVIMENTO DO ARTEFATO DE NEGÓCIOS 
+TEMA: ENTENDIMENTO DO NEGÓCIO 
+PROJETO DE OTIMIZAÇÃO DE LIMITES DE CRÉDITO do BANCO PAN 
+SPRINT 1 
+Profa. Natália 
+Este documento tem como objetivo consolidar o entendimento do contexto de 
+negócio do parceiro (Banco PAN). 
+Atenção! Todas as análises devem ser diretamente ancoradas no projeto do 
+parceiro. Por favor, consulte o TAPI . No texto, evite generalizações ou análises 
+desconectadas do escopo. 
+Instruções Gerais sobre a Postagem: 
+Crie um arquivo com o nome “Entendimento_negocio.md” na pasta/artefatos do 
+repositório, com a estrutura indicada a seguir. 
+Este artefato deve apresentar o entendimento de negócio da solução proposta pelo 
+grupo, considerando o contexto do projeto do parceiro Banco Pan, cujo desafio é 
+desenvolver uma solução para definição ótima de limites pré-aprovados de crédito, 
+respeitando critérios de risco, retorno e capacidade de pagamento. 
+▪ Leia com cuidado as descrições do entregável e consultem os links de apoio 
+indicados no enunciado.  
+▪ O documento deve ser construído com base na solução do grupo, e não apenas 
+em definições genéricas dos conceitos. 
+ 
+ESTRUTURA 
+ 
+1. Matriz de avaliação de valor – Oceano Azul (Peso 2,5) 
+Nesta seção, o grupo deverá construir uma Matriz de Avaliação de Valor 
+considerando a solução que está propondo para o projeto. 
+O objetivo aqui é mostrar como a solução do grupo se diferencia de alternativas 
+concorrentes ou da prática atual do mercado. No contexto do projeto, a 
+comparação pode ser feita, por exemplo, entre:  a prática tradicional de definição 
+de limites,  uma solução mais simples baseada em regras fixas,  e a solução 
+proposta pelo grupo. 
+O que o grupo deve fazer? 
+ 
+
+Definir 8 atributos relevantes para o cliente e/ou para o parceiro. Esses atributos 
+precisam fazer sentido para o problema do Banco Pan e para a solução que o grupo 
+está desenvolvendo. 
+Exemplos de atributos que podem ser considerados:  precisão na definição do 
+limite, controle de risco , retorno esperado , rapidez da decisão , escalabilidade, 
+transparência da lógica de decisão, personalização por perfil de cliente, facilidade 
+de implementação, governança da decisão, aderência à capacidade de pagamento 
+Etc. 
+Depois, o grupo deve analisar esses atributos a partir das quatro ações da lógica 
+do Oceano Azul: 
+Reduzir 
+Quais atributos podem ser reduzidos em relação às práticas tradicionais ou 
+concorrentes? 
+Exemplo no contexto do projeto:  subjetividade da decisão; excesso de concessão 
+de limite; exposição desnecessária ao risco; retrabalho analítico Etc. 
+Eliminar 
+Quais práticas ou características podem ser eliminadas sem reduzir valor? 
+Exemplo: decisões excessivamente empíricas ; concessão padronizada sem 
+segmentação; critérios pouco explicáveis ou pouco consistentes Etc. 
+Aumentar 
+Quais atributos podem ser elevados acima do padrão atual? 
+Exemplo: assertividade da oferta; adequação do limite ao perfil do cliente; controle 
+do risco da carteira; uso de dados na decisão Etc. 
+Criar 
+Quais atributos a solução cria e que não são entregues adequadamente hoje? 
+Exemplo: lógica estruturada de otimização; balanceamento simultâneo entre risco 
+e retorno; explicitação das restrições de negócio; visão integrada entre atratividade 
+do produto e saúde da carteira Etc. 
+Critérios detalhados de notas: 
+▪ explicação de quem está sendo comparado 
+▪ definição dos 8 atributos 
+▪ justificativa das notas atribuídas  
+▪ explicação de como a solução do grupo gera diferenciação 
+
+Erros a evitar 
+▪ usar atributos genéricos demais, como “qualidade” ou “eficiência” , sem 
+explicar; 
+▪ confundir atributo do cliente com característica técnica sem relação com 
+valor percebido; 
+▪ preencher a matriz sem justificar as escolhas; 
+▪ descrever o conceito de Oceano Azul sem aplicá-lo ao projeto. 
+- - - - 
+Explicação Adicional: 
+A Matriz de Avaliação de Valor, também conhecida por Curva de Valor consiste em 
+uma ferramenta gráfica da estr atégia do Oce ano Azul que  tem co mo objetivo 
+comparar a sua organização (no caso, dado o projeto,  a solução de voc ês) com a 
+dos concorrentes. Para isso, a Matriz E RRC (que corresponde respectivamente a 
+Eliminar, Reduzir, Elevar e Criar  do inglês – tal como já indiquei no texto do início 
+dessa seção) direciona-se a detectar baixo custo e diferenciação para a criação de 
+novos mercados. 
+Esse conteúdo foi instruído para vocês n o módulo 1, em 2025.1A,  instrução 4. 
+Segue a comprovação também no material da aula de instrução: 
+(Obs.: a “arte” do slide pode  variar entre professores. Mas o conteúdo fo i ministrado por todos os 
+docentes do referido módulo.) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Fontes adicionais de informação: 
+https://euax.com.br/2019/12/a-estrategia-do-oceano-azul/ → aqui há um exemplo 
+da Matriz de Avaliação de Valor feita do negócio do Cirque Du Soleil 
+https://maisretorno.com/portal/termos/c/curva-de-valor  → aqui você relembrará 
+como traçar a curva de valor 
+ 
+LEMBREM-SE! Os atributos analisados não podem ser genéricos; deverá haver 
+justificativa, e  a comparação deverá ser ancorada no problema do parceiro 
+(consultem o TAPI). 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+2. Matriz de risco (Peso 2,5) 
+ 
+Nesta seção, o grupo deverá construir uma Matriz de Risco  da solução 
+proposta. 
+ 
+O projeto do Banco Pan envolve uma decisão crítica de negócio, com impactos 
+em risco de inadimplência, retorno esperado, critérios de elegibilidade, 
+governança de dados e implementação da solução. 
+ 
+O que o grupo deve fazer? 
+ 
+Listar pelo menos 10 riscos relacionados ao projeto e distribuí -los na matriz 
+conforme: probabilidade de ocorrência e impacto no projeto ou no negócio.  
+ 
+Como pensar os riscos? 
+Os riscos devem estar relacionados à solução do grupo. Eles podem ser: 
+técnicos; operacionais; de negócio; de dados; de implementação; de 
+governança; de interpretação econômica. 
+ 
+Exemplos de riscos que (podem) fazer sentido nesse projeto. Reflitam!!! 
+▪ concessão de limites excessivamente altos para clientes arriscados 
+▪ concessão de limites muito baixos, reduzindo atratividade do produto 
+▪ formulação da função objetivo sem aderência ao negócio 
+▪ uso inadequado das variáveis disponíveis 
+▪ simplificações que prejudicam a interpretação econômica 
+▪ descumprimento de restrições de risco da carteira 
+▪ dificuldade de implementação prática no ambiente do parceiro 
+▪ baixa explicabilidade da solução 
+▪ inconsistências entre risco físico e risco financeiro 
+▪ dependência excessiva de premissas não justificadas 
+▪ Etc. 
+Para cada risco, o grupo deve informar: descrição do risco; causa provável 
+impacto esperado; probabilidade; posição na matriz e justificativa da 
+classificação. 
+ 
+Critérios detalhados de notas: 
+apresentação dos 10 riscos 
+explicação dos critérios usados para classificar impacto e probabilidade 
+justificativa do posicionamento de cada risco 
+análise dos riscos mais críticos 
+
+ 
+Erros a evitar 
+▪ listar riscos genéricos como “o projeto pode dar errado” 
+▪ citar riscos sem relação com a solução do grupo 
+▪ não justificar a posição do risco na matriz 
+▪ confundir risco do projeto com limitação natural do problema 
+- - - - 
+Explicação Adicional: 
+A Matriz de Riscos, nesse artefato, deverá refletir os riscos da solução d e negócio 
+proposta e da su a im plementação no Banco P an. Ela deve  ser conjugada com a 
+matriz de oportunida des (tal como vocês já fizeram também no Módulo 1, em 
+2025.1A e replicaram em alguns dos artefatos de módulos seguintes). 
+Desta forma, trata-se de riscos que impactam o resultado do modelo e a operação 
+do banco, como os  riscos de: inadimplência, erro na for mulação da função 
+objetivo, uso inadequado de dados etc. 
+Logo, por exemplo, risco da “falta de um membro do grupo” NÃO DEVERÁ ENTRAR 
+nessa matriz, pois isso é um risco acadêmico, de cunho de gestão de equipes, que 
+não afetará DIRETAMENTE o mod elo de crédito,  a decisão do negócio e  nem o 
+resultado financeiro da solução.  
+Se olharmos em termos profissionais, admitir um risco desses seria equivalente a 
+um consultor – por exemplo – colocar no relat ório do cliente: “risco: equipe do 
+projeto pode não se organizar bem”. Observem que isso traz prejuízo ao projeto pois 
+é irrelevante para o decisor do negócio e demonstra baixa maturidade analítica do 
+time. 
+Mas tem algum caso que riscos dessa natur eza são adm issíveis? Sim! Eles são 
+válidos quando a análise é sobre a gestão do projeto (PMO), e/ou plano de execução 
+do time e/ou  implementação d a metodologia ágil (SCRUM). Mas não é o caso , 
+pessoal! 
+Tipos de risco que se espera encontrar nesse artefato: risco de modelo (model risk), 
+risco de crédito, risco operacional, risco de dados, risco regulatório/governança, 
+risco de implementação Etc. 
+Então, conclusão: 
+A matriz de risco deve considerar riscos da solução proposta no contexto do Banco 
+Pan — especialmente aqueles que impactam risco de crédito, retorno financeiro, 
+uso de dados e implementação. Riscos internos do grupo (como organização da 
+equipe) não devem ser considerados neste artefato. 
+
+3. Canvas da Proposta de Valor (Peso 2,5) 
+Nesta seção, o grupo deverá construir o Canvas de Proposta de Valor  
+considerando a solução proposta para o projeto. 
+O foco aqui é mostrar qual problema relevante a solução resolve, para quem ela 
+gera valor, e por que ela é útil no contexto do Banco Pan. 
+Segundo o TAPI, o banco precisa melhorar a definição de limites pré -aprovados, 
+equilibrando atratividade, risco de inadimplência e retorno esperado. A solução 
+será utilizada em conjunto por áreas como Data Science e estratégia de crédito.  
+O que o grupo deve fazer? 
+Identificar com clareza: 
+Segmento de cliente 
+Neste projeto, o “cliente” pode ser analisado em dois níveis: 
+• cliente direto da solução: times internos do banco que utilizarão o modelo, 
+como crédito, estratégia e Data Science  
+• cliente final impactado: correntistas elegíveis à concessão de cartão  
+O grupo deve deixar claro qual nível está analisando  e, idealmente, reconhecer 
+os dois. 
+Dores 
+Quais problemas a situação atual gera? 
+Exemplos: 
+• dificuldade em equilibrar risco e rentabilidade  
+• decisões pouco padronizadas ou pouco escaláveis  
+• possibilidade de ofertar limites inadequados ao perfil do cliente  
+• aumento de inadimplência ou perda de atratividade da oferta  
+• baixa precisão na definição do limite ideal  
+Ganhos 
+Quais benefícios a solução pode gerar? 
+Exemplos: 
+• maior aderência entre limite e capacidade de pagamento  
+• melhor balanceamento entre retorno e risco  
+
+• maior racionalidade e consistência na decisão  
+• melhoria da eficiência da política de crédito  
+• apoio à inclusão financeira responsável  
+Produtos e serviços 
+O que exatamente o grupo está propondo? 
+Exemplo: 
+• um modelo de otimização linear que define limites pré -aprovados por 
+cliente ou cluster, respeitando restrições de risco e negócio  
+Aliviadores de dor 
+Como a solução reduz ou elimina os problemas identificados? 
+Criadores de ganho 
+Como a solução gera benefícios concretos e relevantes? 
+ 
+Critérios detalhados de notas: 
+• definição do cliente ou usuário da solução  
+• identificação clara das dores  
+• identificação clara dos ganhos  
+• explicação de como a solução atua sobre dores e ganhos  
+• coerência entre problema, solução e valor entregue  
+Erros a evitar 
+• tratar o canvas como texto genérico de empreendedorismo . Lembre-se de 
+colocar a figura; 
+• não delimitar quem é o cliente; 
+• listar dores e ganhos sem conectá-los ao projeto; 
+• descrever apenas a ferramenta técnica, sem explicar o valor gerado. 
+- - - - 
+Explicação Adicional: 
+Deve ser feito seguindo o modelo de como foi instruído, e desde então aplicado por 
+vocês, desde a Instrução 4 do módulo 1, em 2025.1A. 
+
+4. Análise Financeira do Projeto (Peso 2,5) 
+Nesta seção, o grupo deverá apresentar uma análise financeira preliminar  da 
+solução proposta, considerando um horizonte de 1 ano. 
+O mais importante aqui é mostrar lógica econômica, coerência de premissas e 
+capacidade de estimar o ROI (Return on Investment) da proposta. 
+ 
+O que o grupo deve fazer? 
+Apresentar: 
+• quanto o parceiro precisaria investir para implementar a solução  
+• quais custos estariam associados ao projeto  
+• quais receitas, ganhos ou economias poderiam ser projetados  
+• cálculo do ROI  
+ 
+Atenção importante! 
+O TAPI não apresenta um orçamento fechado do parceiro para essa 
+implementação. Portanto, o grupo deverá trabalhar com premissas justificadas, 
+e não com números inventados aleatoriamente. Quando uma estimativa for 
+assumida, isso deve ser explicitado no texto.  
+ 
+Como estruturar a análise: 
+Investimento inicial 
+Exemplos de itens que podem ser considerados: 
+• desenvolvimento da solução  
+• testes e validação  
+• integração com sistemas  
+• tempo de equipe técnica  
+• governança e segurança de dados  
+• implantação assistida  
+Custos operacionais anuais 
+Exemplos: 
+• manutenção do modelo  
+
+• monitoramento  
+• ajustes periódicos  
+• infraestrutura computacional  
+• suporte analítico  
+Benefícios econômicos estimados 
+Exemplos: 
+• aumento do retorno esperado da carteira  
+• redução de perdas associadas à inadimplência  
+• melhora na eficiência da concessão  
+• melhor alocação dos limites ofertados  
+• aumento de conversão com melhor adequação da oferta  
+Cálculo do ROI 
+O grupo deve apresentar a fórmula utilizada e mostrar o cálculo. 
+De forma simplificada: 
+ROI = (benefício líquido / investimento) x 100 
+ou, se preferirem: 
+ROI = [(ganhos estimados – custos do projeto) / investimento total] x 100 
+O que precisa aparecer no texto 
+• premissas claramente declaradas  
+• separação entre investimento, custo e benefício  
+• cálculo do ROI  
+• interpretação do resultado  
+Erros a evitar 
+• apresentar números sem explicar de onde vieram  
+• confundir receita com economia  
+• fazer conta sem premissas  
+• produzir uma análise apenas descritiva, sem cálculo. 
+ 
+
+- - - - 
+Explicação Adicional: 
+Essa seção tem o objetivo de mostrar a viabilidade econômic a da solução. Logo, 
+aqui o grupo de ve provar se a solução gera retorno  financeiro. Também 
+abordaremos este assunt o na Instrução 1 do presente módulo, previsto para 
+ocorrer na terça-feira da semana 2. 
+Nessa entrega deverá ser indicado o quanto o parceiro tem projetado para investir 
+no projeto e quais são as projeções de custos e de receitas que o parceiro projeta 
+ter relacionadas ao projeto ( para o período de um ano ). 
+O importante dessa entrega é o cálculo do ROI ( Return on Investment ). 
+ 
+Dada a f órmula já indicad a no roteiro, vou simular o segui nte cenário (friso, 
+exemplo): 
+Se o Banco Pan investir nessa solução, quanto ele ganha ou perde em 1 ano? 
+Passo 1: Considere que o Investimento inicial (valor que o banco precis a gastar 
+para começar o projeto) seja de R$ 400.000,00. 
+Nesse valor está envolvido: 
+- desenvolvimento do modelo: R$ 200.000,00. 
+- integração com sistemas: R$ 150.000,00 
+- testes e validação: R$ 50.000,00 
+ 
+Passo 2: Levante os custos ao longo de 1 ano . Trata-se dos custos para manter a 
+solução funcionando. 
+Exemplo: 
+- Monitoramento do modelo: R$ 60.000,00 
+- Infraestrutura (servidores): R$ 40.000,00 
+Logo, os custos anuais são de R$ 100.000,00 
+ 
+Passo 3: Vamos para o cálculo da Receita incremental gerada pelo projeto (1 ano), 
+aqui entrará a ideia de Receita Incremental (ou seja, o quanto o banco ganha a mais 
+por causa da solução).  Importante! Friso, novamente, isso é uma premissa e não 
+um dado real. 
+
+Nesse caso, você e o seu grupo podem assumir que o modelo melhorará a definição 
+dos limites de crédito, e isso fará com  que os clientes usem mais o cartão . 
+Novamente, lembrem-se, isso é um exemplo! 
+Com isso, teríamos como resultado: 
+- Receita atual: R$ 10 milhões 
+- Receita com o modelo: R$ 10,8 milhões 
+Logo, teríamos uma receita adicional de R$ 800.000,00 
+ 
+Dica! Não use a receita total. Use apenas o aumento causado pela solução. 
+ 
+Passo 4: Agora juntando todas as informações desse exemplo: 
+- Receita adicional de R$ 800.000,00 
+- Custos anuais de R$ 100.000,00 
+Teríamos, então, um benefício líquido do projeto de R$ 700.000,00 no ano. 
+Dica! O benefício pode vir tanto de receita quanto de redução de perdas. 
+ 
+Passo 5: Agora aplicando o cálculo do ROI 
+ROI = (benefício líquido / investimento inicial) x 100 
+ROI = (700.000 /400.000) x 100 
+ROI = 175% 
+ 
+Interpretação: O ROI de 175% indica que o projeto é financeiramente viável, pois o 
+ganho gerado em um ano é superior ao valor investido inicialmente. 
+ 
+Importante para contexto do mundo REAL: Observe q ue o ROI des se artefato 
+considera apenas 1 anos versus o investimento to tal.  Ou seja, o investimento é 
+tratado como 100% amortizado no primeiro ano. Isso é aceitável para fins didáticos, 
+mas no mundo real, com certeza isso seria questionado.  
+ 
+
+Frisando, o  que é cobrado nessa seção : a de scrição do cenário  com valores 
+factíveis (dificilmente vocês terão os valores rea is), desenvolvimento do c álculo 
+(preciso ver as contas), resultado do ROI e a interpretação. 
+E, quanto ao “Ir Além” dessa seção? A estrutura indicada no roteiro já é o caminho 
+para uma entrega que supera o básico. Logo, seguir o roteiro acima (sem erros) será 
+identificado como “foi além”. 
