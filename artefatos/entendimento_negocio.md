@@ -22,7 +22,9 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 &ensp; A ferramenta é utilizada como instrumento analítico aplicado diretamente ao contexto do projeto, partindo das dores reais dos times internos do banco, das restrições de negócio descritas no TAPI e do cenário macroeconômico atual do crédito no Brasil.
 
-&ensp; A análise considera dois níveis de cliente: o cliente direto, representado pelos times de Data Science, Estratégia e Políticas de Crédito que utilizarão o modelo operacionalmente; e o cliente final, os correntistas elegíveis ao cartão, que são impactados indiretamente pela qualidade das decisões de concessão. O Canvas é apresentado na figura a seguir, com cada campo detalhado e justificado nas seções subsequentes.
+&ensp; A análise considera dois níveis de cliente: o cliente direto, representado pelos times de Data Science, Estratégia e Políticas de Crédito que utilizarão o modelo operacionalmente; e o cliente final, os correntistas elegíveis ao cartão, que são impactados indiretamente pela qualidade das decisões de concessão. O Canvas é apresentado na figura a seguir, com cada campo detalhado e justificado nas seções subsequentes. 
+
+&ensp; O grande foco é apoiar a definição ótima de limites pré-aprovados, equilibrando risco e retorno, e garantindo que a solução seja não apenas eficaz, mas também auditável, escalável e alinhada às necessidades estratégicas do banco.
 
 <div align="center">
 
@@ -38,7 +40,7 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 &ensp; O Canvas da Proposta de Valor parte da premissa de que qualquer solução bem desenhada deve ser ancorada em uma compreensão precisa de quem é o cliente, quais tarefas ele precisa realizar, quais dores enfrenta e quais ganhos busca. No contexto deste projeto, o segmento de cliente opera em dois níveis distintos, ambos relevantes para a avaliação da proposta de valor.
 
 **Cliente Direto: Times Internos do Banco PAN**
-&ensp; O usuário imediato da solução é o time de Data Science da área de crédito, que utilizará o modelo no motor de crédito interno, em conjunto com o time de estratégia e políticas de crédito. São eles que alimentam o modelo com dados, calibram parâmetros, interpretam os resultados e decidem pela implantação. O TAPI confirma esse papel ao afirmar que "o uso da solução é feito de maneira conjunta entre o time de Data Science e o time de estratégia de crédito, todos inseridos dentro da estrutura de crédito do banco". Times de TI e Segurança da Informação também são stakeholders relevantes na etapa de integração e governança.
+&ensp; O usuário principal da solução é o time de Data Science da área de crédito, que utilizará o modelo no motor de crédito interno, em conjunto com o time de estratégia e políticas de crédito. São eles que alimentam o modelo com dados, calibram parâmetros, interpretam os resultados e decidem pela implantação. O TAPI confirma esse papel ao afirmar que "o uso da solução é feito de maneira conjunta entre o time de Data Science e o time de estratégia de crédito, todos inseridos dentro da estrutura de crédito do banco". Times de TI e Segurança da Informação também são stakeholders relevantes na etapa de integração e governança.
 **Cliente Final: Correntistas Elegíveis ao Cartão**
 &ensp; O cliente final é impactado indiretamente: a qualidade do limite pré-aprovado que cada correntista recebe depende diretamente da eficácia do modelo. Um limite bem calibrado aumenta a atratividade do produto e reduz o risco de superendividamento. Ainda que esse nível não seja o foco da análise do canvas, seu reconhecimento reforça o impacto sistêmico da solução proposta.
 
@@ -48,7 +50,7 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 &ensp; Além disso, o time tem a responsabilidade de monitorar continuamente os indicadores de inadimplência da carteira, tanto em sua dimensão física (média da probabilidade de default dos clientes ofertados) quanto financeira (probabilidade de default ponderada pelo limite concedido). Esse monitoramento é uma exigência explícita do parceiro, conforme descrito no TAPI. Por fim, dado que as decisões de crédito operam dentro de um ambiente regulado e auditável, garantir a governança e a rastreabilidade das decisões é também parte estrutural do trabalho dessas equipes, o que se torna ainda mais relevante diante de exigências regulatórias como as da Lei nº 14.181/2021, que obriga as instituições a avaliarem a real capacidade de pagamento do cliente antes de conceder crédito.
 
 #### 3.3. Dores
-&ensp; O processo atual tem um problema central: os limites são definidos por regras construídas ao longo do tempo, com base em experiência acumulada, e não por uma lógica matemática que otimize risco e retorno simultaneamente. Na prática, isso significa que risco e retorno acabam sendo avaliados de forma separada e sequencial. Primeiro filtra-se pelo score, depois define-se um faixa de limite, sem capturar a interdependência entre as duas dimensões.
+&ensp; O processo atual tem um problema central: os limites são definidos por regras construídas ao longo do tempo, com base em experiência acumulada, e não por uma lógica matemática que otimize risco e retorno simultaneamente. Na prática, as regras existentes pertencem a duas categorias que operam de forma desconectada: restrições de risco, como cortes de score e faixas de probabilidade de default que elegibilizam ou bloqueiam clientes, e regras de capacidade de pagamento, como múltiplos de renda ou tetos de comprometimento que definem o intervalo do limite concedido. Essas duas dimensões são tratadas em etapas sequenciais, primeiro o filtro de risco, depois a definição do limite, sem que haja uma formulação que capture a interdependência entre elas. O resultado é que a decisão final não é ótima por construção: ela reflete a ordem em que as regras foram aplicadas, não a combinação que maximizaria retorno dado o risco aceito.
 
 &ensp; O resultado mais visível desse processo é a concessão inadequada, ou seja, clientes bons recebem limites menores do que poderiam, e clientes mais arriscados recebem limites que não deveriam ter. Dados do Observatório do Sistema Financeiro da UFRJ mostram que a inadimplência de tomadores de até dois salários mínimos é cerca de 40% maior do que a de tomadores de três a cinco salários, evidência de que esse descompasso entre perfil de risco e limite concedido é um problema estrutural, não pontual. Por fim, sem uma formulação explícita, o processo não escala e não se audita, o que é cada vez mais um risco regulatório real.
 
@@ -84,9 +86,16 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 
 ##### Motivação dos valores escolhidos
 
-&ensp; O projeto proposto é, essencialmente, uma solução de software analítico desenvolvida internamente. Isso significa que o principal custo é o tempo de trabalho de profissionais especializados (cientistas de dados e engenheiros de sistemas) e não aquisição de equipamentos ou obras físicas. Com base nisso, os valores foram construídos a partir de referências salariais do mercado brasileiro de dados (Portal Salário, 2026) e no volume da carteira de cartão de crédito do Banco Pan divulgado em seus relatórios públicos (Jornal de Brasília, 2025).
+&ensp; O projeto é, essencialmente, uma solução de software analítico desenvolvida internamente. O principal custo é, portanto, o tempo de trabalho de cientistas de dados e engenheiros de sistemas e não aquisição de equipamentos ou obras físicas.
 
-&ensp; Os benefícios foram estimados a partir de dois vetores principais: a redução de perdas por inadimplência (via melhor calibração de limites ao perfil de risco do cliente) e o aumento incremental de receita de interchange (via maior adequação do limite à capacidade de uso do cliente, gerando mais transações). Ambos operam por mecanismos distintos e independentes, o que os torna aditivos sem risco de dupla contagem.
+&ensp; **Base de cálculo adotada:** cientistas de dados sênior com salário de R\$16.000/mês (ponto médio da faixa de R\$14.000–R\$18.000 do Portal Salário, 2026), acrescido de encargos trabalhistas de 70% em regime CLT, resultando em um custo efetivo de R\$27.200/mês por profissional. A partir dessa base, cada linha do investimento foi estimada da seguinte forma:
+
+- **Desenvolvimento do modelo (R\$180.000):** 2 profissionais alocados integralmente por 3 meses, acrescido de custos de infraestrutura de desenvolvimento (ambiente cloud e licença de solver). Mão de obra: 2 x 3 x R\$27.200 = R\$163.200. Infraestrutura estimada em R\$17.000. Total: aprox. R\$180.000.
+- **Integração com dados e sistemas (R\$120.000):** 2 profissionais alocados integralmente por 2 meses, com margem para imprevistos de integração. Mão de obra: 2 x 2 x R\$27.200 = R\$108.800. Margem de integração estimada em R\$11.200. Total: aprox. R\$120.000.
+- **Testes, validação e governança (R\$80.000):** 1 DS sênior dedicado por 2 meses, mais suporte parcial de um analista de conformidade por 1 mês. DS sênior: 1 x 2 x R\$27.200 = R\$54.400. Analista de conformidade (regime parcial, remuneração inferior): aprox. R\$25.600. Total: aprox. R\$80.000.
+- **Monitoramento e ajustes do modelo — custo anual (R\$60.000):** 1 profissional com aproximadamente 18% de dedicação ao longo de 12 meses, correspondente a recalibrações trimestrais e suporte pontual ao time de políticas de crédito. 0,18 x 12 x R\$27.200 = R\$58.752 ≈ R\$60.000.
+
+&ensp; Os benefícios foram estimados a partir de dois vetores principais, ancorados no volume da carteira do Banco PAN divulgado em seus relatórios públicos (Jornal de Brasília, 2025): a redução de perdas por inadimplência, via melhor calibração de limites ao perfil de risco do cliente, e o aumento incremental de receita de interchange, via maior adequação do limite à capacidade de uso. Ambos operam por mecanismos distintos e independentes, o que os torna aditivos sem risco de dupla contagem.
 
 ##### Delimitação da carteira piloto
 
@@ -130,8 +139,8 @@ Esse sistema permitirá um balanceamento mais eficiente entre a rentabilidade es
 &ensp; Considerando a carteira piloto de R$ 100 milhões e uma redução de 0,5 p.p. na inadimplência esperada, resultado modesto para uma solução que substitui uma decisão empírica por um modelo sistemático, o cálculo da redução de perdas é direto:
 
 ```
-Redução de perdas = Carteira piloto × Redução de inadimplência
-Redução de perdas = R$ 100.000.000,00 × 0,5%
+Redução de perdas = Carteira piloto x Redução de inadimplência
+Redução de perdas = R$ 100.000.000,00 x 0,5%
 Redução de perdas = R$ 500.000,00
 ```
 
@@ -158,16 +167,16 @@ Redução de perdas = R$ 500.000,00
 **Cálculo passo a passo:**
 
 ```
-Clientes adicionalmente ativados = 50.000 × 3% = 1.500 clientes
+Clientes adicionalmente ativados = 50.000 x 3% = 1.500 clientes
 
 Receita de interchange sobre novos ativados (12 meses):
-  = 1.500 clientes × R$ 800/mês × 12 meses × 1,0% de interchange
+  = 1.500 clientes x R$ 800/mês x 12 meses x 1,0% de interchange
   = R$ 144.000,00
 
 Receita incremental sobre clientes já ativos com maior uso:
-  Base de ativos atuais = 50.000 × 65% = 32.500 clientes
-  Volume adicional transacionado = 32.500 × R$ 800/mês × 1,5% × 12 meses
-  Receita incremental = R$ 800 × 32.500 × 1,5% × 12 × 1,0%
+  Base de ativos atuais = 50.000 x 65% = 32.500 clientes
+  Volume adicional transacionado = 32.500 x R$ 800/mês x 1,5% x 12 meses
+  Receita incremental = R$ 800 x 32.500 x 1,5% x 12 x 1,0%
   = R$ 46.800,00 → arredondado para R$ 46.000,00 (conservador)
 
 Receita incremental total de interchange:
@@ -191,7 +200,7 @@ Receita incremental total de interchange:
 &ensp; Com todos os componentes levantados, o cálculo do ROI segue a fórmula padrão:
 
 ```
-ROI = (Benefício Líquido / Investimento Inicial) × 100
+ROI = (Benefício Líquido / Investimento Inicial) x 100
 ```
 
 **Calcular o benefício líquido:**
@@ -205,19 +214,19 @@ Benefício Líquido = R$ 570.000,00
 **Calcular o ROI:**
 
 ```
-ROI = (R$ 570.000,00 / R$ 380.000,00) × 100
-ROI = 1,5 × 100
+ROI = (R$ 570.000,00 / R$ 380.000,00) x 100
+ROI = 1,5 x 100
 ROI = 150%
 ```
 
 
 #### 4.6 Interpretação do resultado
 
-&ensp; O ROI estimado de 150% indica que, para cada R\$ 1,00 investido no projeto, o banco obtém R\$ 1,50 de retorno líquido, ou seja, recupera integralmente o capital investido e ainda gera R\$ 0,50 adicionais dentro do mesmo ano. Em termos absolutos, o projeto gera um excedente líquido de R\$ 570.000,00 sobre um investimento inicial de R\$ 380.000,00.
+&ensp; O ROI estimado de 150% representa um retorno líquido de R\$ 570.000,00 sobre um investimento inicial de R\$ 380.000,00, no horizonte de 1 ano, sob a simplificação didática de que o investimento inicial é integralmente amortizado no primeiro exercício. Traduzido por unidade: para cada R\$ 1,00 investido, o banco recupera o capital e ainda gera R\$ 1,50 adicionais dentro do mesmo período.
 
 &ensp; Esse resultado é financeiramente viável e conservador. Os benefícios foram calculados sobre uma carteira piloto de R\$ 100 milhões. À medida que o modelo for validado e aplicado em escala maior, o potencial de retorno cresce proporcionalmente, enquanto os custos operacionais permanecem praticamente constantes para a escala do piloto.
 
-&ensp; Cabe destacar que esta análise trata o investimento inicial como integralmente amortizado no primeiro ano, simplificação adotada por ser o horizonte de análise do projeto. Em um contexto real, o investimento seria amortizado ao longo de múltiplos exercícios, o que reduziria o custo imputado a cada ano e, consequentemente, elevaria o ROI anual calculado sobre a parcela amortizada.
+&ensp; Em um contexto real de contabilidade corporativa, o investimento inicial seria amortizado ao longo de múltiplos exercícios fiscais. Isso reduziria o custo imputado a cada ano e elevaria o ROI anual calculado sobre a parcela amortizada, tornando o projeto ainda mais atrativo do que o número de 150% já sugere.
 
 #### 4.7 Análise de sensibilidade
 
