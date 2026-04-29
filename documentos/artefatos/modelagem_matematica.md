@@ -8,8 +8,6 @@ Cada cliente possui características distintas, como score de crédito, probabil
 
 Além disso, há restrições operacionais e de negócio que devem ser respeitadas. Entre elas, destacam-se limites mínimos e máximos de concessão, restrições de alavancagem em relação à capacidade de pagamento e a necessidade de manter o nível de risco da carteira dentro de patamares aceitáveis. Clientes com maior risco não devem receber, proporcionalmente, mais crédito do que clientes menos arriscados.
 
-O modelo retorna o limite ótimo $L_i$ como variável contínua. A conversão para valores discretos (múltiplos de R$ 50, conforme exigido operacionalmente) é realizada em etapa de pós-processamento no código, fora do escopo da formulação matemática.
-
 Diante disso, o desafio consiste em encontrar a atribuição ótima de limites de crédito em nível individual (ou por grupos de clientes), equilibrando retorno e risco sob múltiplas restrições. O objetivo é transformar uma decisão tradicionalmente baseada em regras empíricas em um processo estruturado, fundamentado em otimização matemática.
 
 Esse problema se enquadra na classe de problemas de alocação de recursos com restrições de risco e capacidade, sendo altamente relevante para instituições financeiras que buscam maximizar a rentabilidade de suas carteiras de crédito de forma sustentável e controlada.
@@ -26,17 +24,17 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 
 | Campo | Descrição | Papel na modelagem |
 |---|---|---|
-| `pd_produto` | Probabilidade de inadimplência no produto cartão, derivada do `score_interno` via transformação `PD = 1 − score/1000` (aprox.) | Parâmetro central de risco PD_i na função objetivo e nas restrições R4/R5 |
-| `capacidade_pagamento` | Estimativa interna da capacidade de pagamento mensal do cliente | Teto de alavancagem na restrição R3 |
+| `pd_produto` | Probabilidade de inadimplência no produto cartão, derivada do `score_interno` via transformação `PD = 1 − score/1000` (aprox.) | Parâmetro central de risco PD_i na função objetivo e nas restrições R3/R4 |
+| `capacidade_pagamento` | Estimativa interna da capacidade de pagamento mensal do cliente | Variável de perfil do cliente; disponível para análise exploratória e segmentação |
 | `delta_capacidade_pagamento` | Capacidade de pagamento deduzida dos saldos a vencer nos próximos **30 dias** | Versão refinada de C_i que desconta compromissos financeiros já contratados no horizonte imediato |
 | `score_propensao_contrato` | Score de propensão à contratação a nível banco (não específico ao produto cartão); ordena clientes pela probabilidade de aderir ao produto dado que recebem a oferta | Peso p_i de conversão esperada na função objetivo |
 | `flag_filtros` | Indicador de perfil restrito à concessão por regras de negócio (filtro duro) | Restrição binária de elegibilidade R1; clientes com flag = 1 devem ser excluídos |
-| `score_interno` | Score de crédito interno (0–1000), output de modelo de ML específico para o produto cartão; principal ordenador de risco no produto | Principal variável para estratificação em faixas para definição do multiplicador α_k |
-| `score_generico_1` / `score_generico_2` | Scores de mercado fornecidos por bureau de crédito; ordenam risco a nível mercado, não produto | Uso secundário: criação de faixas de risco complementares; pré-filtro (score de bureau muito baixo pode dispensar avaliação pelo score interno) |
+| `score_interno` | Score de crédito interno (0–1000), output de modelo de ML específico para o produto cartão; principal ordenador de risco no produto | Ordenação de risco dos clientes; referência para segmentação e análise exploratória |
+| `score_generico_1` / `score_generico_2` | Scores de mercado fornecidos por bureau de crédito; ordenam risco a nível mercado, não produto | Uso secundário em análise exploratória; pré-filtro complementar ao score interno |
 | `score_credito_cross` | Score de crédito multiproduto a nível banco | Segmentação complementar; captura risco generalizado do cliente, incluindo comportamento em outros produtos |
 | `renda_estimada` | Estimativa interna de renda do cliente | Proxy alternativo de C_i para estratificação; variável de apoio em análise exploratória |
 | `fx_idade` | Faixa etária do cliente | Variável de segmentação para análise exploratória |
-| `safra_ref_uso` | Safra de referência (M1, M2, M3) | Controle temporal; permite calcular PD_ref e PD_fin_ref por safra para as restrições R4 e R5 |
+| `safra_ref_uso` | Safra de referência (M1, M2, M3) | Controle temporal; identifica a safra à qual os parâmetros $\overline{PD}^{\text{ref}}$ e $\overline{PD}^{\text{fin,ref}}$ fornecidos pelo parceiro se aplicam (R3 e R4) |
 | `token` | Identificador anonimizado do cliente | Chave de junção entre safras |
 
 ### 2.2 Variáveis ex-post (somente para validação — não devem ser usadas como input do modelo)
@@ -58,10 +56,9 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 | `u` — taxa de utilização média do limite | **70%** (0,70); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
 | `L_min` — limite mínimo | **R$ 200** | Confirmado no TAP | Banco Pan |
 | `L_max` — limite máximo | **R$ 25.000** | Confirmado no kickoff | Banco Pan |
-| `α_k` — multiplicador de alavancagem por faixa | Baixo risco: até **1,7–1,8×** C_i; alto risco: **0,3–0,4×** C_i. Grupos devem propor a tabela completa; banco validará ao longo do projeto | A propor | Grupos → validação pelo banco |
-| `LGD` — Loss Given Default | A ser fornecido pelo banco | Pendente | Banco Pan |
-| `PD_ref` — teto de inadimplência física | A ser fornecido por safra | A confirmar | Banco Pan |
-| `PD_fin_ref` — teto de inadimplência financeira | A ser fornecido por safra | A confirmar | Banco Pan |
+| `LGD` — Loss Given Default | **0,60** (valor provisório em uso; substituir pelo valor fornecido pelo parceiro) | Fornecido pelo parceiro | Banco Pan |
+| `PD_ref` — teto de inadimplência física | Valor único fornecido diretamente pelo parceiro por safra; não calculado pelo modelo | Fornecido pelo parceiro | Banco Pan |
+| `PD_fin_ref` — teto de inadimplência financeira | Valor único fornecido diretamente pelo parceiro por safra; não calculado pelo modelo | Fornecido pelo parceiro | Banco Pan |
 | `V_min` — meta mínima de produção financeira | A ser fornecido por safra | A confirmar | Banco Pan |
 
 ---
@@ -86,7 +83,6 @@ O modelo transforma a concessão de limite de uma decisão baseada em regras emp
 |---|---|
 | $i$ | Índice do cliente, com $i \in \{1, 2, \ldots, N\}$ |
 | $N$ | Total de clientes elegíveis na base |
-| $k$ | Índice de faixa de risco, com $k \in \{1, 2, \ldots, K\}$ (estratos definidos a partir do `score_interno`) |
 
 ### 4.2. Parâmetros
 
@@ -98,10 +94,9 @@ O modelo transforma a concessão de limite de uma decisão baseada em regras emp
 | $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
 | $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) — confirmado no kickoff |
 | $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,70** (70%) — confirmado no kickoff |
-| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | Pendente — a ser fornecido pelo banco |
-| $\alpha_k$ | Multiplicador de alavancagem para a faixa de risco $k$; decrescente em $k$ | A propor; referência: 1,7–1,8× para baixo risco; 0,3–0,4× para alto risco |
-| $\overline{PD}^{\text{ref}}$ | Inadimplência física máxima permitida para a carteira ofertada | A ser fornecido por safra |
-| $\overline{PD}^{\text{fin,ref}}$ | Inadimplência financeira máxima permitida (ponderada pelo limite) | A ser fornecido por safra |
+| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,60** (provisório; será substituído pelo valor fornecido pelo parceiro) |
+| $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira — valor único fornecido pelo parceiro, não calculado pelo modelo | Fornecido pelo parceiro por safra |
+| $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada — valor único fornecido pelo parceiro, não calculado pelo modelo | Fornecido pelo parceiro por safra |
 | $V_{\min}$ | Meta mínima de produção financeira (volume total de limite ofertado) | A ser fornecido por safra |
 | $L_{\min}$ | Limite mínimo de concessão | **R$ 200** |
 | $L_{\max}$ | Limite máximo de concessão | **R$ 25.000** — confirmado no kickoff |
@@ -110,7 +105,7 @@ O modelo transforma a concessão de limite de uma decisão baseada em regras emp
 
 | Símbolo | Domínio | Descrição |
 |---|---|---|
-| $L_i$ | $[L_{\min},\ L_{\max}] = [200,\ 25.000]$ | Limite de crédito contínuo atribuído ao cliente $i$; convertido a múltiplo de R$ 50 em pós-processamento no código |
+| $L_i$ | $[L_{\min},\ L_{\max}] = [200,\ 25.000]$ | Limite de crédito contínuo atribuído ao cliente $i$ |
 | $x_i$ | $\{0, 1\}$ | Indicador de oferta: $x_i = 1$ se o cliente $i$ recebe oferta, 0 caso contrário |
 
 ---
@@ -132,9 +127,7 @@ A propensão de conversão $p_i$ pondera a rentabilidade pelo fato de que o clie
 
 $$\max \sum_{i=1}^{N} p_i \cdot (r \cdot u - PD_i \cdot LGD) \cdot L_i$$
 
-A função objetivo é linear em $L_i$ dado que $p_i$, $r$, $u$, $LGD$ e $PD_i$ são constantes para cada cliente. Não é necessária variável auxiliar: a restrição de domínio R7 já garante que $L_i = 0$ sempre que $x_i = 0$, pois impõe $L_i \leq L_{\max} \cdot x_i$. Clientes não ofertados contribuem com zero ao somatório, de modo que o acoplamento entre a decisão de oferta ($x_i$) e o limite ($L_i$) é inteiramente capturado pelo domínio das variáveis, sem necessidade de restrições auxiliares.
-
-O resultado do modelo é $L_i \in [L_{\min}, L_{\max}]$ como valor contínuo. A conversão para múltiplos de R$ 50 é aplicada em pós-processamento no código, após a resolução do problema de otimização.
+A função objetivo é linear em $L_i$ dado que $p_i$, $r$, $u$, $LGD$ e $PD_i$ são constantes para cada cliente. Não é necessária variável auxiliar: a restrição de domínio R6 já garante que $L_i = 0$ sempre que $x_i = 0$, pois impõe $L_i \leq L_{\max} \cdot x_i$. Clientes não ofertados contribuem com zero ao somatório, de modo que o acoplamento entre a decisão de oferta ($x_i$) e o limite ($L_i$) é inteiramente capturado pelo domínio das variáveis.
 
 ---
 
@@ -164,63 +157,49 @@ $$L_i \geq L_{\min} \cdot x_i \quad \forall\ i$$
 
 ---
 
-**R3 — Alavancagem ajustada ao risco**
+**R3 — Inadimplência física da carteira**
 
-O limite concedido não pode exceder um múltiplo $\alpha_k$ da capacidade de pagamento do cliente, onde $\alpha_k$ é decrescente com o risco: clientes menos arriscados (score alto) podem ser mais alavancados; clientes mais arriscados (score baixo) têm teto menor.
-
-$$L_i \leq \alpha_k \cdot C_i \cdot x_i \quad \forall\ i,\ k = \text{faixa}(\text{score\_interno}_i)$$
-
-com $\alpha_1 \geq \alpha_2 \geq \ldots \geq \alpha_K$, onde $k=1$ corresponde ao menor risco.
-
-Referência para proposta inicial: $\alpha \approx 1{,}7$–$1{,}8$ para clientes de baixo risco; $\alpha \approx 0{,}3$–$0{,}4$ para clientes de alto risco. A tabela completa de $\alpha_k$ deve ser proposta pelos grupos e será validada pelo banco ao longo do projeto.
-
-*Justificativa econômica:* impede que o banco concentre exposição em clientes de alto risco, garantindo que a alavancagem seja compatível com a capacidade de pagamento. Reflete o princípio regulatório de responsabilidade na concessão.
-
----
-
-**R4 — Inadimplência física da carteira**
-
-A inadimplência física média dos clientes ofertados (média simples das PDs) não pode superar o nível de referência da carteira atual.
+A inadimplência física média da carteira ofertada não pode superar o teto $\overline{PD}^{\text{ref}}$, valor fornecido diretamente pelo parceiro para cada safra.
 
 $$\sum_{i=1}^{N} x_i \cdot PD_i \leq \overline{PD}^{\text{ref}} \cdot \sum_{i=1}^{N} x_i$$
 
-$\overline{PD}^{\text{ref}}$ pode ser estimado inicialmente como a PD média dos clientes que receberam `limite_ofertado` na base, até confirmação do banco por safra.
+$\overline{PD}^{\text{ref}}$ é um parâmetro externo ao modelo, definido e fornecido pelo Banco Pan. O modelo o trata como constante; nenhum cálculo sobre os dados da base é necessário para obtê-lo.
 
-*Justificativa econômica:* garante que a carteira resultante não seja, em média, mais arriscada do que a política vigente. Controla o perfil de risco em termos de quantidade de clientes inadimplentes esperados.
+*Justificativa econômica:* impede que a seleção de clientes ofertados resulte em uma carteira com perfil de risco médio pior do que o tolerado pelo banco. Controla o risco em termos de quantidade esperada de clientes inadimplentes.
 
 ---
 
-**R5 — Inadimplência financeira ponderada**
+**R4 — Inadimplência financeira ponderada**
 
-A inadimplência financeira ponderada pelo limite concedido não pode superar o nível de referência.
+A inadimplência financeira ponderada pelo limite da carteira ofertada não pode superar o teto $\overline{PD}^{\text{fin,ref}}$, valor fornecido diretamente pelo parceiro para cada safra.
 
 $$\sum_{i=1}^{N} PD_i \cdot L_i \leq \overline{PD}^{\text{fin,ref}} \cdot \sum_{i=1}^{N} L_i$$
 
-Como R7 garante $L_i = 0$ para clientes não ofertados, a somatória percorre efetivamente apenas os clientes com oferta ativa, sem necessidade de multiplicar por $x_i$ explicitamente.
+$\overline{PD}^{\text{fin,ref}}$ é um parâmetro externo ao modelo, definido e fornecido pelo Banco Pan. Como R6 garante $L_i = 0$ para clientes não ofertados, a somatória percorre efetivamente apenas os clientes com oferta ativa.
 
-*Justificativa econômica:* controla a exposição financeira total ao risco. Um cliente com PD alta e limite alto representa perda esperada desproporcional; esta restrição impede que a carteira concentre esse perfil.
+*Justificativa econômica:* complementa R3 ao controlar o risco ponderado pela exposição financeira. Um cliente com PD alta e limite alto representa perda esperada desproporcional em termos monetários; esta restrição impede que a carteira concentre esse perfil mesmo que a média simples de R3 seja respeitada.
 
 ---
 
-**R6 — Meta mínima de produção financeira**
+**R5 — Meta mínima de produção financeira**
 
 O volume total de limite ofertado deve atingir a meta mínima estabelecida para a safra.
 
 $$\sum_{i=1}^{N} L_i \geq V_{\min}$$
 
-Como R7 garante $L_i = 0$ para clientes não ofertados, este somatório equivale ao volume total de limites atribuídos apenas aos clientes com oferta ativa.
+Como R6 garante $L_i = 0$ para clientes não ofertados, este somatório equivale ao volume total de limites atribuídos apenas aos clientes com oferta ativa.
 
 *Justificativa econômica:* o banco opera com objetivos estratégicos de crescimento de carteira. Uma solução matematicamente ótima que aprove muito poucos clientes pode não ser viável do ponto de vista de negócio. O valor de $V_{\min}$ será fornecido pelo banco por safra; como ponto de partida, pode-se usar a análise descritiva do volume historicamente concedido na base.
 
 ---
 
-**R7 — Domínio e acoplamento entre oferta e limite**
+**R6 — Domínio e acoplamento entre oferta e limite**
 
 O limite de cada cliente é restrito ao intervalo $[L_{\min}, L_{\max}]$ quando há oferta, e forçado a zero quando não há.
 
 $$L_{\min} \cdot x_i \leq L_i \leq L_{\max} \cdot x_i \quad \forall\ i$$
 
-Esta restrição cumpre dois papéis simultaneamente: impõe o limite mínimo de R$ 200 e o máximo de R$ 25.000 para clientes ofertados ($x_i = 1$), e garante $L_i = 0$ para clientes não ofertados ($x_i = 0$) — eliminando a necessidade de qualquer variável auxiliar na função objetivo ou nas demais restrições.
+Esta restrição cumpre dois papéis simultaneamente: impõe o limite mínimo de R$ 200 e o máximo de R$ 25.000 para clientes ofertados ($x_i = 1$), e garante $L_i = 0$ para clientes não ofertados ($x_i = 0$).
 
 $$x_i \in \{0, 1\}, \quad L_i \geq 0 \quad \forall\ i$$
 
@@ -232,59 +211,28 @@ $$x_i \in \{0, 1\}, \quad L_i \geq 0 \quad \forall\ i$$
 
 A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada, o resultado do modelo e a comparação com o limite anteriormente ofertado pela política vigente.
 
-Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}70$ (70% de utilização), $LGD = 0{,}60$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$. Multiplicadores α: baixo risco = 1,8; médio risco = 1,0; alto risco = 0,4. Os limites ótimos apresentados são valores contínuos; a conversão para múltiplos de R$ 50 ocorre em pós-processamento.
+Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}70$ (70% de utilização), $LGD = 0{,}60$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$.
 
-| Cliente | PD_i | C_i (R$) | p_i | Faixa de risco | α_k | Teto R3 (R$) | π_i = r·u − PD·LGD | Limite atual (R$) | Limite ótimo L_i* (R$) | Variação |
-|---|---|---|---|---|---|---|---|---|---|---|
-| A | 0,02 | 2.000 | 0,75 | Baixo | 1,8 | 3.600 | +0,00035 | 1.500 | 3.600 | +140% |
-| B | 0,05 | 1.500 | 0,60 | Médio | 1,0 | 1.500 | −0,01775 | 1.000 | 0 (não ofertado) | −100% |
-| C | 0,03 | 3.000 | 0,80 | Baixo | 1,8 | 5.400 | −0,00575 | 2.000 | 0 (não ofertado) | −100% |
-| D | 0,01 | 5.000 | 0,90 | Baixo | 1,8 | 9.000 | +0,00635 | 3.000 | 9.000 | +200% |
-| E | 0,08 | 1.000 | 0,50 | Alto | 0,4 | 400 | −0,03575 | 800 | 0 (não ofertado) | −100% |
-| F | 0,02 | 4.000 | 0,85 | Baixo | 1,8 | 7.200 | +0,00035 | 1.200 | 7.200 | +500% |
+| Cliente | PD_i | C_i (R$) | p_i | π_i = r·u − PD·LGD | Limite atual (R$) | Limite ótimo L_i* (R$) | Variação |
+|---|---|---|---|---|---|---|---|
+| A | 0,02 | 2.000 | 0,75 | +0,00035 | 1.500 | 25.000 | +1567% |
+| B | 0,05 | 1.500 | 0,60 | −0,01775 | 1.000 | 0 (não ofertado) | −100% |
+| C | 0,03 | 3.000 | 0,80 | −0,00575 | 2.000 | 0 (não ofertado) | −100% |
+| D | 0,01 | 5.000 | 0,90 | +0,00635 | 3.000 | 25.000 | +733% |
+| E | 0,08 | 1.000 | 0,50 | −0,03575 | 800 | 0 (não ofertado) | −100% |
+| F | 0,02 | 4.000 | 0,85 | +0,00035 | 1.200 | 25.000 | +1983% |
 
-**Interpretação:** Com $r \cdot u = 0{,}01225$, o limiar de rentabilidade é $PD_i < 0{,}01225 / 0{,}60 \approx 0{,}0204$. Clientes B, C e E têm $\pi_i < 0$ e são excluídos da oferta. Clientes rentáveis (A, D, F) recebem o maior limite possível dentro do teto de R3. A PD média dos ofertados (≈ 0,013) está bem abaixo de $\overline{PD}^{\text{ref}} = 0{,}08$, indicando que R4 não é a restrição ativa neste exemplo.
+**Interpretação:** Com $r \cdot u = 0{,}01225$, o limiar de rentabilidade é $PD_i < 0{,}01225 / 0{,}60 \approx 0{,}0204$. Clientes B, C e E têm $\pi_i < 0$ e são excluídos da oferta pela função objetivo. Clientes rentáveis (A, D, F) recebem o maior limite possível dentro dos bounds de R6, ou seja, $L_{\max} = 25.000$, pois o modelo não possui restrição intermediária de alavancagem por faixa de risco. A PD média dos ofertados (≈ 0,013) está bem abaixo de $\overline{PD}^{\text{ref}} = 0{,}08$, indicando que a restrição de inadimplência física (R3) não é ativa neste exemplo.
 
----
+## 8. Análise crítica
 
-### 7.2. Análise de sensibilidade
+O problema original estabelece que a solução deve ser formulada como otimização linear, que os scores de crédito são fornecidos como dados (não ajustados pelo projeto) e que as receitas de cartão rotativo com juros estão explicitamente fora do escopo por comprometerem a linearidade. A modelagem adotada é fiel a essas diretrizes, mas implica simplificações que devem ser compreendidas antes da implantação.
 
-A tabela a seguir mostra como a rentabilidade total esperada da carteira e o perfil de aprovação variam conforme parâmetros-chave do modelo mudam, mantendo os 6 clientes do exemplo acima.
+A receita é modelada exclusivamente como interchange sobre o volume transacionado, a uma taxa fixa $r$ e utilização média $u$ constantes para todos os clientes. Na prática, clientes distintos utilizam o limite de formas diferentes, e a receita real de um portfólio inclui juros rotativos, anuidades e outros encargos. Essa simplificação foi deliberada para manter a linearidade, mas significa que a função objetivo subestima a receita de clientes de alto giro e pode superestimar a de clientes com uso mais esporádico.
 
-**Sensibilidade à taxa de utilização `u`** (mantendo $r = 0{,}0175$, $LGD = 0{,}60$, demais parâmetros fixos):
+A perda esperada é calculada como $PD_i \cdot LGD \cdot L_i$, onde $LGD$ é um parâmetro único fornecido pelo parceiro e aplicado uniformemente a toda a base. O valor provisório adotado é $LGD = 0{,}60$; ao receber o valor definitivo do Banco Pan, basta substituí-lo no modelo sem qualquer outra alteração estrutural. Vale notar que um LGD uniforme ignora a heterogeneidade de recuperação entre segmentos e safras, o que é uma simplificação consciente para manter a linearidade do problema.
 
-| Taxa u | Limiar de PD rentável | Clientes aprovados | Volume total (R$) | Rentabilidade esperada total (R$) |
-|---|---|---|---|---|
-| 0,50 | 0,0146 | 2 (D, F) | 16.200 | 72,90 |
-| 0,70 | 0,0204 | 3 (A, D, F) | 19.800 | 141,57 |
-| 0,80 | 0,0233 | 3 (A, D, F) | 19.800 | 168,30 |
-| 1,00 | 0,0292 | 4 (A, C, D, F) | 25.200 | 252,00 |
-
-**Interpretação:** A taxa de utilização desloca diretamente o limiar de rentabilidade. Com $u = 0{,}70$ (valor adotado conforme kickoff), o modelo é mais conservador do que assumir 100% de utilização, excluindo corretamente clientes cuja margem de interchange não cobre a perda esperada em condições realistas de uso. Adotar $u = 1{,}00$ superestimaria a receita e poderia incluir clientes com saldo esperado negativo.
-
----
-
-**Sensibilidade ao multiplicador de alavancagem `α` (faixa de risco baixo):**
-
-| α (baixo risco) | Teto R3 — A (R$) | Teto R3 — D (R$) | Teto R3 — F (R$) | Volume total (R$) | Rentabilidade total (R$) |
-|---|---|---|---|---|---|
-| 0,5 | 1.000 | 2.500 | 2.000 | 5.500 | 39,16 |
-| 1,0 | 2.000 | 5.000 | 4.000 | 11.000 | 78,32 |
-| 1,8 | 3.600 | 9.000 | 7.200 | 19.800 | 141,57 |
-| 2,5 | 5.000 | 12.500 | 10.000 | 27.500 | 195,80 |
-| 3,0 | 6.000 | 15.000 | 12.000 | 33.000 | 234,96 |
-
-**Interpretação:** Para clientes rentáveis, R3 é a restrição ativa — o modelo sempre empurra o limite até o teto permitido quando $\pi_i > 0$. Isso demonstra que a proposta e validação cuidadosa dos multiplicadores por faixa é crítica: valores conservadores (α < 1) comprimem severamente a rentabilidade, enquanto valores muito permissivos podem gerar exposição excessiva. O intervalo 1,7–1,8 confirmado no kickoff representa um equilíbrio entre crescimento de carteira e concessão responsável.
-
----
-
-## 8. Análise crítica e sensibilidade
-
-Ao ser realizada uma análise crítica do modelo foram identificadas duas limitações principais: (i) `pd_produto` pode estar mal calibrado ou apresentar instabilidade entre safras, comprometendo a qualidade das decisões; (ii) a suposição de receita proporcional ao limite ($r \cdot u \cdot L_i$) e de LGD uniforme simplifica excessivamente comportamentos de uso e severidade entre segmentos.
-
-Outro fator importante é o impacto de variações em parâmetros relevantes, como por exemplo um aumento em `r` torna clientes de PD limítrofe economicamente rentáveis, ampliando o volume ofertado e elevando o risco médio da carteira, em contra partida uma redução em `r` tem o efeito oposto, restringindo aprovações e concentrando exposição em perfis de baixa PD. Além disso, a elevação de $\alpha_k$ permite limites maiores para faixas de menor risco, aumentando potencial de retorno, mas pode tornar ativa a restrição R5 e demandar reavaliação de $\overline{PD}^{\text{ref}}$ e de LGD.
-
-É recomendado ficar atento durante testes e hipóteses ao comportamento dessa variáveis, podendo ser necessário recalibrar PD e LGD por segmento, incorporar uma função de uso $u_i(L)$ quando disponível e executar mais análises de cenário para `r` e $\alpha_k$ antes da implantação operacional.
+Por fim, o modelo define limites ótimos assumindo que os parâmetros de entrada ($PD_i$, $p_i$) são estáveis dentro de uma safra. Na prática, scores podem apresentar deriva ao longo do tempo. Recomenda-se monitorar a estabilidade dos scores entre safras antes de utilizar os parâmetros de uma safra para calibrar restrições de outra.
 
 ## Referências
 
