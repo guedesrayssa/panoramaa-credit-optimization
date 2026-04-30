@@ -128,6 +128,29 @@ A Matriz de Riscos desempenha um papel central na elaboração de projetos e sol
 
 No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essencial na construção da solução, a partir da identificação das principais ameaças e oportunidades envolvendo o modelo de Pesquisa Operacional. Essa identificação leva à análise de ações a serem tomadas pelo time de Data Science para mitigar vulnerabilidades técnicas, como a inviabilidade matemática ou ofertas inadequadas de crédito, ao mesmo tempo que auxilia os principais stakeholders a mensurarem os impactos financeiros e operacionais do desenvolvimento.
 
+#### Critérios de Classificação de Impacto
+
+&ensp; O impacto de cada risco foi classificado em quatro níveis, com base nas consequências esperadas sobre a qualidade das decisões de crédito, a rentabilidade da carteira e a conformidade regulatória do modelo:
+
+| Nível de Impacto | Definição no contexto do projeto | Exemplo |
+|---|---|---|
+| **Muito Alto** | Comprometimento estrutural do modelo, como a falha invalida o propósito central da solução ou gera perdas financeiras sistêmicas para o banco.| Função objetivo errada (decisões equivocadas em escala) 
+| **Alto** | Degradação relevante da qualidade das decisões de concessão ou da rentabilidade da carteira, exigindo intervenção imediata. | Limites excessivos a clientes de alto risco ou variáveis preditivas inadequadas |
+| **Médio** | Impacto operacional ou de credibilidade do modelo, sem inviabilizá-lo, mas exigindo retrabalho técnico ou recalibração.  | Simplificações que reduzem aderência à realidade, dificuldade de integração com os sistemas do banco. |
+| **Baixo** | Efeito pontual e contornável, que não compromete a adoção nem a qualidade estrutural do modelo. | Baixa explicabilidade para gestores (resistência de adoção) ou descumprimento regulatório de menor gravidade. |
+
+#### Critérios de Classificação de Probabilidade
+
+&ensp; A probabilidade de ocorrência foi estimada com base  nas características específicas do escopo deste projeto e nas limitações declaradas no TAPI (ausência de dados históricos completos, integração com sistemas legados, contexto acadêmico de desenvolvimento):
+
+| Faixa de Probabilidade | Interpretação |
+|---|---|
+| **90%** | Quase certo — o risco vem de uma limitação estrutural do modelo ou do escopo do projeto e tende a se manifestar sem intervenção ativa. |
+| **70%** | Provável — o risco é esperado na maioria dos cenários de implementação similares, mas pode ser mitigado com ações preventivas. |
+| **50%** | Moderado — a ocorrência depende de decisões de calibração ou de integração ainda não definidas, tornando o cenário incerto. |
+| **30%** | Improvável — o risco existe mas requer a combinação de múltiplos fatores adversos para se materializar. |
+| **10%** | Raro — ocorrência possível em cenários extremos, mantida no radar por seu impacto potencial caso se concretize. |
+
 <div align="center">
 
 <sup>Figura 2: Visão Geral — Matrizes de Risco e Oportunidade</sup>
