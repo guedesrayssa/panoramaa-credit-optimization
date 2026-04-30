@@ -59,8 +59,6 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 - Mantendo o patamar atual de inadimplência, é possível ofertar limites melhores (maior produção financeira)?
 - Mantendo o patamar atual de oferta, é possível reduzir a inadimplência esperada?
 
-O modelo transforma a concessão de limite de uma decisão baseada em regras empíricas em uma decisão científica e sistemática, identificando o ponto ótimo de equilíbrio entre produção e risco.
-
 ---
 
 ## 4. Definições e Variáveis
