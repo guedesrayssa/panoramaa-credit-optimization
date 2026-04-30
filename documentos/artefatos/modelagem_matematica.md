@@ -18,7 +18,7 @@ Esse problema se enquadra na classe de problemas de alocação de recursos com r
 
 ## 2. Dados disponíveis
 
-A base de dados fornecida pelo Banco Pan contém informações de diferentes safras de clientes correntistas elegíveis ao cartão de crédito. Os campos são classificados abaixo em três categorias: **variáveis de entrada do modelo** (usadas na tomada de decisão), **variáveis ex-post** (disponíveis apenas após a concessão, usadas somente para validação) e **parâmetros de negócio** (fornecidos pelo banco fora da base).
+A base de dados fornecida pelo Banco Pan contém informações de diferentes safras de clientes correntistas elegíveis ao cartão de crédito. Os campos são classificados abaixo em três categorias: **variáveis de entrada do modelo** (usadas na tomada de decisão) e **parâmetros de negócio** (fornecidos pelo banco fora da base).
 
 ### 2.1 Variáveis de entrada do modelo
 
@@ -42,7 +42,7 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 | Parâmetro | Valor | Status | Fonte |
 |---|---|---|---|
 | `r` — taxa de interchange | **1,75%** (0,0175) | Confirmado no kickoff | Banco Pan |
-| `u` — taxa de utilização média do limite | **70%** (0,70); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
+| `u` — taxa de utilização média do limite | **75%** (0,75); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
 | `L_min` — limite mínimo | **R$ 200** | Confirmado no TAP | Banco Pan |
 | `L_max` — limite máximo | **R$ 25.000** | Confirmado no kickoff | Banco Pan |
 | `LGD` — Loss Given Default | **0,60** (valor provisório em uso, será substituido por um valor fornecido pelo parceiro) | Fornecido pelo parceiro | Banco Pan |
@@ -79,7 +79,7 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 | $p_i$ | Probabilidade de conversão do cliente $i$ dado que recebe oferta | `score_propensao_contrato` (normalizado para [0,1]) |
 | $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
 | $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) |
-| $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,70** (70%) |
+| $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,75** (75%) |
 | $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,60** (provisório; será substituído pelo valor fornecido pelo parceiro) |
 | $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira — valor único fornecido pelo parceiro | Fornecido pelo parceiro |
 | $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada — valor único a ser fornecido pelo parceiro | Fornecido pelo parceiro |
@@ -99,7 +99,7 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 
 A rentabilidade esperada de um cliente $i$ que recebe um limite $L_i$ é composta por dois termos:
 
-- **Receita esperada de interchange:** $r \cdot u \cdot L_i$, onde $r = 0{,}0175$ é a taxa fixa de interchange e $u = 0{,}70$ é a taxa de utilização média do limite.
+- **Receita esperada de interchange:** $r \cdot u \cdot L_i$, onde $r = 0{,}0175$ é a taxa fixa de interchange e $u = 0{,}75$ é a taxa de utilização média do limite.
 - **Perda esperada (Expected Loss):** $PD_i \cdot LGD \cdot L_i$, representando a fração esperada do limite que será perdida em caso de inadimplência.
 
 Ambos os termos são lineares em $L_i$ dado que $r$, $u$, $LGD$ e $PD_i$ são constantes para cada cliente. A rentabilidade líquida esperada por unidade de limite é portanto:
@@ -158,7 +158,7 @@ A inadimplência financeira ponderada pelo limite da carteira ofertada não pode
 
 $$\sum_{i=1}^{N} PD_i \cdot L_i \leq \overline{PD}^{\text{fin,ref}} \cdot \sum_{i=1}^{N} L_i$$
 
-$\overline{PD}^{\text{fin,ref}}$ é um parâmetro externo ao modelo, definido e fornecido pelo Banco Pan. Como R6 garante $L_i = 0$ para clientes não ofertados, a somatória percorre efetivamente apenas os clientes com oferta ativa.
+$\overline{PD}^{\text{fin,ref}}$ é um parâmetro externo ao modelo, definido e fornecido pelo Banco Pan. Como R5 garante $L_i = 0$ para clientes não ofertados, a somatória percorre efetivamente apenas os clientes com oferta ativa.
 
 *Justificativa econômica:* complementa R3 ao controlar o risco ponderado pela exposição financeira. Um cliente com PD alta e limite alto representa perda esperada desproporcional em termos monetários; esta restrição impede que a carteira concentre esse perfil mesmo que a média simples de R3 seja respeitada.
 
@@ -180,20 +180,20 @@ $$x_i \in \{0, 1\}, \quad L_i \geq 0 \quad \forall\ i$$
 
 ### 7.1. Exemplo numérico com clientes fictícios
 
-A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada, o resultado do modelo e a comparação com o limite anteriormente ofertado pela política vigente.
+A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada e o resultado do modelo para cada perfil avaliado.
 
-Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}70$ (70% de utilização), $LGD = 0{,}60$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$.
+Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}75$ (75% de utilização), $LGD = 0{,}60$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$.
 
-| Cliente | PD_i | C_i (R$) | p_i | π_i = r·u − PD·LGD | Limite atual (R$) | Limite ótimo L_i* (R$) | Variação |
-|---|---|---|---|---|---|---|---|
-| A | 0,02 | 2.000 | 0,75 | +0,00035 | 1.500 | 25.000 | +1567% |
-| B | 0,05 | 1.500 | 0,60 | −0,01775 | 1.000 | 0 (não ofertado) | −100% |
-| C | 0,03 | 3.000 | 0,80 | −0,00575 | 2.000 | 0 (não ofertado) | −100% |
-| D | 0,01 | 5.000 | 0,90 | +0,00635 | 3.000 | 25.000 | +733% |
-| E | 0,08 | 1.000 | 0,50 | −0,03575 | 800 | 0 (não ofertado) | −100% |
-| F | 0,02 | 4.000 | 0,85 | +0,00035 | 1.200 | 25.000 | +1983% |
+| Cliente | PD_i | C_i (R$) | p_i | π_i = r·u − PD·LGD  | Limite ótimo L_i* (R$) |
+|---|---|---|---|---|---|
+| A | 0,02 | 2.000 | 0,75 | +0,00113 | 25.000 |
+| B | 0,05 | 1.500 | 0,60 | −0,01688 | 0 (não ofertado) |
+| C | 0,03 | 3.000 | 0,80 | −0,00488 | 0 (não ofertado) |
+| D | 0,01 | 5.000 | 0,90 | +0,00713 | 25.000 |
+| E | 0,08 | 1.000 | 0,50 | −0,03488 | 0 (não ofertado) |
+| F | 0,02 | 4.000 | 0,85 | +0,00113 | 25.000 |
 
-**Interpretação:** Com $r \cdot u = 0{,}01225$, o limiar de rentabilidade é $PD_i < 0{,}01225 / 0{,}60 \approx 0{,}0204$. Clientes B, C e E têm $\pi_i < 0$ e são excluídos da oferta pela função objetivo. Clientes rentáveis (A, D, F) recebem o maior limite possível dentro dos bounds de R6, ou seja, $L_{\max} = 25.000$, pois o modelo não possui restrição intermediária de alavancagem por faixa de risco. A PD média dos ofertados (≈ 0,013) está bem abaixo de $\overline{PD}^{\text{ref}} = 0{,}08$, indicando que a restrição de inadimplência física (R3) não é ativa neste exemplo.
+**Interpretação:** Com $r \cdot u = 0{,}013125$, o limiar de rentabilidade é $PD_i < 0{,}013125 / 0{,}60 \approx 0{,}0219$. Clientes B, C e E têm $\pi_i < 0$ e são excluídos da oferta pela função objetivo. Clientes rentáveis (A, D, F) recebem o maior limite possível dentro dos bounds de R5, ou seja, $L_{\max} = 25.000$, pois o modelo não possui restrição intermediária de alavancagem por faixa de risco. A PD média dos ofertados (≈ 0,0167) está bem abaixo de $\overline{PD}^{\text{ref}} = 0{,}08$, indicando que a restrição de inadimplência física (R3) não é ativa neste exemplo.
 
 ## 8. Análise crítica
 
@@ -201,7 +201,7 @@ O modelo é consistente com o escopo de otimização linear, mas possui limitaç
 
 Outra limitação é que a base histórica de limites ofertados é pequena e restrita, o que dificulta calibrar com precisão os parâmetros de referência e validar o modelo em toda a carteira elegível.
 
-Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_i \cdot LGD$ diminui, reduzindo o número de clientes rentáveis e, em geral, o volume aprovado; já uma queda em $LGD$ ou aumento em $u$ tende a ampliar a produção financeira, mas exige reforço no controle de risco.
+Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_i \cdot LGD$ diminui, reduzindo o número de clientes rentáveis e, em geral, o volume aprovado; já uma queda em $LGD$ ou aumento em $u$ tende a ampliar a produção financeira, mas exige reforço no controle de risco. Ambas situações podem exigir da empresa recalibrações periódicas, sob risco de aprovar uma carteira cuja perda esperada real supere o tolerado pelas restrições R3 e R4.
 
 ## Referências
 
