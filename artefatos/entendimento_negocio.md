@@ -369,7 +369,7 @@ Receita incremental total de interchange:
   = R$ 333.000,00
 ```
 
-**Valor estimado: R$ 190.000,00**
+**Valor estimado: R$ 333.000,00**
 
 #### Consolidação dos benefícios
 
@@ -422,9 +422,20 @@ ROI aprox. 188%
 | Base (adotado) | 0,5 p.p. | R$ 500.000,00 | R$ 333.000,00 | R$ 833.000,00 | R$ 713.000,00 | **188%** |
 | Otimista | 1,0 p.p. | R$ 1.000.000,00 | R$ 333.000,00 | R$ 1.333.000,00 | R$ 1.213.000,00 | **319%** |
 
-&ensp; Nos cenários base e otimista, o projeto se paga integralmente dentro do primeiro ano, com ROI de 150% e 282% respectivamente. No cenário pessimista, com apenas 0,2 p.p. de redução na inadimplência, um quarto do resultado esperado pelo modelo base, o ROI de 71% indica que o projeto recupera 71% do investimento no primeiro ano e se amortiza completamente ao longo do segundo. Mesmo nesse cenário adverso, o projeto é economicamente viável e gera retorno positivo.
+&ensp; Em todos os três cenários, o projeto se paga integralmente dentro do primeiro ano. Nos cenários base e otimista, o ROI alcança 188% e 319% respectivamente. No cenário pessimista, com apenas 0,2 p.p. de redução na inadimplência — um quarto do resultado esperado pelo modelo base —, o ROI de 109% já é suficiente para recuperar o investimento integralmente no primeiro exercício. A maior taxa de interchange (1,75%) eleva o piso de retorno do projeto de forma estrutural, tornando-o robusto mesmo diante de desempenho conservador na redução de inadimplência.
 
+## 5. Conclusão
+&ensp; Os quatro frameworks desenvolvidos neste documento não são análises independentes, são camadas complementares de uma mesma tese de que a substituição do processo empírico de concessão de crédito por um modelo de otimização linear representa uma aposta estratégica viável, de alto retorno e baixo custo relativo para o Banco Pan.
 
+&ensp; A Matriz de Avaliação de Valor (Oceano Azul) estabelece o ponto de partida. Ela identifica, de forma estruturada, onde a solução cria diferenciação real. Atributos como personalização do limite, controle de risco da carteira e aderência à capacidade de pagamento, todos avaliados com nota 5 para a solução proposta frente a notas 1 e 2 das abordagens vigentes, definem o espaço estratégico que o modelo ocupa. A lógica ERRC (Eliminar decisões empíricas, Reduzir subjetividade, Aumentar controle e personalização, Criar otimização matemática integrada) não é apenas um exercício analítico: ela é o roteiro de ruptura com o padrão competitivo atual.
+
+&ensp; O Canvas de Proposta de Valor traduz essa diferenciação estratégica para o vocabulário do cliente. As dores mapeadas, concessão inadequada, processo não escalável, ausência de uma formulação que una risco e retorno, são exatamente os atributos que o Oceano Azul aponta como pontos de baixo desempenho das abordagens tradicionais. Os aliviadores de dor e criadores de ganho do Canvas, por sua vez, correspondem ponto a ponto às ações de "aumentar" e "criar" da Matriz ERRC. Os dois frameworks olham para a solução proposta por ângulos diferentes: um pelo ângulo da competição de mercado, o outro pelo ângulo da necessidade do usuário. O fato de convergirem para as mesmas conclusões reforça a coerência da proposta de valor.
+
+&ensp; A Matriz de Riscos e Oportunidades é o contrapeso necessário a esse otimismo estruturado. Ela não contradiz os dois primeiros frameworks, ela os qualifica. O risco R12, de função objetivo desalinhada ao negócio, é exatamente o risco de que o "criar otimização matemática integrada" do Oceano Azul seja implementado de forma errada, destruindo o valor que os outros frameworks prometem. O risco R05, de concessão de limites excessivos a clientes de alto risco, ameaça diretamente os ganhos mapeados no Canvas — redução de inadimplência e carteira com risco controlado. As oportunidades, por outro lado, espelham os atributos de diferenciação: O01 (personalização granular) e O02 (agilidade frente a choques econômicos) são, essencialmente, os atributos A4 e A5 do Oceano Azul vistos pelo lado do impacto positivo. A Matriz de Riscos, portanto, funciona como o teste de realidade dos outros dois frameworks: ela diz quais condições precisam ser atendidas para que a proposta de valor se materialize.
+
+&ensp; A Análise Financeira fecha o argumento ao quantificar o que os três frameworks anteriores descrevem de forma qualitativa. O ROI de 188% no cenário base é, em essência, a monetização dos ganhos do Canvas — a redução de perdas por inadimplência (R$ 500 mil) e o ganho incremental de interchange (R$ 333 mil) são as versões numéricas dos "criadores de ganho" descritos na seção 3.7. A análise de sensibilidade, que mostra ROI acima de 100% mesmo no cenário pessimista (109%), confirma que os riscos identificados na Matriz, mesmo que se materializem parcialmente, não inviabilizam o projeto. E o custo operacional anual de R$ 120 mil valida a oportunidade O07 do Oceano Azul: escalabilidade operacional sem crescimento proporcional de headcount.
+
+&ensp; Em conjunto, os quatro frameworks formam um argumento encadeado. O Oceano Azul mostra onde criar valor, o Canvas mostra para quem e como, a Matriz de Riscos mostra o que pode impedir essa criação de valor, e a Análise Financeira mostra quanto vale o resultado se os riscos forem gerenciados. A solução proposta não é apenas tecnicamente interessante, ela é estrategicamente posicionada, centrada no cliente, com riscos mapeados e retorno financeiro demonstrável, mesmo sob premissas conservadoras.
 
 ## Referências
 
