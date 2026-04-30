@@ -75,7 +75,6 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 | Símbolo | Descrição | Valor / Fonte |
 |---|---|---|
 | $PD_i$ | Probabilidade de inadimplência do cliente $i$ | `pd_produto` |
-| $C_i$ | Capacidade de pagamento do cliente $i$ | `capacidade_pagamento` ou `delta_capacidade_pagamento` (horizonte 30 dias) |
 | $p_i$ | Probabilidade de conversão do cliente $i$ dado que recebe oferta | `score_propensao_contrato` (normalizado para [0,1]) |
 | $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
 | $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) |
@@ -200,6 +199,8 @@ Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 
 O modelo é consistente com o escopo de otimização linear, mas possui limitações relevantes: (i) usa um $u$ fixo e um $LGD$ único, ignorando heterogeneidade de comportamento e de recuperação; (ii) assume estabilidade de $PD_i$ e $p_i$ dentro da safra, embora esses scores possam sofrer drift temporal e viés amostral.
 
 Outra limitação é que a base histórica de limites ofertados é pequena e restrita, o que dificulta calibrar com precisão os parâmetros de referência e validar o modelo em toda a carteira elegível.
+
+Como próximo passo da modelagem, recomenda-se incorporar a capacidade de pagamento do cliente ($C_i$) de forma explícita na formulação, de modo a substituir a decisão puramente binária por uma relação mais aderente ao perfil financeiro do cliente, sem abandonar a estrutura linear do modelo.
 
 Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_i \cdot LGD$ diminui, reduzindo o número de clientes rentáveis e, em geral, o volume aprovado; já uma queda em $LGD$ ou aumento em $u$ tende a ampliar a produção financeira, mas exige reforço no controle de risco. Ambas situações podem exigir da empresa recalibrações periódicas, sob risco de aprovar uma carteira cuja perda esperada real supere o tolerado pelas restrições R3 e R4.
 
