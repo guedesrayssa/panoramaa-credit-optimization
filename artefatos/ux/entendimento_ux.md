@@ -2,6 +2,8 @@
 
 Esse documento contém o entendimento de UX desenvolvido inicialmente na Sprint 01. Ele possui as Personas, User Stories e Jornadas de usuário do projeto.
 
+[Link para o representações visuais](https://canva.link/ky9dw3bvhym64jq)
+
 ## Sumário
 
 - [Introdução](#introducao)
@@ -24,7 +26,7 @@ Esse documento contém o entendimento de UX desenvolvido inicialmente na Sprint 
 
 ## 1. Introdução
 
-Coloque-se na pele de outra pessoa para entender quem ela é, o que faz e por que faz.
+"Coloque-se na pele de outra pessoa para entender quem ela é, o que faz e por que faz."
 
 Personas são perfis fictícios baseados em dados reais, representando os usuários que irão interagir com o sistema criado.
 
@@ -42,7 +44,6 @@ Personas são perfis fictícios baseados em dados reais, representando os usuár
 
 ### 2.1. User Stories da Persona Principal
 
-As user stories estão em formato de texto e em imagens pra facilitar a leitura. Houveram alguns casos de problemas na leitura das imagens em projetos anteriores, por isso optamos por manter os dois formatos para garantir a legibilidade e clareza das informações, não como repetição de conteúdo.
 
 | **ID** | **User Story** | **Critérios de Aceite** | **Método INVEST** |
 |:------:|:---------------|:------------------------|:------------------|
@@ -52,6 +53,10 @@ As user stories estão em formato de texto e em imagens pra facilitar a leitura.
 | US04 | Como analista de crédito, eu quero salvar e comparar simultaneamente ao menos dois cenários de concessão com configurações de metas distintas — visualizando para cada um o volume aprovado, o limite médio ofertado, a inadimplência física e financeira projetadas e a rentabilidade agregada esperada — para que minha decisão sobre qual estratégia incorporar às políticas seja fundamentada em evidência e não em ajuste artesanal. | O sistema deve permitir salvar e exibir simultaneamente ao menos dois cenários, com métricas de produção (número de aprovados, volume total ofertado) e risco (inadimplência física e financeira) dispostas de forma comparável em uma mesma tabela exportável. Cada cenário deve indicar se as metas configuradas foram atendidas. | **I**: independente das demais stories, embora complemente a US03. **N**: número máximo de cenários simultâneos e formato de exportação são negociáveis. **V**: viabiliza decisão de política baseada em evidência comparativa. **E**: estimável — envolve persistência de cenários e camada de comparação. **S**: escopo delimitado à funcionalidade de salvar, comparar e exportar cenários. **T**: verificável pela exibição simultânea de ao menos dois cenários com todas as métricas requeridas. |
 
 ## 3. Lucas Ribeiro - Persona Auxiliar
+
+&emsp;Lucas é Cientista de Dados no time de TI,, com foco em crédito no Banco Pan/BTG. Atua na modelagem e otimização de limites de cartão para maximizar a rentabilidade por cliente, considerando receita, perda esperada e restrições de negócio. Embora não utilize diretamente o frontend, seu trabalho fornece os modelos e insumos que sustentam a plataforma usada pelo time de políticas.
+
+&emsp;Conforme mapeado junto aos parceiros de projeto, o principal desafio dessa personaseria o gargalo operacional gerado pela dependência do time de políticas em relação ao time de dados para simulações e ajustes de parâmetros, o que cria filas de chamados abertors e reduz o foco técnico em evolução de modelo. A solução proposta reduz essa intermediação ao dar autonomia para testes no lado de políticas, melhora a transparência dos resultados com parâmetros interpretáveis e acelera ciclos de validação por meio de execuções rápidas e comparativos estruturados com a política vigente.
 
 
 <div align="center">
@@ -69,11 +74,12 @@ As user stories estão em formato de texto e em imagens pra facilitar a leitura.
 	<p><em>Figura X - Representação visual da Persona</em></p>
 </div>
 
-
+<div align="center">
+	<img src="/assets/persona-lucas-necessidades.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
+	<p><em>Figura X - Representação visual da Persona</em></p>
+</div>
 
 ### 3.1. User Stories da Persona Auxiliar
-
-As user stories estão em formato de texto e em imagens pra facilitar a leitura. Houveram alguns casos de problemas na leitura das imagens em projetos anteriores, por isso optamos por manter os dois formatos para garantir a legibilidade e clareza das informações, não como repetição de conteúdo.
 
 
 | **ID** | **User Story** | **Critérios de Aceite** | **Método INVEST** |
@@ -82,34 +88,16 @@ As user stories estão em formato de texto e em imagens pra facilitar a leitura.
 | US06 | Como cientista de dados, eu quero que o time de políticas simule de forma autônoma diferentes combinações de metas (quantidade mínima de clientes aprovados e volume financeiro ofertado) e compare a rentabilidade esperada de cada cenário, para que análises de trade-off entre produção e risco deixem de depender de requisições ao time de dados. | Ao variar as metas na interface, o modelo deve retornar, para cada cenário, a rentabilidade agregada esperada, a inadimplência física (média de PD) e a inadimplência financeira (média ponderada de PD pelo limite), permitindo comparação lado a lado de ao menos dois cenários. | **I**: independente das demais stories. **N**: a quantidade de cenários exibidos é negociável, desde que suporte pelo menos dois. **V**: elimina dependência técnica para análise de trade-off. **E**: estimável — envolve cálculo e comparação de múltiplos cenários. **S**: escopo restrito à simulação e comparação de cenários. **T**: verificável pela exibição lado a lado das métricas de pelo menos dois cenários. |
 | US07 | Como cientista de dados, eu quero que o modelo de otimização possa rodar sob demanda e obter resultados em tempo reduzido, para que o time de políticas consiga testar diferentes configurações de parâmetros de forma autônoma e rápida. | Ao disparar uma execução pela interface, o modelo deve retornar os resultados otimizados em tempo suficientemente curto para viabilizar ao menos dois ciclos completos de teste em uma única sessão de trabalho. | **I**: independente das demais stories. **N**: o tempo exato de resposta é negociável, desde que suporte iteração rápida. **V**: aumenta a autonomia e velocidade de teste do time de políticas. **E**: estimável — envolve otimização de desempenho da execução. **S**: escopo restrito à performance de execução do modelo. **T**: verificável pelo tempo de resposta em uma sessão de testes com ao menos dois ciclos completos. |
 
-
-<div align="center">
-	<img src="/assets/user-storie-05.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
-	<p><em>Figura X - User Story da Persona 2</em></p>
-</div>
-
-<div align="center">
-	<img src="/assets/user-storie-06.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
-	<p><em>Figura X - User Story da Persona 2</em></p>
-</div>
-
-
-<div align="center">
-	<img src="/assets/user-storie-07.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
-	<p><em>Figura X - User Story da Persona 2</em></p>
-</div>
-
 ## 4. Mapa da Jornada do Usuário
-
 
 
 
 ## 5. Conclusão
 
-&emsp;[Escreva aqui a conclusão geral do entendimento de UX, conectando dores, necessidades e valor da solução.]
+As personas mapeadas revelam uma dor central compartilhada, ou seja, a dependência entre o time de políticas e o time de dados torna o processo em certos momentos, lento e pouco escalável. A solução endereça esse gargalo ao dar autonomia operacional à Joana sem sobrecarregar o Lucas, alinhando as necessidades de ambos os perfis em torno de uma mesma plataforma.
 
 ## 6. Referências
 
-1. [Referência 1 - Preencher conforme norma adotada]
-2. [Referência 2 - Preencher conforme norma adotada]
-3. [Referência 3 - Preencher conforme norma adotada]
+### Metodologia de Personas
+
+COOPER, Alan. The Inmates Are Running the Asylum: Why High-Tech Products Drive Us Crazy and How to Restore the Sanity. Indianapolis: Sams/Pearson Education, 1999.
