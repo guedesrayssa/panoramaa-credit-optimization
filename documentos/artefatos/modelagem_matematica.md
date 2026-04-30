@@ -37,16 +37,7 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 | `safra_ref_uso` | Safra de referência (M1, M2, M3) | Controle temporal; identifica a safra à qual os parâmetros $\overline{PD}^{\text{ref}}$ e $\overline{PD}^{\text{fin,ref}}$ fornecidos pelo parceiro se aplicam (R3 e R4) |
 | `token` | Identificador anonimizado do cliente | Chave de junção entre safras |
 
-### 2.2 Variáveis ex-post (somente para validação — não devem ser usadas como input do modelo)
-
-| Campo | Descrição | Uso permitido |
-|---|---|---|
-| `limite_ofertado` | Limite ofertado pela política atual; preenchido apenas para clientes que de fato receberam oferta (~1% da base, pois a política vigente é restritiva) | **Apenas comparação:** benchmark para avaliar a solução desenvolvida frente à política manual anterior |
-| `flag_contrato` | Indica se o cliente aderiu ao produto após receber a oferta (1 = contratou) | Validação empírica da taxa de conversão; não deve entrar na tomada de decisão |
-| `flag_ativacao` | Indica se o cliente ativou o cartão após contratação (1 = ativou) | Validação do funil pós-concessão; base para calcular inadimplência observada |
-| `over30mob3` | Atraso superior a 30 dias nas 3 primeiras parcelas, calculado apenas para quem ativou o cartão (1 = inadimplente) | Validação out-of-sample da PD estimada; campo com alto percentual nulo — esperado, pois apenas quem contratou, ativou e usou pode ter marcação |
-
-### 2.3 Parâmetros de negócio confirmados e a confirmar
+### 2.2 Parâmetros de negócio confirmados e a confirmar
 
 | Parâmetro | Valor | Status | Fonte |
 |---|---|---|---|
