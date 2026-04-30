@@ -36,7 +36,7 @@ A Curva de Valor a seguir sintetiza graficamente a comparação entre as três a
 
 <sup>Figura 1: Curva de Valor — Comparação entre Abordagens de Concessão de Crédito</sup>
 
-<img src="assets/CurvaDeValor.png" width="600" alt="Curva de Valor comparando Prática Tradicional, Regras Fixas e Solução Proposta"/>
+<img src="../assets/CurvaDeValor.png" width="600" alt="Curva de Valor comparando Prática Tradicional, Regras Fixas e Solução Proposta"/>
 
 <br>
 
@@ -128,11 +128,34 @@ A Matriz de Riscos desempenha um papel central na elaboração de projetos e sol
 
 No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essencial na construção da solução, a partir da identificação das principais ameaças e oportunidades envolvendo o modelo de Pesquisa Operacional. Essa identificação leva à análise de ações a serem tomadas pelo time de Data Science para mitigar vulnerabilidades técnicas, como a inviabilidade matemática ou ofertas inadequadas de crédito, ao mesmo tempo que auxilia os principais stakeholders a mensurarem os impactos financeiros e operacionais do desenvolvimento.
 
+#### Critérios de Classificação de Impacto
+
+&ensp; O impacto de cada risco foi classificado em quatro níveis, com base nas consequências esperadas sobre a qualidade das decisões de crédito, a rentabilidade da carteira e a conformidade regulatória do modelo:
+
+| Nível de Impacto | Definição no contexto do projeto | Exemplo |
+|---|---|---|
+| **Muito Alto** | Comprometimento estrutural do modelo, como a falha invalida o propósito central da solução ou gera perdas financeiras sistêmicas para o banco.| Função objetivo errada (decisões equivocadas em escala) 
+| **Alto** | Degradação relevante da qualidade das decisões de concessão ou da rentabilidade da carteira, exigindo intervenção imediata. | Limites excessivos a clientes de alto risco ou variáveis preditivas inadequadas |
+| **Médio** | Impacto operacional ou de credibilidade do modelo, sem inviabilizá-lo, mas exigindo retrabalho técnico ou recalibração.  | Simplificações que reduzem aderência à realidade, dificuldade de integração com os sistemas do banco. |
+| **Baixo** | Efeito pontual e contornável, que não compromete a adoção nem a qualidade estrutural do modelo. | Baixa explicabilidade para gestores (resistência de adoção) ou descumprimento regulatório de menor gravidade. |
+
+#### Critérios de Classificação de Probabilidade
+
+&ensp; A probabilidade de ocorrência foi estimada com base  nas características específicas do escopo deste projeto e nas limitações declaradas no TAPI (ausência de dados históricos completos, integração com sistemas legados, contexto acadêmico de desenvolvimento):
+
+| Faixa de Probabilidade | Interpretação |
+|---|---|
+| **90%** | Quase certo — o risco vem de uma limitação estrutural do modelo ou do escopo do projeto e tende a se manifestar sem intervenção ativa. |
+| **70%** | Provável — o risco é esperado na maioria dos cenários de implementação similares, mas pode ser mitigado com ações preventivas. |
+| **50%** | Moderado — a ocorrência depende de decisões de calibração ou de integração ainda não definidas, tornando o cenário incerto. |
+| **30%** | Improvável — o risco existe mas requer a combinação de múltiplos fatores adversos para se materializar. |
+| **10%** | Raro — ocorrência possível em cenários extremos, mantida no radar por seu impacto potencial caso se concretize. |
+
 <div align="center">
 
 <sup>Figura 2: Visão Geral — Matrizes de Risco e Oportunidade</sup>
 
-<img src="assets/VisaoGeral.png" alt="Visão Geral das Matrizes de Risco e Oportunidade"/>
+<img src="../assets/VisaoGeral.png" alt="Visão Geral das Matrizes de Risco e Oportunidade"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
@@ -144,7 +167,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <sup>Figura 3: Matriz de Risco</sup>
 
-<img src="assets/MatrizDeRisco.png" alt="Matriz de Risco"/>
+<img src="../assets/MatrizDeRisco.png" alt="Matriz de Risco"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
@@ -171,7 +194,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <sup>Figura 4: Matriz de Oportunidade</sup>
 
-<img src="assets/MatrizOportunidades.png" alt="Matriz de Oportunidade"/>
+<img src="../assets/MatrizOportunidades.png" alt="Matriz de Oportunidade"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
@@ -213,7 +236,7 @@ Em síntese, a adoção do modelo de otimização linear pode gerar ganhos expre
 
 <sup>Figura 3: Canvas Proposta de valor</sup>
 
-<img src="assets/value-proposition.png" alt="Canvas Proposta de Valor"/>
+<img src="../assets/value-proposition.png" alt="Canvas Proposta de Valor"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
@@ -278,7 +301,7 @@ Em síntese, a adoção do modelo de otimização linear pode gerar ganhos expre
 - **Desenvolvimento do modelo (R\$180.000):** 2 profissionais alocados integralmente por 3 meses, acrescido de custos de infraestrutura de desenvolvimento (ambiente cloud e licença de solver). Mão de obra: 2 x 3 x R\$27.200 = R\$163.200. Infraestrutura estimada em R\$17.000. Total: aprox. R\$180.000.
 - **Integração com dados e sistemas (R\$120.000):** 2 profissionais alocados integralmente por 2 meses, com margem para imprevistos de integração. Mão de obra: 2 x 2 x R\$27.200 = R\$108.800. Margem de integração estimada em R\$11.200. Total: aprox. R\$120.000.
 - **Testes, validação e governança (R\$80.000):** 1 DS sênior dedicado por 2 meses, mais suporte parcial de um analista de conformidade por 1 mês. DS sênior: 1 x 2 x R\$27.200 = R\$54.400. Analista de conformidade (regime parcial, remuneração inferior): aprox. R\$25.600. Total: aprox. R\$80.000.
-- **Monitoramento e ajustes do modelo — custo anual (R\$60.000):** 1 profissional com aproximadamente 18% de dedicação ao longo de 12 meses, correspondente a recalibrações trimestrais e suporte pontual ao time de políticas de crédito. 0,18 x 12 x R\$27.200 = R\$58.752 ≈ R\$60.000.
+- **Monitoramento e ajustes do modelo — custo anual (R\$60.000):** 1 profissional com aproximadamente 18% de dedicação ao longo de 12 meses, correspondente a recalibrações trimestrais e suporte pontual ao time de políticas de crédito. 0,18 x 12 x R\$27.200 = R\$58.752 aprox. R\$60.000.
 
 &ensp; Os benefícios foram estimados a partir de dois vetores principais, ancorados no volume da carteira do Banco PAN divulgado em seus relatórios públicos (Jornal de Brasília, 2025): a redução de perdas por inadimplência, via melhor calibração de limites ao perfil de risco do cliente, e o aumento incremental de receita de interchange, via maior adequação do limite à capacidade de uso. Ambos operam por mecanismos distintos e independentes, o que os torna aditivos sem risco de dupla contagem.
 
@@ -347,7 +370,7 @@ Redução de perdas = R$ 500.000,00
 | Melhora na taxa de ativação | +3 p.p. (65% → 68%) | Resultado conservador de melhor adequação do limite ao perfil |
 | Volume médio transacionado por cliente ativo/mês | R$ 800,00 | Estimativa compatível com cartão de renda média e baixa |
 | Aumento no volume transacionado por cliente | +1,5% | Efeito da maior aderência do limite à capacidade de pagamento |
-| Taxa de interchange aplicada | 1,0% | Piso do intervalo de mercado (E-Commerce Brasil, 2023) |
+| Taxa de interchange aplicada | 1,75% | Taxa definida pelo parceiro Banco PAN conforme especificação do projeto (TAPI, 2026) |
 
 **Cálculo passo a passo:**
 
@@ -355,29 +378,29 @@ Redução de perdas = R$ 500.000,00
 Clientes adicionalmente ativados = 50.000 x 3% = 1.500 clientes
 
 Receita de interchange sobre novos ativados (12 meses):
-  = 1.500 clientes x R$ 800/mês x 12 meses x 1,0% de interchange
-  = R$ 144.000,00
+  = 1.500 clientes x R$ 800/mês x 12 meses x 1,75% de interchange
+  = R$ 252.000,00
 
 Receita incremental sobre clientes já ativos com maior uso:
   Base de ativos atuais = 50.000 x 65% = 32.500 clientes
   Volume adicional transacionado = 32.500 x R$ 800/mês x 1,5% x 12 meses
-  Receita incremental = R$ 800 x 32.500 x 1,5% x 12 x 1,0%
-  = R$ 46.800,00 → arredondado para R$ 46.000,00 (conservador)
+  Receita incremental = R$ 800 x 32.500 x 1,5% x 12 x 1,75%
+  = R$ 81.900,00 → arredondado para R$ 81.000,00 (conservador)
 
 Receita incremental total de interchange:
-  = R$ 144.000,00 + R$ 46.000,00
-  = R$ 190.000,00
+  = R$ 252.000,00 + R$ 81.000,00
+  = R$ 333.000,00
 ```
 
-**Valor estimado: R$ 190.000,00**
+**Valor estimado: R$ 333.000,00**
 
 #### Consolidação dos benefícios
 
 | Origem do benefício | Valor estimado |
 |---|---|
 | Redução de perdas esperadas na carteira piloto | R$ 500.000,00 |
-| Ganho incremental de receita | R$ 190.000,00 |
-| **Total de benefícios brutos anuais** | **R$ 690.000,00** |
+| Ganho incremental de receita | R$ 333.000,00 |
+| **Total de benefícios brutos anuais** | **R$ 833.000,00** |
 
 
 ### 4.5 Cálculo do ROI
@@ -392,26 +415,25 @@ ROI = (Benefício Líquido / Investimento Inicial) x 100
 
 ```
 Benefício Líquido = Benefícios Brutos − Custos Anuais
-Benefício Líquido = R$ 690.000,00 − R$ 120.000,00
-Benefício Líquido = R$ 570.000,00
+Benefício Líquido = R$ 833.000,00 − R$ 120.000,00
+Benefício Líquido = R$ 713.000,00
 ```
 
 **Calcular o ROI:**
 
 ```
-ROI = (R$ 570.000,00 / R$ 380.000,00) x 100
-ROI = 1,5 x 100
-ROI = 150%
+ROI = (R$ 713.000,00 / R$ 380.000,00) x 100
+ROI aprox. 188%
 ```
 
 
 ### 4.6 Interpretação do resultado
 
-&ensp; O ROI estimado de 150% representa um retorno líquido de R\$ 570.000,00 sobre um investimento inicial de R\$ 380.000,00, no horizonte de 1 ano, sob a simplificação didática de que o investimento inicial é integralmente amortizado no primeiro exercício. Traduzido por unidade: para cada R\$ 1,00 investido, o banco recupera o capital e ainda gera R\$ 1,50 adicionais dentro do mesmo período.
+&ensp; O ROI estimado de 188% representa um retorno líquido de R\$ 713.000,00 sobre um investimento inicial de R\$ 380.000,00, no horizonte de 1 ano, sob a simplificação didática de que o investimento inicial é integralmente amortizado no primeiro exercício. Traduzido por unidade: para cada R\$ 1,00 investido, o banco recupera o capital e ainda gera R\$ 1,88 adicionais dentro do mesmo período.
 
 &ensp; Esse resultado é financeiramente viável e conservador. Os benefícios foram calculados sobre uma carteira piloto de R\$ 100 milhões. À medida que o modelo for validado e aplicado em escala maior, o potencial de retorno cresce proporcionalmente, enquanto os custos operacionais permanecem praticamente constantes para a escala do piloto.
 
-&ensp; Em um contexto real de contabilidade corporativa, o investimento inicial seria amortizado ao longo de múltiplos exercícios fiscais. Isso reduziria o custo imputado a cada ano e elevaria o ROI anual calculado sobre a parcela amortizada, tornando o projeto ainda mais atrativo do que o número de 150% já sugere.
+&ensp; Em um contexto real de contabilidade corporativa, o investimento inicial seria amortizado ao longo de múltiplos exercícios fiscais. Isso reduziria o custo imputado a cada ano e elevaria o ROI anual calculado sobre a parcela amortizada, tornando o projeto ainda mais atrativo do que o número de 188% já sugere.
 
 ### 4.7 Análise de sensibilidade
 
@@ -419,13 +441,24 @@ ROI = 150%
 
 | Cenário | Redução de inadimplência | Benefício 1 | Benefício 2 | Benefício bruto | Benefício líquido | ROI |
 |---|---|---|---|---|---|---|
-| Pessimista | 0,2 p.p. | R$ 200.000,00 | R$ 190.000,00 | R$ 390.000,00 | R$ 270.000,00 | **71%** |
-| Base (adotado) | 0,5 p.p. | R$ 500.000,00 | R$ 190.000,00 | R$ 690.000,00 | R$ 570.000,00 | **150%** |
-| Otimista | 1,0 p.p. | R$ 1.000.000,00 | R$ 190.000,00 | R$ 1.190.000,00 | R$ 1.070.000,00 | **282%** |
+| Pessimista | 0,2 p.p. | R$ 200.000,00 | R$ 333.000,00 | R$ 533.000,00 | R$ 413.000,00 | **109%** |
+| Base (adotado) | 0,5 p.p. | R$ 500.000,00 | R$ 333.000,00 | R$ 833.000,00 | R$ 713.000,00 | **188%** |
+| Otimista | 1,0 p.p. | R$ 1.000.000,00 | R$ 333.000,00 | R$ 1.333.000,00 | R$ 1.213.000,00 | **319%** |
 
-&ensp; Nos cenários base e otimista, o projeto se paga integralmente dentro do primeiro ano, com ROI de 150% e 282% respectivamente. No cenário pessimista, com apenas 0,2 p.p. de redução na inadimplência, um quarto do resultado esperado pelo modelo base, o ROI de 71% indica que o projeto recupera 71% do investimento no primeiro ano e se amortiza completamente ao longo do segundo. Mesmo nesse cenário adverso, o projeto é economicamente viável e gera retorno positivo.
+&ensp; Em todos os três cenários, o projeto se paga integralmente dentro do primeiro ano. Nos cenários base e otimista, o ROI alcança 188% e 319% respectivamente. No cenário pessimista, com apenas 0,2 p.p. de redução na inadimplência — um quarto do resultado esperado pelo modelo base —, o ROI de 109% já é suficiente para recuperar o investimento integralmente no primeiro exercício. A maior taxa de interchange (1,75%) eleva o piso de retorno do projeto de forma estrutural, tornando-o robusto mesmo diante de desempenho conservador na redução de inadimplência.
 
+## 5. Conclusão
+&ensp; Os quatro frameworks desenvolvidos neste documento não são análises independentes, são camadas complementares de uma mesma tese de que a substituição do processo empírico de concessão de crédito por um modelo de otimização linear representa uma aposta estratégica viável, de alto retorno e baixo custo relativo para o Banco Pan.
 
+&ensp; A Matriz de Avaliação de Valor (Oceano Azul) estabelece o ponto de partida. Ela identifica, de forma estruturada, onde a solução cria diferenciação real. Atributos como personalização do limite, controle de risco da carteira e aderência à capacidade de pagamento, todos avaliados com nota 5 para a solução proposta frente a notas 1 e 2 das abordagens vigentes, definem o espaço estratégico que o modelo ocupa. A lógica ERRC (Eliminar decisões empíricas, Reduzir subjetividade, Aumentar controle e personalização, Criar otimização matemática integrada) não é apenas um exercício analítico: ela é o roteiro de ruptura com o padrão competitivo atual.
+
+&ensp; O Canvas de Proposta de Valor traduz essa diferenciação estratégica para o vocabulário do cliente. As dores mapeadas, concessão inadequada, processo não escalável, ausência de uma formulação que una risco e retorno, são exatamente os atributos que o Oceano Azul aponta como pontos de baixo desempenho das abordagens tradicionais. Os aliviadores de dor e criadores de ganho do Canvas, por sua vez, correspondem ponto a ponto às ações de "aumentar" e "criar" da Matriz ERRC. Os dois frameworks olham para a solução proposta por ângulos diferentes: um pelo ângulo da competição de mercado, o outro pelo ângulo da necessidade do usuário. O fato de convergirem para as mesmas conclusões reforça a coerência da proposta de valor.
+
+&ensp; A Matriz de Riscos e Oportunidades é o contrapeso necessário a esse otimismo estruturado. Ela não contradiz os dois primeiros frameworks, ela os qualifica. O risco R12, de função objetivo desalinhada ao negócio, é exatamente o risco de que o "criar otimização matemática integrada" do Oceano Azul seja implementado de forma errada, destruindo o valor que os outros frameworks prometem. O risco R05, de concessão de limites excessivos a clientes de alto risco, ameaça diretamente os ganhos mapeados no Canvas — redução de inadimplência e carteira com risco controlado. As oportunidades, por outro lado, espelham os atributos de diferenciação: O01 (personalização granular) e O02 (agilidade frente a choques econômicos) são, essencialmente, os atributos A4 e A5 do Oceano Azul vistos pelo lado do impacto positivo. A Matriz de Riscos, portanto, funciona como o teste de realidade dos outros dois frameworks: ela diz quais condições precisam ser atendidas para que a proposta de valor se materialize.
+
+&ensp; A Análise Financeira fecha o argumento ao quantificar o que os três frameworks anteriores descrevem de forma qualitativa. O ROI de 188% no cenário base é, em essência, a monetização dos ganhos do Canvas — a redução de perdas por inadimplência (R$ 500 mil) e o ganho incremental de interchange (R$ 333 mil) são as versões numéricas dos "criadores de ganho" descritos na seção 3.7. A análise de sensibilidade, que mostra ROI acima de 100% mesmo no cenário pessimista (109%), confirma que os riscos identificados na Matriz, mesmo que se materializem parcialmente, não inviabilizam o projeto. E o custo operacional anual de R$ 120 mil valida a oportunidade O07 do Oceano Azul: escalabilidade operacional sem crescimento proporcional de headcount.
+
+&ensp; Em conjunto, os quatro frameworks formam um argumento encadeado. O Oceano Azul mostra onde criar valor, o Canvas mostra para quem e como, a Matriz de Riscos mostra o que pode impedir essa criação de valor, e a Análise Financeira mostra quanto vale o resultado se os riscos forem gerenciados. A solução proposta não é apenas tecnicamente interessante, ela é estrategicamente posicionada, centrada no cliente, com riscos mapeados e retorno financeiro demonstrável, mesmo sob premissas conservadoras.
 
 ## Referências
 
