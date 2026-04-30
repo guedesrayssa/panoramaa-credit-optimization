@@ -278,7 +278,7 @@ Em síntese, a adoção do modelo de otimização linear pode gerar ganhos expre
 - **Desenvolvimento do modelo (R\$180.000):** 2 profissionais alocados integralmente por 3 meses, acrescido de custos de infraestrutura de desenvolvimento (ambiente cloud e licença de solver). Mão de obra: 2 x 3 x R\$27.200 = R\$163.200. Infraestrutura estimada em R\$17.000. Total: aprox. R\$180.000.
 - **Integração com dados e sistemas (R\$120.000):** 2 profissionais alocados integralmente por 2 meses, com margem para imprevistos de integração. Mão de obra: 2 x 2 x R\$27.200 = R\$108.800. Margem de integração estimada em R\$11.200. Total: aprox. R\$120.000.
 - **Testes, validação e governança (R\$80.000):** 1 DS sênior dedicado por 2 meses, mais suporte parcial de um analista de conformidade por 1 mês. DS sênior: 1 x 2 x R\$27.200 = R\$54.400. Analista de conformidade (regime parcial, remuneração inferior): aprox. R\$25.600. Total: aprox. R\$80.000.
-- **Monitoramento e ajustes do modelo — custo anual (R\$60.000):** 1 profissional com aproximadamente 18% de dedicação ao longo de 12 meses, correspondente a recalibrações trimestrais e suporte pontual ao time de políticas de crédito. 0,18 x 12 x R\$27.200 = R\$58.752 ≈ R\$60.000.
+- **Monitoramento e ajustes do modelo — custo anual (R\$60.000):** 1 profissional com aproximadamente 18% de dedicação ao longo de 12 meses, correspondente a recalibrações trimestrais e suporte pontual ao time de políticas de crédito. 0,18 x 12 x R\$27.200 = R\$58.752 aprox. R\$60.000.
 
 &ensp; Os benefícios foram estimados a partir de dois vetores principais, ancorados no volume da carteira do Banco PAN divulgado em seus relatórios públicos (Jornal de Brasília, 2025): a redução de perdas por inadimplência, via melhor calibração de limites ao perfil de risco do cliente, e o aumento incremental de receita de interchange, via maior adequação do limite à capacidade de uso. Ambos operam por mecanismos distintos e independentes, o que os torna aditivos sem risco de dupla contagem.
 
@@ -347,7 +347,7 @@ Redução de perdas = R$ 500.000,00
 | Melhora na taxa de ativação | +3 p.p. (65% → 68%) | Resultado conservador de melhor adequação do limite ao perfil |
 | Volume médio transacionado por cliente ativo/mês | R$ 800,00 | Estimativa compatível com cartão de renda média e baixa |
 | Aumento no volume transacionado por cliente | +1,5% | Efeito da maior aderência do limite à capacidade de pagamento |
-| Taxa de interchange aplicada | 1,0% | Piso do intervalo de mercado (E-Commerce Brasil, 2023) |
+| Taxa de interchange aplicada | 1,75% | Taxa definida pelo parceiro Banco PAN conforme especificação do projeto (TAPI, 2026) |
 
 **Cálculo passo a passo:**
 
@@ -355,18 +355,18 @@ Redução de perdas = R$ 500.000,00
 Clientes adicionalmente ativados = 50.000 x 3% = 1.500 clientes
 
 Receita de interchange sobre novos ativados (12 meses):
-  = 1.500 clientes x R$ 800/mês x 12 meses x 1,0% de interchange
-  = R$ 144.000,00
+  = 1.500 clientes x R$ 800/mês x 12 meses x 1,75% de interchange
+  = R$ 252.000,00
 
 Receita incremental sobre clientes já ativos com maior uso:
   Base de ativos atuais = 50.000 x 65% = 32.500 clientes
   Volume adicional transacionado = 32.500 x R$ 800/mês x 1,5% x 12 meses
-  Receita incremental = R$ 800 x 32.500 x 1,5% x 12 x 1,0%
-  = R$ 46.800,00 → arredondado para R$ 46.000,00 (conservador)
+  Receita incremental = R$ 800 x 32.500 x 1,5% x 12 x 1,75%
+  = R$ 81.900,00 → arredondado para R$ 81.000,00 (conservador)
 
 Receita incremental total de interchange:
-  = R$ 144.000,00 + R$ 46.000,00
-  = R$ 190.000,00
+  = R$ 252.000,00 + R$ 81.000,00
+  = R$ 333.000,00
 ```
 
 **Valor estimado: R$ 190.000,00**
@@ -376,8 +376,8 @@ Receita incremental total de interchange:
 | Origem do benefício | Valor estimado |
 |---|---|
 | Redução de perdas esperadas na carteira piloto | R$ 500.000,00 |
-| Ganho incremental de receita | R$ 190.000,00 |
-| **Total de benefícios brutos anuais** | **R$ 690.000,00** |
+| Ganho incremental de receita | R$ 333.000,00 |
+| **Total de benefícios brutos anuais** | **R$ 833.000,00** |
 
 
 ### 4.5 Cálculo do ROI
@@ -392,26 +392,25 @@ ROI = (Benefício Líquido / Investimento Inicial) x 100
 
 ```
 Benefício Líquido = Benefícios Brutos − Custos Anuais
-Benefício Líquido = R$ 690.000,00 − R$ 120.000,00
-Benefício Líquido = R$ 570.000,00
+Benefício Líquido = R$ 833.000,00 − R$ 120.000,00
+Benefício Líquido = R$ 713.000,00
 ```
 
 **Calcular o ROI:**
 
 ```
-ROI = (R$ 570.000,00 / R$ 380.000,00) x 100
-ROI = 1,5 x 100
-ROI = 150%
+ROI = (R$ 713.000,00 / R$ 380.000,00) x 100
+ROI aprox. 188%
 ```
 
 
 ### 4.6 Interpretação do resultado
 
-&ensp; O ROI estimado de 150% representa um retorno líquido de R\$ 570.000,00 sobre um investimento inicial de R\$ 380.000,00, no horizonte de 1 ano, sob a simplificação didática de que o investimento inicial é integralmente amortizado no primeiro exercício. Traduzido por unidade: para cada R\$ 1,00 investido, o banco recupera o capital e ainda gera R\$ 1,50 adicionais dentro do mesmo período.
+&ensp; O ROI estimado de 188% representa um retorno líquido de R\$ 713.000,00 sobre um investimento inicial de R\$ 380.000,00, no horizonte de 1 ano, sob a simplificação didática de que o investimento inicial é integralmente amortizado no primeiro exercício. Traduzido por unidade: para cada R\$ 1,00 investido, o banco recupera o capital e ainda gera R\$ 1,88 adicionais dentro do mesmo período.
 
 &ensp; Esse resultado é financeiramente viável e conservador. Os benefícios foram calculados sobre uma carteira piloto de R\$ 100 milhões. À medida que o modelo for validado e aplicado em escala maior, o potencial de retorno cresce proporcionalmente, enquanto os custos operacionais permanecem praticamente constantes para a escala do piloto.
 
-&ensp; Em um contexto real de contabilidade corporativa, o investimento inicial seria amortizado ao longo de múltiplos exercícios fiscais. Isso reduziria o custo imputado a cada ano e elevaria o ROI anual calculado sobre a parcela amortizada, tornando o projeto ainda mais atrativo do que o número de 150% já sugere.
+&ensp; Em um contexto real de contabilidade corporativa, o investimento inicial seria amortizado ao longo de múltiplos exercícios fiscais. Isso reduziria o custo imputado a cada ano e elevaria o ROI anual calculado sobre a parcela amortizada, tornando o projeto ainda mais atrativo do que o número de 188% já sugere.
 
 ### 4.7 Análise de sensibilidade
 
@@ -419,9 +418,9 @@ ROI = 150%
 
 | Cenário | Redução de inadimplência | Benefício 1 | Benefício 2 | Benefício bruto | Benefício líquido | ROI |
 |---|---|---|---|---|---|---|
-| Pessimista | 0,2 p.p. | R$ 200.000,00 | R$ 190.000,00 | R$ 390.000,00 | R$ 270.000,00 | **71%** |
-| Base (adotado) | 0,5 p.p. | R$ 500.000,00 | R$ 190.000,00 | R$ 690.000,00 | R$ 570.000,00 | **150%** |
-| Otimista | 1,0 p.p. | R$ 1.000.000,00 | R$ 190.000,00 | R$ 1.190.000,00 | R$ 1.070.000,00 | **282%** |
+| Pessimista | 0,2 p.p. | R$ 200.000,00 | R$ 333.000,00 | R$ 533.000,00 | R$ 413.000,00 | **109%** |
+| Base (adotado) | 0,5 p.p. | R$ 500.000,00 | R$ 333.000,00 | R$ 833.000,00 | R$ 713.000,00 | **188%** |
+| Otimista | 1,0 p.p. | R$ 1.000.000,00 | R$ 333.000,00 | R$ 1.333.000,00 | R$ 1.213.000,00 | **319%** |
 
 &ensp; Nos cenários base e otimista, o projeto se paga integralmente dentro do primeiro ano, com ROI de 150% e 282% respectivamente. No cenário pessimista, com apenas 0,2 p.p. de redução na inadimplência, um quarto do resultado esperado pelo modelo base, o ROI de 71% indica que o projeto recupera 71% do investimento no primeiro ano e se amortiza completamente ao longo do segundo. Mesmo nesse cenário adverso, o projeto é economicamente viável e gera retorno positivo.
 
