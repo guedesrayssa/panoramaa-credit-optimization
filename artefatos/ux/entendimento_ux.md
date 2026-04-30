@@ -26,11 +26,9 @@ Esse documento contém o entendimento de UX desenvolvido inicialmente na Sprint 
 
 ## 1. Introdução
 
-"Coloque-se na pele de outra pessoa para entender quem ela é, o que faz e por que faz."
+&emsp;O Banco Pan/BTG atua na concessão de crédito a pessoas físicas e enfrenta o desafio de definir, para cada cliente elegível, o limite pré-aprovado de cartão de crédito de forma ótima, equilibrando retorno esperado, risco de inadimplência e capacidade de pagamento. Esse processo envolve times com perfis complementares: analistas de crédito, que definem as políticas e validam os resultados, e cientistas de dados, que desenvolvem e mantêm os modelos de otimização.
 
-Personas são perfis fictícios baseados em dados reais, representando os usuários que irão interagir com o sistema criado.
-
-É importante afirmar que as informações/dados que originaram a persona foram retirados do TAPI e das falas e informações compartilhadas conosco pelos parceiros em momentos de encontro como o Onboarding e Workshop.
+&emsp;A partir das informações obtidas no TAPI e das falas compartilhadas pelos parceiros de projeto durante o Onboarding, foram mapeadas duas personas que representam esses perfis: **Joana Amorim**, analista de crédito que representa o perfil de negócio (Persona Principal), e **Lucas Ribeiro**, cientista de dados que representa o perfil técnico (Persona Auxiliar). Ambas compartilham o mesmo contexto operacional, mas possuem necessidades e formas de interação distintas com a solução.
 
 ## 2. Joana Amorim - Persona Principal
 
@@ -47,17 +45,17 @@ possui perfil técnico de desenvolvimento. Abaixo é possível conhecer mais det
 
 <div align="center">
 	<img src="/assets/persona-joana-descricao.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
-	<p><em>Figura X - Representação visual da Persona</em></p>
+	<p><em>Figura 1 - Descrição da Persona 1. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
 	<img src="/assets/persona-joana-dores.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
-	<p><em>Figura X - Representação visual da Persona</em></p>
+	<p><em>Figura 2 - Dores da Persona 1. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
 	<img src="/assets/persona-joana-necessidades-relacao.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
-	<p><em>Figura X - Representação visual da Persona</em></p>
+	<p><em>Figura 3 - Necessidades e relação da Persona 1. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 ### 2.1. User Stories da Persona Principal
@@ -82,32 +80,32 @@ possui perfil técnico de desenvolvimento. Abaixo é possível conhecer mais det
 
 <div align="center">
 	<img src="/assets/persona-lucas.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
-	<p><em>Figura X - Representação visual da Persona</em></p>
+	<p><em>Figura 4 - Foto da Persona 2. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
 	<img src="/assets/persona-lucas-descricao.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
-	<p><em>Figura X - Representação visual da Persona</em></p>
+	<p><em>Figura 5 - Descrição da Persona 2. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
 	<img src="/assets/persona-lucas-dores.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
-	<p><em>Figura X - Representação visual da Persona</em></p>
+	<p><em>Figura 6 - Dores da Persona 2. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
 	<img src="/assets/persona-lucas-necessidades.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
-	<p><em>Figura X - Representação visual da Persona</em></p>
+	<p><em>Figura 7 - Necessidades da Persona 2. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 ### 3.1. User Stories da Persona Auxiliar
 
 
-| **ID** | **User Story** | **Critérios de Aceite** | **Método INVEST** |
-|:------:|:---------------|:------------------------|:------------------|
-| US05 | Como cientista de dados, eu quero que parâmetros críticos do modelo, como o multiplicador de capacidade de pagamento por faixa de score interno e o teto máximo de crédito sejam configuráveis fora do código-fonte, para que o time de políticas consiga ajustá-los de forma autônoma, sem abrir chamado para o time de dados. | Ao alterar o multiplicador de uma faixa de score interno em um arquivo de configuração ou painel e reexecutar o modelo, os limites gerados devem refletir a nova restrição sem que nenhuma linha da lógica central seja modificada. | **I**: independente das demais stories. **N**: o meio de configuração (arquivo ou painel) é negociável. **V**: reduz dependência operacional do time de dados. **E**: estimável — envolve externalização de parâmetros críticos. **S**: escopo restrito à configuração de parâmetros do modelo. **T**: verificável ao comparar a saída antes e depois da alteração de configuração. |
-| US06 | Como cientista de dados, eu quero que o time de políticas simule de forma autônoma diferentes combinações de metas (quantidade mínima de clientes aprovados e volume financeiro ofertado) e compare a rentabilidade esperada de cada cenário, para que análises de trade-off entre produção e risco deixem de depender de requisições ao time de dados. | Ao variar as metas na interface, o modelo deve retornar, para cada cenário, a rentabilidade agregada esperada, a inadimplência física (média de PD) e a inadimplência financeira (média ponderada de PD pelo limite), permitindo comparação lado a lado de ao menos dois cenários. | **I**: independente das demais stories. **N**: a quantidade de cenários exibidos é negociável, desde que suporte pelo menos dois. **V**: elimina dependência técnica para análise de trade-off. **E**: estimável — envolve cálculo e comparação de múltiplos cenários. **S**: escopo restrito à simulação e comparação de cenários. **T**: verificável pela exibição lado a lado das métricas de pelo menos dois cenários. |
-| US07 | Como cientista de dados, eu quero que o modelo de otimização possa rodar sob demanda e obter resultados em tempo reduzido, para que o time de políticas consiga testar diferentes configurações de parâmetros de forma autônoma e rápida. | Ao disparar uma execução pela interface, o modelo deve retornar os resultados otimizados em tempo suficientemente curto para viabilizar ao menos dois ciclos completos de teste em uma única sessão de trabalho. | **I**: independente das demais stories. **N**: o tempo exato de resposta é negociável, desde que suporte iteração rápida. **V**: aumenta a autonomia e velocidade de teste do time de políticas. **E**: estimável — envolve otimização de desempenho da execução. **S**: escopo restrito à performance de execução do modelo. **T**: verificável pelo tempo de resposta em uma sessão de testes com ao menos dois ciclos completos. |
+| **ID** | **User Story** | **Critérios de Aceite** |
+|:------:|:---------------|:------------------------|
+| US05 | Como cientista de dados, eu quero que parâmetros críticos do modelo, como o multiplicador de capacidade de pagamento por faixa de score interno e o teto máximo de crédito sejam configuráveis fora do código-fonte, para que o time de políticas consiga ajustá-los de forma autônoma, sem abrir chamado para o time de dados. | Ao alterar o multiplicador de uma faixa de score interno em um arquivo de configuração ou painel e reexecutar o modelo, os limites gerados devem refletir a nova restrição sem que nenhuma linha da lógica central seja modificada. |
+| US06 | Como cientista de dados, eu quero que o time de políticas simule de forma autônoma diferentes combinações de metas (quantidade mínima de clientes aprovados e volume financeiro ofertado) e compare a rentabilidade esperada de cada cenário, para que análises de trade-off entre produção e risco deixem de depender de requisições ao time de dados. | Ao variar as metas na interface, o modelo deve retornar, para cada cenário, a rentabilidade agregada esperada, a inadimplência física (média de PD) e a inadimplência financeira (média ponderada de PD pelo limite), permitindo comparação lado a lado de ao menos dois cenários. |
+| US07 | Como cientista de dados, eu quero que o modelo de otimização possa rodar sob demanda e obter resultados em tempo reduzido, para que o time de políticas consiga testar diferentes configurações de parâmetros de forma autônoma e rápida. | Ao disparar uma execução pela interface, o modelo deve retornar os resultados otimizados em tempo suficientemente curto para viabilizar ao menos dois ciclos completos de teste em uma única sessão de trabalho. |
 
 ## 4. Mapa da Jornada do Usuário
 
