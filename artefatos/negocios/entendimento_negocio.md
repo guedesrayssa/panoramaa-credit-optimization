@@ -36,7 +36,7 @@ A Curva de Valor a seguir sintetiza graficamente a comparação entre as três a
 
 <sup>Figura 1: Curva de Valor — Comparação entre Abordagens de Concessão de Crédito</sup>
 
-<img src="../assets/CurvaDeValor.png" width="600" alt="Curva de Valor comparando Prática Tradicional, Regras Fixas e Solução Proposta"/>
+<img src="../../assets/CurvaDeValor.png" width="600" alt="Curva de Valor comparando Prática Tradicional, Regras Fixas e Solução Proposta"/>
 
 <br>
 
@@ -155,7 +155,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <sup>Figura 2: Visão Geral — Matrizes de Risco e Oportunidade</sup>
 
-<img src="../assets/VisaoGeral.png" alt="Visão Geral das Matrizes de Risco e Oportunidade"/>
+<img src="../../assets/VisaoGeral.png" alt="Visão Geral das Matrizes de Risco e Oportunidade"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
@@ -167,7 +167,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <sup>Figura 3: Matriz de Risco</sup>
 
-<img src="../assets/MatrizDeRisco.png" alt="Matriz de Risco"/>
+<img src="../../assets/MatrizDeRisco.png" alt="Matriz de Risco"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
@@ -194,7 +194,7 @@ No projeto de otimização de limites do Banco Pan, a Matriz de Riscos é essenc
 
 <sup>Figura 4: Matriz de Oportunidade</sup>
 
-<img src="../assets/MatrizOportunidades.png" alt="Matriz de Oportunidade"/>
+<img src="../../assets/MatrizOportunidades.png" alt="Matriz de Oportunidade"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
@@ -236,7 +236,7 @@ Em síntese, a adoção do modelo de otimização linear pode gerar ganhos expre
 
 <sup>Figura 3: Canvas Proposta de valor</sup>
 
-<img src="../assets/value-proposition.png" alt="Canvas Proposta de Valor"/>
+<img src="../../assets/value-proposition.png" alt="Canvas Proposta de Valor"/>
 
 <sup>Fonte: Material produzido pelos autores (2026)</sup>
 
