@@ -109,7 +109,15 @@ possui perfil técnico de desenvolvimento. Abaixo é possível conhecer mais det
 
 ## 4. Mapa da Jornada do Usuário
 
+Para auxiliar no desenvolivmento da solução, desenvolvemos o mapa de jornada para representar a experiência da nossa persona de Analista de Crédito no BancoPAN. O mapa nos ajuda a visualizar o dia a dia da Joana Amorim, e compreender as necessidades e desafios ao longo de sua rotina.
 
+<div align="center">
+    <img src="/assets/ux-journeymap.jpg" alt="Mapa da Jornada do Usuárioe" style="width:400px;height:200px;">
+ <p><em>Figura 8 - Mapa da Jornada do Usuário. Fonte: Autoria própria, 2026.</em></p>
+</div>
+</div>
+
+A jornada do usuário exemplifica a transição de um fluxo de trabalho dependente para um modelo de autonomia estratégica, focando na eliminação de gargalos operacionais entre as equipes diferentes equipes. Através das cinco fases mapeadas, observa-se que a dor central reside na fricção técnica e na espera passiva, problemas solucionados pela introdução de uma ferramenta que permite a simulação de cenários sem a exigência de código. O desfecho da jornada demonstra que, ao priorizar a experiência do analista e a agilidade no acesso aos dados, o processo deixa de ser um ponto de frustração para se tornar um ciclo de segurança analítica, resultando em decisões de política de concessão mais rápidas, fundamentadas em evidências e alinhadas aos objetivos do negócio.
 
 ## 5. Conclusão
 
