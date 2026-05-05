@@ -15,7 +15,7 @@
   - [Variações na função objetivo](#92-variações-na-função-objetivo)
   - [Restrições e preços sombra](#93-restrições-e-preços-sombra)
   - [Tomada de decisão em ambiente real](#94-tomada-de-decisão-em-ambiente-real)
-- [Referências](#referencias)
+- [Referências](#referências)
 
 ## 1. Contexto do problema
 
