@@ -1,6 +1,21 @@
 # Modelagem Matemática para Definição de Limites de Crédito
 
-***Observação: as seções 1 a 6 correspondem ao item a, enquanto as seções 7 e 8 correspondem ao item b.***
+## Índice
+
+- [Contexto do problema](#1-contexto-do-problema)
+- [Dados disponíveis](#2-dados-disponíveis)
+- [Objetivo](#3-objetivo)
+- [Definições e Variáveis](#4-definições-e-variáveis)
+- [Formulação matemática da tomada de decisão](#5-formulação-matemática-da-tomada-de-decisão)
+- [Restrições que impactam a solução ótima](#6-restrições-que-impactam-a-solução-ótima)
+- [Tabelas de caso hipotético](#7-tabelas-de-caso-hipotético)
+- [Análise crítica](#8-análise-crítica)
+- [Análise de Sensibilidade](#9-análise-de-sensibilidade)
+  - [Aplicação prática](#91-aplicação-prática)
+  - [Variações na função objetivo](#92-variações-na-função-objetivo)
+  - [Restrições e preços sombra](#93-restrições-e-preços-sombra)
+  - [Tomada de decisão em ambiente real](#94-tomada-de-decisão-em-ambiente-real)
+- [Referências](#referências)
 
 ## 1. Contexto do problema
 
@@ -203,6 +218,18 @@ Outra limitação é que a base histórica de limites ofertados é pequena e res
 Como próximo passo da modelagem, recomenda-se incorporar a capacidade de pagamento do cliente ($C_i$) de forma explícita na formulação, de modo a substituir a decisão puramente binária por uma relação mais aderente ao perfil financeiro do cliente, sem abandonar a estrutura linear do modelo.
 
 Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_i \cdot LGD$ diminui, reduzindo o número de clientes rentáveis e, em geral, o volume aprovado; já uma queda em $LGD$ ou aumento em $u$ tende a ampliar a produção financeira, mas exige reforço no controle de risco. Ambas situações podem exigir da empresa recalibrações periódicas, sob risco de aprovar uma carteira cuja perda esperada real supere o tolerado pelas restrições R3 e R4.
+
+---
+
+## 9. Análise de Sensibilidade
+
+### 9.1 Aplicação prática
+
+### 9.2 Variações na função objetivo
+
+### 9.3 Restrições e preços sombra
+
+### 9.4 Tomada de decisão em ambiente real
 
 ## Referências
 
