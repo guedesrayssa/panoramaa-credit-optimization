@@ -60,7 +60,7 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 | `u` — taxa de utilização média do limite | **75%** (0,75); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
 | `L_min` — limite mínimo | **R$ 200** | Confirmado no TAP | Banco Pan |
 | `L_max` — limite máximo | **R$ 25.000** | Confirmado no kickoff | Banco Pan |
-| `LGD` — Loss Given Default | **0,60** (valor provisório em uso, será substituido por um valor fornecido pelo parceiro) | Fornecido pelo parceiro | Banco Pan |
+| `LGD` — Loss Given Default | **0,80** | Fornecido pelo parceiro | Banco Pan |
 | `PD_ref` — teto de inadimplência física | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
 | `PD_fin_ref` — teto de inadimplência financeira | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
 
@@ -94,7 +94,7 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 | $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
 | $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) |
 | $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,75** (75%) |
-| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,60** (provisório; será substituído pelo valor fornecido pelo parceiro) |
+| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,80** Valor confirmado pelo parceiro |
 | $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira — valor único fornecido pelo parceiro | Fornecido pelo parceiro |
 | $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada — valor único a ser fornecido pelo parceiro | Fornecido pelo parceiro |
 | $L_{\min}$ | Limite mínimo de concessão | **R$ 200** |
@@ -151,26 +151,39 @@ $$\sum_{i \in S} (PD_i - \overline{PD}^{\text{fin,ref}}) \cdot L_i \leq 0$$
 
 *Justificativa econômica:* Controla a exposição financeira ao risco, impedindo
 
+**R3 — Não-negatividade**
+
+$$L_i \geq 0 \quad \forall\ i \in S$$
+
+*(Nota sobre Inadimplência Física):* A restrição física (não superar o teto $\overline{PD}^{\text{ref}}$) não pode ser perfeitamente controlada de forma endógena em um modelo LP sem variáveis inteiras. Ela passa a ser monitorada no Pós-processamento.
+
+### 6.1 Pós-processamento (Tratamento de Limites e Ajustes Finais)
+
+Após o solver retornar os valores ótimos de $L_i$ para cada cliente do conjunto $S$, aplicamos as seguintes regras para adequação ao negócio:
+
+1. **Aplicação do Limite Mínimo (Piso):** O limite mínimo de concessão é R$ 200. Caso o solver retorne um valor ótimo que esteja no intervalo $0 < L_i < 200$ (geralmente por aperto em R2 ou baixa capacidade de pagamento), esse limite será **zerado** ($L_i = 0$). Limites muito baixos têm baixa atratividade e geram custos operacionais sem retorno proporcional.
+2. **Validação da Inadimplência Física:** Avalia-se a média simples de $PD_i$ dos clientes que restaram com $L_i \geq 200$. Caso a métrica ultrapasse $\overline{PD}^{\text{ref}}$ (o que é improvável, dado o filtro de retorno positivo na etapa 1), a base sofrerá um corte bottom-up removendo os clientes de maior $PD_i$ até o cumprimento da meta.
+
 ---
 
 ## 7. Tabelas de caso hipotético
 
 ### 7.1. Exemplo numérico com clientes fictícios
 
-A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada e o resultado do modelo para cada perfil avaliado.
+A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada e o resultado do modelo para cada perfil avaliado sob a nova modelagem de Programação Linear contínua.
 
-Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}75$ (75% de utilização), $LGD = 0{,}60$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$.
+Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}75$ (75% de utilização), $LGD = 0{,}80$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$.
 
 | Cliente | PD_i | C_i (R$) | p_i | π_i = r·u − PD·LGD  | Limite ótimo L_i* (R$) |
 |---|---|---|---|---|---|
-| A | 0,02 | 2.000 | 0,75 | +0,00113 | 25.000 |
-| B | 0,05 | 1.500 | 0,60 | −0,01688 | 0 (não ofertado) |
-| C | 0,03 | 3.000 | 0,80 | −0,00488 | 0 (não ofertado) |
-| D | 0,01 | 5.000 | 0,90 | +0,00713 | 25.000 |
-| E | 0,08 | 1.000 | 0,50 | −0,03488 | 0 (não ofertado) |
-| F | 0,02 | 4.000 | 0,85 | +0,00113 | 25.000 |
+| A | 0,02 | 2.000 | 0,75 | −0,00288 | 0 (Filtrado no Pré-processamento) |
+| B | 0,05 | 1.500 | 0,60 | −0,02688 | 0 (Filtrado no Pré-processamento) |
+| C | 0,03 | 3.000 | 0,80 | −0,01088 | 0 (Filtrado no Pré-processamento) |
+| D | 0,01 | 5.000 | 0,90 | +0,00513 | **5.000** (Limitado por C_i) |
+| E | 0,08 | 1.000 | 0,50 | −0,05088 | 0 (Filtrado no Pré-processamento) |
+| F | 0,02 | 4.000 | 0,85 | −0,00288 | 0 (Filtrado no Pré-processamento) |
 
-**Interpretação:** Com $r \cdot u = 0{,}013125$, o limiar de rentabilidade é $PD_i < 0{,}013125 / 0{,}60 \approx 0{,}0219$. Clientes B, C e E têm $\pi_i < 0$ e são excluídos da oferta pela função objetivo. Clientes rentáveis (A, D, F) recebem o maior limite possível dentro dos bounds de R5, ou seja, $L_{\max} = 25.000$, pois o modelo não possui restrição intermediária de alavancagem por faixa de risco. A PD média dos ofertados (≈ 0,0167) está bem abaixo de $\overline{PD}^{\text{ref}} = 0{,}08$, indicando que a restrição de inadimplência física (R3) não é ativa neste exemplo.
+**Interpretação:** Com $r \cdot u = 0{,}013125$ e o novo LGD oficial de $0{,}80$, o limiar de rentabilidade tornou-se extremamente rigoroso, exigindo $PD_i < 0{,}013125 / 0{,}80 \approx 0{,}0164$ (1,64%). Nesse cenário, os clientes A, B, C, E e F possuem $\pi_i < 0$ e nem sequer entram no solver, sendo barrados no pré-processamento. Apenas o cliente D (com PD de 1%) apresenta retorno marginal positivo. Diferente da formulação anterior (que alocaria o teto de R$ 25.000 às cegas), a nova formulação LP restringe o limite concedido ao cliente D à sua capacidade de pagamento individual ($C_i = 5.000$).
 
 ## 8. Análise crítica
 
@@ -187,6 +200,14 @@ Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_
 ## 9. Análise de Sensibilidade
 
 ### 9.1 Aplicação prática
+
+**Impacto Concreto do LGD Oficial (0,80) na Concessão de Crédito**
+
+Para ilustrar a sensibilidade do modelo de forma prática, vamos analisar o impacto da taxa de perda dada a inadimplência ($LGD$). O parceiro definiu o $LGD$ oficial em **0,80**. Com a receita fixa em 1,31% do limite concedido ($r \cdot u = 1,75\% \cdot 75\%$), o ponto de equilíbrio marginal ocorre em $PD \approx 1,64\%$. Como demonstrado na tabela de caso hipotético, essa restrição é severa: clientes com $PD = 2\%$ (como os clientes A e F) geram uma perda esperada de 1,60% ($2\% \cdot 0,80$), que supera a receita de 1,31%. Logo, eles geram retorno negativo ($\pi_i < 0$) e são cortados da carteira.
+
+No entanto, se avaliarmos um cenário otimista onde o banco consegue melhorar suas políticas de cobrança e recuperação de garantias, reduzindo o $LGD$ para **0,60**, a dinâmica muda. A perda esperada desses mesmos clientes (A e F) cairia para 1,20% ($2\% \cdot 0,60$). Como 1,20% é inferior à receita de 1,31%, a operação voltaria a ser lucrativa. O ponto de equilíbrio subiria de 1,64% para cerca de 2,19%, permitindo a aprovação de R$ 2.000 para o cliente A e R$ 4.000 para o cliente F. 
+
+Isso demonstra como o time de crédito deve monitorar a recuperação ($LGD$) continuamente: o patamar atual de 0,80 expulsa automaticamente fatias inteiras da base elegível para proteger a rentabilidade, tornando a carteira muito mais conservadora.
 
 ### 9.2 Variações na função objetivo
 
