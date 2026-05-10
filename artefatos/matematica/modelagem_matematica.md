@@ -231,6 +231,14 @@ A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegi
 
 Os coeficientes globais ($r$, $u$, $LGD$) afetam a carteira inteira como um choque sistêmico — quando variam, o ponto de equilíbrio $PD^* = \frac{r \cdot u}{LGD}$ se desloca para toda a base. Já $PD_i$ é individual e é o que efetivamente diferencia quem entra ou sai na margem.
 
+**Exemplo numérico: impacto de variações em $r$ e $PD_i$**
+
+Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$. O ponto de equilíbrio atual é:
+
+$$PD^* = \frac{r \cdot u}{LGD} = \frac{0,0175 \cdot 0,75}{0,80} \approx 1,64\%$$
+
+Considere dois cenários realistas:
+
 ### 9.3 Restrições e preços sombra
 
 ### 9.4 Tomada de decisão em ambiente real
