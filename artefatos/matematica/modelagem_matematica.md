@@ -247,6 +247,10 @@ $$PD^* = \frac{0,0150 \cdot 0,75}{0,80} \approx 1,41\%$$
 
 O limiar cai de 1,64% para 1,41%. Clientes com $PD_i$ entre 1,41% e 1,64% — que hoje são aprovados — passariam a gerar retorno negativo e seriam barrados no pré-processamento. É um corte silencioso: a FO não muda de forma, mas a carteira elegível encolhe.
 
+**Cenário 2 — Deterioração de $PD_i$ por crise econômica**
+
+Suponha que os scores de crédito da base se deteriorem e o $PD_i$ médio suba 0,5 p.p. Usando os clientes fictícios da seção 7: o cliente D, que tinha $PD = 1\%$ e era o único aprovado, passaria para $PD = 1,5\%$. Como $1,5\% < 1,64\%$, ainda seria aprovado — mas com margem menor. Se a deterioração fosse de 1 p.p. ($PD = 2\%$), ele seria barrado, zerando a carteira inteira do exemplo.
+
 ### 9.3 Restrições e preços sombra
 
 ### 9.4 Tomada de decisão em ambiente real
