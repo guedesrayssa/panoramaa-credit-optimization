@@ -227,7 +227,54 @@ Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_
 
 ### 9.2 Variações na função objetivo
 
-### 9.3 Restrições e preços sombra
+### 9.3 Restrições e preços-sombra
+
+Resolver o LP entrega a solução primal, quanto ofertar a cada cliente. A análise dual, complementar, responde *quanto vale relaxar cada restrição na margem* e *o que falta para clientes rejeitados entrarem na carteira*. Para o problema de limites do Banco Pan, três objetos suportam a leitura estratégica da solução: as folgas das restrições, os preços-sombra e os custos reduzidos.
+
+#### 9.3.1 Limites das restrições e folgas
+
+A folga de uma restrição $a_j^\top L \leq b_j$ é $s_j = b_j - a_j^\top L^*$. Restrições com $s_j = 0$ são **ativas** (*binding*); pelo teorema das folgas complementares, apenas estas podem ter preço-sombra estritamente positivo (Bertsimas & Tsitsiklis, 1997).
+
+| Restrição | Folga | Leitura de negócio quando ativa |
+|-----------|-------|--------------------------------|
+| R1: $L_i \leq C_i$ | $C_i - L_i^*$ | A capacidade individual do cliente $i$ é o gargalo. |
+| $L_i \leq L_{\max}$ | $L_{\max} - L_i^*$ | O teto de política é o gargalo, não a capacidade. |
+| R4 (PD financeira) | $\overline{PD}^{\text{fin,ref}} \cdot \sum_i L_i^* - \sum_i PD_i \cdot L_i^*$ | O apetite de risco da carteira é o gargalo. |
+
+Identificar quais restrições estão ativas é um diagnóstico imediato de **onde a carteira está pressionada**, e portanto de qual alavanca (capacidade, política, apetite de risco) tem maior potencial de destrancar valor. O *ranging* do RHS, fornecido pelo solver, delimita o intervalo no qual o preço-sombra associado permanece válido, fora dele, é preciso re-otimizar.
+
+#### 9.3.2 Preços-sombra
+
+O preço-sombra de uma restrição é a derivada parcial do valor ótimo em relação ao seu RHS:
+
+$$y_j^* = \frac{\partial Z^*}{\partial b_j}$$
+
+Em palavras: **quantos reais de retorno esperado o banco ganha para cada R\$ 1 (ou unidade) de afrouxamento da restrição**, dentro da faixa de validade. No nosso modelo, isso fornece três ferramentas:
+
+1. **Priorização de capacidade.** $y_i^{C}$ ranqueia clientes pelo valor marginal de R\$ 1 extra de capacidade comprovada, útil para campanhas de atualização cadastral, comprovação de renda ou redução de saldos a vencer (que aumentam $\Delta C_i$).
+2. **Custo do controle de risco.** $y^{R4}$ traduz cada ponto-base de aperto em $\overline{PD}^{\text{fin,ref}}$ em reais de produção financeira perdida. É a base quantitativa para a conversa entre Data Science e Política sobre apetite de risco.
+3. **Custo reduzido dos rejeitados.** Para clientes com $L_i^* = 0$, o custo reduzido $\bar c_i = p_i (r u - PD_i \cdot LGD)$ informa **quanto o coeficiente precisaria melhorar** para o cliente entrar, concretamente, quanto $PD_i$ teria que cair ou $r$ subir. É um "preço de entrada" individualizado.
+
+#### 9.3.3 Exemplo numérico
+
+Carteira reduzida com três clientes elegíveis e parâmetros corrigidos ($r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, logo limiar de rentabilidade $PD^* = r u / LGD \approx 1{,}64\%$):
+
+| Cliente | $PD_i$ | $C_i$ (R\$) | $p_i$ | $\pi_i = ru - PD_i \cdot LGD$ | $c_i = p_i \cdot \pi_i$ |
+|---------|--------|-------------|-------|-------------------------------|-------------------------|
+| $\alpha$ | 0,005 | 3.000 | 0,80 | +0,009125 | +0,007300 |
+| $\beta$  | 0,012 | 8.000 | 0,85 | +0,003525 | +0,002996 |
+| $\gamma$ | 0,020 | 5.000 | 0,70 | −0,002875 | −0,002013 |
+
+Com $\overline{PD}^{\text{fin,ref}} = 0{,}015$ (R4 inativa neste recorte), a solução ótima é $L_\alpha^* = 3.000$, $L_\beta^* = 8.000$, $L_\gamma^* = 0$, com $Z^* \approx R\$\ 45{,}87$.
+
+Os preços-sombra das restrições de capacidade ativas são $y_\alpha^{C} = 0{,}007300$ e $y_\beta^{C} = 0{,}002996$: cada R\$ 1 adicional de capacidade do cliente $\alpha$ gera R\$ 0,0073 de retorno esperado; para $\beta$, R\$ 0,003. Para $\gamma$, $y_\gamma^{C} = 0$, capacidade adicional não vale nada na margem, pois o cliente é estruturalmente não rentável aos parâmetros vigentes.
+
+O custo reduzido de $\gamma$ é $\bar c_\gamma = -0{,}002013$. Para $\gamma$ entrar, seu $PD_\gamma$ precisaria cair de 2,0% para no máximo 1,64%, ou $r$ subir de 1,75% para aproximadamente 2,13%.
+
+Em um cenário com $\overline{PD}^{\text{fin,ref}} = 0{,}008$ (R4 ativa), o solver rebalancearia cortando $L_\beta^*$ até $0{,}75 \cdot L_\alpha^* = 2.250$, levando $Z^*$ a R\$ 28,65. A queda de R\$ 17,22 é o custo total do controle de risco, e o preço-sombra $y^{R4}$ correspondente quantifica esse custo na margem.
+
+---
+
 
 ### 9.4 Tomada de decisão em ambiente real
 
