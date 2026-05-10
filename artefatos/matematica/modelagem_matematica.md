@@ -274,9 +274,35 @@ O custo reduzido de $\gamma$ é $\bar c_\gamma = -0{,}002013$. Para $\gamma$ ent
 Em um cenário com $\overline{PD}^{\text{fin,ref}} = 0{,}008$ (R4 ativa), o solver rebalancearia cortando $L_\beta^*$ até $0{,}75 \cdot L_\alpha^* = 2.250$, levando $Z^*$ a R\$ 28,65. A queda de R\$ 17,22 é o custo total do controle de risco, e o preço-sombra $y^{R4}$ correspondente quantifica esse custo na margem.
 
 ---
-
-
 ### 9.4 Tomada de decisão em ambiente real
+
+Os parâmetros do LP — $PD_i$, $LGD$, $u$, $C_i$, $p_i$ e os tetos de risco, não são fixos: variam com o ciclo macroeconômico, o perfil das safras e a postura regulatória. Esta seção articula o LP determinístico construído com a operação real de crédito.
+
+**Recalibração periódica como rotina.** A separação institucional entre Data Science (que produz $PD_i$, $p_i$, $C_i$) e Política (que define $\overline{PD}^{\text{ref}}$, $\overline{PD}^{\text{fin,ref}}$, $L_{\max}$, $LGD$), citada pelo parceiro no kickoff, é uma escolha voltada justamente a esta dinâmica. O modelo deve ser re-otimizado a cada safra, e a análise dual regenerada para detectar mudanças no gargalo.
+
+**Cenários de estresse via re-otimização.** Sem recorrer a programação estocástica (fora do escopo), a incerteza é tratada por execução do LP com parâmetros perturbados em três famílias:
+
+- *Estresse de risco*: aumentar $LGD$ (recessão eleva perdas) e $PD_i$ (deterioração da qualidade de crédito). A Seção 9.1 já apresenta uma instância concreta, mostrando que o limiar de rentabilidade cai de $PD < 2{,}19\%$ para $PD < 1{,}64\%$ quando $LGD$ sobe de 0,60 para 0,80.
+- *Estresse de demanda*: reduzir $u$ e $p_i$, comprimindo o lado da receita.
+- *Estresse de capacidade*: reduzir $C_i$ globalmente — os preços-sombra das R1 mostram exatamente quais clientes mais sofrem.
+
+A composição da carteira sob cada cenário (quem entra, quem sai, quem tem limite cortado) sustenta decisões diante da incerteza.
+
+**Negociação quantitativa do apetite de risco.** O preço-sombra de R4 traduz política em dinheiro: cada ponto-base de relaxamento da inadimplência tolerada se converte em volume monetário concreto de produção. Inversamente, quando $y^{R4}$ é baixo, a restrição não está doendo e há espaço para apertá-la sem custo material. A dualidade LP serve, neste sentido, como linguagem comum entre áreas técnicas e estratégicas.
+
+**Limitações e direções de evolução.** O LP usa parâmetros pontuais, sem representar a distribuição da qual são estimativas, soluções podem ser frágeis sob realizações adversas (Bertsimas & Sim, 2004). Extensões naturais, fora do escopo do projeto: otimização robusta (preserva linearidade), programação estocástica de dois estágios, e reotimização *rolling-horizon* com aprendizagem dos parâmetros.
+
+**Síntese operacional.** O modelo entrega três produtos para a tomada de decisão, cada um com horizonte e usuário específicos:
+
+| Horizonte | Produto do LP | Decisão suportada | Usuário |
+|-----------|---------------|-------------------|---------|
+| Mensal (safra) | $L_i^*$ por cliente | Atribuição de limite pré-aprovado | Esteira de concessão |
+| Mensal a trimestral | Preços-sombra e custos reduzidos | Priorização de melhorias (cadastro, cross-sell, recalibração) | Data Science / Crédito |
+| Trimestral a anual | Análise de cenários e estresse | Calibração de apetite de risco e tetos de política | Política de Crédito / Liderança |
+
+A força do modelo está em fornecer uma **gramática estruturada** para que cada nível da organização raciocine sobre crédito a partir de um mesmo objeto matemático: da oferta individual ao cliente, no horizonte operacional, à calibração estratégica do apetite de risco da instituição, no horizonte tático.
+
+---
 
 ## Referências
 
