@@ -319,3 +319,7 @@ THOMAS, L. C.; EDELMAN, D. B.; CROOK, J. N. **Credit Scoring and Its Application
 ANDERSON, R. **The Credit Scoring Toolkit: Theory and Practice for Retail Credit Risk Management**. Oxford: Oxford University Press, 2007.
 
 MORO, S.; CORTEZ, P.; RITA, P. A data-driven approach to predict the success of bank telemarketing. **Decision Support Systems**, v. 62, p. 22–31, 2014.
+
+BERTSIMAS, D.; SIM, M. The price of robustness. **Operations Research**, v. 52, n. 1, p. 35–53, 2004.
+
+BIRGE, J. R.; LOUVEAUX, F. **Introduction to Stochastic Programming**. 2. ed. New York: Springer, 2011.
