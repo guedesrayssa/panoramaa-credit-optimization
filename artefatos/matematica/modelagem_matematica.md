@@ -227,7 +227,7 @@ A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegi
 | $r$ | Global | Alta | Afeta todos os clientes simultaneamente; sujeito a variações regulatórias das bandeiras |
 | $LGD$ | Global | Alta | Choque sistêmico com alavancagem direta sobre o limiar $PD^*$; uma variação de 0,20 no $LGD$ desloca o ponto de equilíbrio em ~0,55 p.p., podendo expulsar ou reincorporar fatias inteiras da carteira |
 | $u$ | Global | Média | Relativamente estável; varia por comportamento de safra |
-| $p_i$ | Individual | Média | Pondera o retorno mas não altera o limiar de rentabilidade $\pi_i \gt 0$ |
+| $p_i$ | Individual | Média | Pondera o retorno mas não altera o limiar de rentabilidade $\pi_i > 0$ |
 
 Os coeficientes globais ($r$, $u$, $LGD$) afetam a carteira inteira como um choque sistêmico — quando variam, o ponto de equilíbrio $PD^* = \frac{r \cdot u}{LGD}$ se desloca para toda a base. Já $PD_i$ é individual e é o que efetivamente diferencia quem entra ou sai na margem.
 
@@ -239,7 +239,7 @@ Embora o $LGD$ já tenha sido analisado em profundidade na seção 9.1, vale ref
 
 Na análise de sensibilidade formal de um modelo LP, o conceito central para a função objetivo é o **intervalo de otimalidade**: o intervalo dentro do qual um coeficiente pode variar sem que a solução ótima mude — ou seja, sem que a decisão sobre quais clientes recebem limite se altere.
 
-No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi_i$, onde $\pi_i = r \cdot u - PD_i \cdot LGD$. A solução ótima permanece a mesma enquanto a **ordem de rentabilidade entre os clientes não muda** — isto é, enquanto nenhum cliente com $\pi_i \gt 0$ passa a ter $\pi_i \leq 0$, e vice-versa.
+No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi_i$, onde $\pi_i = r \cdot u - PD_i \cdot LGD$. A solução ótima permanece a mesma enquanto a **ordem de rentabilidade entre os clientes não muda** — isto é, enquanto nenhum cliente com $\pi_i > 0$ passa a ter $\pi_i \leq 0$, e vice-versa.
 
 Isso torna o intervalo de otimalidade de $r$ diretamente calculável para cada cliente. Um cliente $i$ permanece na carteira enquanto:
 
@@ -253,9 +253,9 @@ Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$.
 
 | Cliente | $PD_i$ | $r_{\min,i}$ | Aprovado hoje? | $r$ mínimo para permanecer |
 |---|---|---|---|---|
-| A | 0,02 | ≈ 2,13% | Não ($r \lt r_{\min}$) | Precisaria de $r \gt 2{,}13\%$ |
+| A | 0,02 | ≈ 2,13% | Não ($r < r_{\min}$) | Precisaria de $r > 2{,}13\%$ |
 | D | 0,01 | ≈ 1,07% | Sim | Sai da carteira se $r$ cair abaixo de 1,07% |
-| F | 0,02 | ≈ 2,13% | Não ($r \lt r_{\min}$) | Precisaria de $r \gt 2{,}13\%$ |
+| F | 0,02 | ≈ 2,13% | Não ($r < r_{\min}$) | Precisaria de $r > 2{,}13\%$ |
 
 O cliente D, único aprovado no exemplo hipotético, tem um intervalo de otimalidade de $r$ entre **1,07% e +∞**. O $r$ atual de 1,75% está confortavelmente dentro desse intervalo, com uma folga de 0,68 p.p. antes de a solução ótima mudar. Já os clientes A e F só entrariam na carteira se $r$ superasse 2,13%, o que exigiria uma revisão contratual significativa nas taxas de interchange.
 
