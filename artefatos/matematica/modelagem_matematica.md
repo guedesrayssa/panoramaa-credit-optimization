@@ -217,7 +217,7 @@ $$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
 
 onde $\pi_i = r \cdot u - PD_i \cdot LGD$
 
-A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegibilidade pelo pré-processamento tornou o impacto de cada coeficiente mais direto e interpretável.
+Essa formulação permanece a mesma desde a Sprint 1. O que evoluiu foi o modelo ao redor dela: a eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegibilidade pelo pré-processamento tornou o impacto de cada coeficiente mais direto e interpretável.
 
 **Classificação dos coeficientes por criticidade**
 
