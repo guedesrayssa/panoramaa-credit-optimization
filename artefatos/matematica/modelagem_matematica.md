@@ -227,7 +227,7 @@ Essa formulação permanece a mesma desde a Sprint 1. O que evoluiu foi o modelo
 | $r$ | Global | Alta | Afeta todos os clientes simultaneamente; sujeito a variações regulatórias das bandeiras |
 | $LGD$ | Global | Alta | Choque sistêmico com alavancagem direta sobre o limiar $PD^*$; uma variação de 0,20 no $LGD$ desloca o ponto de equilíbrio em ≈0,55 p.p., podendo expulsar ou reincorporar fatias inteiras da carteira |
 | $u$ | Global | Média | Relativamente estável; varia por comportamento de safra |
-| $p_i$ | Individual | Média | Pondera o retorno mas não altera o limiar de rentabilidade $\pi_i > 0$ |
+| $p_i$ | Individual | Média | Pondera o retorno mas não altera o limiar de rentabilidade $\pi_i \gt 0$ |
 
 Os coeficientes globais ($r$, $u$, $LGD$) afetam a carteira inteira como um choque sistêmico — quando variam, o ponto de equilíbrio $PD^* = \frac{r \cdot u}{LGD}$ se desloca para toda a base. Já $PD_i$ é individual e é o que efetivamente diferencia quem entra ou sai na margem.
 
@@ -239,11 +239,13 @@ Embora o $LGD$ já tenha sido analisado em profundidade na seção 9.1, vale ref
 
 Na análise de sensibilidade formal de um modelo LP, o conceito central para a função objetivo é o **intervalo de otimalidade**: o intervalo dentro do qual um coeficiente pode variar sem que a solução ótima mude — ou seja, sem que a decisão sobre quais clientes recebem limite se altere.
 
-No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi_i$, onde $\pi_i = r \cdot u - PD_i \cdot LGD$. A solução ótima permanece a mesma enquanto a **ordem de rentabilidade entre os clientes não muda** — isto é, enquanto nenhum cliente com $\pi_i > 0$ passa a ter $\pi_i \leq 0$, e vice-versa.
+No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi_i$, onde $\pi_i = r \cdot u - PD_i \cdot LGD$. A solução ótima permanece a mesma enquanto a **ordem de rentabilidade entre os clientes não muda** — isto é, enquanto nenhum cliente com $\pi_i \gt 0$ passa a ter $\pi_i \leq 0$, e vice-versa.
 
 Isso torna o intervalo de otimalidade de $r$ diretamente calculável para cada cliente. Um cliente $i$ permanece na carteira enquanto:
 
-$$r \cdot u - PD_i \cdot LGD > 0 \quad \Rightarrow \quad r > \frac{PD_i \cdot LGD}{u} = r_{\min,i}$$
+$$
+r \cdot u - PD_i \cdot LGD \gt 0 \quad \Rightarrow \quad r \gt \frac{PD_i \cdot LGD}{u} = r_{\min,i}
+$$
 
 Abaixo de $r_{\min,i}$, o cliente $i$ passa a gerar retorno negativo e a solução ótima muda: ele é removido da carteira.
 
