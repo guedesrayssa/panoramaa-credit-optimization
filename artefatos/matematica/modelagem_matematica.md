@@ -234,6 +234,7 @@ Os coeficientes globais ($r$, $u$, $LGD$) afetam a carteira inteira como um choq
 Embora o $LGD$ já tenha sido analisado em profundidade na seção 9.1, vale reforçar seu papel na função objetivo: por ser um coeficiente global, uma variação em $LGD$ desloca o ponto de equilíbrio $PD^*$ para toda a carteira simultaneamente. Com $LGD = 0,80$, o limiar é $PD^* \approx 1,64\%$. Se o banco conseguisse reduzir para $LGD = 0,60$ — via melhoria nas políticas de cobrança e recuperação de garantias — o limiar subiria para $PD^* \approx 2,19\%$, reincorporando à carteira todos os clientes com $PD_i$ entre 1,64% e 2,19% que hoje são barrados. É o coeficiente com maior alavancagem sistêmica do modelo.
 
 
+
 **Intervalo de otimalidade e análise formal**
 
 Na análise de sensibilidade formal de um modelo LP, o conceito central para a função objetivo é o **intervalo de otimalidade**: o intervalo dentro do qual um coeficiente pode variar sem que a solução ótima mude — ou seja, sem que a decisão sobre quais clientes recebem limite se altere.
