@@ -315,12 +315,6 @@ A força do modelo está em fornecer uma gramática estruturada para que cada n�
 
 ---
 
-#### Referências adicionais
-
-BERTSIMAS, D.; SIM, M. The price of robustness. **Operations Research**, v. 52, n. 1, p. 35–53, 2004.
-
-BIRGE, J. R.; LOUVEAUX, F. **Introduction to Stochastic Programming**. 2. ed. New York: Springer, 2011.
-
 ## Referências
 
 HILLIER, F. S.; LIEBERMAN, G. J. **Introduction to Operations Research**. 10. ed. New York: McGraw-Hill, 2015.
