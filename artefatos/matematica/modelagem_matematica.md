@@ -235,29 +235,33 @@ Embora o $LGD$ já tenha sido analisado em profundidade na seção 9.1, vale ref
 
 ---
 
-**Exemplo numérico: impacto de variações em $r$ e $PD_i$**
+**Intervalo de otimalidade e análise formal**
 
-Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$. O ponto de equilíbrio atual é:
+Na análise de sensibilidade formal de um modelo LP, o conceito central para a função objetivo é o **intervalo de otimalidade**: o intervalo dentro do qual um coeficiente pode variar sem que a solução ótima mude — ou seja, sem que a decisão sobre quais clientes recebem limite se altere.
 
-$$PD^* = \frac{r \cdot u}{LGD} = \frac{0,0175 \cdot 0,75}{0,80} \approx 1,64\%$$
+No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi_i$, onde $\pi_i = r \cdot u - PD_i \cdot LGD$. A solução ótima permanece a mesma enquanto a **ordem de rentabilidade entre os clientes não muda** — isto é, enquanto nenhum cliente com $\pi_i > 0$ passa a ter $\pi_i \leq 0$, e vice-versa.
 
-Considere dois cenários realistas:
+Isso torna o intervalo de otimalidade de $r$ diretamente calculável para cada cliente. Um cliente $i$ permanece na carteira enquanto:
 
-**Cenário 1 — Redução regulatória do interchange para 1,50%**
+$$r \cdot u - PD_i \cdot LGD > 0 \implies r > \frac{PD_i \cdot LGD}{u} = r_{\min,i}$$
 
-Isso poderia ocorrer por decisão do Banco Central ou mudança nas regras das bandeiras.
+Abaixo de $r_{\min,i}$, o cliente $i$ passa a gerar retorno negativo e a solução ótima muda: ele é removido da carteira.
 
-$$PD^* = \frac{0,0150 \cdot 0,75}{0,80} \approx 1,41\%$$
+**Exemplo numérico: intervalo de otimalidade de $r$ por cliente**
 
-O limiar cai de 1,64% para 1,41%. Clientes com $PD_i$ entre 1,41% e 1,64% — que hoje são aprovados — passariam a gerar retorno negativo e seriam barrados no pré-processamento. É um corte silencioso: a FO não muda de forma, mas a carteira elegível encolhe.
+Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$.
 
-**Cenário 2 — Deterioração de $PD_i$ por crise econômica**
+| Cliente | $PD_i$ | $r_{\min,i} = \frac{PD_i \cdot LGD}{u}$ | Aprovado hoje? | $r$ mínimo para permanecer |
+|---|---|---|---|---|
+| A | 0,02 | $\frac{0,02 \cdot 0,80}{0,75} \approx 2,13\%$ | Não ($r < r_{\min}$) | Precisaria de $r > 2,13\%$ |
+| D | 0,01 | $\frac{0,01 \cdot 0,80}{0,75} \approx 1,07\%$ | Sim | Sai da carteira se $r$ cair abaixo de 1,07% |
+| F | 0,02 | $\frac{0,02 \cdot 0,80}{0,75} \approx 2,13\%$ | Não ($r < r_{\min}$) | Precisaria de $r > 2,13\%$ |
 
-Suponha que os scores de crédito da base se deteriorem e o $PD_i$ médio suba 0,5 p.p. Usando os clientes fictícios da seção 7: o cliente D, que tinha $PD = 1\%$ e era o único aprovado, passaria para $PD = 1,5\%$. Como $1,5\% < 1,64\%$, ainda seria aprovado — mas com margem menor. Se a deterioração fosse de 1 p.p. ($PD = 2\%$), ele seria barrado, zerando a carteira inteira do exemplo.
+O cliente D — único aprovado no exemplo hipotético — tem um intervalo de otimalidade de $r$ entre **1,07% e +∞**. O $r$ atual de 1,75% está confortavelmente dentro desse intervalo, com uma folga de 0,68 p.p. antes de a solução ótima mudar. Já os clientes A e F só entrariam na carteira se $r$ superasse 2,13% — o que exigiria uma revisão contratual significativa nas taxas de interchange.
 
 **Conclusão**
 
-Pequenas variações em $r$ ou $PD_i$ têm efeito desproporcionalmente grande na solução quando os clientes estão próximos do limiar $PD^*$. Por isso, monitorar continuamente o ponto de equilíbrio e a distribuição de $PD_i$ da base é essencial para antecipar contrações na carteira antes que elas ocorram.
+A análise do intervalo de otimalidade revela que a solução atual é **robusta para o cliente D**: o interchange poderia cair até 1,07% sem alterar a decisão de aprová-lo. Por outro lado, o modelo é estruturalmente conservador para clientes com $PD_i \geq 2\%$: mesmo com folga razoável em $r$, eles não entram na carteira com os parâmetros atuais. Monitorar a distância entre $r$ vigente e $r_{\min,i}$ para os clientes na margem da carteira é o que permite ao time de crédito antecipar mudanças na composição da carteira antes que elas ocorram.
 
 ### 9.3 Restrições e preços sombra
 
