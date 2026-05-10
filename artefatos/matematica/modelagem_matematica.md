@@ -239,6 +239,14 @@ $$PD^* = \frac{r \cdot u}{LGD} = \frac{0,0175 \cdot 0,75}{0,80} \approx 1,64\%$$
 
 Considere dois cenários realistas:
 
+**Cenário 1 — Redução regulatória do interchange para 1,50%**
+
+Isso poderia ocorrer por decisão do Banco Central ou mudança nas regras das bandeiras.
+
+$$PD^* = \frac{0,0150 \cdot 0,75}{0,80} \approx 1,41\%$$
+
+O limiar cai de 1,64% para 1,41%. Clientes com $PD_i$ entre 1,41% e 1,64% — que hoje são aprovados — passariam a gerar retorno negativo e seriam barrados no pré-processamento. É um corte silencioso: a FO não muda de forma, mas a carteira elegível encolhe.
+
 ### 9.3 Restrições e preços sombra
 
 ### 9.4 Tomada de decisão em ambiente real
