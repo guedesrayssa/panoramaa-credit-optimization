@@ -211,6 +211,14 @@ Isso demonstra como o time de crédito deve monitorar a recuperação ($LGD$) co
 
 ### 9.2 Variações na função objetivo
 
+A função objetivo do modelo é:
+
+$$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
+
+onde $\pi_i = r \cdot u - PD_i \cdot LGD$
+
+A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegibilidade pelo pré-processamento tornou o impacto de cada coeficiente mais direto e interpretável.
+
 ### 9.3 Restrições e preços sombra
 
 ### 9.4 Tomada de decisão em ambiente real
