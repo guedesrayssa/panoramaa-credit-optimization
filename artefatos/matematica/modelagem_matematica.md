@@ -225,7 +225,7 @@ A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegi
 |---|---|---|---|
 | $PD_i$ | Individual | Alta | Determina $\pi_i$ de cada cliente; pequenas variações definem quem entra ou sai da carteira na margem |
 | $r$ | Global | Alta | Afeta todos os clientes simultaneamente; sujeito a variações regulatórias das bandeiras |
-| $LGD$ | Global | Alta | Choque sistêmico com alavancagem direta sobre o limiar $PD^*$; uma variação de 0,20 no $LGD$ desloca o ponto de equilíbrio em ~0,55 p.p., podendo expulsar ou reincorporar fatias inteiras da carteira |
+| $LGD$ | Global | Alta | Choque sistêmico com alavancagem direta sobre o limiar $PD^*$; uma variação de 0,20 no $LGD$ desloca o ponto de equilíbrio em ≈0,55 p.p., podendo expulsar ou reincorporar fatias inteiras da carteira |
 | $u$ | Global | Média | Relativamente estável; varia por comportamento de safra |
 | $p_i$ | Individual | Média | Pondera o retorno mas não altera o limiar de rentabilidade $\pi_i > 0$ |
 
