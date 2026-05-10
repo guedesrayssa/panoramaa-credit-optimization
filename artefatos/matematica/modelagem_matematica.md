@@ -217,7 +217,7 @@ $$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
 
 onde $\pi_i = r \cdot u - PD_i \cdot LGD$
 
-Essa formulação permanece a mesma desde a Sprint 1. O que evoluiu foi o modelo ao redor dela: a eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegibilidade pelo pré-processamento tornou o impacto de cada coeficiente mais direto e interpretável.
+A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegibilidade pelo pré-processamento tornou o impacto de cada coeficiente mais direto e interpretável.
 
 **Classificação dos coeficientes por criticidade**
 
@@ -243,7 +243,7 @@ No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi
 
 Isso torna o intervalo de otimalidade de $r$ diretamente calculável para cada cliente. Um cliente $i$ permanece na carteira enquanto:
 
-$$r \cdot u - PD_i \cdot LGD > 0 \implies r > \frac{PD_i \cdot LGD}{u} = r_{\min,i}$$
+$$r \cdot u - PD_i \cdot LGD > 0 \quad \Rightarrow \quad r > \frac{PD_i \cdot LGD}{u} = r_{\min,i}$$
 
 Abaixo de $r_{\min,i}$, o cliente $i$ passa a gerar retorno negativo e a solução ótima muda: ele é removido da carteira.
 
@@ -251,13 +251,13 @@ Abaixo de $r_{\min,i}$, o cliente $i$ passa a gerar retorno negativo e a soluç�
 
 Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$.
 
-| Cliente | $PD_i$ | $r_{\min,i} = \frac{PD_i \cdot LGD}{u}$ | Aprovado hoje? | $r$ mínimo para permanecer |
+| Cliente | $PD_i$ | $r_{\min,i}$ | Aprovado hoje? | $r$ mínimo para permanecer |
 |---|---|---|---|---|
-| A | 0,02 | $\frac{0,02 \cdot 0,80}{0,75} \approx 2,13\%$ | Não ($r < r_{\min}$) | Precisaria de $r > 2,13\%$ |
-| D | 0,01 | $\frac{0,01 \cdot 0,80}{0,75} \approx 1,07\%$ | Sim | Sai da carteira se $r$ cair abaixo de 1,07% |
-| F | 0,02 | $\frac{0,02 \cdot 0,80}{0,75} \approx 2,13\%$ | Não ($r < r_{\min}$) | Precisaria de $r > 2,13\%$ |
+| A | 0,02 | ≈ 2,13% | Não ($r \lt r_{\min}$) | Precisaria de $r \gt 2{,}13\%$ |
+| D | 0,01 | ≈ 1,07% | Sim | Sai da carteira se $r$ cair abaixo de 1,07% |
+| F | 0,02 | ≈ 2,13% | Não ($r \lt r_{\min}$) | Precisaria de $r \gt 2{,}13\%$ |
 
-O cliente D — único aprovado no exemplo hipotético — tem um intervalo de otimalidade de $r$ entre **1,07% e +∞**. O $r$ atual de 1,75% está confortavelmente dentro desse intervalo, com uma folga de 0,68 p.p. antes de a solução ótima mudar. Já os clientes A e F só entrariam na carteira se $r$ superasse 2,13% — o que exigiria uma revisão contratual significativa nas taxas de interchange.
+O cliente D, único aprovado no exemplo hipotético, tem um intervalo de otimalidade de $r$ entre **1,07% e +∞**. O $r$ atual de 1,75% está confortavelmente dentro desse intervalo, com uma folga de 0,68 p.p. antes de a solução ótima mudar. Já os clientes A e F só entrariam na carteira se $r$ superasse 2,13%, o que exigiria uma revisão contratual significativa nas taxas de interchange.
 
 **Conclusão**
 
