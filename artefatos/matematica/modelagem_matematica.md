@@ -231,6 +231,10 @@ Essa formulação permanece a mesma desde a Sprint 1. O que evoluiu foi o modelo
 
 Os coeficientes globais ($r$, $u$, $LGD$) afetam a carteira inteira como um choque sistêmico — quando variam, o ponto de equilíbrio $PD^* = \frac{r \cdot u}{LGD}$ se desloca para toda a base. Já $PD_i$ é individual e é o que efetivamente diferencia quem entra ou sai na margem.
 
+Embora o $LGD$ já tenha sido analisado em profundidade na seção 9.1, vale reforçar seu papel na função objetivo: por ser um coeficiente global, uma variação em $LGD$ desloca o ponto de equilíbrio $PD^*$ para toda a carteira simultaneamente. Com $LGD = 0,80$, o limiar é $PD^* \approx 1,64\%$. Se o banco conseguisse reduzir para $LGD = 0,60$ — via melhoria nas políticas de cobrança e recuperação de garantias — o limiar subiria para $PD^* \approx 2,19\%$, reincorporando à carteira todos os clientes com $PD_i$ entre 1,64% e 2,19% que hoje são barrados. É o coeficiente com maior alavancagem sistêmica do modelo.
+
+---
+
 **Exemplo numérico: impacto de variações em $r$ e $PD_i$**
 
 Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$. O ponto de equilíbrio atual é:
