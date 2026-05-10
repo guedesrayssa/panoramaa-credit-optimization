@@ -219,6 +219,18 @@ onde $\pi_i = r \cdot u - PD_i \cdot LGD$
 
 A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegibilidade pelo pré-processamento tornou o impacto de cada coeficiente mais direto e interpretável.
 
+**Classificação dos coeficientes por criticidade**
+
+| Coeficiente | Escopo | Criticidade | Justificativa |
+|---|---|---|---|
+| $PD_i$ | Individual | Alta | Determina $\pi_i$ de cada cliente; pequenas variações definem quem entra ou sai da carteira na margem |
+| $r$ | Global | Alta | Afeta todos os clientes simultaneamente; sujeito a variações regulatórias das bandeiras |
+| $LGD$ | Global | Média-alta | Choque sistêmico; já analisado na seção 9.1 |
+| $u$ | Global | Média | Relativamente estável; varia por comportamento de safra |
+| $p_i$ | Individual | Média | Pondera o retorno mas não altera o limiar de rentabilidade $\pi_i > 0$ |
+
+Os coeficientes globais ($r$, $u$, $LGD$) afetam a carteira inteira como um choque sistêmico — quando variam, o ponto de equilíbrio $PD^* = \frac{r \cdot u}{LGD}$ se desloca para toda a base. Já $PD_i$ é individual e é o que efetivamente diferencia quem entra ou sai na margem.
+
 ### 9.3 Restrições e preços sombra
 
 ### 9.4 Tomada de decisão em ambiente real
