@@ -253,9 +253,9 @@ Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$.
 
 | Cliente | $PD_i$ | $r_{\min,i}$ | Aprovado hoje? | $r$ mínimo para permanecer |
 |---|---|---|---|---|
-| A | 0,02 | ≈ 2,13% | Não ($r < r_{\min}$) | Precisaria de $r > 2{,}13\%$ |
+| A | 0,02 | ≈ 2,13% | Não ($r \lt r_{\min}$) | Precisaria de $r \gt 2{,}13\%$ |
 | D | 0,01 | ≈ 1,07% | Sim | Sai da carteira se $r$ cair abaixo de 1,07% |
-| F | 0,02 | ≈ 2,13% | Não ($r < r_{\min}$) | Precisaria de $r > 2{,}13\%$ |
+| F | 0,02 | ≈ 2,13% | Não ($r \lt r_{\min}$) | Precisaria de $r \gt 2{,}13\%$ |
 
 O cliente D, único aprovado no exemplo hipotético, tem um intervalo de otimalidade de $r$ entre **1,07% e +∞**. O $r$ atual de 1,75% está confortavelmente dentro desse intervalo, com uma folga de 0,68 p.p. antes de a solução ótima mudar. Já os clientes A e F só entrariam na carteira se $r$ superasse 2,13%, o que exigiria uma revisão contratual significativa nas taxas de interchange.
 
