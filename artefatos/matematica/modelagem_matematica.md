@@ -243,9 +243,7 @@ No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi
 
 Isso torna o intervalo de otimalidade de $r$ diretamente calculável para cada cliente. Um cliente $i$ permanece na carteira enquanto:
 
-$$
-r \cdot u - PD_i \cdot LGD \gt 0 \quad \Rightarrow \quad r \gt \frac{PD_i \cdot LGD}{u} = r_{\min,i}
-$$
+$$r \cdot u - PD_i \cdot LGD > 0 \quad \Rightarrow \quad r > \frac{PD_i \cdot LGD}{u} = r_{\min,i}$$
 
 Abaixo de $r_{\min,i}$, o cliente $i$ passa a gerar retorno negativo e a solução ótima muda: ele é removido da carteira.
 
