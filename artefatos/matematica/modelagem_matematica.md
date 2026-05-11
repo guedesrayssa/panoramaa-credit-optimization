@@ -211,6 +211,57 @@ Isso demonstra como o time de crédito deve monitorar a recuperação ($LGD$) co
 
 ### 9.2 Variações na função objetivo
 
+A função objetivo do modelo é:
+
+$$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
+
+$$\pi_i = r \cdot u - PD_i \cdot LGD$$
+
+A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegibilidade pelo pré-processamento tornou o impacto de cada coeficiente mais direto e interpretável.
+
+**Classificação dos coeficientes por criticidade**
+
+| Coeficiente | Escopo | Criticidade | Justificativa |
+|---|---|---|---|
+| $PD_i$ | Individual | Alta | Determina $\pi_i$ de cada cliente; pequenas variações definem quem entra ou sai da carteira na margem |
+| $r$ | Global | Alta | Afeta todos os clientes simultaneamente; sujeito a variações regulatórias das bandeiras |
+| $LGD$ | Global | Alta | Choque sistêmico com alavancagem direta sobre o limiar $PD^*$; uma variação de 0,20 no $LGD$ desloca o ponto de equilíbrio em ≈0,55 p.p., podendo expulsar ou reincorporar fatias inteiras da carteira |
+| $u$ | Global | Média | Relativamente estável; varia por comportamento de safra |
+| $p_i$ | Individual | Média | Pondera o retorno mas não altera o limiar de rentabilidade $\pi_i > 0$ |
+
+Os coeficientes globais ($r$, $u$, $LGD$) afetam a carteira inteira como um choque sistêmico — quando variam, o ponto de equilíbrio $PD^* = \frac{r \cdot u}{LGD}$ se desloca para toda a base. Já $PD_i$ é individual e é o que efetivamente diferencia quem entra ou sai na margem.
+
+Embora o $LGD$ já tenha sido analisado em profundidade na seção 9.1, vale reforçar seu papel na função objetivo: por ser um coeficiente global, uma variação em $LGD$ desloca o ponto de equilíbrio $PD^*$ para toda a carteira simultaneamente. Com $LGD = 0,80$, o limiar é $PD^* \approx 1,64\%$. Se o banco conseguisse reduzir para $LGD = 0,60$ — via melhoria nas políticas de cobrança e recuperação de garantias — o limiar subiria para $PD^* \approx 2,19\%$, reincorporando à carteira todos os clientes com $PD_i$ entre 1,64% e 2,19% que hoje são barrados. É o coeficiente com maior alavancagem sistêmica do modelo.
+
+
+**Intervalo de otimalidade e análise formal**
+
+Na análise de sensibilidade formal de um modelo LP, o conceito central para a função objetivo é o **intervalo de otimalidade**: o intervalo dentro do qual um coeficiente pode variar sem que a solução ótima mude — ou seja, sem que a decisão sobre quais clientes recebem limite se altere.
+
+No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi_i$, onde $\pi_i = r \cdot u - PD_i \cdot LGD$. A solução ótima permanece a mesma enquanto a **ordem de rentabilidade entre os clientes não muda** — isto é, enquanto nenhum cliente com $\pi_i > 0$ passa a ter $\pi_i \leq 0$, e vice-versa.
+
+Isso torna o intervalo de otimalidade de $r$ diretamente calculável para cada cliente. Um cliente $i$ permanece na carteira enquanto:
+
+$$r \cdot u - PD_i \cdot LGD > 0 \quad \Rightarrow \quad r > \frac{PD_i \cdot LGD}{u} = r_{\min,i}$$
+
+Abaixo de $r_{\min,i}$, o cliente $i$ passa a gerar retorno negativo e a solução ótima muda: ele é removido da carteira.
+
+**Exemplo numérico: intervalo de otimalidade de $r$ por cliente**
+
+Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$.
+
+| Cliente | $PD_i$ | $r_{\min,i}$ | Aprovado hoje? | $r$ mínimo para permanecer |
+|---|---|---|---|---|
+| A | 0,02 | ≈ 2,13% | Não ($r < r_{\min}$) | Precisaria de $r > 2{,}13\%$ |
+| D | 0,01 | ≈ 1,07% | Sim | Sai da carteira se $r$ cair abaixo de 1,07% |
+| F | 0,02 | ≈ 2,13% | Não ($r < r_{\min}$) | Precisaria de $r > 2{,}13\%$ |
+
+O cliente D, único aprovado no exemplo hipotético, tem um intervalo de otimalidade de $r$ entre **1,07% e +∞**. O $r$ atual de 1,75% está confortavelmente dentro desse intervalo, com uma folga de 0,68 p.p. antes de a solução ótima mudar. Já os clientes A e F só entrariam na carteira se $r$ superasse 2,13%, o que exigiria uma revisão contratual significativa nas taxas de interchange.
+
+**Conclusão**
+
+A análise do intervalo de otimalidade revela que a solução atual é **robusta para o cliente D**: o interchange poderia cair até 1,07% sem alterar a decisão de aprová-lo. Por outro lado, o modelo é estruturalmente conservador para clientes com $PD_i \geq 2\%$: mesmo com folga razoável em $r$, eles não entram na carteira com os parâmetros atuais. Monitorar a distância entre $r$ vigente e $r_{\min,i}$ para os clientes na margem da carteira é o que permite ao time de crédito antecipar mudanças na composição da carteira antes que elas ocorram.
+
 ### 9.3 Restrições e preços sombra
 
 ### 9.4 Tomada de decisão em ambiente real
