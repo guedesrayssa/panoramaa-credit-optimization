@@ -5,14 +5,8 @@ import numpy as np
 import pandas as pd
 
 import algoritmo_simplex as s
-
-
-def _pick_capacity_column(df):
-	if "delta_capacidade_pagamento" in df.columns:
-		return "delta_capacidade_pagamento"
-	if "capacidade_pagamento" in df.columns:
-		return "capacidade_pagamento"
-	raise KeyError("Nenhuma coluna de capacidade encontrada (delta_capacidade_pagamento/capacidade_pagamento)")
+from postprocess import postprocess
+from preprocess import preprocess
 
 
 def load_data(path):
@@ -61,35 +55,6 @@ def load_mock_data():
 	return pd.DataFrame(data)
 
 
-def preprocess(df, r, u, lgd):
-	df = df.copy()
-
-	# Filtro de elegibilidade
-	if "flag_filtros" in df.columns:
-		df = df[df["flag_filtros"].fillna(0).astype(int) != 1]
-
-	# Coeficientes base
-	if "pd_produto" not in df.columns:
-		raise KeyError("Coluna obrigatoria ausente: pd_produto")
-	if "score_propensao_contrato" not in df.columns:
-		raise KeyError("Coluna obrigatoria ausente: score_propensao_contrato")
-
-	df["PD"] = pd.to_numeric(df["pd_produto"], errors="coerce")
-	df["p"] = pd.to_numeric(df["score_propensao_contrato"], errors="coerce").clip(0, 1)
-
-	cap_col = _pick_capacity_column(df)
-	df["C"] = pd.to_numeric(df[cap_col], errors="coerce")
-
-	# Filtra registros incompletos
-	df = df.dropna(subset=["PD", "p", "C"])
-
-	# Filtro de retorno esperado positivo (pre-processamento)
-	df["pi_unit"] = (r * u) - (df["PD"] * lgd)
-	df = df[df["pi_unit"] > 0]
-
-	return df
-
-
 def build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref):
 	# Conjunto S
 	n = len(df)
@@ -124,24 +89,6 @@ def build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref):
 		"bounds": bounds,
 		"cap": cap,
 	}
-
-
-def postprocess(df, solution, l_min, pd_ref):
-	x, z = solution
-
-	out = df.copy()
-	out["L_star"] = x
-
-	# Aplicar piso de limite
-	out.loc[(out["L_star"] > 0) & (out["L_star"] < l_min), "L_star"] = 0.0
-
-	# Monitorar inadimplencia fisica (PD media)
-	offered = out[out["L_star"] >= l_min]
-	pd_media = offered["PD"].mean() if not offered.empty else 0.0
-
-	return out, z, pd_media
-
-
 def main():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("--data", default=os.getenv("DATA_PATH", "base_ref_M2_v2.parquet"))
