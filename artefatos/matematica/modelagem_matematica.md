@@ -1,6 +1,21 @@
 # Modelagem Matemática para Definição de Limites de Crédito
 
-***Observação: as seções 1 a 6 correspondem ao item a, enquanto as seções 7 e 8 correspondem ao item b.***
+## Índice
+
+- [Contexto do problema](#1-contexto-do-problema)
+- [Dados disponíveis](#2-dados-disponíveis)
+- [Objetivo](#3-objetivo)
+- [Definições e Variáveis](#4-definições-e-variáveis)
+- [Fluxo de Decisão: Pré-processamento, Otimização e Pós-processamento](#5-formulação-matemática-da-tomada-de-decisão)
+- [Restrições que impactam a solução ótima](#6-restrições-que-impactam-a-solução-ótima)
+- [Tabelas de caso hipotético](#7-tabelas-de-caso-hipotético)
+- [Análise crítica](#8-análise-crítica)
+- [Análise de Sensibilidade](#9-análise-de-sensibilidade)
+  - [Aplicação prática](#91-aplicação-prática)
+  - [Variações na função objetivo](#92-variações-na-função-objetivo)
+  - [Restrições e preços sombra](#93-restrições-e-preços-sombra)
+  - [Tomada de decisão em ambiente real](#94-tomada-de-decisão-em-ambiente-real)
+- [Referências](#referencias)
 
 ## 1. Contexto do problema
 
@@ -45,7 +60,7 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 | `u` — taxa de utilização média do limite | **75%** (0,75); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
 | `L_min` — limite mínimo | **R$ 200** | Confirmado no TAP | Banco Pan |
 | `L_max` — limite máximo | **R$ 25.000** | Confirmado no kickoff | Banco Pan |
-| `LGD` — Loss Given Default | **0,60** (valor provisório em uso, será substituido por um valor fornecido pelo parceiro) | Fornecido pelo parceiro | Banco Pan |
+| `LGD` — Loss Given Default | **0,80** | Fornecido pelo parceiro | Banco Pan |
 | `PD_ref` — teto de inadimplência física | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
 | `PD_fin_ref` — teto de inadimplência financeira | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
 
@@ -79,7 +94,7 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 | $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
 | $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) |
 | $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,75** (75%) |
-| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,60** (provisório; será substituído pelo valor fornecido pelo parceiro) |
+| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,80** Valor confirmado pelo parceiro |
 | $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira — valor único fornecido pelo parceiro | Fornecido pelo parceiro |
 | $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada — valor único a ser fornecido pelo parceiro | Fornecido pelo parceiro |
 | $L_{\min}$ | Limite mínimo de concessão | **R$ 200** |
@@ -89,89 +104,65 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 
 | Símbolo | Domínio | Descrição |
 |---|---|---|
-| $L_i$ | $[L_{\min},\ L_{\max}] = [200,\ 25.000]$ | Limite de crédito contínuo atribuído ao cliente $i$ |
-| $x_i$ | $\{0, 1\}$ | Indicador de oferta: $x_i = 1$ se o cliente $i$ recebe oferta, 0 caso contrário |
+| $L_i$ | $\mathbb{R}_{+}$ | Limite de crédito contínuo atribuído ao cliente $i$ |
 
 ---
 
-## 5. Formulação matemática da tomada de decisão
+## 5. Fluxo de Decisão: Pré-processamento, Otimização e Pós-processamento
 
-A rentabilidade esperada de um cliente $i$ que recebe um limite $L_i$ é composta por dois termos:
+Para manter a escalabilidade computacional e focar o modelo estritamente em Programação Linear, a tomada de decisão foi dividida em três etapas sequenciais:
 
-- **Receita esperada de interchange:** $r \cdot u \cdot L_i$, onde $r = 0{,}0175$ é a taxa fixa de interchange e $u = 0{,}75$ é a taxa de utilização média do limite.
-- **Perda esperada (Expected Loss):** $PD_i \cdot LGD \cdot L_i$, representando a fração esperada do limite que será perdida em caso de inadimplência.
+### 5.1 Pré-processamento (Filtros de Entrada)
 
-Ambos os termos são lineares em $L_i$ dado que $r$, $u$, $LGD$ e $PD_i$ são constantes para cada cliente. A rentabilidade líquida esperada por unidade de limite é portanto:
+Antes de enviar os dados ao solver, aplicamos regras de exclusão para reduzir a dimensionalidade do problema e garantir o cumprimento de políticas inegociáveis do banco:
 
+1. **Filtro de Elegibilidade (Antiga R1):** Clientes com perfil restrito (`flag_filtros = 1`) são sumariamente removidos da base de candidatos.
+2. **Filtro de Retorno Esperado Negativo:** A rentabilidade esperada de um cliente $i$ que recebe um limite $L_i$ é composta pela receita esperada de interchange ($r \cdot u \cdot L_i$) menos a perda esperada por inadimplência ($PD_i \cdot LGD \cdot L_i$). A rentabilidade líquida esperada por unidade de limite é portanto:
 $$\pi_i = r \cdot u - PD_i \cdot LGD$$
+Nota-se que $\pi_i > 0$ somente quando $PD_i < \frac{r \cdot u}{LGD}$. Clientes que não satisfazem essa equação geram prejuízo marginal e são excluídos previamente.
 
-Nota-se que $\pi_i > 0$ somente quando $PD_i < \frac{r \cdot u}{LGD}$. Clientes acima desse limiar têm $\pi_i < 0$, fazendo com que o modelo tenda a não ofertá-los ou a reduzir seus limites.
+O conjunto resultante de clientes elegíveis enviados ao solver será denotado por $S$.
 
-A propensão de conversão $p_i$ pondera a rentabilidade pelo fato de que o cliente precisa contratar o produto para gerar receita. A **função objetivo** é:
+### 5.2 Formulação matemática da Otimização (Modelo LP)
 
-$$\max \sum_{i=1}^{N} p_i \cdot (r \cdot u - PD_i \cdot LGD) \cdot L_i$$
+A **função objetivo** agora atua apenas sobre o subconjunto $S$ de clientes pré-aprovados e busca maximizar o retorno, ponderado pela propensão de conversão $p_i$:
 
----
-
-## 6. Restrições que impactam a solução ótima
-
-As restrições a seguir delimitam o espaço de soluções viáveis, garantindo que a solução ótima seja operacionalmente aplicável e alinhada à política de crédito do banco.
+$$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
 
 ---
 
-**R1 — Elegibilidade (filtro duro)**
+## 6. Restrições LP que impactam a solução ótima
 
-Clientes com perfil restrito não podem receber oferta, independentemente de sua rentabilidade esperada.
+Com a remoção das variáveis binárias, o modelo de otimização passa a lidar apenas com restrições contínuas, sendo muito mais rápido e resolúvel para grandes bases.
 
-$$x_i = 0 \quad \forall\ i : F_i = 1$$
+**R1 — Teto da Capacidade de Pagamento e Limite Máximo**
 
-*Justificativa econômica:* o campo `flag_filtros` representa exclusões de política de crédito (compliance, risco legal, regras de negócio). São filtros conceituais, não baseados em modelo, e devem ser respeitados como restrição dura independentemente do retorno esperado calculado.
+O limite concedido não pode ultrapassar a estimativa interna da capacidade de pagamento mensal do cliente ($C_i$), tampouco o limite máximo de concessão de R$ 25.000.
 
----
+$$L_i \leq \min(C_i, 25000) \quad \forall\ i \in S$$
 
-**R2 — Limite mínimo de concessão**
+*Justificativa econômica:* Corrige a falha de atribuir limites massivos a clientes altamente rentáveis, mas sem lastro financeiro. O crédito agora está ancorado na realidade financeira individual de cada cliente.
 
-Caso o cliente seja aprovado, o limite não pode ser inferior a R$ 200.
+**R2 — Inadimplência financeira ponderada**
 
-$$L_i \geq L_{\min} \cdot x_i \quad \forall\ i$$
+A inadimplência financeira ponderada pelo limite da carteira ofertada não pode superar o teto $\overline{PD}^{\text{fin,ref}}$. Reorganizando a equação para o padrão linear de solvers:
 
-*Justificativa econômica:* limites muito baixos têm baixa atratividade para o cliente e geram custos operacionais de emissão e gestão sem retorno proporcional.
+$$\sum_{i \in S} (PD_i - \overline{PD}^{\text{fin,ref}}) \cdot L_i \leq 0$$
 
----
+*Justificativa econômica:* Controla a exposição financeira ao risco, impedindo
 
-**R3 — Inadimplência física da carteira**
+**R3 — Não-negatividade**
 
-A inadimplência física média da carteira ofertada não pode superar o teto $\overline{PD}^{\text{ref}}$, valor fornecido diretamente pelo parceiro para cada safra.
+$$L_i \geq 0 \quad \forall\ i \in S$$
 
-$$\sum_{i=1}^{N} x_i \cdot PD_i \leq \overline{PD}^{\text{ref}} \cdot \sum_{i=1}^{N} x_i$$
+*(Nota sobre Inadimplência Física):* A restrição física (não superar o teto $\overline{PD}^{\text{ref}}$) não pode ser perfeitamente controlada de forma endógena em um modelo LP sem variáveis inteiras. Ela passa a ser monitorada no Pós-processamento.
 
-$\overline{PD}^{\text{ref}}$ é um parâmetro externo ao modelo, definido e fornecido pelo Banco Pan.
+### 6.1 Pós-processamento (Tratamento de Limites e Ajustes Finais)
 
-*Justificativa econômica:* impede que a seleção de clientes ofertados resulte em uma carteira com perfil de risco médio pior do que o tolerado pelo banco. Controla o risco em termos de quantidade esperada de clientes inadimplentes.
+Após o solver retornar os valores ótimos de $L_i$ para cada cliente do conjunto $S$, aplicamos as seguintes regras para adequação ao negócio:
 
----
-
-**R4 — Inadimplência financeira ponderada**
-
-A inadimplência financeira ponderada pelo limite da carteira ofertada não pode superar o teto $\overline{PD}^{\text{fin,ref}}$, valor fornecido diretamente pelo parceiro para cada safra.
-
-$$\sum_{i=1}^{N} PD_i \cdot L_i \leq \overline{PD}^{\text{fin,ref}} \cdot \sum_{i=1}^{N} L_i$$
-
-$\overline{PD}^{\text{fin,ref}}$ é um parâmetro externo ao modelo, definido e fornecido pelo Banco Pan. Como R5 garante $L_i = 0$ para clientes não ofertados, a somatória percorre efetivamente apenas os clientes com oferta ativa.
-
-*Justificativa econômica:* complementa R3 ao controlar o risco ponderado pela exposição financeira. Um cliente com PD alta e limite alto representa perda esperada desproporcional em termos monetários; esta restrição impede que a carteira concentre esse perfil mesmo que a média simples de R3 seja respeitada.
-
----
-
-**R5 — Domínio e acoplamento entre oferta e limite**
-
-O limite de cada cliente é restrito ao intervalo $[L_{\min}, L_{\max}]$ quando há oferta, e forçado a zero quando não há.
-
-$$L_{\min} \cdot x_i \leq L_i \leq L_{\max} \cdot x_i \quad \forall\ i$$
-
-Esta restrição cumpre dois papéis simultaneamente: impõe o limite mínimo de R$ 200 e o máximo de R$ 25.000 para clientes ofertados ($x_i = 1$), e garante $L_i = 0$ para clientes não ofertados ($x_i = 0$).
-
-$$x_i \in \{0, 1\}, \quad L_i \geq 0 \quad \forall\ i$$
+1. **Aplicação do Limite Mínimo (Piso):** O limite mínimo de concessão é R$ 200. Caso o solver retorne um valor ótimo que esteja no intervalo $0 < L_i < 200$ (geralmente por aperto em R2 ou baixa capacidade de pagamento), esse limite será **zerado** ($L_i = 0$). Limites muito baixos têm baixa atratividade e geram custos operacionais sem retorno proporcional.
+2. **Validação da Inadimplência Física:** Avalia-se a média simples de $PD_i$ dos clientes que restaram com $L_i \geq 200$. Caso a métrica ultrapasse $\overline{PD}^{\text{ref}}$ (o que é improvável, dado o filtro de retorno positivo na etapa 1), a base sofrerá um corte bottom-up removendo os clientes de maior $PD_i$ até o cumprimento da meta.
 
 ---
 
@@ -179,20 +170,20 @@ $$x_i \in \{0, 1\}, \quad L_i \geq 0 \quad \forall\ i$$
 
 ### 7.1. Exemplo numérico com clientes fictícios
 
-A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada e o resultado do modelo para cada perfil avaliado.
+A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada e o resultado do modelo para cada perfil avaliado sob a nova modelagem de Programação Linear contínua.
 
-Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}75$ (75% de utilização), $LGD = 0{,}60$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$.
+Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}75$ (75% de utilização), $LGD = 0{,}80$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$.
 
 | Cliente | PD_i | C_i (R$) | p_i | π_i = r·u − PD·LGD  | Limite ótimo L_i* (R$) |
 |---|---|---|---|---|---|
-| A | 0,02 | 2.000 | 0,75 | +0,00113 | 25.000 |
-| B | 0,05 | 1.500 | 0,60 | −0,01688 | 0 (não ofertado) |
-| C | 0,03 | 3.000 | 0,80 | −0,00488 | 0 (não ofertado) |
-| D | 0,01 | 5.000 | 0,90 | +0,00713 | 25.000 |
-| E | 0,08 | 1.000 | 0,50 | −0,03488 | 0 (não ofertado) |
-| F | 0,02 | 4.000 | 0,85 | +0,00113 | 25.000 |
+| A | 0,02 | 2.000 | 0,75 | −0,00288 | 0 (Filtrado no Pré-processamento) |
+| B | 0,05 | 1.500 | 0,60 | −0,02688 | 0 (Filtrado no Pré-processamento) |
+| C | 0,03 | 3.000 | 0,80 | −0,01088 | 0 (Filtrado no Pré-processamento) |
+| D | 0,01 | 5.000 | 0,90 | +0,00513 | **5.000** (Limitado por C_i) |
+| E | 0,08 | 1.000 | 0,50 | −0,05088 | 0 (Filtrado no Pré-processamento) |
+| F | 0,02 | 4.000 | 0,85 | −0,00288 | 0 (Filtrado no Pré-processamento) |
 
-**Interpretação:** Com $r \cdot u = 0{,}013125$, o limiar de rentabilidade é $PD_i < 0{,}013125 / 0{,}60 \approx 0{,}0219$. Clientes B, C e E têm $\pi_i < 0$ e são excluídos da oferta pela função objetivo. Clientes rentáveis (A, D, F) recebem o maior limite possível dentro dos bounds de R5, ou seja, $L_{\max} = 25.000$, pois o modelo não possui restrição intermediária de alavancagem por faixa de risco. A PD média dos ofertados (≈ 0,0167) está bem abaixo de $\overline{PD}^{\text{ref}} = 0{,}08$, indicando que a restrição de inadimplência física (R3) não é ativa neste exemplo.
+**Interpretação:** Com $r \cdot u = 0{,}013125$ e o novo LGD oficial de $0{,}80$, o limiar de rentabilidade tornou-se extremamente rigoroso, exigindo $PD_i < 0{,}013125 / 0{,}80 \approx 0{,}0164$ (1,64%). Nesse cenário, os clientes A, B, C, E e F possuem $\pi_i < 0$ e nem sequer entram no solver, sendo barrados no pré-processamento. Apenas o cliente D (com PD de 1%) apresenta retorno marginal positivo. Diferente da formulação anterior (que alocaria o teto de R$ 25.000 às cegas), a nova formulação LP restringe o limite concedido ao cliente D à sua capacidade de pagamento individual ($C_i = 5.000$).
 
 ## 8. Análise crítica
 
@@ -203,6 +194,26 @@ Outra limitação é que a base histórica de limites ofertados é pequena e res
 Como próximo passo da modelagem, recomenda-se incorporar a capacidade de pagamento do cliente ($C_i$) de forma explícita na formulação, de modo a substituir a decisão puramente binária por uma relação mais aderente ao perfil financeiro do cliente, sem abandonar a estrutura linear do modelo.
 
 Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_i \cdot LGD$ diminui, reduzindo o número de clientes rentáveis e, em geral, o volume aprovado; já uma queda em $LGD$ ou aumento em $u$ tende a ampliar a produção financeira, mas exige reforço no controle de risco. Ambas situações podem exigir da empresa recalibrações periódicas, sob risco de aprovar uma carteira cuja perda esperada real supere o tolerado pelas restrições R3 e R4.
+
+---
+
+## 9. Análise de Sensibilidade
+
+### 9.1 Aplicação prática
+
+**Impacto Concreto do LGD Oficial (0,80) na Concessão de Crédito**
+
+Para ilustrar a sensibilidade do modelo de forma prática, vamos analisar o impacto da taxa de perda dada a inadimplência ($LGD$). O parceiro definiu o $LGD$ oficial em **0,80**. Com a receita fixa em 1,31% do limite concedido ($r \cdot u = 1,75\% \cdot 75\%$), o ponto de equilíbrio marginal ocorre em $PD \approx 1,64\%$. Como demonstrado na tabela de caso hipotético, essa restrição é severa: clientes com $PD = 2\%$ (como os clientes A e F) geram uma perda esperada de 1,60% ($2\% \cdot 0,80$), que supera a receita de 1,31%. Logo, eles geram retorno negativo ($\pi_i < 0$) e são cortados da carteira.
+
+No entanto, se avaliarmos um cenário otimista onde o banco consegue melhorar suas políticas de cobrança e recuperação de garantias, reduzindo o $LGD$ para **0,60**, a dinâmica muda. A perda esperada desses mesmos clientes (A e F) cairia para 1,20% ($2\% \cdot 0,60$). Como 1,20% é inferior à receita de 1,31%, a operação voltaria a ser lucrativa. O ponto de equilíbrio subiria de 1,64% para cerca de 2,19%, permitindo a aprovação de R$ 2.000 para o cliente A e R$ 4.000 para o cliente F. 
+
+Isso demonstra como o time de crédito deve monitorar a recuperação ($LGD$) continuamente: o patamar atual de 0,80 expulsa automaticamente fatias inteiras da base elegível para proteger a rentabilidade, tornando a carteira muito mais conservadora.
+
+### 9.2 Variações na função objetivo
+
+### 9.3 Restrições e preços sombra
+
+### 9.4 Tomada de decisão em ambiente real
 
 ## Referências
 
