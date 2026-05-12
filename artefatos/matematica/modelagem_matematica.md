@@ -39,7 +39,7 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 
 | Campo | Descrição | Papel na modelagem |
 |---|---|---|
-| `pd_produto` | Probabilidade de inadimplência no produto cartão, derivada do `score_interno` via transformação `PD = 1 − score/1000` (aprox.) | Parâmetro central de risco PD_i na função objetivo e nas restrições R3/R4 |
+| `pd_produto` | Probabilidade de inadimplência no produto cartão, derivada do `score_interno` e recalibrada por buckets para PD anual (Y1) | Parâmetro central de risco PD_i calibrada na função objetivo e na restrição R2 |
 | `capacidade_pagamento` | Estimativa interna da capacidade de pagamento mensal do cliente | Variável de perfil do cliente; disponível para análise exploratória e segmentação |
 | `delta_capacidade_pagamento` | Capacidade de pagamento deduzida dos saldos a vencer nos próximos **30 dias** | Versão refinada de C_i que desconta compromissos financeiros já contratados no horizonte imediato |
 | `score_propensao_contrato` | Score de propensão à contratação a nível banco (não específico ao produto cartão); ordena clientes pela probabilidade de aderir ao produto dado que recebem a oferta | Peso p_i de conversão esperada na função objetivo |
@@ -68,7 +68,7 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 
 ## 3. Objetivo
 
-O objetivo do modelo é **maximizar a rentabilidade esperada total da carteira de clientes ofertados**, definida como a diferença entre a receita esperada de interchange e a perda esperada por inadimplência, ponderada pela probabilidade de conversão de cada cliente.
+O objetivo do modelo é **maximizar a rentabilidade esperada total da carteira de clientes ofertados**, definida como a diferença entre a receita anualizada de interchange e a perda esperada por inadimplência, ponderada pela probabilidade de conversão de cada cliente.
 
 Em termos de negócio, busca-se responder às seguintes perguntas estratégicas do banco:
 - Mantendo o patamar atual de inadimplência, é possível ofertar limites melhores (maior produção financeira)?
@@ -89,14 +89,16 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 
 | Símbolo | Descrição | Valor / Fonte |
 |---|---|---|
-| $PD_i$ | Probabilidade de inadimplência do cliente $i$ | `pd_produto` |
+| $PD_i$ | Probabilidade de inadimplência do cliente $i$ após recalibração anual (Y1) | `pd_produto` recalibrada |
 | $p_i$ | Probabilidade de conversão do cliente $i$ dado que recebe oferta | `score_propensao_contrato` (normalizado para [0,1]) |
-| $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
+| $F_i$ | Flag de restrição dura de concessão, $F_i = 1$ indica cliente inelegível | `flag_filtros` |
 | $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) |
 | $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,75** (75%) |
-| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,80** Valor confirmado pelo parceiro |
-| $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira — valor único fornecido pelo parceiro | Fornecido pelo parceiro |
-| $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada — valor único a ser fornecido pelo parceiro | Fornecido pelo parceiro |
+| $LGD$ | Loss Given Default, fração do limite perdida em caso de default | **0,80** Valor confirmado pelo parceiro |
+| $T$ | Janela temporal em meses para anualizar a receita esperada | **12** |
+| $\alpha_{f(i)}$ | Fator de alavancagem associado à faixa de risco do cliente $i$ | Definido por tabela de risco |
+| $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira, valor único fornecido pelo parceiro | Fornecido pelo parceiro |
+| $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada, valor único a ser fornecido pelo parceiro | Fornecido pelo parceiro |
 | $L_{\min}$ | Limite mínimo de concessão | **R$ 200** |
 | $L_{\max}$ | Limite máximo de concessão | **R$ 25.000** |
 
@@ -114,12 +116,54 @@ Para manter a escalabilidade computacional e focar o modelo estritamente em Prog
 
 ### 5.1 Pré-processamento (Filtros de Entrada)
 
+#### 5.1.1 Recalibração da PD
+
+Antes dos filtros, a PD bruta `pd_produto` é recalibrada para uma PD anual (Y1) por faixas de risco. O valor calibrado substitui o PD bruto em todas as equações do modelo.
+
+**Dicionário de recalibração**
+
+| Faixa | Intervalo de pd_produto bruto | PD calibrada Y1 | Tipo de mapeamento |
+|---|---|---|---|
+| F01 | 0,02 a 0,04 | 0,00% | valor fixo |
+| F02 | 0,05 a 0,14 | 1,96% | valor fixo |
+| F03 | 0,15 | 2,73% | valor fixo |
+| F04 | 0,16 a 0,17 | 3,89% | valor fixo |
+| F05 | 0,18 a 0,20 | 4,12% | valor fixo |
+| F06 | 0,21 a 0,24 | 4,62% a 4,69% | intervalo |
+| F07 | 0,25 a 0,28 | 5,75% | valor fixo |
+| F08 | 0,29 a 0,30 | 6,56% | valor fixo |
+| F09 | 0,31 a 0,36 | 7,70% a 8,19% | intervalo |
+| F10 | 0,37 a 0,43 | 9,57% | valor fixo |
+| F11 | 0,44 a 0,45 | 14,10% | valor fixo |
+| F12 | 0,46 a 0,57 | 21,43% a 21,54% | intervalo |
+| F13 | 0,58 a 0,61 | 25,00% | valor fixo |
+| F14 | 0,62 | 26,19% | valor fixo |
+| F15 | >= 0,63 | 28,57% | saturacao |
+
+Os intervalos sao aplicados de forma sequencial, garantindo mapeamento unico por cliente. Essa recalibracao alinha a PD a uma referencia anual e reduz distorcoes por faixa, o que melhora a estabilidade da restricao de risco da carteira.
+
+#### 5.1.2 Alavancagem de risco alpha
+
+A faixa de risco $f(i)$ e o fator $\alpha_{f(i)}$ sao calculados no pre-processamento a partir da PD calibrada. Essa classificacao define o teto efetivo de capacidade antes do solver, de modo que o valor de $\alpha$ entra como parametro constante na otimizacao e preserva a linearidade do modelo.
+
+**Tabela de alavancagem por faixa de risco**
+
+| Faixa de risco | Intervalo de PD calibrada | $\alpha$ | Leitura de concessao |
+|---|---|---|---|
+| Nivel 1 | PD <= 4% | 1,5 | expansao |
+| Nivel 2 | 4% < PD <= 8% | 1,2 | expansao moderada |
+| Nivel 3 | 8% < PD <= 15% | 1,0 | neutra |
+| Nivel 4 | 15% < PD <= 22% | 0,7 | reducao |
+| Nivel 5 | PD > 22% | 0,3 | reducao forte |
+
+Com $\alpha$ acima de 1, a capacidade de pagamento pode ser ampliada para faixas de menor risco. Com $\alpha$ abaixo de 1, a capacidade e reduzida para conter exposicao nas faixas de maior risco.
+
 Antes de enviar os dados ao solver, aplicamos regras de exclusão para reduzir a dimensionalidade do problema e garantir o cumprimento de políticas inegociáveis do banco:
 
 1. **Filtro de Elegibilidade (Antiga R1):** Clientes com perfil restrito (`flag_filtros = 1`) são sumariamente removidos da base de candidatos.
-2. **Filtro de Retorno Esperado Negativo:** A rentabilidade esperada de um cliente $i$ que recebe um limite $L_i$ é composta pela receita esperada de interchange ($r \cdot u \cdot L_i$) menos a perda esperada por inadimplência ($PD_i \cdot LGD \cdot L_i$). A rentabilidade líquida esperada por unidade de limite é portanto:
-$$\pi_i = r \cdot u - PD_i \cdot LGD$$
-Nota-se que $\pi_i > 0$ somente quando $PD_i < \frac{r \cdot u}{LGD}$. Clientes que não satisfazem essa equação geram prejuízo marginal e são excluídos previamente.
+2. **Filtro de Retorno Esperado Negativo:** A rentabilidade esperada de um cliente $i$ que recebe um limite $L_i$ é composta pela receita esperada de interchange anualizada ($T \cdot r \cdot u \cdot L_i$) menos a perda esperada por inadimplência ($PD_i \cdot LGD \cdot L_i$). A rentabilidade líquida esperada por unidade de limite é portanto:
+$$\pi_i = T \cdot r \cdot u - PD_i \cdot LGD$$
+Nota-se que $\pi_i > 0$ somente quando $PD_i < \frac{T \cdot r \cdot u}{LGD}$. Clientes que não satisfazem essa equação geram prejuízo marginal e são excluídos previamente.
 
 O conjunto resultante de clientes elegíveis enviados ao solver será denotado por $S$.
 
@@ -127,7 +171,27 @@ O conjunto resultante de clientes elegíveis enviados ao solver será denotado p
 
 A **função objetivo** agora atua apenas sobre o subconjunto $S$ de clientes pré-aprovados e busca maximizar o retorno, ponderado pela propensão de conversão $p_i$:
 
-$$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
+$$\max \sum_{i \in S} p_i \cdot (T \cdot r \cdot u - PD_i \cdot LGD) \cdot L_i$$
+
+#### 5.2.1 Janela temporal T
+
+A constante $T = 12$ representa uma janela anualizada de análise para compatibilizar a receita esperada com o PD anual do modelo. A escolha de 12 meses foi suportada pela comparação entre janelas históricas e a razão over/PD observada na carteira. A regra prática do negócio considera a razão over/PD esperada entre 24% e 25%.
+
+**Validação da janela temporal**
+
+| Janela hipotetica de PD | Razao esperada | Delta vs observado (4,28) | Status |
+|---|---|---|---|
+| 3 meses | 1,00 | nao aplicavel | rejeitada |
+| 6 meses | 1,93 | nao aplicavel | rejeitada |
+| 12 meses (Y1) | 3,58 | +0,70 | referencia anual |
+| 15 meses | 4,46 | -0,18 | mais proxima |
+| 18 meses | 4,99 | -0,71 | avaliada |
+| 22 meses (tempo medio de uso) | 5,82 | -1,54 | avaliada |
+| 24 meses | 6,20 | -1,92 | avaliada |
+| 36 meses | 8,12 | nao aplicavel | rejeitada |
+| 48 meses | 9,54 | nao aplicavel | rejeitada |
+
+Apesar de a janela de 15 meses apresentar maior proximidade estatistica em relacao ao valor observado, a janela de 12 meses foi mantida por alinhamento metodologico com a definicao anual de PD utilizada nos modelos de risco do negocio. Essa escolha preserva comparabilidade entre safras e evita reescalar a PD para janelas nao anuais, o que poderia inflar a receita esperada sem ganho equivalente de controle de risco.
 
 ---
 
@@ -135,15 +199,17 @@ $$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
 
 Com a remoção das variáveis binárias, o modelo de otimização passa a lidar apenas com restrições contínuas, sendo muito mais rápido e resolúvel para grandes bases.
 
-**R1 — Teto da Capacidade de Pagamento e Limite Máximo**
+**R1: Teto da Capacidade de Pagamento com Alavancagem de Risco**
 
-O limite concedido não pode ultrapassar a estimativa interna da capacidade de pagamento mensal do cliente ($C_i$), tampouco o limite máximo de concessão de R$ 25.000.
+O limite concedido não pode ultrapassar a capacidade de pagamento mensal ajustada pela alavancagem de risco, nem o limite máximo de concessão.
 
-$$L_i \leq \min(C_i, 25000) \quad \forall\ i \in S$$
+$$L_i \leq \min(\alpha_{f(i)} \cdot C_i, L_{\max}) \quad \forall\ i \in S$$
 
-*Justificativa econômica:* Corrige a falha de atribuir limites massivos a clientes altamente rentáveis, mas sem lastro financeiro. O crédito agora está ancorado na realidade financeira individual de cada cliente.
+Onde $\alpha_{f(i)}$ e definido pela faixa de risco do cliente $i$, calculada no pre-processamento a partir da PD calibrada. O solver recebe $\alpha$ como parametro constante, portanto nao altera a linearidade do modelo.
 
-**R2 — Inadimplência financeira ponderada**
+*Justificativa econômica:* Corrige a falha de atribuir limites massivos a clientes altamente rentaveis, mas sem lastro financeiro, e ajusta a concessao a faixa de risco do cliente. A regra de alavancagem induz uma relacao monotona entre risco e limite, reduzindo a exposicao nas faixas de maior PD antes mesmo da otimizacao.
+
+**R2: Inadimplência financeira ponderada**
 
 A inadimplência financeira ponderada pelo limite da carteira ofertada não pode superar o teto $\overline{PD}^{\text{fin,ref}}$. Reorganizando a equação para o padrão linear de solvers:
 
@@ -151,7 +217,7 @@ $$\sum_{i \in S} (PD_i - \overline{PD}^{\text{fin,ref}}) \cdot L_i \leq 0$$
 
 *Justificativa econômica:* Controla a exposição financeira ao risco, impedindo
 
-**R3 — Não-negatividade**
+**R3: Não-negatividade**
 
 $$L_i \geq 0 \quad \forall\ i \in S$$
 
