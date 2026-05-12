@@ -2,13 +2,13 @@
 
 ## 1. Introdução
 
-O projeto consiste no desenvolvimento de uma solução de otimização para definição de limites pré-aprovados de cartão de crédito. Atualmente, a concessão de limites envolve equilibrar múltiplos fatores, como potencial de rentabilidade, capacidade de pagamento e risco de inadimplência. O desafio do projeto é transformar esse processo, muitas vezes baseado em regras empíricas e análises manuais, em uma tomada de decisão sistemática orientada por pesquisa operacional e otimização matemática.
+&emsp;O projeto consiste no desenvolvimento de uma solução de otimização para definição de limites pré-aprovados de cartão de crédito. Atualmente, a concessão de limites envolve equilibrar múltiplos fatores, como potencial de rentabilidade, capacidade de pagamento e risco de inadimplência. O desafio do projeto é transformar esse processo, muitas vezes baseado em regras empíricas e análises manuais, em uma tomada de decisão sistemática orientada por pesquisa operacional e otimização matemática.
 
-A solução proposta tem como objetivo apoiar o time de estratégia e políticas de crédito na definição dos limites ideais para cada cliente ou grupo de clientes, respeitando restrições de risco e metas de negócio. Para isso, o sistema utilizará dados como score de crédito, probabilidade de inadimplência (`pd_produto`), capacidade de pagamento e propensão de contratação, permitindo gerar sugestões de limites mais alinhadas à rentabilidade esperada e à sustentabilidade da carteira.
+&emsp;A solução proposta tem como objetivo apoiar o time de estratégia e políticas de crédito na definição dos limites ideais para cada cliente ou grupo de clientes, respeitando restrições de risco e metas de negócio. Para isso, o sistema utilizará dados como score de crédito, probabilidade de inadimplência (`pd_produto`), capacidade de pagamento e propensão de contratação, permitindo gerar sugestões de limites mais alinhadas à rentabilidade esperada e à sustentabilidade da carteira.
 
-O produto busca reduzir a dependência operacional do time técnico em tarefas recorrentes de simulação, comparação de cenários e validação de resultados, oferecendo maior autonomia para que os analistas consigam configurar metas, interpretar impactos e avaliar diferentes estratégias de concessão de crédito de maneira ágil e transparente.
+&emsp;O produto busca reduzir a dependência operacional do time técnico em tarefas recorrentes de simulação, comparação de cenários e validação de resultados, oferecendo maior autonomia para que os analistas consigam configurar metas, interpretar impactos e avaliar diferentes estratégias de concessão de crédito de maneira ágil e transparente.
 
-Este documento tem como objetivo detalhar as necessidades funcionais da solução a partir das User Stories mapeadas para o projeto. As histórias descrevem os principais fluxos esperados pelos usuários, incluindo visualização de métricas de risco, revisão de limites sugeridos, configuração de metas de concessão e comparação entre cenários de otimização. Dessa forma, o documento serve como base para alinhar os requisitos do sistema com as expectativas do negócio e orientar o desenvolvimento do MVP proposto para o projeto.
+&emsp;Este documento tem como objetivo detalhar as necessidades funcionais da solução a partir das User Stories mapeadas para o projeto. As histórias descrevem os principais fluxos esperados pelos usuários, incluindo visualização de métricas de risco, revisão de limites sugeridos, configuração de metas de concessão e comparação entre cenários de otimização. Dessa forma, o documento serve como base para alinhar os requisitos do sistema com as expectativas do negócio e orientar o desenvolvimento do MVP proposto para o projeto.
 
 ---
 
@@ -33,23 +33,9 @@ Este documento tem como objetivo detalhar as necessidades funcionais da soluçã
 
 ## 4. Wireframes Iniciais
 
-Os wireframes foram elaborados com foco na experiência do analista de crédito, priorizando clareza na visualização das métricas, facilidade de configuração dos parâmetros de concessão e autonomia na análise dos cenários gerados pelo modelo.
+&emsp;Os wireframes foram elaborados com foco na experiência do analista de crédito, priorizando clareza na visualização das métricas, facilidade de configuração dos parâmetros de concessão e autonomia na análise dos cenários gerados pelo modelo.
 
-As telas representadas buscam traduzir as principais User Stories levantadas durante a etapa de levantamento de requisitos, contemplando funcionalidades como comparação de inadimplência entre carteiras, ajuste de metas de produção e rentabilidade, exportação de resultados e comparação entre cenários de concessão. O objetivo é demonstrar como o usuário irá interagir com o sistema e como as informações serão organizadas para apoiar a tomada de decisão.
-
-> _Apresente os rascunhos/wireframes de baixa fidelidade produzidos antes do protótipo final. Para cada tela ou conjunto de telas, inclua: (1) a imagem do wireframe, (2) o nome da tela, e (3) uma breve descrição das decisões de layout tomadas. Use a sintaxe `![Nome da tela](caminho/imagem.png)` para inserir imagens._
-
-### 4.1 [Nome da Tela / Grupo de Telas]
-
-![Wireframe – Nome da Tela](./assets/wireframe_01.png)
-
-> _Descreva o que está sendo representado neste wireframe: quais elementos de interface estão presentes, qual a hierarquia visual planejada e quais interações já foram consideradas._
-
-### 4.2 [Nome da Tela / Grupo de Telas]
-
-![Wireframe – Nome da Tela](./assets/wireframe_02.png)
-
-> _Idem acima._
+&emsp;As telas representadas buscam traduzir as principais User Stories levantadas durante a etapa de levantamento de requisitos, contemplando funcionalidades como comparação de inadimplência entre carteiras, ajuste de metas de produção e rentabilidade, exportação de resultados e comparação entre cenários de concessão. O objetivo é demonstrar como o usuário irá interagir com o sistema e como as informações serão organizadas para apoiar a tomada de decisão.
 
 ---
 
