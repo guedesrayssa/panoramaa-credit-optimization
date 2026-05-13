@@ -1,7 +1,5 @@
 # Protótipo do Front-End
 
-## 1. Introdução
-
 &emsp;O projeto consiste no desenvolvimento de uma solução de otimização para definição de limites pré-aprovados de cartão de crédito. Atualmente, a concessão de limites envolve equilibrar múltiplos fatores, como potencial de rentabilidade, capacidade de pagamento e risco de inadimplência. O desafio do projeto é transformar esse processo, muitas vezes baseado em regras empíricas e análises manuais, em uma tomada de decisão sistemática orientada por pesquisa operacional e otimização matemática.
 
 &emsp;A solução proposta tem como objetivo apoiar o time de estratégia e políticas de crédito na definição dos limites ideais para cada cliente ou grupo de clientes, respeitando restrições de risco e metas de negócio. Para isso, o sistema utilizará dados como score de crédito, probabilidade de inadimplência (`pd_produto`), capacidade de pagamento e propensão de contratação, permitindo gerar sugestões de limites mais alinhadas à rentabilidade esperada e à sustentabilidade da carteira.
@@ -11,6 +9,12 @@
 &emsp;Este documento tem como objetivo detalhar as necessidades funcionais da solução a partir das User Stories mapeadas para o projeto. As histórias descrevem os principais fluxos esperados pelos usuários, incluindo visualização de métricas de risco, revisão de limites sugeridos, configuração de metas de concessão e comparação entre cenários de otimização. Dessa forma, o documento serve como base para alinhar os requisitos do sistema com as expectativas do negócio e orientar o desenvolvimento do MVP proposto para o projeto.
 
 ---
+
+## 1. Introdução
+
+&emsp;O desenvolvimento de um protótipo de front-end representa uma etapa fundamental em projetos de tecnologia voltados à tomada de decisão, pois é o momento em que conceitos abstratos ganham forma visual e interativa. No contexto de uma solução de otimização de limites de crédito pré-aprovados, essa materialização é especialmente valiosa: permite que analistas de crédito e times de negócio validem, ainda na fase inicial, se a interface traduz corretamente a lógica do modelo e se as informações estão organizadas de forma que realmente apoiem as decisões do dia a dia.
+&emsp;O protótipo também funciona como linguagem comum entre áreas técnicas e de negócio: enquanto documentos de requisitos podem gerar interpretações divergentes, uma tela navegável comunica de forma inequívoca o fluxo esperado, os dados exibidos e as ações disponíveis ao usuário. No caso deste projeto, isso significa alinhar, de forma concreta, como o analista de crédito irá configurar metas, comparar cenários e interpretar os resultados do modelo de otimização.
+&emsp;Por fim, o protótipo contribui diretamente para a autonomia dos usuários finais. Ao visualizar antecipadamente painéis de configuração, comparativos de inadimplência e exportações de resultados, o analista pode opinar sobre o design antes de a solução estar construída — garantindo que o produto entregue não apenas funcione tecnicamente, mas seja genuinamente útil para quem vai operá-lo no contexto real de concessão de crédito.
 
 ## 2. User Stories Referenciadas
 
@@ -23,29 +27,25 @@
 
 ---
 
-## 3. Jornada do Usuário
-
-<div align="center">
-    <img src="../../assets/ux-journeymap.jpg" alt="Mapa da Jornada do Usuário" style="max-width:400px;height:auto;">
-</div>
-
----
-
-## 4. Wireframes Iniciais
+## 3. Wireframes
 
 &emsp;Os wireframes foram elaborados com foco na experiência do analista de crédito, priorizando clareza na visualização das métricas, facilidade de configuração dos parâmetros de concessão e autonomia na análise dos cenários gerados pelo modelo.
 
 &emsp;As telas representadas buscam traduzir as principais User Stories levantadas durante a etapa de levantamento de requisitos, contemplando funcionalidades como comparação de inadimplência entre carteiras, ajuste de metas de produção e rentabilidade, exportação de resultados e comparação entre cenários de concessão. O objetivo é demonstrar como o usuário irá interagir com o sistema e como as informações serão organizadas para apoiar a tomada de decisão.
 
+**Ferramenta utilizada:** Figma
+
+**Link de acesso:** https://www.figma.com/design/Y4MrkkukPraulPRbLkYSXc/PANamericanos---Figma?node-id=1-7&t=9EBH0FEtIeMcASxy-1
+
 ---
 
-## 5. Protótipo Interativo
+## 4. Protótipo Interativo
 
-> _Informe o link de acesso ao protótipo interativo (Figma, Marvel, InVision, etc.) e forneça instruções básicas de navegação para quem for avaliar._
+**Ferramenta utilizada:** Figma
 
-**Ferramenta utilizada:** Figma _(ou outra)_
+**Link do protótipo:**
 
-**Link do protótipo:** [Clique aqui para acessar o protótipo](https://www.figma.com/...)
+Os fluxos de usabilidade do sistema foram estruturados em torno das quatro User Stories mapeadas, cada uma representando uma intenção distinta do analista de crédito dentro do ciclo de concessão. A lógica geral do produto segue uma sequência natural: o analista configura os parâmetros, executa o modelo, valida os resultados e, por fim, compara cenários para tomar a decisão de política. Esse encadeamento não é arbitrário — ele reflete a ordem em que as perguntas surgem na prática, e os fluxos foram desenhados para respeitar essa progressão.
 
 **Instruções de navegação:**
 
@@ -56,72 +56,6 @@
 ## 6. Fluxos de Usabilidade
 
 > _Documente cada um dos fluxos interativos implementados no protótipo. Para cada fluxo: descreva o objetivo, indique a(s) User Story(ies) correlacionada(s), apresente imagens das telas percorridas em sequência e explique as interações disponíveis em cada tela._
-
----
-
-### Fluxo 1 – [Nome do Fluxo]
-
-**User Story correlacionada:** US-XX – _[breve descrição]_
-
-**Objetivo do fluxo:** _Descreva o que o usuário consegue realizar ao completar este fluxo._
-
-**Sequência de telas:**
-
-#### Tela 1.1 – [Nome da Tela]
-
-![Tela 1.1](./assets/fluxo1_tela1.png)
-
-> _Descreva o que o usuário vê nesta tela, quais ações estão disponíveis e o que acontece ao interagir com cada elemento principal._
-
-#### Tela 1.2 – [Nome da Tela]
-
-![Tela 1.2](./assets/fluxo1_tela2.png)
-
-> _Idem acima. Continue adicionando sub-seções conforme o número de telas do fluxo._
-
----
-
-### Fluxo 2 – [Nome do Fluxo]
-
-**User Story correlacionada:** US-XX – _[breve descrição]_
-
-**Objetivo do fluxo:** _Descreva o que o usuário consegue realizar ao completar este fluxo._
-
-**Sequência de telas:**
-
-#### Tela 2.1 – [Nome da Tela]
-
-![Tela 2.1](./assets/fluxo2_tela1.png)
-
-> _Descrição da tela._
-
-#### Tela 2.2 – [Nome da Tela]
-
-![Tela 2.2](./assets/fluxo2_tela2.png)
-
-> _Descrição da tela._
-
----
-
-### Fluxo 3 – [Nome do Fluxo]
-
-**User Story correlacionada:** US-XX – _[breve descrição]_
-
-**Objetivo do fluxo:** _Descreva o que o usuário consegue realizar ao completar este fluxo._
-
-**Sequência de telas:**
-
-#### Tela 3.1 – [Nome da Tela]
-
-![Tela 3.1](./assets/fluxo3_tela1.png)
-
-> _Descrição da tela._
-
-#### Tela 3.2 – [Nome da Tela]
-
-![Tela 3.2](./assets/fluxo3_tela2.png)
-
-> _Descrição da tela._
 
 ---
 
