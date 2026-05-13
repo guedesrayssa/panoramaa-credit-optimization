@@ -29,100 +29,182 @@
 
 ## 3. Wireframes
 
+<div align="center">
+    <img src="../../assets/wireframe.png" alt="Wireframes Iniciais" style="max-width:400px;height:auto;">
+</div>
+
 &emsp;Os wireframes foram elaborados com foco na experiência do analista de crédito, priorizando clareza na visualização das métricas, facilidade de configuração dos parâmetros de concessão e autonomia na análise dos cenários gerados pelo modelo.
 
 &emsp;As telas representadas buscam traduzir as principais User Stories levantadas durante a etapa de levantamento de requisitos, contemplando funcionalidades como validação dos tetos de inadimplência da carteira otimizada, ajuste de metas de produção, exportação de resultados e comparação entre cenários de concessão. O objetivo é demonstrar como o usuário irá interagir com o sistema e como as informações serão organizadas para apoiar a tomada de decisão.
-
-### 3.1. Fluxos Mapeados
-
-&ensp; Com o wireframe concluído, os fluxos de usabilidade foram estruturados para refletir a jornada da analista de crédito ao utilizar a plataforma PANorama. Cada fluxo foi desenhado a partir das User Stories mapeadas, garantindo que as ações necessárias para atingir os objetivos de cada ciclo sejam intuitivas e eficientes, minimizando a necessidade de treinamento e maximizando a autonomia operacional do usuário em relação ao time de Data Science.
-
-&ensp; A plataforma organiza a experiência em três fluxos principais e independentes, todos com ponto de entrada no Dashboard: o primeiro conduz a analista da configuração dos parâmetros até a geração do resultado otimizado; o segundo ocorre integralmente dentro da tela de resultado, onde a validação e a exportação acontecem sem navegação adicional; o terceiro cobre o ciclo de comparação entre cenários salvos, culminando em uma decisão estratégica fundamentada em evidência.
-
-
-#### 3.1.1. Fluxo 1: Configurar e Executar
-
-&ensp; Este fluxo cobre o caminho principal da plataforma e é iniciado sempre que a analista precisa rodar uma nova execução para o ciclo corrente. O objetivo é permitir que ela configure os critérios de risco e as metas de produção de forma autônoma e dispare o modelo de otimização sem depender do time de dados.
-
-&ensp; O fluxo parte do Dashboard, avança pela configuração dos parâmetros em duas etapas sequenciais, primeiro os critérios de risco, depois as metas de produção, e culmina no processamento do modelo, que ao término avança automaticamente para o resultado.
-
-<div align="center">
-	<img src="/assets/fluxo1.png" alt="Diagrama do fluxo 1">
-	<p><em>Fonte: Autoria própria, 2026.</em></p>
-</div>
-
-#### 3.1.2. Fluxo 2: Validar e Exportar 
-
-&ensp; Este fluxo ocorre integralmente dentro da tela de resultado e não envolve navegação para nenhuma outra tela. O objetivo é permitir que a analista interprete o resultado da execução, decida se ele é utilizável e, caso seja, envie os limites sugeridos ao motor de crédito sem nenhum retrabalho manual.
-
-&ensp; A analista verifica se a carteira otimizada respeita os tetos de risco que definiu, consulta os indicadores de produção da execução e exporta os resultados em um único clique. Caso o resultado não seja satisfatório, ela retorna ao Fluxo 1 para ajustar os parâmetros e rodar novamente.
-
-<div align="center">
-	<img src="/assets/fluxo2.png" alt="Diagrama do fluxo 2">
-	<p><em>Fonte: Autoria própria, 2026.</em></p>
-</div>
-
-
-#### 3.1.3. Fluxo 3: Comparar Cenários
-
-&ensp; Este fluxo cobre o ciclo de análise comparativa entre execuções salvas. O objetivo é permitir que a analista fundamente a escolha da estratégia de concessão do ciclo com base em evidência quantitativa, comparando o desempenho de diferentes configurações lado a lado sem depender de planilhas externas ou intermediação do time de dados.
-
-&ensp; A analista acessa os cenários salvos da safra de referência, seleciona dois para comparar e visualiza as métricas de cada um dispostas de forma comparável. Com base na comparação, ela decide qual estratégia adotar para o ciclo.
-
-<div align="center">
-	<img src="/assets/fluxo3.png" alt="Diagrama do fluxo 3">
-	<p><em>Fonte: Autoria própria, 2026.</em></p>
-</div>
-
-
-&emsp;Os três fluxos mapeados, em conjunto com as telas do wireframe, demonstram que a plataforma PANorama cobre de forma completa o ciclo operacional da analista de crédito: da configuração dos parâmetros à exportação do resultado, passando pela comparação entre estratégias de concessão. A estrutura em fluxos independentes garante que cada objetivo de negócio mapeado nas User Stories tenha um caminho claro e direto na interface, sem etapas desnecessárias ou dependências entre fluxos.
-
-
-**Ferramenta utilizada:** Figma
-
-**Link de acesso:** https://www.figma.com/design/Y4MrkkukPraulPRbLkYSXc/PANamericanos---Figma?node-id=1-7&t=9EBH0FEtIeMcASxy-1
 
 ---
 
 ## 4. Protótipo Interativo
 
+<div align="center">
+    <img src="../../assets/thumbnail.png" alt="Miniatura do Protótipo" style="max-width:400px;height:auto;">
+</div>
+
 **Ferramenta utilizada:** Figma
 
-**Link do protótipo:**
+**Link do protótipo:** [Clique aqui para acessar o protótipo](https://www.figma.com/design/Y4MrkkukPraulPRbLkYSXc/PANamericanos---Figma?node-id=0-1&t=aa02BksrUAM5iqwd-1)
 
-Os fluxos de usabilidade do sistema foram estruturados em torno das quatro User Stories mapeadas, cada uma representando uma intenção distinta do analista de crédito dentro do ciclo de concessão. A lógica geral do produto segue uma sequência natural: o analista configura os parâmetros, executa o modelo, valida os resultados e, por fim, compara cenários para tomar a decisão de política. Esse encadeamento não é arbitrário — ele reflete a ordem em que as perguntas surgem na prática, e os fluxos foram desenhados para respeitar essa progressão.
+&emsp;Os fluxos de usabilidade do sistema foram estruturados em torno das User Stories mapeadas, cada uma representando uma intenção distinta do analista de crédito dentro do ciclo de concessão. A lógica geral do produto segue uma sequência natural: o analista configura os parâmetros, executa o modelo, valida os resultados e, por fim, compara cenários para tomar a decisão de política. Esse encadeamento não é arbitrário — ele reflete a ordem em que as perguntas surgem na prática, e os fluxos foram desenhados para respeitar essa progressão.
 
 **Instruções de navegação:**
 
-> _Explique como iniciar a navegação pelo protótipo (qual é a tela inicial, se há credenciais de acesso necessárias, se há um modo de apresentação, etc.)_
+- Inicie sua navegação pela tela do dashboard
+- Use a navbar para navegar entre as telas ou interaja com os botões internos.
 
 ---
 
-## 6. Fluxos de Usabilidade
+## 5. Fluxos de Usabilidade
 
-> _Documente cada um dos fluxos interativos implementados no protótipo. Para cada fluxo: descreva o objetivo, indique a(s) User Story(ies) correlacionada(s), apresente imagens das telas percorridas em sequência e explique as interações disponíveis em cada tela._
+&emsp;Os fluxos de usabilidade do sistema foram estruturados em torno das User Stories mapeadas no artefato de entendimento de UX. Eles representam as intenções e necessidades tanto da analista de crédito (Persona Principal) quanto do cientista de dados (Persona Auxiliar). A lógica foi dividida em quatro fluxos principais para cobrir toda a jornada de tomada de decisão.
+
+### 5.1 Fluxo 1: Configurar e Executar
+
+**User Stories correlacionadas:**
+- **US03**: Ajustar metas de produção e parâmetros de alavancagem em um painel sem alterar código.
+- **US07**: Rodar o modelo sob demanda e com respostas rápidas para testar configurações de forma autônoma.
+
+**Objetivo do fluxo:**
+Permitir que a analista inicie uma nova execução a partir do Dashboard, definindo de forma clara e sequencial os limites de risco aceitáveis (como teto de inadimplência) e, em seguida, as metas de produção esperadas (mínimo de clientes e volume financeiro).
+
+<div align="center">
+    <img src="../../assets/F1.png" alt="Fluxo 1 - Configurar e Executar" style="max-width:800px;height:auto;">
+    <br>
+    <sub>Figura 3: Fluxo de configuração e execução. Fonte: Elaboração própria (2026).</sub>
+</div>
+
+<br>
+
+&emsp;A partir do clique em "Ver Execução" no Dashboard, o usuário é direcionado para os painéis de configuração. As etapas foram quebradas em telas limpas para reduzir a carga cognitiva, garantindo que os parâmetros de risco sejam pensados separadamente das metas de produção, refletindo diretamente as necessidades de autonomia apontadas na US03.
+
+### 5.2 Fluxo 2: Processar, Validar e Exportar
+
+**User Stories correlacionadas:**
+- **US01**: Visualizar a inadimplência e validar os resultados do modelo antes de acatar.
+- **US02**: Receber os limites sugeridos e métricas (token, rentabilidade, PD) em formato legível como CSV/Excel.
+
+**Objetivo do fluxo:**
+Exibir o status do modelo enquanto os cálculos ocorrem e, após o término, apresentar os resultados consolidados da carteira otimizada, permitindo ao analista decidir se aprova e exporta os dados ou se descarta a rodada.
+
+<div align="center">
+    <img src="../../assets/F2.png" alt="Fluxo 2 - Processar, Validar e Exportar" style="max-width:800px;height:auto;">
+    <br>
+    <sub>Figura 4: Fluxo de processamento e tela de resultados. Fonte: Elaboração própria (2026).</sub>
+</div>
+
+<br>
+
+&emsp;A primeira tela tranquiliza o usuário mostrando o progresso (US07). Na tela seguinte, as métricas-chave de aprovação e rentabilidade são exibidas com grande destaque visual. Caso os tetos tenham sido respeitados, a analista recebe o reforço visual (check verde) e tem imediato acesso aos botões de exportação (US02) ou salvamento como cenário.
+
+### 5.3 Fluxo 3: Comparar Cenários
+
+**User Stories correlacionadas:**
+- **US04**: Salvar e comparar simultaneamente ao menos dois cenários de concessão com metas distintas.
+- **US06**: Simular de forma autônoma diferentes combinações e comparar a rentabilidade para análises de trade-off.
+
+**Objetivo do fluxo:**
+Fornecer à analista uma tabela comparativa direta e em tempo real de dois cenários previamente processados e salvos, para embasar qual carteira atende melhor às diretrizes estratégicas.
+
+<div align="center">
+    <img src="../../assets/F3.png" alt="Fluxo 3 - Comparar Cenários" style="max-width:800px;height:auto;">
+    <br>
+    <sub>Figura 5: Fluxo de comparação de cenários salvos. Fonte: Elaboração própria (2026).</sub>
+</div>
+
+<br>
+
+&emsp;A analista marca os cenários que deseja colocar em evidência, e um modal exibe as métricas de ambos lado a lado, com highlights (estrelas azuis) indicando quem teve a melhor performance por linha. O sistema também exibe uma conclusão automática rápida ("A escolha depende do apetite de risco..."), ajudando na tomada de decisão sem exigir cálculos manuais fora do sistema.
+
+### 5.4 Fluxo 4: Ajustes no Algoritmo
+
+**User Stories correlacionadas:**
+- **US05**: Configurar fora do código os parâmetros críticos do modelo (PD, propensão, capacidade, interchange) para desonerar o time de Data Science.
+
+**Objetivo do fluxo:**
+Oferecer uma interface de parâmetros avançados para a calibragem fina da balança de decisão do modelo matemático de crédito.
+
+<div align="center">
+    <img src="../../assets/F4.png" alt="Fluxo 4 - Ajustes no Algoritmo" style="max-width:800px;height:auto;">
+    <br>
+    <sub>Figura 6: Fluxo de configurações avançadas do algoritmo. Fonte: Elaboração própria (2026).</sub>
+</div>
+
+<br>
+
+&emsp;A partir da tela de Metas de Produção (ou via sidebar), o usuário pode acessar os "parâmetros avançados". Esse fluxo é um facilitador para o cientista de dados e para a equipe de estratégias (Persona Secundária e Principal), transferindo o ajuste da LGD, taxa de interchange e propensão de contratação para uma interface visual. O modelo responde refletindo o impacto dessas variáveis na balança entre Retorno e Perda.
 
 ---
 
-## 7. Decisões de Design
+## 6. Decisões de Design
 
-> _Explique as principais decisões de design tomadas ao longo do processo: paleta de cores, tipografia, sistema de grid, componentes reutilizáveis, etc. Justifique cada escolha com base nas necessidades do usuário ou nas User Stories mapeadas._
+&emsp;As decisões de design do **PANORAMA Credit Optimizer** foram orientadas por dois eixos centrais: aderência ao ecossistema visual do Banco Pan, utilizando como referência o [Design System oficial da instituição](https://designsystem.bancopan.com.br/), e foco na experiência do analista de crédito, garantindo que a interface comunique dados complexos de forma clara e profissional.
 
-### 7.1 Identidade Visual
+&emsp;O Design System do Banco Pan é estruturado em torno de **tokens**, **fundamentos** e **componentes**, regido por princípios de *simplicidade*, *confiança*, *acolhimento*, *modernidade* e *encantamento*. Esses pilares nortearam cada decisão descrita a seguir, desde a escolha cromática até o comportamento animado dos elementos interativos.
 
-> _Descreva a paleta de cores utilizada, a tipografia e o estilo geral (minimalista, material design, etc.)._
+### 6.1 Identidade Visual e Paleta de Cores
 
-### 7.2 Componentes e Padrões de Interface
+<div align="center">
+    <img src="../../assets/Paleta.png" alt="Paleta de cores do PANORAMA" style="max-width:400px;height:auto;">
+    <br>
+    <sub>Figura 7: Paleta de cores utilizada no PANORAMA. Fonte: Elaboração própria (2026).</sub>
+</div>
 
-> _Liste os principais componentes de UI utilizados (botões, modais, cards, formulários) e descreva seu comportamento padrão._
+<br>
 
-### 7.3 Responsividade
+&emsp;A paleta foi derivada diretamente das cores institucionais do Banco Pan, respeitando as diretrizes de equilíbrio entre *branding* e interface definidas no Design System:
 
-> _Informe se o protótipo foi desenvolvido para desktop, mobile ou ambos. Descreva as adaptações de layout previstas para diferentes tamanhos de tela._
+- **`#00133D` (Primary Dark):** utilizado na sidebar, cabeçalhos e fundos de navegação. Transmite seriedade e confiança, atributos essenciais em um produto financeiro.
+- **`#5CCFEE` (Accent Cyan):** aplicado nos botões de ação primária, barras de progresso, indicadores de status e elementos interativos. Traz modernidade e energia à interface sem comprometer a legibilidade.
+- **`#FFFFFF` (Surface White):** fundo das áreas de conteúdo, cards de métricas, modais e formulários. Garante respiro visual e destaca os dados numéricos que o analista precisa consultar rapidamente.
+
+&emsp;Essa tríade cromática segue os princípios do Design System do Pan de manter **simplicidade**, limitando a paleta a poucas cores funcionais, e **confiança**, utilizando tons sóbrios combinados com acentos vibrantes para hierarquizar informações. As variações de tonalidade criam uma hierarquia visual que guia o olhar do usuário naturalmente dos KPIs do dashboard para as ações disponíveis.
+
+### 6.2 Componentes e Padrões de Interface
+
+<div align="center">
+    <img src="../../assets/Components.png" alt="Biblioteca de componentes do PANORAMA" style="max-width:500px;height:auto;">
+    <br>
+    <sub>Figura 8: Biblioteca de componentes reutilizáveis do PANORAMA. Fonte: Elaboração própria (2026).</sub>
+</div>
+
+<br>
+
+&emsp;A biblioteca de componentes foi construída com foco na reutilização e na consistência, seguindo a mesma filosofia modular do Design System do Banco Pan. A imagem acima apresenta os principais blocos de construção da interface.
+
+&emsp;Os **gráficos de barras horizontais** (Retorno × Perda) exibem a comparação entre retorno esperado e perda estimada da carteira, usando as cores cyan e azul escuro para diferenciação imediata. Esses gráficos são animados: as barras preenchem progressivamente com easing ao carregar os dados, simulando a entrada dos valores em tempo real (relacionados à US-01).
+
+&emsp;A **barra de progresso segmentada** representa a evolução das etapas de processamento do modelo de otimização. Cada segmento preenche sequencialmente com transição suave, e os ícones de check são animados ao concluir cada etapa, reforçando o feedback visual para o analista durante a execução (US-07).
+
+&emsp;O **slider de parâmetros** permite o ajuste fino de valores numéricos como tetos de crédito e multiplicadores por faixa de score. O thumb apresenta micro-interação de escala ao hover, e o tooltip de valor acompanha o movimento com animação suave (US-03, US-05).
+
+&emsp;A **checklist de status** utiliza estados visuais de pendente (círculo cinza) e concluído (check verde), com animação de pop-in e mudança de cor ao finalizar cada etapa. Esse componente aparece no modal de processamento para comunicar o progresso do solver ao usuário (US-07).
+
+&emsp;Os **cards de ação com ilustração** incluem título, descrição e botão CTA, além de uma ilustração 3D representativa da funcionalidade. São utilizados no dashboard para acesso rápido aos fluxos principais e possuem efeito de elevação progressivo ao hover (US-03, US-04).
+
+&emsp;A **sidebar de navegação** é um painel lateral fixo com fundo escuro, logotipo do PANORAMA, links de navegação com ícones e avatar do usuário na base. Os itens de menu possuem highlight animado ao hover e indicador lateral cyan na página ativa.
+
+&emsp;Os **botões CTA** utilizam fundo cyan, cantos arredondados e texto branco, com transição de cor e sombra ao hover e feedback de escala ao clique.
+
+&emsp;Todas as micro-animações descritas acima foram inspiradas no princípio de **encantamento** do Design System do Banco Pan, que preconiza "atenção a interações suaves e fluidas". Cada animação foi projetada com propósito funcional: as barras de progresso e checklists comunicam o estado do sistema (Heurística de Nielsen #1), enquanto os efeitos de hover nos cards e botões reforçam a percepção de interatividade dos elementos.
+
+### 6.3 Tipografia e Estilo Visual
+
+&emsp;A interface adota um estilo clean e profissional, com tipografia sem serifa para garantir legibilidade em dashboards com dados numéricos. Os pesos tipográficos seguem uma hierarquia clara:
+
+- **Bold**: títulos de página e valores de KPIs (ex: "47.832", "R$ 3.420")
+- **Semi-bold**: subtítulos e labels de cards
+- **Regular**: textos descritivos e labels de formulários
+- **Light**: textos secundários e metadados (datas, status)
+
+&emsp;Essa escolha está alinhada com as diretrizes de **modernidade** do Design System do Pan, que recomenda o equilíbrio entre estética e funcionalidade para interfaces que priorizam a leitura de dados.
 
 ---
 
-## 8. Alinhamento com as Heurísticas de Nielsen
+## 7. Alinhamento com as Heurísticas de Nielsen
 
 > _Para cada heurística abaixo, avalie brevemente se o protótipo a respeita e, se houver alguma violação identificada, descreva como pretende corrigi-la nas próximas iterações._
 
@@ -141,15 +223,14 @@ Os fluxos de usabilidade do sistema foram estruturados em torno das quatro User 
 
 ---
 
-## 9. Limitações e Próximos Passos
+## 8. Limitações e Próximos Passos
 
 > _Descreva o que ainda não foi implementado no protótipo atual (ex: fluxos secundários, estados de erro, versão mobile). Indique quais melhorias estão planejadas para a próxima iteração e quais feedbacks já foram coletados._
 
 ---
 
-## 10. Referências
+## 9. Referências
 
 > _Liste as referências utilizadas: guias de design, bibliotecas de componentes, benchmarks de produtos similares, artigos de UX, etc._
 
-- [Nome da Referência](https://link.com)
-- [Nome da Referência](https://link.com)
+- [Design System Banco Pan](https://designsystem.bancopan.com.br/)
