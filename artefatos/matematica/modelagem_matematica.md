@@ -2,20 +2,20 @@
 
 ## Índice
 
-- [Contexto do problema](#1-contexto-do-problema)
-- [Dados disponíveis](#2-dados-disponíveis)
-- [Objetivo](#3-objetivo)
-- [Definições e Variáveis](#4-definições-e-variáveis)
-- [Fluxo de Decisão: Pré-processamento, Otimização e Pós-processamento](#5-formulação-matemática-da-tomada-de-decisão)
-- [Restrições que impactam a solução ótima](#6-restrições-que-impactam-a-solução-ótima)
-- [Tabelas de caso hipotético](#7-tabelas-de-caso-hipotético)
-- [Análise crítica](#8-análise-crítica)
-- [Análise de Sensibilidade](#9-análise-de-sensibilidade)
-  - [Aplicação prática](#91-aplicação-prática)
-  - [Variações na função objetivo](#92-variações-na-função-objetivo)
-  - [Restrições e preços sombra](#93-restrições-e-preços-sombra)
-  - [Tomada de decisão em ambiente real](#94-tomada-de-decisão-em-ambiente-real)
-- [Referências](#referencias)
+- [1. Contexto do problema](#1-contexto-do-problema)
+- [2. Dados disponíveis](#2-dados-disponíveis)
+- [3. Objetivo](#3-objetivo)
+- [4. Definições e Variáveis](#4-definições-e-variáveis)
+- [5. Fluxo de Decisão: Pré-processamento, Otimização e Pós-processamento](#5-fluxo-de-decisão-pré-processamento-otimização-e-pós-processamento)
+- [6. Restrições LP que impactam a solução ótima](#6-restrições-lp-que-impactam-a-solução-ótima)
+- [7. Tabelas de caso hipotético](#7-tabelas-de-caso-hipotético)
+- [8. Análise crítica](#8-análise-crítica)
+- [9. Análise de Sensibilidade](#9-análise-de-sensibilidade)
+  - [9.1 Aplicação prática](#91-aplicação-prática)
+  - [9.2 Variações na função objetivo](#92-variações-na-função-objetivo)
+  - [9.3 Restrições e preços-sombra](#93-restrições-e-preços-sombra)
+  - [9.4 Tomada de decisão em ambiente real](#94-tomada-de-decisão-em-ambiente-real)
+- [Referências](#referências)
 
 ## 1. Contexto do problema
 
@@ -39,7 +39,7 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 
 | Campo | Descrição | Papel na modelagem |
 |---|---|---|
-| `pd_produto` | Probabilidade de inadimplência no produto cartão, derivada do `score_interno` via transformação `PD = 1 − score/1000` (aprox.) | Parâmetro central de risco PD_i na função objetivo e nas restrições R3/R4 |
+| `pd_produto` | Probabilidade de inadimplência no produto cartão, derivada do `score_interno` via transformação `PD = 1 − score/1000` (aprox.) | Parâmetro central de risco PD_i na função objetivo e nas restrições R3/R4 (utilizado após recalibração descrita em 5.1.2) |
 | `capacidade_pagamento` | Estimativa interna da capacidade de pagamento mensal do cliente | Variável de perfil do cliente; disponível para análise exploratória e segmentação |
 | `delta_capacidade_pagamento` | Capacidade de pagamento deduzida dos saldos a vencer nos próximos **30 dias** | Versão refinada de C_i que desconta compromissos financeiros já contratados no horizonte imediato |
 | `score_propensao_contrato` | Score de propensão à contratação a nível banco (não específico ao produto cartão); ordena clientes pela probabilidade de aderir ao produto dado que recebem a oferta | Peso p_i de conversão esperada na função objetivo |
@@ -56,13 +56,14 @@ A base de dados fornecida pelo Banco Pan contém informações de diferentes saf
 
 | Parâmetro | Valor | Status | Fonte |
 |---|---|---|---|
-| `r` — taxa de interchange | **1,75%** (0,0175) | Confirmado no kickoff | Banco Pan |
-| `u` — taxa de utilização média do limite | **75%** (0,75); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
-| `L_min` — limite mínimo | **R$ 200** | Confirmado no TAP | Banco Pan |
-| `L_max` — limite máximo | **R$ 25.000** | Confirmado no kickoff | Banco Pan |
-| `LGD` — Loss Given Default | **0,80** | Fornecido pelo parceiro | Banco Pan |
-| `PD_ref` — teto de inadimplência física | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
-| `PD_fin_ref` — teto de inadimplência financeira | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
+| `r` (taxa de interchange) | **1,75%** (0,0175) | Confirmado no kickoff | Banco Pan |
+| `u` (taxa de utilização média do limite) | **75%** (0,75); intervalo aceitável: 70–80% | Confirmado no kickoff | Banco Pan |
+| `L_min` (limite mínimo) | **R$ 200** | Confirmado no TAP | Banco Pan |
+| `L_max` (limite máximo) | **R$ 25.000** | Confirmado no kickoff | Banco Pan |
+| `LGD` (Loss Given Default) | **0,80** | Fornecido pelo parceiro | Banco Pan |
+| `T` (horizonte de anualização) | **12 meses** | Definição padrão Y1 (ver 5.3) | Definição interna do modelo |
+| `PD_ref` (teto de inadimplência física) | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
+| `PD_fin_ref` (teto de inadimplência financeira) | Valor único fornecido diretamente pelo parceiro por safra | Fornecido pelo parceiro | Banco Pan |
 
 ---
 
@@ -84,19 +85,23 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 |---|---|
 | $i$ | Índice do cliente, com $i \in \{1, 2, \ldots, N\}$ |
 | $N$ | Total de clientes elegíveis na base |
+| $f(i)$ | Função que mapeia o cliente $i$ à sua faixa de risco (bucket) usada para definir $\alpha_{f(i)}$ |
 
 ### 4.2. Parâmetros
 
 | Símbolo | Descrição | Valor / Fonte |
 |---|---|---|
-| $PD_i$ | Probabilidade de inadimplência do cliente $i$ | `pd_produto` |
+| $PD_i$ | Probabilidade de inadimplência **anual** (Y1) do cliente $i$, obtida pela recalibração da `pd_produto` bruta (ver 5.1.2) | `pd_produto` recalibrada |
 | $p_i$ | Probabilidade de conversão do cliente $i$ dado que recebe oferta | `score_propensao_contrato` (normalizado para [0,1]) |
 | $F_i$ | Flag de restrição dura de concessão: $F_i = 1$ indica cliente inelegível | `flag_filtros` |
-| $r$ | Taxa de interchange fixa sobre o volume transacionado | **0,0175** (1,75%) |
+| $r$ | Taxa de interchange fixa sobre o volume transacionado (mensal) | **0,0175** (1,75%) |
 | $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,75** (75%) |
-| $LGD$ | Loss Given Default — fração do limite perdida em caso de default | **0,80** Valor confirmado pelo parceiro |
-| $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira — valor único fornecido pelo parceiro | Fornecido pelo parceiro |
-| $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada — valor único a ser fornecido pelo parceiro | Fornecido pelo parceiro |
+| $T$ | Horizonte de anualização da receita, em meses | **12** (ver 5.3) |
+| $LGD$ | Loss Given Default, fração do limite perdida em caso de default | **0,80** (valor confirmado pelo parceiro) |
+| $C_i$ | Capacidade de pagamento mensal do cliente $i$ | `delta_capacidade_pagamento` |
+| $\alpha_{f(i)}$ | Multiplicador de alavancagem de risco do cliente $i$, função da sua faixa de risco | Tabela com 5 níveis em $[0{,}3;\ 1{,}5]$ (ver 5.1.3) |
+| $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira | Fornecido pelo parceiro |
+| $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada | Fornecido pelo parceiro |
 | $L_{\min}$ | Limite mínimo de concessão | **R$ 200** |
 | $L_{\max}$ | Limite máximo de concessão | **R$ 25.000** |
 
@@ -110,24 +115,99 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 
 ## 5. Fluxo de Decisão: Pré-processamento, Otimização e Pós-processamento
 
-Para manter a escalabilidade computacional e focar o modelo estritamente em Programação Linear, a tomada de decisão foi dividida em três etapas sequenciais:
+Para manter a escalabilidade computacional e focar o modelo estritamente em Programação Linear, a tomada de decisão foi dividida em três etapas sequenciais. Todos os ajustes que dependem de dados do cliente (recalibração da PD, cálculo do multiplicador $\alpha$ e resolução do $\min$ que define o teto de R1) são realizados **antes** do solver, em pré-processamento determinístico. O LP recebe, portanto, apenas coeficientes constantes multiplicando as variáveis $L_i$, satisfazendo a condição de linearidade em sentido estrito: a função objetivo é uma combinação linear das variáveis de decisão e cada restrição é uma desigualdade linear $a^\top L \leq b$ com $a$ e $b$ constantes.
 
-### 5.1 Pré-processamento (Filtros de Entrada)
+### 5.1 Pré-processamento
 
-Antes de enviar os dados ao solver, aplicamos regras de exclusão para reduzir a dimensionalidade do problema e garantir o cumprimento de políticas inegociáveis do banco:
+Antes de enviar os dados ao solver, aplicamos quatro etapas sequenciais que reduzem a dimensionalidade do problema, ajustam parâmetros de risco e garantem o cumprimento de políticas inegociáveis do banco.
 
-1. **Filtro de Elegibilidade (Antiga R1):** Clientes com perfil restrito (`flag_filtros = 1`) são sumariamente removidos da base de candidatos.
-2. **Filtro de Retorno Esperado Negativo:** A rentabilidade esperada de um cliente $i$ que recebe um limite $L_i$ é composta pela receita esperada de interchange ($r \cdot u \cdot L_i$) menos a perda esperada por inadimplência ($PD_i \cdot LGD \cdot L_i$). A rentabilidade líquida esperada por unidade de limite é portanto:
-$$\pi_i = r \cdot u - PD_i \cdot LGD$$
-Nota-se que $\pi_i > 0$ somente quando $PD_i < \frac{r \cdot u}{LGD}$. Clientes que não satisfazem essa equação geram prejuízo marginal e são excluídos previamente.
+#### 5.1.1 Filtro de elegibilidade
+
+Clientes com perfil restrito (`flag_filtros = 1`) são removidos da base de candidatos.
+
+#### 5.1.2 Recalibração da PD
+
+A `pd_produto` bruta apresenta superestimação na faixa baixa e subestimação na faixa alta quando comparada à inadimplência observada nas safras históricas. Aplicamos, portanto, uma função de recalibração determinística que mapeia cada faixa de `pd_produto` bruta a uma PD calibrada anual (Y1), usada como $PD_i$ no restante do pipeline.
+
+A recalibração opera como um dicionário de faixas (buckets):
+
+| `pd_produto` bruta | PD calibrada Y1 ($PD_i$) |
+|---|---|
+| 0,02 a 0,04 | 0,00% |
+| 0,05 a 0,14 | 1,96% |
+| 0,15 | 2,73% |
+| 0,16 a 0,17 | 3,89% |
+| 0,18 a 0,20 | 4,12% |
+| 0,21 a 0,24 | 4,62% a 4,69% |
+| 0,25 a 0,28 | 5,75% |
+| 0,29 a 0,30 | 6,56% |
+| 0,31 a 0,36 | 7,70% a 8,19% |
+| 0,37 a 0,43 | 9,57% |
+| 0,44 a 0,45 | 14,10% |
+| 0,46 a 0,57 | 21,43% a 21,54% |
+| 0,58 a 0,61 | 25,00% |
+| 0,62 | 26,19% |
+| $\geq$ 0,63 | 28,57% (saturação) |
+
+Como a recalibração é aplicada antes da otimização e produz um valor numérico fixo por cliente, o LP recebe $PD_i$ como constante, e a linearidade do modelo é preservada.
+
+#### 5.1.3 Multiplicador de alavancagem de risco $\alpha_{f(i)}$
+
+Cada cliente recebe um multiplicador $\alpha_{f(i)} \in [0{,}3;\ 1{,}5]$ em função da sua faixa de PD calibrada. Esse multiplicador modula a fração da capacidade de pagamento que pode ser efetivamente concedida como limite, permitindo maior alavancagem para clientes de menor risco e cortando alavancagem para clientes de maior risco.
+
+| Faixa de $PD_i$ (PD calibrada Y1) | Nível de risco $f(i)$ | $\alpha_{f(i)}$ |
+|---|---|---|
+| $[0\%;\ 2\%]$ | Muito baixo | **1,50** |
+| $(2\%;\ 5\%]$ | Baixo | **1,20** |
+| $(5\%;\ 10\%]$ | Médio | **1,00** |
+| $(10\%;\ 20\%]$ | Alto | **0,60** |
+| $> 20\%$ | Muito alto | **0,30** |
+
+O multiplicador é calculado em pré-processamento e tratado como constante por cliente. A função $f(i)$ que mapeia o cliente à sua faixa de risco depende exclusivamente de $PD_i$ (já recalibrada e fixa antes do solver), não da variável de decisão $L_i$. Portanto $\alpha_{f(i)}$ é um número conhecido no momento da otimização, e o produto $\alpha_{f(i)} \cdot C_i$ é uma constante numérica que entra no lado direito de R1. Não há produto entre variáveis de decisão, nem entre variáveis e parâmetros desconhecidos no momento da otimização, nem dependência circular entre $\alpha$ e $L_i$. A linearidade do LP é integralmente preservada.
+
+#### 5.1.4 Filtro de retorno esperado negativo
+
+A rentabilidade esperada **anual** de um cliente $i$ que recebe um limite $L_i$ é composta pela receita anual esperada de interchange ($T \cdot r \cdot u \cdot L_i$) menos a perda esperada anual por inadimplência ($PD_i \cdot LGD \cdot L_i$). A rentabilidade líquida esperada por unidade de limite é portanto:
+
+$$\pi_i = T \cdot r \cdot u - PD_i \cdot LGD$$
+
+Nota-se que $\pi_i > 0$ somente quando $PD_i < \frac{T \cdot r \cdot u}{LGD}$. Clientes que não satisfazem essa condição geram prejuízo marginal e são excluídos previamente.
 
 O conjunto resultante de clientes elegíveis enviados ao solver será denotado por $S$.
 
 ### 5.2 Formulação matemática da Otimização (Modelo LP)
 
-A **função objetivo** agora atua apenas sobre o subconjunto $S$ de clientes pré-aprovados e busca maximizar o retorno, ponderado pela propensão de conversão $p_i$:
+A **função objetivo** atua sobre o subconjunto $S$ de clientes pré-aprovados e busca maximizar o retorno **anual esperado** da carteira, ponderado pela propensão de conversão $p_i$:
+
+$$\max \sum_{i \in S} p_i \cdot (T \cdot r \cdot u - PD_i \cdot LGD) \cdot L_i$$
+
+Equivalentemente, usando $\pi_i$ definido em 5.1.4:
 
 $$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
+
+O termo $T \cdot r \cdot u$ representa a receita anual por unidade de limite ($r \cdot u$ é a receita mensal, multiplicada pelos $T = 12$ meses do horizonte de PD). Como $T$, $r$, $u$, $PD_i$ e $LGD$ são constantes no momento da otimização, o coeficiente $p_i \cdot (T \cdot r \cdot u - PD_i \cdot LGD)$ é fixo por cliente, e a função objetivo é uma combinação linear das variáveis de decisão $L_i$.
+
+### 5.3 Horizonte de anualização $T = 12$ meses
+
+A variável $T$ existe para colocar receita e perda esperada **no mesmo horizonte temporal**. O termo $r \cdot u$ representa a receita mensal de interchange por unidade de limite, enquanto $PD_i$ é, por convenção do banco e padrão regulatório, a probabilidade de inadimplência anual (Y1). Sem essa correção, o modelo compararia magnitudes de horizontes diferentes e subestimaria a receita.
+
+O parceiro recomendou inicialmente usar 22 meses (tempo médio de uso), mas a análise desta seção mostrou melhor aderência com $T = 12$.
+
+A escolha de $T = 12$ é justificada empiricamente pela aderência da janela Y1 à razão receita/perda observada na base histórica. A tabela abaixo compara diferentes janelas hipotéticas com a razão observada (4,28):
+
+| Janela hipotética da `pd_produto` | Razão esperada | $\Delta$ vs. observado (4,28) |
+|---|---|---|
+| 3 meses | 1,00 | rejeitada |
+| 6 meses | 1,93 | rejeitada |
+| **12 meses (Y1)** | **3,58** | **+0,70** |
+| 15 meses | 4,46 | $-$0,18 (mais próximo) |
+| 18 meses | 4,99 | $-$0,71 |
+| 22 meses (tempo médio de uso) | 5,82 | $-$1,54 |
+| 24 meses | 6,20 | $-$1,92 |
+| 36 meses | 8,12 | rejeitada |
+| 48 meses | 9,54 | rejeitada |
+
+Embora a janela de 15 meses produza a razão mais próxima do observado em termos absolutos, optamos por $T = 12$ (Y1) por três razões: (i) é o horizonte padrão de probabilidade de default em risco de crédito, alinhado a Basileia II e à prática regulatória; (ii) é a janela na qual o modelo de `pd_produto` foi originalmente treinado; (iii) entrega aderência razoável ao observado ($\Delta = +0{,}70$), sem introduzir um horizonte não-padrão que dificultaria comunicação com áreas de Política e Risco. A diferença residual entre 12 e 15 meses é absorvida pelo passo de recalibração descrito em 5.1.2.
 
 ---
 
@@ -135,34 +215,40 @@ $$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
 
 Com a remoção das variáveis binárias, o modelo de otimização passa a lidar apenas com restrições contínuas, sendo muito mais rápido e resolúvel para grandes bases.
 
-**R1 — Teto da Capacidade de Pagamento e Limite Máximo**
+**R1. Capacidade de pagamento ajustada por risco e limite máximo**
 
-O limite concedido não pode ultrapassar a estimativa interna da capacidade de pagamento mensal do cliente ($C_i$), tampouco o limite máximo de concessão de R$ 25.000.
+O limite concedido não pode ultrapassar o produto entre a capacidade de pagamento mensal do cliente ($C_i$) e o multiplicador de alavancagem de risco ($\alpha_{f(i)}$), tampouco o limite máximo de concessão ($L_{\max}$):
 
-$$L_i \leq \min(C_i, 25000) \quad \forall\ i \in S$$
+$$L_i \leq \min(\alpha_{f(i)} \cdot C_i,\ L_{\max}) \quad \forall\ i \in S$$
 
-*Justificativa econômica:* Corrige a falha de atribuir limites massivos a clientes altamente rentáveis, mas sem lastro financeiro. O crédito agora está ancorado na realidade financeira individual de cada cliente.
+*Observação sobre linearidade.* A operação $\min(\cdot,\cdot)$ não é linear em geral. No entanto, neste modelo ambos os argumentos do $\min$ são constantes no momento do solver: $\alpha_{f(i)}$ vem do pré-processamento (5.1.3) e $C_i$ e $L_{\max}$ são parâmetros fixos. Portanto, o $\min$ é resolvido em pré-processamento, produzindo um único valor numérico $b_i = \min(\alpha_{f(i)} \cdot C_i,\ L_{\max})$ por cliente. A restrição efetivamente entregue ao solver é a desigualdade linear:
 
-**R2 — Inadimplência financeira ponderada**
+$$L_i \leq b_i \quad \forall\ i \in S$$
+
+Isso preserva a estrutura LP integralmente, evitando o uso de variáveis binárias ou disjunções que seriam necessárias caso $\alpha_{f(i)}$ dependesse de $L_i$.
+
+*Justificativa econômica:* a restrição ancora o crédito na realidade financeira individual de cada cliente e, ao mesmo tempo, calibra a alavancagem em função do nível de risco. Clientes de risco muito baixo recebem permissão de alavancagem de até 1,5x sua capacidade comprovada, refletindo o uso típico de cartão de crédito (em que o limite pode legitimamente superar a capacidade mensal, dado que a fatura é paga a cada ciclo). Clientes de risco muito alto têm a alavancagem cortada para até 0,3x, impedindo que o produto cresça desproporcionalmente em segmentos voláteis.
+
+**R2. Inadimplência financeira ponderada**
 
 A inadimplência financeira ponderada pelo limite da carteira ofertada não pode superar o teto $\overline{PD}^{\text{fin,ref}}$. Reorganizando a equação para o padrão linear de solvers:
 
 $$\sum_{i \in S} (PD_i - \overline{PD}^{\text{fin,ref}}) \cdot L_i \leq 0$$
 
-*Justificativa econômica:* Controla a exposição financeira ao risco, impedindo
+*Justificativa econômica:* controla a exposição financeira ao risco, impedindo que a carteira concentre volume em clientes acima do apetite de risco definido pela Política.
 
-**R3 — Não-negatividade**
+**R3. Não-negatividade**
 
 $$L_i \geq 0 \quad \forall\ i \in S$$
 
-*(Nota sobre Inadimplência Física):* A restrição física (não superar o teto $\overline{PD}^{\text{ref}}$) não pode ser perfeitamente controlada de forma endógena em um modelo LP sem variáveis inteiras. Ela passa a ser monitorada no Pós-processamento.
+*Nota sobre Inadimplência Física:* a restrição física (não superar o teto $\overline{PD}^{\text{ref}}$) não pode ser perfeitamente controlada de forma endógena em um modelo LP sem variáveis inteiras. Ela passa a ser monitorada no pós-processamento.
 
 ### 6.1 Pós-processamento (Tratamento de Limites e Ajustes Finais)
 
 Após o solver retornar os valores ótimos de $L_i$ para cada cliente do conjunto $S$, aplicamos as seguintes regras para adequação ao negócio:
 
-1. **Aplicação do Limite Mínimo (Piso):** O limite mínimo de concessão é R$ 200. Caso o solver retorne um valor ótimo que esteja no intervalo $0 < L_i < 200$ (geralmente por aperto em R2 ou baixa capacidade de pagamento), esse limite será **zerado** ($L_i = 0$). Limites muito baixos têm baixa atratividade e geram custos operacionais sem retorno proporcional.
-2. **Validação da Inadimplência Física:** Avalia-se a média simples de $PD_i$ dos clientes que restaram com $L_i \geq 200$. Caso a métrica ultrapasse $\overline{PD}^{\text{ref}}$ (o que é improvável, dado o filtro de retorno positivo na etapa 1), a base sofrerá um corte bottom-up removendo os clientes de maior $PD_i$ até o cumprimento da meta.
+1. **Aplicação do limite mínimo (piso):** o limite mínimo de concessão é R$ 200. Caso o solver retorne um valor ótimo no intervalo $0 < L_i < 200$ (geralmente por aperto em R2 ou baixa $\alpha_{f(i)} \cdot C_i$), esse limite é **zerado** ($L_i = 0$). Limites muito baixos têm baixa atratividade e geram custos operacionais sem retorno proporcional.
+2. **Validação da inadimplência física:** avalia-se a média simples de $PD_i$ dos clientes que restaram com $L_i \geq 200$. Caso a métrica ultrapasse $\overline{PD}^{\text{ref}}$ (o que é improvável, dado o filtro de retorno positivo na etapa 5.1.4), a base sofrerá um corte bottom-up removendo os clientes de maior $PD_i$ até o cumprimento da meta.
 
 ---
 
@@ -170,30 +256,55 @@ Após o solver retornar os valores ótimos de $L_i$ para cada cliente do conjunt
 
 ### 7.1. Exemplo numérico com clientes fictícios
 
-A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada e o resultado do modelo para cada perfil avaliado sob a nova modelagem de Programação Linear contínua.
+A tabela abaixo apresenta um caso hipotético com 6 clientes, ilustrando os dados de entrada e o resultado do modelo para cada perfil avaliado sob a formulação atual (com recalibração de PD, multiplicador $\alpha$ e horizonte $T = 12$).
 
-Parâmetros adotados neste exemplo: $r = 0{,}0175$ (1,75% de interchange), $u = 0{,}75$ (75% de utilização), $LGD = 0{,}80$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$.
+Parâmetros adotados: $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, $T = 12$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{ref}} = 0{,}08$. Com esses valores, $T \cdot r \cdot u = 0{,}1575$ e o limiar de rentabilidade é $PD^* = T \cdot r \cdot u / LGD \approx 19{,}69\%$.
 
-| Cliente | PD_i | C_i (R$) | p_i | π_i = r·u − PD·LGD  | Limite ótimo L_i* (R$) |
-|---|---|---|---|---|---|
-| A | 0,02 | 2.000 | 0,75 | −0,00288 | 0 (Filtrado no Pré-processamento) |
-| B | 0,05 | 1.500 | 0,60 | −0,02688 | 0 (Filtrado no Pré-processamento) |
-| C | 0,03 | 3.000 | 0,80 | −0,01088 | 0 (Filtrado no Pré-processamento) |
-| D | 0,01 | 5.000 | 0,90 | +0,00513 | **5.000** (Limitado por C_i) |
-| E | 0,08 | 1.000 | 0,50 | −0,05088 | 0 (Filtrado no Pré-processamento) |
-| F | 0,02 | 4.000 | 0,85 | −0,00288 | 0 (Filtrado no Pré-processamento) |
+| Cliente | `pd_produto` bruta | $PD_i$ (calibrada Y1) | $C_i$ (R$) | $\alpha_{f(i)}$ | $p_i$ | $\pi_i = T r u - PD_i \cdot LGD$ | Limite ótimo $L_i^*$ (R$) |
+|---|---|---|---|---|---|---|---|
+| A | 0,20 | 4,12% | 2.000 | 1,20 | 0,75 | +0,12454 | **2.400** (limitado por $\alpha \cdot C_i$) |
+| B | 0,45 | 14,10% | 1.500 | 0,60 | 0,60 | +0,04470 | **900** (limitado por $\alpha \cdot C_i$) |
+| C | 0,30 | 6,56% | 3.000 | 1,00 | 0,80 | +0,10502 | **3.000** (limitado por $\alpha \cdot C_i$) |
+| D | 0,10 | 1,96% | 5.000 | 1,50 | 0,90 | +0,14182 | **7.500** (limitado por $\alpha \cdot C_i$) |
+| E | 0,60 | 25,00% | 1.000 | 0,30 | 0,50 | $-$0,04250 | 0 (filtrado em 5.1.4) |
+| F | 0,25 | 5,75% | 4.000 | 1,00 | 0,85 | +0,11150 | **4.000** (limitado por $\alpha \cdot C_i$) |
 
-**Interpretação:** Com $r \cdot u = 0{,}013125$ e o novo LGD oficial de $0{,}80$, o limiar de rentabilidade tornou-se extremamente rigoroso, exigindo $PD_i < 0{,}013125 / 0{,}80 \approx 0{,}0164$ (1,64%). Nesse cenário, os clientes A, B, C, E e F possuem $\pi_i < 0$ e nem sequer entram no solver, sendo barrados no pré-processamento. Apenas o cliente D (com PD de 1%) apresenta retorno marginal positivo. Diferente da formulação anterior (que alocaria o teto de R$ 25.000 às cegas), a nova formulação LP restringe o limite concedido ao cliente D à sua capacidade de pagamento individual ($C_i = 5.000$).
+**Interpretação:** com $T \cdot r \cdot u = 0{,}1575$ e $LGD = 0{,}80$, o limiar de rentabilidade marginal é $PD^* \approx 19{,}69\%$. Apenas o cliente E, com $PD_i$ calibrada de 25,00%, fica acima desse limiar e é excluído no filtro de retorno esperado negativo (5.1.4). Os demais clientes entram no solver com $\pi_i > 0$. Como nenhum cliente individual ativa as restrições R2 ou $L_{\max}$ neste exemplo simplificado, a solução ótima leva todos ao teto de R1 ($\alpha_{f(i)} \cdot C_i$): note que A e D ultrapassam suas capacidades nominais ($C_A = 2.000 \to L_A^* = 2.400$; $C_D = 5.000 \to L_D^* = 7.500$) porque seu baixo risco autoriza alavancagem $\alpha > 1$; B, por contrário, tem o limite cortado para 60% da capacidade ($C_B = 1.500 \to L_B^* = 900$) porque seu risco alto exige $\alpha = 0{,}6$. O multiplicador $\alpha$ produz, na prática, uma estratificação direta do risco no momento da concessão, sem comprometer a linearidade do modelo.
+
+---
 
 ## 8. Análise crítica
 
-O modelo é consistente com o escopo de otimização linear, mas possui limitações relevantes: (i) usa um $u$ fixo e um $LGD$ único, ignorando heterogeneidade de comportamento e de recuperação; (ii) assume estabilidade de $PD_i$ e $p_i$ dentro da safra, embora esses scores possam sofrer drift temporal e viés amostral.
+### 8.1 Evolução em relação à Sprint 1
 
-Outra limitação é que a base histórica de limites ofertados é pequena e restrita, o que dificulta calibrar com precisão os parâmetros de referência e validar o modelo em toda a carteira elegível.
+A formulação atual passou por revisões substanciais em relação à versão entregue na Sprint 1. Abaixo estão listadas todas as mudanças realizadas, organizadas por categoria. Todas preservam a linearidade do modelo.
 
-Como próximo passo da modelagem, recomenda-se incorporar a capacidade de pagamento do cliente ($C_i$) de forma explícita na formulação, de modo a substituir a decisão puramente binária por uma relação mais aderente ao perfil financeiro do cliente, sem abandonar a estrutura linear do modelo.
+1. **Anualização explícita da receita ($T = 12$).** A Sprint 1 comparava receita mensal com perda anual, o que subestimava sistematicamente o retorno por unidade de limite em uma ordem de magnitude. A introdução de $T$ corrige a inconsistência de horizonte temporal sem alterar a estrutura do problema.
+2. **Recalibração da PD (5.1.2).** A `pd_produto` bruta apresenta erro sistemático conhecido (superestimação na faixa baixa, subestimação na faixa alta). Mapeá-la para a PD calibrada Y1 antes do solver melhora a aderência empírica e mantém $PD_i$ como constante na FO.
+3. **Multiplicador de alavancagem $\alpha_{f(i)}$ (5.1.3).** Substituiu o teto rígido $L_i \leq C_i$ por uma alavancagem variável segundo o risco, alinhando o produto à prática de cartão de crédito (limite pode legitimamente exceder a capacidade mensal para clientes confiáveis) e cortando exposição em segmentos voláteis.
+4. **Eliminação das variáveis binárias $x_i$.** A Sprint 1 utilizava variáveis de decisão binárias $x_i \in \{0, 1\}$ para indicar se cada cliente recebia oferta, acopladas ao limite via a restrição R7 ($L_{\min} \cdot x_i \leq L_i \leq L_{\max} \cdot x_i$). Essa formulação configurava um problema de Programação Linear Inteira Mista (MILP), computacionalmente mais caro. A versão atual remove $x_i$ inteiramente: a decisão de ofertar ou não é absorvida pelo pré-processamento (filtros de elegibilidade, retorno negativo) e pelo pós-processamento (aplicação do piso $L_{\min}$). O modelo passa a ser LP puro, com variável de decisão $L_i \in \mathbb{R}_{+}$, resolvendo grandes safras em segundos.
+5. **Remoção da restrição R6 (meta mínima de produção financeira $V_{\min}$).** A Sprint 1 incluía uma restrição $\sum L_i \geq V_{\min}$ que impunha um volume mínimo de produção por safra. Essa restrição foi removida na versão atual por dois motivos: (i) o banco não forneceu um valor de referência para $V_{\min}$; (ii) em cenários de aperto de risco, forçar um piso de volume poderia obrigar o solver a conceder crédito a clientes não rentáveis, conflitando com a função objetivo.
+6. **Consolidação das restrições de domínio.** Na Sprint 1, havia 7 restrições explícitas (R1–R7), incluindo restrições separadas para limite mínimo (R2), domínio e acoplamento (R7) e inadimplência física (R4). Na versão atual, o número de restrições do LP foi reduzido para 3 (R1 — capacidade ajustada por risco, R2 — inadimplência financeira ponderada, R3 — não-negatividade): a elegibilidade (antiga R1) e o filtro de retorno negativo (novo) foram movidos para o pré-processamento; o limite mínimo (antigo R2) passou ao pós-processamento; a inadimplência física (antiga R4) é monitorada ex-post; e o acoplamento (antiga R7) tornou-se desnecessário com a remoção de $x_i$.
+8. **Confirmação do $LGD$ em 0,80.** Na Sprint 1, o LGD era listado como parâmetro pendente ("a ser fornecido pelo banco"), e os exemplos hipotéticos usavam $LGD = 0{,}60$ como placeholder. A versão atual utiliza $LGD = 0{,}80$, valor confirmado pelo parceiro. Essa mudança é significativa: o limiar de rentabilidade marginal, combinado com a anualização ($T = 12$), ficou em $PD^* = T \cdot r \cdot u / LGD \approx 19{,}69\%$, enquanto na Sprint 1, sem anualização e com $LGD = 0{,}60$, o limiar era $PD^* \approx 2{,}04\%$. A combinação dos dois ajustes (anualização + LGD confirmado) redefine completamente o perfil de seletividade da carteira.
 
-Quanto à sensibilidade, se $LGD$ aumentar ou $u$ cair, o termo $r \cdot u - PD_i \cdot LGD$ diminui, reduzindo o número de clientes rentáveis e, em geral, o volume aprovado; já uma queda em $LGD$ ou aumento em $u$ tende a ampliar a produção financeira, mas exige reforço no controle de risco. Ambas situações podem exigir da empresa recalibrações periódicas, sob risco de aprovar uma carteira cuja perda esperada real supere o tolerado pelas restrições R3 e R4.
+### 8.2 Limitações estruturais do modelo
+
+O modelo é consistente com o escopo de otimização linear, mas possui limitações relevantes:
+
+1. **Parâmetros agregados.** Usa um $u$ fixo e um $LGD$ único, ignorando heterogeneidade de comportamento e de recuperação. Modelar $u_i$ e $LGD_i$ individualizados manteria a linearidade, mas exigiria estimadores adicionais que o parceiro ainda não fornece.
+2. **Drift temporal.** Assume estabilidade de $PD_i$ e $p_i$ dentro da safra, embora esses scores possam sofrer drift e viés amostral. A recalibração descrita em 5.1.2 mitiga parcialmente o problema, mas depende de revisão periódica das faixas conforme a inadimplência observada evolui.
+3. **Calibração de $\alpha$ e das faixas.** A escolha das 5 fronteiras e dos valores 0,3 a 1,5 é um parâmetro de política, não derivado endogenamente. Variações nessas escolhas alteram diretamente o equilíbrio entre produção financeira e risco e exigem validação periódica conjunta com a área de Política.
+4. **PD física monitorada ex-post.** A restrição $\overline{PD}^{\text{ref}}$ não é endógena ao LP (exigiria binárias) e é tratada no pós-processamento. Em cenários de aperto regulatório, isso pode levar a cortes bottom-up grandes após a otimização, com perda de retorno não-prevista pelo solver.
+
+### 8.3 Impacto na tomada de decisão
+
+A combinação de pré-processamento determinístico com LP puro tem três consequências práticas relevantes para o time de crédito:
+
+**Tempo de resposta.** O LP resolve grandes safras em segundos. Recalcular $\alpha$ ou recalibrar PD não requer re-treinamento, apenas reaplicar a tabela do dicionário. Isso permite reotimização semanal ou mensal sem ônus computacional, dando ao banco capacidade de reação a mudanças macroeconômicas que o desenho original (binárias) inviabilizaria.
+
+**Diagnóstico via dualidade.** Por ser LP, o modelo entrega gratuitamente os preços-sombra das restrições (ver seção 9.3), traduzindo cada restrição ativa em valor monetário. Isso permite que decisões sobre relaxamento de política (subir $L_{\max}$, afrouxar $\overline{PD}^{\text{fin,ref}}$) sejam tomadas com base no impacto marginal em retorno esperado, não em intuição.
+
+**Pontos de atenção sob sensibilidade.** Se $LGD$ aumentar ou $u$ cair, o termo $T \cdot r \cdot u - PD_i \cdot LGD$ diminui, reduzindo o número de clientes rentáveis e o volume aprovado. Uma queda em $LGD$ ou aumento em $u$ tende a ampliar a produção financeira, mas exige reforço no controle de risco para que a inadimplência observada não supere $\overline{PD}^{\text{ref}}$ na carteira efetivamente ofertada. A análise formal dessas sensibilidades é desenvolvida na seção 9.
 
 ---
 
