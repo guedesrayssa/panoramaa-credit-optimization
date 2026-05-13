@@ -191,6 +191,8 @@ O termo $T \cdot r \cdot u$ representa a receita anual por unidade de limite ($r
 
 A variável $T$ existe para colocar receita e perda esperada **no mesmo horizonte temporal**. O termo $r \cdot u$ representa a receita mensal de interchange por unidade de limite, enquanto $PD_i$ é, por convenção do banco e padrão regulatório, a probabilidade de inadimplência anual (Y1). Sem essa correção, o modelo compararia magnitudes de horizontes diferentes e subestimaria a receita.
 
+O parceiro recomendou inicialmente usar 22 meses (tempo médio de uso), mas a análise desta seção mostrou melhor aderência com $T = 12$.
+
 A escolha de $T = 12$ é justificada empiricamente pela aderência da janela Y1 à razão receita/perda observada na base histórica. A tabela abaixo compara diferentes janelas hipotéticas com a razão observada (4,28):
 
 | Janela hipotética da `pd_produto` | Razão esperada | $\Delta$ vs. observado (4,28) |
