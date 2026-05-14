@@ -4,7 +4,7 @@
 
 Este artefato documenta a entrega de programação da **Sprint 2** do projeto de definição ótima de limites pré-aprovados de crédito (Banco Pan × Inteli). O enunciado solicita a implementação do algoritmo **Simplex** para resolver uma **versão simplificada** do problema, sem o uso de bibliotecas prontas de Programação Linear — apenas operações algébricas (NumPy para vetores, matrizes e pivotamento) são permitidas.
 
-A versão simplificada considera uma amostra reduzida da base de clientes (5 perfis sintéticos com características distintas) e mantém as duas restrições centrais do modelo: a **restrição de capacidade individual** (R1) e a **restrição de inadimplência financeira ponderada** (R2). Os filtros de elegibilidade hard e o controle de inadimplência média da carteira são tratados, respectivamente, no pré-processamento (filtro `flag_filtros` e exigência de retorno unitário positivo) e no pós-processamento (piso $L_{\min}$ e corte *bottom-up* sobre $\overline{PD}^{\text{ref}}$).
+A versão simplificada considera uma amostra reduzida da base de clientes (atualmente 20 clientes reais amostrados dos CSVs, gerados pelo notebook) e mantém as duas restrições centrais do modelo: a **restrição de capacidade individual** (R1) e a **restrição de inadimplência financeira ponderada** (R2). Os filtros de elegibilidade hard e o controle de inadimplência média da carteira são tratados, respectivamente, no pré-processamento (filtro `flag_filtros` e exigência de retorno unitário positivo) e no pós-processamento (piso $L_{\min}$ e corte *bottom-up* sobre $\overline{PD}^{\text{ref}}$).
 
 O código-fonte vive em `apps/` e está validado numericamente contra o solver **GLOP** do Google OR-Tools (utilizado **apenas** como referência de teste, não na resolução em si). A formulação matemática completa do problema está em [`artefatos/matematica/modelagem_matematica.md`](./matematica/modelagem_matematica.md).
 
@@ -20,13 +20,14 @@ g05/
 │   ├── algoritmo_simplex.py     # Núcleo do Simplex (tableau + pivotamento)
 │   ├── preprocess.py            # Limpeza, normalização e filtro por retorno unitário
 │   ├── postprocess.py           # Piso de limite e corte bottom-up por PD média
-│   ├── mock_data.py             # Amostra de 10 clientes anonimizados (real schema)
+│   ├── mock_data.py             # Amostra de 20 clientes (2 grupos de 10) gerada pelo notebook
 │   ├── main.py                  # CLI (build_lp + orquestração + impressão de resultados)
+│   ├── test_preprocess.py       # Testes do pré-processamento
 │   ├── test_simplex.py          # Validação numérica contra OR-Tools (GLOP)
 │   └── requirements.txt         # numpy, pandas, pyarrow, ortools, pytest
 ├── notebook/
-│   ├── analise_dados_csv.ipynb  # Análise exploratória da base real (3 CSVs, amostras)
-│   ├── parquet_to_csv.ipynb     # Conversão do Parquet de referência para CSV
+│   ├── analise_dados_csv.ipynb  # EDA + amostras (10k por CSV) + export para mock_data.py
+│   ├── parquet_to_csv.ipynb     # Conversão simples do Parquet de referência para CSV
 │   └── base_de_dados.ipynb      # Notebook inicial de inspeção da base
 ├── artefatos/
 │   └── algoritmo_simplex.md     # Este documento
@@ -90,17 +91,12 @@ A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau
 
 ### 3.4 `mock_data.py`
 
-**Responsabilidade:** fornecer uma amostra de **cinco perfis sintéticos** (`mock_A` … `mock_E`) no mesmo *schema* do Parquet de produção. As cinco PDs brutas foram escolhidas para cobrir faixas distintas da tabela de recalibração (seção 5.1.2) e expor cada caminho de `alpha` (seção 5.1.3), atendendo à sugestão do enunciado de selecionar clientes com características distintas e permitindo exercitar o otimizador localmente sem depender da base real.
+**Responsabilidade:** fornecer uma amostra de **20 clientes reais anonimizados** no mesmo *schema* do Parquet de produção. O arquivo é gerado pelo notebook `analise_dados_csv.ipynb`, que cria **dois grupos de 10**:
 
-| Token  | `pd_produto` | PD calibrada | α    | `score_propensao_contrato` | `capacidade_pagamento` | `flag_filtros` |
-|--------|--------------|--------------|------|----------------------------|------------------------|----------------|
-| mock_A | 0,03         | 0,00 %       | 1,50 | 0,85                       | 3.000                  | 0              |
-| mock_B | 0,10         | 1,96 %       | 1,50 | 0,65                       | 1.800                  | 0              |
-| mock_C | 0,25         | 5,75 %       | 1,00 | 0,40                       | 2.500                  | 0              |
-| mock_D | 0,40         | 9,57 %       | 1,00 | 0,92                       | 5.200                  | 0              |
-| mock_E | 0,65         | 28,57 %      | 0,30 | 0,55                       | 1.200                  | 0              |
+- `considera_flag_filtros`: amostra apenas de clientes elegíveis (`flag_filtros = 0`).
+- `ignora_flag_filtros`: amostra que não filtra a flag (pode conter `flag_filtros = 1`).
 
-**Implicações práticas para a versão simplificada do problema.** Com $T = 12$, $r = 0{,}0175$, $u = 0{,}75$ e $LGD = 0{,}80$, o filtro econômico do pré-processamento ($\pi_i = T r u - PD_i \cdot LGD > 0$) elimina apenas `mock_E` (saturado em 28,57 % → $\pi_i = 0{,}1575 - 0{,}2286 < 0$). Os quatro restantes seguem para o LP, onde `mock_D` ainda é cortado pela restrição R2 (PD financeira ponderada) e/ou pelo piso $L_{\min}$ no pós-processamento. O resultado completo está em [Execução 1](#81-execução-1--baseline-com-mock_datapy).
+Cada registro inclui as colunas mínimas de produção (`token`, `pd_produto`, `score_propensao_contrato`, `capacidade_pagamento`, `flag_filtros`) e a coluna adicional `grupo_amostra` para rastreio.
 
 | Aspecto | Conteúdo |
 |---|---|
@@ -221,14 +217,16 @@ for i in range(m + 1):
 
 ### 4.5 Extração da solução
 
-Ao final, cada coluna $j \in \{1,\ldots,n\}$ é examinada: se for uma coluna canônica (apenas um `1` em alguma linha $i$ e zeros nas demais), a variável $x_j$ recebe o valor de $b_i$. As demais permanecem em zero (são não-básicas).
+Ao final, cada coluna $j \in \{1,\ldots,n\}$ é examinada com tolerância numérica: se for uma coluna canônica (um `1` e o restante próximo de zero), a variável $x_j$ recebe o valor de $b_i$. As demais permanecem em zero (são não-básicas).
 
 ```python
 x = np.zeros(n)
-for i in range(m):
-    basic_var = np.where(tableau[i, :n] == 1)[0]
-    if len(basic_var) == 1:
-        x[basic_var[0]] = tableau[i, -1]
+for j in range(n):
+    col = tableau[:-1, j]
+    nonzeros = np.where(np.abs(col) > 1e-8)[0]
+    if len(nonzeros) == 1 and np.abs(col[nonzeros[0]] - 1.0) < 1e-8:
+        x[j] = max(0.0, tableau[nonzeros[0], -1])
+
 z = tableau[-1, -1]
 return x, z
 ```
@@ -237,9 +235,9 @@ return x, z
 
 - **Sem Fase I.** Apenas LPs com base inicial trivial (folgas) e $b \ge 0$ são resolvidos. Restrições $\ge$ ou $=$ exigiriam variáveis artificiais e M grande ou método das duas fases.
 - **Sem regra anti-cycling.** Para instâncias degeneradas, em teoria pode haver ciclo. Em instâncias pequenas e bem condicionadas como as aqui usadas, o problema não se manifesta.
-- **Comparação exata em ponto flutuante** (`tableau[i, :n] == 1`) na extração da solução. Em instâncias maiores ou mal condicionadas, isso poderia falhar; para a versão simplificada do problema, o pivotamento mantém precisão suficiente.
+- **Logs verbosos.** `print_tableau` imprime o tableau completo a cada iteração, o que cresce rapidamente com o número de clientes.
 
-Essas limitações são compatíveis com o escopo solicitado (versão simplificada, $\sim 5$ clientes) e não comprometem a equivalência numérica com o OR-Tools observada nos testes.
+Essas limitações são compatíveis com o escopo solicitado (versão simplificada, amostras pequenas) e não comprometem a equivalência numérica com o OR-Tools observada nos testes.
 
 ---
 
@@ -309,7 +307,7 @@ pytest
 
 ### 6.2 Rodar a aplicação principal
 
-Executar com a base sintética de 5 clientes (recomendado para a versão simplificada):
+Executar com a base amostrada atual (gerada pelo notebook, ver seção 8):
 
 ```bash
 python apps/main.py --mock
@@ -341,187 +339,25 @@ O arquivo `pytest.ini` na raiz do repositório já habilita `-s` (sem captura de
 
 ## 7. Testes e validação
 
-O teste `test_simplex_vs_ortools` em `apps/test_simplex.py` constrói o LP exatamente como o `main` (mesmo `build_lp`, mesmos parâmetros, mesmos dados de `mock_data.load_mock_data()`), resolve com os dois caminhos e compara:
+O teste `test_simplex_vs_ortools` em `apps/test_simplex.py` constrói o LP exatamente como o `main` (mesmo `build_lp`, mesmos parâmetros, dados atuais de `mock_data.load_mock_data()`), resolve com os dois caminhos e compara:
 
 ```python
 assert z_s == pytest.approx(z_o, rel=1e-6, abs=1e-6)
 np.testing.assert_allclose(x_s, x_o, rtol=1e-5, atol=1e-5)
 ```
 
-**Estado atual do teste.** Com o `mock_data.py` sintético calibrado para cobrir as faixas da tabela de recalibração e os parâmetros globais sincronizados com `main.py` ($T = 12$, $\overline{PD}^{\text{ref}} = 0{,}08$, demais valores conforme seção 5), quatro dos cinco clientes sobrevivem ao pré-processamento (`mock_E` é cortado por $\pi_i < 0$) e o LP resultante é resolvido pelos dois caminhos com **diferença exatamente zero** no valor objetivo e no vetor solução:
-
-```text
-Simplex:
-z = 959.656080
-x = [4500.  2700.  2428.8    0. ]
-
-OR-Tools (GLOP)
-z = 959.656080
-x = [4500.  2700.  2428.8    0. ]
-
-Diferenças
-|z_s - z_o| = 0.00e+00
-max|x_s - x_o| = 0.00e+00
-PASSED
-```
-
-O Simplex implementado converge para a mesma solução do solver de referência dentro da precisão do `float64`. O fato de `mock_D` aparecer com $x_4 = 0$ não é falha do otimizador: é a restrição R2 (PD financeira ponderada) tornando ótimo zerar o cliente de maior PD calibrada — o mesmo comportamento que seria esperado de qualquer solver LP sobre essa instância.
+Os valores numéricos do teste variam conforme a amostra atual do `mock_data.py` (gerada pelo notebook), mas a comparação entre Simplex e OR-Tools permanece equivalente dentro das tolerâncias.
 
 ---
 
-## 8. Execuções e resultados
+## 8. Uso dos notebooks
 
-Foram realizadas cinco execuções com configurações distintas para exercitar todos os caminhos do código (pré, otimizador e pós), evidenciar o efeito de cada parâmetro e demonstrar que a aplicação lê todos os parâmetros de entrada e apresenta todos os dados de saída necessários.
+O fluxo atual de dados usa dois notebooks principais:
 
-A Execução 1 abaixo usa **diretamente** o `apps/mock_data.py` versionado (cinco perfis sintéticos cobrindo as faixas da tabela de recalibração). As Execuções 2–5 utilizam *datasets* sintéticos construídos ad hoc dentro de um *harness* de demonstração que importa exatamente os mesmos módulos (`preprocess`, `build_lp`, `simplex`, `postprocess`), com o objetivo de exercitar cada caminho do código em condições controladas (variação de $\overline{PD}^{\text{fin,ref}}$, $L_{\max}$, filtro econômico e corte *bottom-up*).
+- **`parquet_to_csv.ipynb`**: converte os arquivos `.parquet` de referência em CSV na pasta `csv/`.
+- **`analise_dados_csv.ipynb`**: carrega três CSVs, amostra 10.000 clientes por arquivo, gera análises exploratórias e exporta `apps/mock_data.py` com 20 clientes (dois grupos de 10).
 
-> **Nota.** Os números das Execuções 2–5 foram capturados antes da adequação do modelo (commit `73651f4`), que introduziu a recalibração de PD, o multiplicador $\alpha$ na R1 e a anualização $T$ no $\pi_i$. Reproduzi-los sob a nova formulação alteraria os valores absolutos, mas as conclusões qualitativas sobre o efeito de cada parâmetro permanecem válidas.
-
-### 8.1 Execução 1 — Baseline com `mock_data.py`
-
-**Comando:**
-
-```bash
-python apps/main.py --mock
-```
-
-**Parâmetros:** padrão (`r=0,0175`, `u=0,75`, `LGD=0,80`, `T=12`, `L_min=200`, `L_max=25.000`, `PD_fin_ref=0,02`, `PD_ref=0,08`).
-
-**Saída:**
-
-```text
-Resumo da otimizacao
-Total clientes analisados: 4
-Clientes removidos no pre-processamento: 1
-Clientes ajustados no pos-processamento (piso): 0
-Clientes aprovados: 3
-Clientes recusados: 1
-PD media (pos-processamento): 0.025700
-Valor objetivo: R$ 959,66
-
-Detalhamento por cliente
- token     PD    p           C  pi_unit      L_star   status                        motivo
-mock_A 0.0000 0.85 R$ 3.000,00  0.15750 R$ 4.500,00   ACEITO    Aprovado (L_star >= L_min)
-mock_B 0.0196 0.65 R$ 1.800,00  0.14182 R$ 2.700,00   ACEITO    Aprovado (L_star >= L_min)
-mock_C 0.0575 0.40 R$ 2.500,00  0.11150 R$ 2.428,80   ACEITO    Aprovado (L_star >= L_min)
-mock_D 0.0957 0.92 R$ 5.200,00  0.08094     R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
-```
-
-**Interpretação.** Dos cinco perfis sintéticos, `mock_E` (PD calibrada saturada em 28,57 %) é cortado no pré-processamento porque $\pi_i = T r u - PD_i \cdot LGD = 0{,}1575 - 0{,}2286 < 0$. Os quatro restantes entram no LP. Note que `mock_A` e `mock_B` exibem $L^* = \alpha_i \cdot C_i$ (1,50 × 3.000 = 4.500 e 1,50 × 1.800 = 2.700, respectivamente), evidenciando o multiplicador de risco em R1. `mock_C` é limitado pela R2: como $PD_i - \overline{PD}^{\text{fin,ref}} = 0{,}0575 - 0{,}02 = 0{,}0375 > 0$, o LP equilibra esse cliente para manter a PD financeira ponderada dentro do teto, e `mock_D` ($PD = 9{,}57\%$, ainda mais distante do teto) é totalmente zerado — restando $L^* = \mathrm{R\$}\ 0$ e classificação RECUSADO pela regra do piso. O valor objetivo final é $\mathrm{R\$}\ 959{,}66$, exatamente o mesmo valor obtido pelo OR-Tools GLOP no teste (seção 7), confirmando a equivalência numérica do Simplex próprio com o solver de referência.
-
-### 8.2 Execução 2 — Variação do teto de PD financeira
-
-Este cenário usa uma base alternativa de 5 clientes com PD baixa (todos elegíveis no pré-processamento), variando apenas $\overline{PD}^{\text{fin,ref}}$.
-
-#### 8.2.a — `PD_fin_ref = 0,006` (R2 vincula)
-
-```text
-Parametros: r=0.0175  u=0.75  LGD=0.8  L_min=200  L_max=25000  PD_fin_ref=0.006  PD_ref=0.08
-
-Resumo da otimizacao
-Total clientes analisados: 5
-Clientes removidos no pre-processamento: 0
-Clientes ajustados no pos-processamento (piso): 0
-Clientes aprovados: 5
-Clientes recusados: 0
-PD media (pos-processamento): 0.008600
-Valor objetivo: R$ 71,59
-
-Detalhamento por cliente
-token    PD    p           C  pi_unit      L_star status                     motivo
-low_A 0.005 0.80 R$ 2.500,00 0.009125 R$ 2.500,00 ACEITO Aprovado (L_star >= L_min)
-low_B 0.008 0.70 R$ 4.000,00 0.006725 R$ 1.250,00 ACEITO Aprovado (L_star >= L_min)
-low_C 0.011 0.60 R$ 1.500,00 0.004325 R$ 1.500,00 ACEITO Aprovado (L_star >= L_min)
-low_D 0.013 0.50 R$ 3.500,00 0.002725 R$ 3.500,00 ACEITO Aprovado (L_star >= L_min)
-low_E 0.006 0.95 R$ 6.000,00 0.008325 R$ 6.000,00 ACEITO Aprovado (L_star >= L_min)
-```
-
-#### 8.2.b — `PD_fin_ref = 0,025` (R2 folgada)
-
-```text
-Parametros: r=0.0175  u=0.75  LGD=0.8  L_min=200  L_max=25000  PD_fin_ref=0.025  PD_ref=0.08
-
-Resumo da otimizacao
-Total clientes analisados: 5
-Clientes removidos no pre-processamento: 0
-Clientes ajustados no pos-processamento (piso): 0
-Clientes aprovados: 5
-Clientes recusados: 0
-PD media (pos-processamento): 0.008600
-Valor objetivo: R$ 93,19
-
-Detalhamento por cliente
-token    PD    p           C  pi_unit      L_star status                     motivo
-low_A 0.005 0.80 R$ 2.500,00 0.009125 R$ 2.500,00 ACEITO Aprovado (L_star >= L_min)
-low_B 0.008 0.70 R$ 4.000,00 0.006725 R$ 4.000,00 ACEITO Aprovado (L_star >= L_min)
-low_C 0.011 0.60 R$ 1.500,00 0.004325 R$ 1.500,00 ACEITO Aprovado (L_star >= L_min)
-low_D 0.013 0.50 R$ 3.500,00 0.002725 R$ 3.500,00 ACEITO Aprovado (L_star >= L_min)
-low_E 0.006 0.95 R$ 6.000,00 0.008325 R$ 6.000,00 ACEITO Aprovado (L_star >= L_min)
-```
-
-**Interpretação.** Em 8.2.b nenhum cliente tem $PD_i > \overline{PD}^{\text{fin,ref}} = 0{,}025$, então R2 é redundante: o LP libera $L^*_i = C_i$ para todos, alcançando $z^* = \mathrm{R\$}\ 93{,}19$. Em 8.2.a, com o teto apertado para $0{,}006$, R2 passa a vincular e o Simplex troca capacidade entre clientes — note que `low_B` foi reduzido de R$ 4.000 para R$ 1.250 para compensar a alta PD dos demais. O valor objetivo cai para $\mathrm{R\$}\ 71{,}59$, refletindo o custo da restrição em aproximadamente R$ 21,60.
-
-### 8.3 Execução 3 — Variação do limite máximo `L_max`
-
-Usa um *dataset* sintético de cinco perfis (`syn_A`…`syn_E`) — mesma estrutura do mock antigo, escolhida porque apresenta diversidade controlada de PD e capacidade — e varia apenas $L_{\max}$.
-
-#### 8.3.a — `L_max = 2.000` (apertado)
-
-```text
-Resumo da otimizacao
-Total clientes analisados: 2
-Clientes removidos no pre-processamento: 3
-Clientes ajustados no pos-processamento (piso): 0
-Clientes aprovados: 2
-Clientes recusados: 0
-PD media (pos-processamento): 0.010500
-Valor objetivo: R$ 16,89
-
-Detalhamento por cliente
-token    PD    p           C  pi_unit      L_star status                     motivo
-syn_A 0.012 0.85 R$ 3.000,00 0.003525 R$ 2.000,00 ACEITO Aprovado (L_star >= L_min)
-syn_D 0.009 0.92 R$ 5.200,00 0.005925 R$ 2.000,00 ACEITO Aprovado (L_star >= L_min)
-```
-
-#### 8.3.b — `L_max = 50.000` (muito folgado)
-
-```text
-Resumo da otimizacao
-Total clientes analisados: 2
-Clientes removidos no pre-processamento: 3
-Clientes ajustados no pos-processamento (piso): 0
-Clientes aprovados: 2
-Clientes recusados: 0
-PD media (pos-processamento): 0.010500
-Valor objetivo: R$ 37,33
-
-Detalhamento por cliente
-token    PD    p           C  pi_unit      L_star status                     motivo
-syn_A 0.012 0.85 R$ 3.000,00 0.003525 R$ 3.000,00 ACEITO Aprovado (L_star >= L_min)
-syn_D 0.009 0.92 R$ 5.200,00 0.005925 R$ 5.200,00 ACEITO Aprovado (L_star >= L_min)
-```
-
-**Interpretação.** Em 8.3.a, R1 vira $L_i \le \min(C_i, 2000) = 2000$ para ambos os clientes, e o ótimo encosta em $L^* = 2000$. O valor objetivo despenca de R$ 37,33 para R$ 16,89, mostrando a sensibilidade direta a $L_{\max}$ quando este é menor que a capacidade individual. Em 8.3.b, $L_{\max} = 50.000$ é redundante (a capacidade $C_i$ é o gargalo), e o resultado coincide com a situação sem restrição de teto.
-
-### 8.4 Execução 4 — Filtro de pré-processamento por retorno unitário
-
-Este cenário usa o mesmo *dataset* sintético da Execução 3 e parâmetros padrão para evidenciar que clientes com $\pi_i = r \cdot u - PD_i \cdot LGD \le 0$ jamais entram no LP — são removidos por `preprocess`.
-
-```text
-Parametros: r=0.0175  u=0.75  LGD=0.8  L_min=200  L_max=25000  PD_fin_ref=0.02  PD_ref=0.08
-
-Resumo da otimizacao
-Total clientes analisados: 2
-Clientes removidos no pre-processamento: 3
-Clientes ajustados no pos-processamento (piso): 0
-Clientes aprovados: 2
-Clientes recusados: 0
-PD media (pos-processamento): 0.010500
-Valor objetivo: R$ 37,33
-
-Detalhamento por cliente
-token    PD    p           C  pi_unit      L_star status                     motivo
-syn_A 0.012 0.85 R$ 3.000,00 0.003525 R$ 3.000,00 ACEITO Aprovado (L_star >= L_min)
+Para atualizar o `mock_data.py`, execute a última célula do notebook de análise após a carga dos CSVs.
 syn_D 0.009 0.92 R$ 5.200,00 0.005925 R$ 5.200,00 ACEITO Aprovado (L_star >= L_min)
 ```
 
