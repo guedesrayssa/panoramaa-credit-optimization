@@ -24,6 +24,9 @@
 | US-02 | Como analista de crédito, quero receber, para cada cliente aprovado, o token, o limite sugerido, a rentabilidade esperada e a `pd_produto` em um arquivo legível, para que eu consiga validar conceitualmente os resultados sem depender do time de Data Science.                         | Alta       |
 | US-03 | Como analista de crédito, quero ajustar metas de produção, metas de rentabilidade e parâmetros de alavancagem por faixa de score em um painel de configuração, para que eu consiga adaptar as regras da rodada de concessão sem alterar código.                                           | Média      |
 | US-04 | Como analista de crédito, quero salvar e comparar diferentes cenários de concessão com metas distintas, para que eu consiga decidir qual estratégia oferece o melhor equilíbrio entre produção, risco e rentabilidade.                                                                    | Média      |
+| US-05 | Como cientista de dados, quero que parâmetros críticos do modelo (ex: capacidade de pagamento, interchange, limites) sejam configuráveis na interface, para que o time de políticas consiga ajustá-los de forma autônoma.                                                                 | Média      |
+| US-06 | Como cientista de dados, quero que o time de políticas simule diferentes combinações de metas e compare cenários, para que análises de trade-off entre produção e risco deixem de depender de requisições ao time de dados.                                                             | Média      |
+| US-07 | Como cientista de dados, quero que o modelo de otimização possa rodar sob demanda e obter resultados de forma ágil, para que o time de políticas consiga testar diferentes configurações na mesma sessão de trabalho.                                                                     | Alta       |
 
 ---
 
