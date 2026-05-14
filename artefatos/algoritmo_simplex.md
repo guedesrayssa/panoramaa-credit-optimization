@@ -51,7 +51,7 @@ A aplicação foi dividida em **seis módulos** com responsabilidades únicas. A
 | Dependências | `numpy` |
 | Importado por | `main.py`, `test_simplex.py` |
 
-A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau)` imprime o estado do tableau a cada iteração e é útil para inspeção e estudo.
+A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau)` imprime o tableau **apenas ao final** e o resumo do Simplex inclui número de iterações e valor objetivo.
 
 ### 3.2 `preprocess.py`
 
@@ -149,7 +149,7 @@ O núcleo `algoritmo_simplex.py` não importa nada do domínio: ele recebe `c`, 
 
 ## 4. O algoritmo Simplex implementado
 
-A implementação segue o **método Simplex primal tabular** clássico, com regra de Dantzig (coeficiente mais negativo na linha objetivo) para a variável que entra na base e teste do quociente mínimo para a variável que sai.
+A implementação segue o **método Simplex primal tabular** clássico, com tolerâncias numéricas e **regra de Bland** para a variável que entra na base, além de desempate do quociente mínimo para evitar ciclagem.
 
 **Forma padrão tratada:**
 
@@ -177,30 +177,34 @@ tableau[:m, -1] = b
 tableau[-1, :n] = -c             # linha objetivo com c negado
 ```
 
-### 4.2 Critério de entrada (Dantzig)
+### 4.2 Critério de entrada (Bland + tolerância)
 
-A coluna pivô é a do **coeficiente mais negativo** da linha objetivo (a que mais aumenta $z$ por unidade da variável correspondente). Se todos os coeficientes forem $\ge 0$, a solução corrente é ótima e o laço termina:
+A coluna pivô é a de **menor índice com coeficiente negativo** na linha objetivo (Bland), usando tolerância numérica. Se não houver coeficientes $< -\text{tol}$, a solução corrente é ótima e o laço termina:
 
 ```python
-pivot_col = np.argmin(tableau[-1, :-1])
-if tableau[-1, pivot_col] >= 0:
+last_row = tableau[-1, :-1]
+neg_cols = np.where(last_row < -tol)[0]
+if len(neg_cols) == 0:
     break  # ótimo encontrado
+pivot_col = int(neg_cols[0])  # Bland
 ```
 
-### 4.3 Critério de saída (quociente mínimo)
+### 4.3 Critério de saída (quociente mínimo + Bland)
 
-Entre as linhas com coeficiente positivo na coluna pivô, a linha pivô é a que dá o menor quociente $b_i / a_{i,\text{pivot\_col}}$. Linhas com coeficiente $\le 0$ recebem `np.inf` para serem descartadas. Se todas forem `np.inf`, o problema é ilimitado e o algoritmo levanta uma exceção:
+Entre as linhas com coeficiente positivo na coluna pivô, a linha pivô é a que dá o menor quociente $b_i / a_{i,\text{pivot\_col}}$. Linhas com coeficiente $\le \text{tol}$ recebem `np.inf` para serem descartadas. Se todas forem `np.inf`, o problema é ilimitado. Em caso de empate, aplica-se Bland (menor índice):
 
 ```python
 ratios = []
 for i in range(m):
-    if tableau[i, pivot_col] > 0:
+    if tableau[i, pivot_col] > tol:
         ratios.append(tableau[i, -1] / tableau[i, pivot_col])
     else:
         ratios.append(np.inf)
-pivot_row = np.argmin(ratios)
-if ratios[pivot_row] == np.inf:
+if np.all(np.isinf(ratios)):
     raise Exception("Problema ilimitado")
+min_ratio = np.min(ratios)
+candidate_rows = np.where(np.isclose(ratios, min_ratio, atol=tol))[0]
+pivot_row = int(candidate_rows[0])
 ```
 
 ### 4.4 Pivotamento
@@ -223,8 +227,8 @@ Ao final, cada coluna $j \in \{1,\ldots,n\}$ é examinada com tolerância numér
 x = np.zeros(n)
 for j in range(n):
     col = tableau[:-1, j]
-    nonzeros = np.where(np.abs(col) > 1e-8)[0]
-    if len(nonzeros) == 1 and np.abs(col[nonzeros[0]] - 1.0) < 1e-8:
+    nonzeros = np.where(np.abs(col) > tol)[0]
+    if len(nonzeros) == 1 and np.abs(col[nonzeros[0]] - 1.0) < 10 * tol:
         x[j] = max(0.0, tableau[nonzeros[0], -1])
 
 z = tableau[-1, -1]
@@ -233,9 +237,10 @@ return x, z
 
 ### 4.6 Limitações conhecidas da implementação
 
-- **Sem Fase I.** Apenas LPs com base inicial trivial (folgas) e $b \ge 0$ são resolvidos. Restrições $\ge$ ou $=$ exigiriam variáveis artificiais e M grande ou método das duas fases.
-- **Sem regra anti-cycling.** Para instâncias degeneradas, em teoria pode haver ciclo. Em instâncias pequenas e bem condicionadas como as aqui usadas, o problema não se manifesta.
-- **Logs verbosos.** `print_tableau` imprime o tableau completo a cada iteração, o que cresce rapidamente com o número de clientes.
+- **Sem Fase I.** Apenas LPs com base inicial trivial (folgas) e $b \ge 0$ são resolvidos. Restrições $\ge$ ou $=$ exigiriam variáveis artificiais e M grande ou método das duas fases. A implementação valida `b` e lança erro quando há $b < 0$.
+- **Robustez numérica dependente de tolerância.** A escolha de pivôs e a extração de solução dependem de `tol`; em instâncias mal condicionadas pode haver pequenas variações.
+- **Logs concisos.** O Simplex imprime apenas o tableau final, junto do número de iterações e valor objetivo.
+- **Limite de iterações.** Há um `max_iter` para evitar laços infinitos; se atingido, a execução é interrompida com erro.
 
 Essas limitações são compatíveis com o escopo solicitado (versão simplificada, amostras pequenas) e não comprometem a equivalência numérica com o OR-Tools observada nos testes.
 
