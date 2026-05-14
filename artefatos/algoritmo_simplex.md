@@ -1,35 +1,8 @@
-# Algoritmo Simplex — Implementação da Versão Simplificada
-
-## Índice
-
-- [1. Contexto e escopo](#1-contexto-e-escopo)
-- [2. Estrutura do projeto](#2-estrutura-do-projeto)
-- [3. Modularização](#3-modularização)
-  - [3.1 `algoritmo_simplex.py`](#31-algoritmo_simplexpy)
-  - [3.2 `preprocess.py`](#32-preprocesspy)
-  - [3.3 `postprocess.py`](#33-postprocesspy)
-  - [3.4 `mock_data.py`](#34-mock_datapy)
-  - [3.5 `main.py`](#35-mainpy)
-  - [3.6 `test_simplex.py`](#36-test_simplexpy)
-  - [3.7 Mapa de dependências](#37-mapa-de-dependências)
-- [4. O algoritmo Simplex implementado](#4-o-algoritmo-simplex-implementado)
-- [5. Mapeamento do problema de negócio para o LP](#5-mapeamento-do-problema-de-negócio-para-o-lp)
-- [6. Como executar](#6-como-executar)
-- [7. Testes e validação](#7-testes-e-validação)
-- [8. Execuções e resultados](#8-execuções-e-resultados)
-  - [8.1 Execução 1 — Baseline com `mock_data.py`](#81-execução-1--baseline-com-mock_datapy)
-  - [8.2 Execução 2 — Variação do teto de PD financeira](#82-execução-2--variação-do-teto-de-pd-financeira)
-  - [8.3 Execução 3 — Variação do limite máximo `L_max`](#83-execução-3--variação-do-limite-máximo-l_max)
-  - [8.4 Execução 4 — Filtro de pré-processamento por retorno unitário](#84-execução-4--filtro-de-pré-processamento-por-retorno-unitário)
-  - [8.5 Execução 5 — Acionamento do corte *bottom-up* no pós-processamento](#85-execução-5--acionamento-do-corte-bottom-up-no-pós-processamento)
-- [9. Análise crítica e limitações](#9-análise-crítica-e-limitações)
-- [10. Referências](#10-referências)
-
----
+# Algoritmo Simplex - Artefato de Programação
 
 ## 1. Contexto e escopo
 
-Este artefato documenta a entrega de programação da **Sprint 2** do projeto de definição ótima de limites pré-aprovados de crédito (Banco Pan/BTG × Inteli). O enunciado solicita a implementação do algoritmo **Simplex** para resolver uma **versão simplificada** do problema, sem o uso de bibliotecas prontas de Programação Linear — apenas operações algébricas (NumPy para vetores, matrizes e pivotamento) são permitidas.
+Este artefato documenta a entrega de programação da **Sprint 2** do projeto de definição ótima de limites pré-aprovados de crédito (Banco Pan × Inteli). O enunciado solicita a implementação do algoritmo **Simplex** para resolver uma **versão simplificada** do problema, sem o uso de bibliotecas prontas de Programação Linear — apenas operações algébricas (NumPy para vetores, matrizes e pivotamento) são permitidas.
 
 A versão simplificada considera uma amostra reduzida da base de clientes (5 perfis sintéticos com características distintas) e mantém as duas restrições centrais do modelo: a **restrição de capacidade individual** (R1) e a **restrição de inadimplência financeira ponderada** (R2). Os filtros de elegibilidade hard e o controle de inadimplência média da carteira são tratados, respectivamente, no pré-processamento (filtro `flag_filtros` e exigência de retorno unitário positivo) e no pós-processamento (piso $L_{\min}$ e corte *bottom-up* sobre $\overline{PD}^{\text{ref}}$).
 
