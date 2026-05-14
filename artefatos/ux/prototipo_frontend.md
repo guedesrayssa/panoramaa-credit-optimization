@@ -31,7 +31,50 @@
 
 &emsp;Os wireframes foram elaborados com foco na experiência do analista de crédito, priorizando clareza na visualização das métricas, facilidade de configuração dos parâmetros de concessão e autonomia na análise dos cenários gerados pelo modelo.
 
-&emsp;As telas representadas buscam traduzir as principais User Stories levantadas durante a etapa de levantamento de requisitos, contemplando funcionalidades como comparação de inadimplência entre carteiras, ajuste de metas de produção e rentabilidade, exportação de resultados e comparação entre cenários de concessão. O objetivo é demonstrar como o usuário irá interagir com o sistema e como as informações serão organizadas para apoiar a tomada de decisão.
+&emsp;As telas representadas buscam traduzir as principais User Stories levantadas durante a etapa de levantamento de requisitos, contemplando funcionalidades como validação dos tetos de inadimplência da carteira otimizada, ajuste de metas de produção, exportação de resultados e comparação entre cenários de concessão. O objetivo é demonstrar como o usuário irá interagir com o sistema e como as informações serão organizadas para apoiar a tomada de decisão.
+
+### 3.1. Fluxos Mapeados
+
+&ensp; Com o wireframe concluído, os fluxos de usabilidade foram estruturados para refletir a jornada da analista de crédito ao utilizar a plataforma PANorama. Cada fluxo foi desenhado a partir das User Stories mapeadas, garantindo que as ações necessárias para atingir os objetivos de cada ciclo sejam intuitivas e eficientes, minimizando a necessidade de treinamento e maximizando a autonomia operacional do usuário em relação ao time de Data Science.
+
+&ensp; A plataforma organiza a experiência em três fluxos principais e independentes, todos com ponto de entrada no Dashboard: o primeiro conduz a analista da configuração dos parâmetros até a geração do resultado otimizado; o segundo ocorre integralmente dentro da tela de resultado, onde a validação e a exportação acontecem sem navegação adicional; o terceiro cobre o ciclo de comparação entre cenários salvos, culminando em uma decisão estratégica fundamentada em evidência.
+
+
+#### 3.1.1. Fluxo 1: Configurar e Executar
+
+&ensp; Este fluxo cobre o caminho principal da plataforma e é iniciado sempre que a analista precisa rodar uma nova execução para o ciclo corrente. O objetivo é permitir que ela configure os critérios de risco e as metas de produção de forma autônoma e dispare o modelo de otimização sem depender do time de dados.
+
+&ensp; O fluxo parte do Dashboard, avança pela configuração dos parâmetros em duas etapas sequenciais, primeiro os critérios de risco, depois as metas de produção, e culmina no processamento do modelo, que ao término avança automaticamente para o resultado.
+
+<div align="center">
+	<img src="/assets/fluxo1.png" alt="Diagrama do fluxo 1">
+	<p><em>Fonte: Autoria própria, 2026.</em></p>
+</div>
+
+#### 3.1.2. Fluxo 2: Validar e Exportar 
+
+&ensp; Este fluxo ocorre integralmente dentro da tela de resultado e não envolve navegação para nenhuma outra tela. O objetivo é permitir que a analista interprete o resultado da execução, decida se ele é utilizável e, caso seja, envie os limites sugeridos ao motor de crédito sem nenhum retrabalho manual.
+
+&ensp; A analista verifica se a carteira otimizada respeita os tetos de risco que definiu, consulta os indicadores de produção da execução e exporta os resultados em um único clique. Caso o resultado não seja satisfatório, ela retorna ao Fluxo 1 para ajustar os parâmetros e rodar novamente.
+
+<div align="center">
+	<img src="/assets/fluxo2.png" alt="Diagrama do fluxo 2">
+	<p><em>Fonte: Autoria própria, 2026.</em></p>
+</div>
+
+
+#### 3.1.3. Fluxo 3: Comparar Cenários
+
+&ensp; Este fluxo cobre o ciclo de análise comparativa entre execuções salvas. O objetivo é permitir que a analista fundamente a escolha da estratégia de concessão do ciclo com base em evidência quantitativa, comparando o desempenho de diferentes configurações lado a lado sem depender de planilhas externas ou intermediação do time de dados.
+
+&ensp; A analista acessa os cenários salvos da safra de referência, seleciona dois para comparar e visualiza as métricas de cada um dispostas de forma comparável. Com base na comparação, ela decide qual estratégia adotar para o ciclo.
+
+<div align="center">
+	<img src="/assets/fluxo3.png" alt="Diagrama do fluxo 3">
+	<p><em>Fonte: Autoria própria, 2026.</em></p>
+</div>
+
+
 
 **Ferramenta utilizada:** Figma
 
