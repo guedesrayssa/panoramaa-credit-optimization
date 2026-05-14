@@ -312,66 +312,113 @@ A combinação de pré-processamento determinístico com LP puro tem três conse
 
 ### 9.1 Aplicação prática
 
-**Impacto Concreto do LGD Oficial (0,80) na Concessão de Crédito**
+A análise de sensibilidade responde à pergunta fundamental de qualquer modelo de otimização aplicado a negócios: *até onde os parâmetros podem variar antes de a decisão ótima mudar?* No contexto de concessão de crédito, isso tem consequência direta na operação — os parâmetros do LP ($r$, $u$, $LGD$, $PD_i$, $p_i$, $C_i$ e os tetos de risco) não são constantes: variam com o ciclo econômico, com revisões de política interna e com a evolução do comportamento das safras.
 
-Para ilustrar a sensibilidade do modelo de forma prática, vamos analisar o impacto da taxa de perda dada a inadimplência ($LGD$). O parceiro definiu o $LGD$ oficial em **0,80**. Com a receita fixa em 1,31% do limite concedido ($r \cdot u = 1,75\% \cdot 75\%$), o ponto de equilíbrio marginal ocorre em $PD \approx 1,64\%$. Como demonstrado na tabela de caso hipotético, essa restrição é severa: clientes com $PD = 2\%$ (como os clientes A e F) geram uma perda esperada de 1,60% ($2\% \cdot 0,80$), que supera a receita de 1,31%. Logo, eles geram retorno negativo ($\pi_i < 0$) e são cortados da carteira.
+Com a função objetivo reformulada para incluir o horizonte de anualização $T = 12$:
 
-No entanto, se avaliarmos um cenário otimista onde o banco consegue melhorar suas políticas de cobrança e recuperação de garantias, reduzindo o $LGD$ para **0,60**, a dinâmica muda. A perda esperada desses mesmos clientes (A e F) cairia para 1,20% ($2\% \cdot 0,60$). Como 1,20% é inferior à receita de 1,31%, a operação voltaria a ser lucrativa. O ponto de equilíbrio subiria de 1,64% para cerca de 2,19%, permitindo a aprovação de R$ 2.000 para o cliente A e R$ 4.000 para o cliente F. 
+$$\pi_i = T \cdot r \cdot u - PD_i \cdot LGD = 12 \cdot 0{,}0175 \cdot 0{,}75 - PD_i \cdot 0{,}80 = 0{,}1575 - 0{,}80 \cdot PD_i$$
 
-Isso demonstra como o time de crédito deve monitorar a recuperação ($LGD$) continuamente: o patamar atual de 0,80 expulsa automaticamente fatias inteiras da base elegível para proteger a rentabilidade, tornando a carteira muito mais conservadora.
+o ponto de equilíbrio marginal (breakeven) passa a ser:
+
+$$PD^* = \frac{T \cdot r \cdot u}{LGD} = \frac{0{,}1575}{0{,}80} \approx 19{,}69\%$$
+
+Esse limiar é substancialmente mais alto do que o obtido sem anualização ($\approx 1{,}64\%$ sem $T$), porque a receita agora acumula 12 meses de interchange antes de ser comparada com a perda esperada anual. Isso tem implicação direta na composição da carteira: um número muito maior de clientes passa a ter $\pi_i > 0$ com a formulação anualizada, e a análise de sensibilidade precisa ser lida nesse novo contexto.
+
+Na prática bancária, essa análise serve a três finalidades concretas:
+
+**1. Calibração de parâmetros provisórios.** O $LGD = 0{,}80$ é o valor confirmado pelo parceiro e o mais impactante no modelo: por ser um coeficiente global, uma variação em $LGD$ desloca $PD^*$ para toda a carteira simultaneamente. A análise de sensibilidade permite quantificar exatamente quais clientes entram ou saem da oferta para cada valor de $LGD$, sem precisar reotimizar do zero.
+
+**2. Avaliação do custo de metas de portfólio.** O preço-sombra da restrição R2 (inadimplência financeira) informa quanto de retorno esperado é sacrificado para cada ponto-base de aperto no teto $\overline{PD}^{\text{fin,ref}}$ — ou quanto se ganha ao relaxá-lo. Isso transforma a negociação entre Data Science e Política de Crédito de subjetiva em quantitativa.
+
+**3. Antecipação de mudanças na carteira.** Monitorar a distância entre $r$ vigente e o $r$ mínimo necessário para cada cliente na margem da carteira permite ao time de crédito antecipar quais clientes seriam excluídos caso o interchange caia — antes que a mudança aconteça.
+
+**Impacto concreto do LGD oficial (0,80) na concessão**
+
+Com $LGD = 0{,}80$ e $T \cdot r \cdot u = 0{,}1575$, o breakeven está em $PD^* \approx 19{,}69\%$. Um cliente com PD calibrada de 20% gera $\pi_i = 0{,}1575 - 0{,}20 \cdot 0{,}80 = -0{,}0025 < 0$ e é removido no pré-processamento (etapa 5.1.4). Se o banco conseguisse reduzir $LGD$ para $0{,}60$ via melhoria nas políticas de cobrança, o breakeven subiria para $PD^* = 0{,}1575 / 0{,}60 = 26{,}25\%$, reincorporando à carteira todos os clientes com PD calibrada entre 19,69% e 26,25%. A diferença é expressiva: clientes que hoje são filtrados por uma margem estreita passariam a gerar retorno esperado positivo.
+
+O gráfico abaixo ilustra como $\pi_i$ varia com $PD_i$ para três cenários de $LGD$:
+
+![Rentabilidade marginal π_i por PD calibrada — três cenários de LGD](../../assets/grafico_9_1_pi_vs_pd.png)
+
+> **Leitura do gráfico:** cada linha representa a rentabilidade por unidade de limite $\pi_i$ em função da PD calibrada do cliente, para um dado $LGD$. As linhas verticais tracejadas marcam o ponto de equilíbrio $PD^*$ de cada cenário. Clientes à direita do breakeven têm $\pi_i < 0$ e são removidos antes do solver. O deslocamento do breakeven de 19,69% (LGD oficial) para 26,25% (LGD otimista) ilustra a faixa de clientes que seriam reincorporados à carteira com melhoria nas políticas de cobrança.
 
 ### 9.2 Variações na função objetivo
 
 A função objetivo do modelo é:
 
-$$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i$$
+$$\max \sum_{i \in S} p_i \cdot \pi_i \cdot L_i, \qquad \pi_i = T \cdot r \cdot u - PD_i \cdot LGD$$
 
-$$\pi_i = r \cdot u - PD_i \cdot LGD$$
+Com a eliminação de $x_i$ (modelo LP puro), o coeficiente de cada cliente na FO é $c_i = p_i \cdot \pi_i$, um número fixo calculado em pré-processamento. A análise de sensibilidade da função objetivo determina o **intervalo de otimalidade**: o intervalo dentro do qual um coeficiente pode variar sem que a decisão sobre quais clientes recebem limite se altere.
 
-A eliminação de $x_i$ tornou a FO estritamente linear, e a absorção da elegibilidade pelo pré-processamento tornou o impacto de cada coeficiente mais direto e interpretável.
-
-**Classificação dos coeficientes por criticidade**
+#### 9.2.1 Classificação dos coeficientes por criticidade
 
 | Coeficiente | Escopo | Criticidade | Justificativa |
 |---|---|---|---|
-| $PD_i$ | Individual | Alta | Determina $\pi_i$ de cada cliente; pequenas variações definem quem entra ou sai da carteira na margem |
-| $r$ | Global | Alta | Afeta todos os clientes simultaneamente; sujeito a variações regulatórias das bandeiras |
-| $LGD$ | Global | Alta | Choque sistêmico com alavancagem direta sobre o limiar $PD^*$; uma variação de 0,20 no $LGD$ desloca o ponto de equilíbrio em ≈0,55 p.p., podendo expulsar ou reincorporar fatias inteiras da carteira |
-| $u$ | Global | Média | Relativamente estável; varia por comportamento de safra |
-| $p_i$ | Individual | Média | Pondera o retorno mas não altera o limiar de rentabilidade $\pi_i > 0$ |
+| $LGD$ | Global | **Muito alta** | Coeficiente com maior alavancagem sistêmica: uma variação de 0,10 no $LGD$ desloca $PD^*$ em $\approx 1{,}2$ p.p., podendo expulsar ou reincorporar fatias inteiras da carteira |
+| $PD_i$ | Individual | **Alta** | Determina $\pi_i$ de cada cliente; pequenas variações definem quem está na margem |
+| $r$ | Global | **Alta** | Afeta todos os clientes simultaneamente; sujeito a variações regulatórias das bandeiras |
+| $T$ | Global | **Alta** | Define o horizonte de acumulação da receita; calibração incorreta distorce o breakeven |
+| $u$ | Global | Média | Relativamente estável; varia por comportamento sazonal e perfil de safra |
+| $p_i$ | Individual | Média | Pondera o retorno por cliente mas não altera o limiar $\pi_i > 0$; não muda quem entra na carteira, só o peso relativo de cada cliente na FO |
 
-Os coeficientes globais ($r$, $u$, $LGD$) afetam a carteira inteira como um choque sistêmico — quando variam, o ponto de equilíbrio $PD^* = \frac{r \cdot u}{LGD}$ se desloca para toda a base. Já $PD_i$ é individual e é o que efetivamente diferencia quem entra ou sai na margem.
+Os coeficientes globais ($LGD$, $r$, $u$, $T$) atuam como **choques sistêmicos**: quando variam, o breakeven $PD^* = T \cdot r \cdot u / LGD$ se desloca para toda a base ao mesmo tempo. Já $PD_i$ é individual e é o que efetivamente diferencia quem está na margem da carteira.
 
-Embora o $LGD$ já tenha sido analisado em profundidade na seção 9.1, vale reforçar seu papel na função objetivo: por ser um coeficiente global, uma variação em $LGD$ desloca o ponto de equilíbrio $PD^*$ para toda a carteira simultaneamente. Com $LGD = 0,80$, o limiar é $PD^* \approx 1,64\%$. Se o banco conseguisse reduzir para $LGD = 0,60$ — via melhoria nas políticas de cobrança e recuperação de garantias — o limiar subiria para $PD^* \approx 2,19\%$, reincorporando à carteira todos os clientes com $PD_i$ entre 1,64% e 2,19% que hoje são barrados. É o coeficiente com maior alavancagem sistêmica do modelo.
+#### 9.2.2 Intervalo de otimalidade de $r$ por cliente
 
+Um cliente $i$ permanece na carteira enquanto $\pi_i > 0$, ou seja:
 
-**Intervalo de otimalidade e análise formal**
+$$r > r_{\min,i} = \frac{PD_i \cdot LGD}{T \cdot u}$$
 
-Na análise de sensibilidade formal de um modelo LP, o conceito central para a função objetivo é o **intervalo de otimalidade**: o intervalo dentro do qual um coeficiente pode variar sem que a solução ótima mude — ou seja, sem que a decisão sobre quais clientes recebem limite se altere.
+Abaixo de $r_{\min,i}$, o cliente passa a gerar retorno negativo e é removido da oferta. O gráfico abaixo mostra $r_{\min,i}$ para uma faixa de PDs calibradas, com o valor atual de $r = 1{,}75\%$ como referência:
 
-No modelo de vocês, o coeficiente da FO para cada cliente $i$ é $p_i \cdot \pi_i$, onde $\pi_i = r \cdot u - PD_i \cdot LGD$. A solução ótima permanece a mesma enquanto a **ordem de rentabilidade entre os clientes não muda** — isto é, enquanto nenhum cliente com $\pi_i > 0$ passa a ter $\pi_i \leq 0$, e vice-versa.
+![Intervalo de otimalidade de r por cliente — com T=12, LGD=0,80](../../assets/grafico_9_2_rmin_por_pd.png)
 
-Isso torna o intervalo de otimalidade de $r$ diretamente calculável para cada cliente. Um cliente $i$ permanece na carteira enquanto:
+> **Leitura do gráfico:** a linha azul mostra o interchange mínimo necessário ($r_{\min,i}$) para cada nível de PD calibrada. A linha vermelha tracejada indica o $r$ atual de 1,75%. Clientes cuja PD calibrada está à esquerda da interseção entre as duas linhas estão aprovados — seu $r_{\min,i}$ é inferior ao $r$ vigente. A linha pontilhada verde marca o breakeven $PD^* \approx 19{,}69\%$, além do qual nenhum cliente é rentável com os parâmetros atuais. Os pontos marcados correspondem aos clientes do exemplo numérico.
 
-$$r \cdot u - PD_i \cdot LGD > 0 \quad \Rightarrow \quad r > \frac{PD_i \cdot LGD}{u} = r_{\min,i}$$
+#### 9.2.3 Exemplo numérico — intervalo de otimalidade por cliente
 
-Abaixo de $r_{\min,i}$, o cliente $i$ passa a gerar retorno negativo e a solução ótima muda: ele é removido da carteira.
+Parâmetros base: $T = 12$, $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, logo $T \cdot r \cdot u = 0{,}1575$ e $PD^* \approx 19{,}69\%$.
 
-**Exemplo numérico: intervalo de otimalidade de $r$ por cliente**
+| Cliente | $PD_i$ (calibrada) | $p_i$ | $\pi_i = 0{,}1575 - 0{,}80 \cdot PD_i$ | $c_i = p_i \cdot \pi_i$ | $r_{\min,i}$ | Folga em $r$ | Status |
+|---|---|---|---|---|---|---|---|
+| D | 1,00% | 0,90 | +0,14950 | +0,13455 | 0,089% | +1,661 p.p. | **Aprovado — robusto** |
+| G | 1,50% | 0,80 | +0,14550 | +0,11640 | 0,133% | +1,617 p.p. | **Aprovado — robusto** |
+| H | 1,80% | 0,75 | +0,14310 | +0,10733 | 0,160% | +1,590 p.p. | **Aprovado — robusto** |
+| E | 25,00% | 0,50 | −0,04250 | −0,02125 | 2,222% | −0,472 p.p. | **Rejeitado** |
 
-Parâmetros base: $r = 0,0175$, $u = 0,75$, $LGD = 0,80$.
+> **Nota:** com $T = 12$ e $LGD = 0{,}80$, o breakeven sobe para $\approx 19{,}69\%$. Os clientes D, G e H são robustamente aprovados — seus $r_{\min}$ estão muito abaixo do $r$ vigente. O cliente E, com PD calibrada de 25%, permanece rejeitado com folga negativa de 0,472 p.p.
 
-| Cliente | $PD_i$ | $r_{\min,i}$ | Aprovado hoje? | $r$ mínimo para permanecer |
-|---|---|---|---|---|
-| A | 0,02 | ≈ 2,13% | Não ($r < r_{\min}$) | Precisaria de $r > 2{,}13\%$ |
-| D | 0,01 | ≈ 1,07% | Sim | Sai da carteira se $r$ cair abaixo de 1,07% |
-| F | 0,02 | ≈ 2,13% | Não ($r < r_{\min}$) | Precisaria de $r > 2{,}13\%$ |
+**Interpretação da robustez por cliente:**
 
-O cliente D, único aprovado no exemplo hipotético, tem um intervalo de otimalidade de $r$ entre **1,07% e +∞**. O $r$ atual de 1,75% está confortavelmente dentro desse intervalo, com uma folga de 0,68 p.p. antes de a solução ótima mudar. Já os clientes A e F só entrariam na carteira se $r$ superasse 2,13%, o que exigiria uma revisão contratual significativa nas taxas de interchange.
+- **Cliente D** ($PD = 1\%$): $r_{\min} = 0{,}089\%$. O interchange atual de 1,75% tem uma folga de **1,661 p.p.** antes de D ser excluído.
+- **Cliente H** ($PD = 1{,}8\%$): $r_{\min} = 0{,}160\%$. Folga de **1,590 p.p.**. Também robusto, com margem ligeiramente menor que D.
+- **Cliente E** ($PD = 25\%$): $r_{\min} = 2{,}222\%$. Para entrar na carteira, o interchange precisaria subir de 1,75% para mais de 2,22% — variação improvável dado o contexto regulatório.
 
-**Conclusão**
+![Análise de sensibilidade da função objetivo — parâmetros T=12, LGD=0,80](../../assets/grafico_9_2_coeficientes.png)
 
-A análise do intervalo de otimalidade revela que a solução atual é **robusta para o cliente D**: o interchange poderia cair até 1,07% sem alterar a decisão de aprová-lo. Por outro lado, o modelo é estruturalmente conservador para clientes com $PD_i \geq 2\%$: mesmo com folga razoável em $r$, eles não entram na carteira com os parâmetros atuais. Monitorar a distância entre $r$ vigente e $r_{\min,i}$ para os clientes na margem da carteira é o que permite ao time de crédito antecipar mudanças na composição da carteira antes que elas ocorram.
+> **Leitura dos gráficos:** à esquerda, o coeficiente $c_i$ de cada cliente na função objetivo — barras positivas indicam clientes que contribuem para a maximização; negativa indica cliente excluído antes do solver. À direita, a folga de cada cliente em relação ao interchange mínimo: barras verdes indicam aprovados (com margem de segurança); vermelha indica rejeitado e o quanto o interchange precisaria subir para incluí-lo.
+
+#### 9.2.4 Sensibilidade de $LGD$ — o coeficiente de maior alavancagem sistêmica
+
+Uma variação em $LGD$ desloca $PD^*$ para toda a carteira simultaneamente. A relação é:
+
+$$\frac{\partial PD^*}{\partial LGD} = -\frac{T \cdot r \cdot u}{LGD^2}$$
+
+Com os parâmetros atuais: $\partial PD^* / \partial LGD = -0{,}1575 / 0{,}64 \approx -0{,}246$. Isso significa que **cada aumento de 0,10 no $LGD$ reduz o breakeven em $\approx 2{,}46$ p.p.**, expulsando todos os clientes com PD calibrada nessa faixa. A relação é não-linear (hipérbole): o impacto de uma mesma variação de $LGD$ é maior quando $LGD$ está em valores baixos, porque o denominador $LGD^2$ é menor — reduções de LGD na faixa baixa deslocam $PD^*$ mais do que reduções equivalentes na faixa alta.
+
+![Breakeven PD* em função do LGD — sensibilidade sistêmica](../../assets/grafico_9_2_lgd_breakeven.png)
+
+> **Leitura do gráfico:** o eixo horizontal é o $LGD$ e o eixo vertical é o breakeven $PD^*$ resultante. O ponto vermelho marca o valor oficial (LGD=0,80, PD\*≈19,7%). O ponto verde mostra o cenário otimista (LGD=0,60, PD\*≈26,3%). A curvatura da hipérbole é mais acentuada à esquerda: reduções de LGD na faixa baixa (próxima de 0,4) têm efeito maior no breakeven do que reduções equivalentes na faixa alta (próxima de 1,0).
+
+**Conclusão gerencial da seção 9.2**
+
+A análise do intervalo de otimalidade revela três perfis distintos na carteira atual:
+
+- **Clientes robustos** (D, G, H com PD < 15%): a decisão de aprová-los é estável para qualquer variação razoável de $r$ ou $LGD$. O modelo pode ser executado com confiança para esses clientes.
+- **Clientes rejeitados distantes** (E com PD ≈ 25%): a exclusão também é robusta — incluí-los exigiria mudanças estruturais nos parâmetros (interchange acima de 2,22% ou LGD abaixo de 0,63%), ambas fora do horizonte operacional.
+- **Clientes marginais** (PD entre 18% e 20%): são os mais sensíveis a variações em $LGD$ e $r$. Para esses, o modelo recomenda validação adicional antes da oferta — uma variação de 0,05 em $LGD$ pode incluí-los ou excluí-los completamente.
+
+O monitoramento contínuo da distância entre $r$ vigente e $r_{\min,i}$, e entre $PD_i$ e $PD^*$, para os clientes na margem é o que permite ao time de crédito antecipar mudanças na composição da carteira antes que elas ocorram.
 
 
 ### 9.3 Restrições e preços-sombra
