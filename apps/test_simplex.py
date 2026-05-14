@@ -45,10 +45,12 @@ def ortools(c, A, b):
 
 def test_simplex_vs_ortools():
     r, u, lgd = 0.0175, 0.75, 0.80
+    T = 12
     l_min, l_max, pd_fin_ref = 200, 25_000, 0.02
+    pd_ref = 0.08
 
     df = load_mock_data()
-    df_s = preprocess(df, r, u, lgd)
+    df_s = preprocess(df, r, u, lgd, T)
     lp = build_lp(df_s, r, u, lgd, l_min, l_max, pd_fin_ref)
 
     assert lp is not None
