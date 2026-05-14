@@ -34,6 +34,7 @@ dist/
 *.egg-info/
 .eggs/
 pip-wheel-metadata/
+.worktrees/
 
 # Testes e cobertura
 .pytest_cache/
