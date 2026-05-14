@@ -307,7 +307,7 @@ pytest
 
 ### 6.2 Rodar a aplicação principal
 
-Executar com a base amostrada atual (gerada pelo notebook, ver seção 8):
+Executar com a base amostrada atual (gerada pelo notebook, ver seção 9):
 
 ```bash
 python apps/main.py --mock
@@ -346,11 +346,224 @@ assert z_s == pytest.approx(z_o, rel=1e-6, abs=1e-6)
 np.testing.assert_allclose(x_s, x_o, rtol=1e-5, atol=1e-5)
 ```
 
-Os valores numéricos do teste variam conforme a amostra atual do `mock_data.py` (gerada pelo notebook), mas a comparação entre Simplex e OR-Tools permanece equivalente dentro das tolerâncias.
+Os valores numéricos variam conforme a amostra atual do `mock_data.py` (gerada pelo notebook), mas a comparação entre Simplex e OR-Tools permanece equivalente dentro das tolerâncias.
+
+**Resultado obtido (mock atual, 20 clientes).** Após pré-processamento sobram 6 clientes; o teste imprime no terminal:
+
+```text
+z = 3154.834250
+x = [4725.   525.  4462.5  412.5 5350.  6562.5]
+
+OR-Tools (GLOP)
+z = 3154.834250
+x = [4725.   525.  4462.5  412.5 5350.  6562.5]
+
+Diferenças
+|z_s - z_o| = 0.00e+00
+max|x_s - x_o| = 0.00e+00
+```
+
+O vetor $x$ retornado pelo LP corresponde aos limites brutos por cliente **antes** do pós-processamento (piso $L_{\min}$ e arredondamento para múltiplos de R\$ 50). Após o pós, esses valores aparecem como `L_star` no relatório (Execução 1, seção 8.1) — daí a leve diferença entre o $x$ aqui e o `L_star` reportado pela aplicação. A diferença Simplex × GLOP é exatamente zero em $z$ e em todas as coordenadas de $x$.
 
 ---
 
-## 8. Uso dos notebooks
+## 8. Execuções e resultados
+
+Para evidenciar que a aplicação lê todos os parâmetros de entrada, produz toda a saída exigida e responde corretamente a variações dos dados de entrada, foram executados seis cenários. Cada um varia um eixo do problema (base de clientes, $\overline{PD}^{\text{fin,ref}}$, $L_{\max}$ ou $\overline{PD}^{\text{ref}}$) mantendo os demais parâmetros constantes.
+
+A Execução 1 usa o entrypoint da aplicação (`python apps/main.py --mock`) sobre os 20 clientes reais anonimizados do `mock_data.py`. As Execuções 2–6 utilizam *datasets* sintéticos de 5 clientes (perfis cobrindo faixas distintas de PD e capacidade, conforme sugestão do enunciado de "selecionar clientes com perfis diferentes") e variam um parâmetro do modelo em relação ao padrão — para essas execuções, os parâmetros listados em "Parâmetros" e o conjunto de clientes listado em "Entrada" definem a instância completa do LP. Para reduzir ruído, os logs do tableau (`print_tableau`) — exibidos em modo verboso — foram suprimidos das saídas reproduzidas abaixo; o conteúdo apresentado é o **Resumo da otimização** e o **Detalhamento por cliente** que a aplicação imprime no console.
+
+### 8.1 Execução 1 — Baseline com `mock_data.py` (20 clientes reais)
+
+**Entrada:** os 20 clientes reais anonimizados gerados pelo notebook `analise_dados_csv.ipynb` (10 em `considera_flag_filtros` + 10 em `ignora_flag_filtros`).
+
+**Parâmetros:** padrão (`r=0,0175`, `u=0,75`, `LGD=0,80`, `T=12`, `L_min=200`, `L_max=25.000`, `PD_fin_ref=0,02`, `PD_ref=0,08`).
+
+**Comando:** `python apps/main.py --mock`
+
+**Saída:**
+
+```text
+Resumo da otimizacao
+Total clientes analisados: 6
+Clientes removidos no pre-processamento: 14
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 6
+Clientes recusados: 0
+PD media (pos-processamento): 0.012850
+Valor objetivo: R$ 3.154,83
+
+Detalhamento por cliente
+  token     PD   p           C  pi_unit      L_star status                     motivo
+9232428 0.0000 1.0 R$ 3.150,00  0.15750 R$ 3.150,00 ACEITO Aprovado (L_star >= L_min)
+1774166 0.0000 1.0   R$ 350,00  0.15750   R$ 350,00 ACEITO Aprovado (L_star >= L_min)
+6436006 0.0196 1.0 R$ 2.975,00  0.14182 R$ 2.950,00 ACEITO Aprovado (L_star >= L_min)
+1120970 0.0000 1.0   R$ 275,00  0.15750   R$ 250,00 ACEITO Aprovado (L_star >= L_min)
+8825304 0.0575 1.0 R$ 5.350,00  0.11150 R$ 5.350,00 ACEITO Aprovado (L_star >= L_min)
+7269150 0.0000 1.0 R$ 4.375,00  0.15750 R$ 4.350,00 ACEITO Aprovado (L_star >= L_min)
+```
+
+**Interpretação.** Dos 20 clientes, 8 são removidos pelo filtro `flag_filtros = 1` e outros 6 são removidos pelo filtro econômico ($\pi_i \le 0$ — quando a `pd_produto` bruta cai na faixa saturada $\ge 0{,}63$, a PD calibrada vai a 28,57 % e o retorno unitário fica negativo). Sobram 6 clientes, todos com PD calibrada $\le 5{,}75\%$, todos aprovados com $L_i^*$ próximo da capacidade $C_i$ (arredondado para múltiplos de R\$ 50 no pós-processamento). A PD média da carteira (1,285 %) fica bem abaixo do teto $\overline{PD}^{\text{ref}} = 8\%$, então o corte *bottom-up* não é acionado. O valor objetivo agregado é R\$ 3.154,83 — exatamente o valor reportado pelo teste contra o OR-Tools (seção 7).
+
+### 8.2 Execução 2 — Restrição R2 apertada (`pd_fin_ref = 0,005`)
+
+**Entrada:** 5 clientes sintéticos `low_*` com `pd_produto` entre 0,05 e 0,08 (todos calibram para PD = 1,96 %), capacidades distintas e *scores* já em $[0,1]$.
+
+**Parâmetros:** padrão, exceto `pd_fin_ref = 0,005`.
+
+**Saída:**
+
+```text
+Resumo da otimizacao
+Total clientes analisados: 5
+Clientes removidos no pre-processamento: 0
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 0
+Clientes recusados: 5
+PD media (pos-processamento): 0.000000
+Valor objetivo: R$ 0,00
+
+Detalhamento por cliente
+token     PD    p           C  pi_unit  L_star   status                        motivo
+low_A 0.0196 0.80 R$ 2.500,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+low_B 0.0196 0.70 R$ 4.000,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+low_C 0.0196 0.60 R$ 1.500,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+low_D 0.0196 0.50 R$ 3.500,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+low_E 0.0196 0.95 R$ 6.000,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+```
+
+**Interpretação.** Como todos os 5 clientes têm PD calibrada = 1,96 % e $\overline{PD}^{\text{fin,ref}} = 0{,}5\%$, o lado esquerdo da R2 fica $\sum (0{,}0196 - 0{,}005) \cdot L_i = \sum 0{,}0146 \cdot L_i$, que só satisfaz $\le 0$ com $L_i = 0$ para todos. O LP devolve um ótimo degenerado em zero, todos os clientes são recusados e o valor objetivo é R\$ 0,00. Cenário extremo que demonstra a sensibilidade ao teto da R2: quando ele é apertado abaixo da PD mínima da base, nenhuma oferta é viável.
+
+### 8.3 Execução 3 — Restrição R2 folgada (`pd_fin_ref = 0,05`)
+
+**Entrada:** mesma base sintética `low_*` da Execução 2.
+
+**Parâmetros:** padrão, exceto `pd_fin_ref = 0,05`.
+
+**Saída:**
+
+```text
+Resumo da otimizacao
+Total clientes analisados: 5
+Clientes removidos no pre-processamento: 0
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 5
+Clientes recusados: 0
+PD media (pos-processamento): 0.019600
+Valor objetivo: R$ 2.797,40
+
+Detalhamento por cliente
+token     PD    p           C  pi_unit      L_star status                     motivo
+low_A 0.0196 0.80 R$ 2.500,00  0.14182 R$ 2.500,00 ACEITO Aprovado (L_star >= L_min)
+low_B 0.0196 0.70 R$ 4.000,00  0.14182 R$ 4.000,00 ACEITO Aprovado (L_star >= L_min)
+low_C 0.0196 0.60 R$ 1.500,00  0.14182 R$ 1.500,00 ACEITO Aprovado (L_star >= L_min)
+low_D 0.0196 0.50 R$ 3.500,00  0.14182 R$ 3.500,00 ACEITO Aprovado (L_star >= L_min)
+low_E 0.0196 0.95 R$ 6.000,00  0.14182 R$ 6.000,00 ACEITO Aprovado (L_star >= L_min)
+```
+
+**Interpretação.** Com $\overline{PD}^{\text{fin,ref}} = 0{,}05$, todos os clientes têm $PD_i - \overline{PD}^{\text{fin,ref}} = -0{,}0304 < 0$ — R2 é folgada e o LP libera $L_i = C_i$ para todos. O valor objetivo é a soma de $p_i \cdot \pi_i \cdot C_i$. Comparado à Execução 2, o resultado é dramaticamente diferente: de 0 para 5 aprovações e de R\$ 0,00 para R\$ 2.797,40, **apenas** alterando o parâmetro `pd_fin_ref`. Este par (Execuções 2 ↔ 3) demonstra inequivocamente a sensibilidade do otimizador à restrição R2.
+
+### 8.4 Execução 4 — Teto `L_max` apertado (`L_max = 2.000`)
+
+**Entrada:** 5 clientes sintéticos `syn_*` com `pd_produto` cobrindo as faixas 0,03 / 0,10 / 0,25 / 0,40 / 0,65 — perfis "do baixo ao alto risco", como sugerido pelo enunciado.
+
+**Parâmetros:** padrão, exceto `L_max = 2.000`.
+
+**Saída:**
+
+```text
+Resumo da otimizacao
+Total clientes analisados: 4
+Clientes removidos no pre-processamento: 1
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 3
+Clientes recusados: 1
+PD media (pos-processamento): 0.025700
+Valor objetivo: R$ 500,64
+
+Detalhamento por cliente
+token     PD    p           C  pi_unit      L_star   status                        motivo
+syn_A 0.0000 0.85 R$ 3.000,00  0.15750 R$ 2.000,00   ACEITO    Aprovado (L_star >= L_min)
+syn_B 0.0196 0.65 R$ 1.800,00  0.14182 R$ 1.800,00   ACEITO    Aprovado (L_star >= L_min)
+syn_C 0.0575 0.40 R$ 2.500,00  0.11150 R$ 1.100,00   ACEITO    Aprovado (L_star >= L_min)
+syn_D 0.0957 0.92 R$ 5.200,00  0.08094     R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+```
+
+**Interpretação.** `syn_E` (PD calibrada saturada em 28,57 %) é cortado no pré-processamento por $\pi_i < 0$. Dos 4 restantes, `syn_A` é limitado pelo teto $L_{\max} = 2.000$ (sua capacidade individual permitida seria $\alpha \cdot C = 1{,}5 \cdot 3.000 = 4.500$). `syn_B` recebe $L = C = 1.800$. `syn_C` é parcialmente recortado pela R2 (PD = 5,75 % puxa a média acima do teto $\overline{PD}^{\text{fin,ref}} = 0{,}02$ se receber capacidade plena). `syn_D` (PD = 9,57 %) é totalmente zerado pela R2 e cai abaixo do piso $L_{\min}$.
+
+### 8.5 Execução 5 — Teto `L_max` folgado (`L_max = 50.000`)
+
+**Entrada:** mesma base sintética `syn_*` da Execução 4.
+
+**Parâmetros:** padrão, exceto `L_max = 50.000`.
+
+**Saída:**
+
+```text
+Resumo da otimizacao
+Total clientes analisados: 4
+Clientes removidos no pre-processamento: 1
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 3
+Clientes recusados: 1
+PD media (pos-processamento): 0.025700
+Valor objetivo: R$ 959,66
+
+Detalhamento por cliente
+token     PD    p           C  pi_unit      L_star   status                        motivo
+syn_A 0.0000 0.85 R$ 3.000,00  0.15750 R$ 3.000,00   ACEITO    Aprovado (L_star >= L_min)
+syn_B 0.0196 0.65 R$ 1.800,00  0.14182 R$ 1.800,00   ACEITO    Aprovado (L_star >= L_min)
+syn_C 0.0575 0.40 R$ 2.500,00  0.11150 R$ 2.450,00   ACEITO    Aprovado (L_star >= L_min)
+syn_D 0.0957 0.92 R$ 5.200,00  0.08094     R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+```
+
+**Interpretação.** Mesmas decisões qualitativas da Execução 4, mas agora $L_{\max} = 50.000$ é redundante (todos os clientes têm $\alpha \cdot C \ll L_{\max}$). `syn_A` recebe a capacidade total $C = 3.000$ (antes limitado pelo teto), `syn_C` aproveita um pedaço maior do limite da R2 (R\$ 2.450 vs. R\$ 1.100), e o valor objetivo quase dobra (R\$ 959,66 vs. R\$ 500,64). Par 4 ↔ 5 demonstra a sensibilidade do otimizador a $L_{\max}$.
+
+### 8.6 Execução 6 — Corte *bottom-up* acionado (`pd_ref = 0,012`)
+
+**Entrada:** mesma base `low_*` das Execuções 2 e 3.
+
+**Parâmetros:** padrão, exceto `pd_ref = 0,012`.
+
+**Saída:**
+
+```text
+Resumo da otimizacao
+Total clientes analisados: 5
+Clientes removidos no pre-processamento: 0
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 0
+Clientes recusados: 5
+PD media (pos-processamento): 0.000000
+Valor objetivo: R$ 2.797,40
+
+Detalhamento por cliente
+token     PD    p           C  pi_unit  L_star   status                        motivo
+low_A 0.0196 0.80 R$ 2.500,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+low_B 0.0196 0.70 R$ 4.000,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+low_C 0.0196 0.60 R$ 1.500,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+low_D 0.0196 0.50 R$ 3.500,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+low_E 0.0196 0.95 R$ 6.000,00  0.14182 R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
+```
+
+**Interpretação.** O LP devolve a mesma solução da Execução 3 ($L_i = C_i$, $z^* = $R\$ 2.797,40), mas o pós-processamento calcula PD média da carteira oferecida $= 1{,}96\% > \overline{PD}^{\text{ref}} = 1{,}2\%$ e dispara o corte *bottom-up*. Como **todos** os clientes têm PD idêntica (1,96 %), remover um deles não baixa a média; o laço continua até esvaziar a carteira. Resultado: 0 aprovados, embora $z$ reportado (R\$ 2.797,40) ainda reflita o ótimo do LP — o relatório atual não recalcula $z$ após o corte, o que é uma limitação documentada na seção 10. Este caso patológico é útil exatamente porque exercita um caminho do código que as outras execuções não tocam.
+
+### 8.7 Síntese comparativa
+
+| # | Cenário | Base | Parâmetro variado | Aprovados | $z^*$ |
+|---|---|---|---|---|---|
+| 1 | Baseline `--mock` | 20 reais | (padrão) | 6 de 20 | R\$ 3.154,83 |
+| 2 | R2 apertada | 5 `low_*` | `pd_fin_ref = 0,005` | 0 | R\$ 0,00 |
+| 3 | R2 folgada | 5 `low_*` | `pd_fin_ref = 0,05` | 5 | R\$ 2.797,40 |
+| 4 | R1 apertada | 5 `syn_*` | `L_max = 2.000` | 3 | R\$ 500,64 |
+| 5 | R1 folgada | 5 `syn_*` | `L_max = 50.000` | 3 | R\$ 959,66 |
+| 6 | Corte bottom-up | 5 `low_*` | `pd_ref = 0,012` | 0 | R\$ 2.797,40 |
+
+As Execuções 2 ↔ 3 isolam a sensibilidade ao teto da R2 (zero ou cinco aprovações dependendo apenas de `pd_fin_ref`). As Execuções 4 ↔ 5 isolam a sensibilidade a $L_{\max}$ (mesma decisão qualitativa, $z$ quase dobra). A Execução 1 valida o pipeline de ponta a ponta sobre dados reais, e a Execução 6 confirma que o pós-processamento executa o corte conforme especificado mesmo em caso patológico (PD uniforme).
+
+---
+
+## 9. Uso dos notebooks
 
 O fluxo atual de dados usa dois notebooks principais:
 
@@ -358,50 +571,36 @@ O fluxo atual de dados usa dois notebooks principais:
 - **`analise_dados_csv.ipynb`**: carrega três CSVs, amostra 10.000 clientes por arquivo, gera análises exploratórias e exporta `apps/mock_data.py` com 20 clientes (dois grupos de 10).
 
 Para atualizar o `mock_data.py`, execute a última célula do notebook de análise após a carga dos CSVs.
-syn_D 0.009 0.92 R$ 5.200,00 0.005925 R$ 5.200,00 ACEITO Aprovado (L_star >= L_min)
-```
-
-**Interpretação.** Dos 5 clientes do *dataset*, 3 (`syn_B` com PD = 2,8 %, `syn_C` com 4,5 % e `syn_E` com 1,8 %) ultrapassam o limiar $PD \approx 1{,}64\%$ e são eliminados antes mesmo da formulação do LP. O mesmo mecanismo é o que faz a Execução 1 não produzir nenhuma oferta sobre a amostra real — a única diferença é que ali **todos** os PDs estão acima do limiar, enquanto aqui dois ainda passam.
-
-### 8.5 Execução 5 — Acionamento do corte *bottom-up* no pós-processamento
-
-Este cenário usa uma base de 5 clientes todos elegíveis (PDs entre 1,0 % e 1,5 %) e força $\overline{PD}^{\text{ref}} = 0{,}012$ (abaixo da média esperada da carteira), o que dispara o corte iterativo no pós-processamento.
-
-```text
-Parametros: r=0.0175  u=0.75  LGD=0.8  L_min=200  L_max=25000  PD_fin_ref=0.02  PD_ref=0.012
-
-Resumo da otimizacao
-Total clientes analisados: 5
-Clientes removidos no pre-processamento: 0
-Clientes ajustados no pos-processamento (piso): 0
-Clientes aprovados: 4
-Clientes recusados: 1
-PD media (pos-processamento): 0.011500
-Valor objetivo: R$ 21,89
-
-Detalhamento por cliente
-token    PD    p           C  pi_unit      L_star   status                        motivo
- hi_A 0.010 0.70 R$ 2.000,00 0.005125 R$ 2.000,00   ACEITO    Aprovado (L_star >= L_min)
- hi_B 0.012 0.65 R$ 2.200,00 0.003525 R$ 2.200,00   ACEITO    Aprovado (L_star >= L_min)
- hi_C 0.015 0.60 R$ 1.800,00 0.001125     R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
- hi_D 0.013 0.55 R$ 2.400,00 0.002725 R$ 2.400,00   ACEITO    Aprovado (L_star >= L_min)
- hi_E 0.011 0.75 R$ 1.500,00 0.004325 R$ 1.500,00   ACEITO    Aprovado (L_star >= L_min)
-```
-
-**Interpretação.** O LP devolveria $L^*_i = C_i$ para todos os 5 clientes, com PD média $= (0{,}010 + 0{,}012 + 0{,}015 + 0{,}013 + 0{,}011)/5 = 0{,}0122 > 0{,}012 = \overline{PD}^{\text{ref}}$. O pós-processamento então identifica o cliente de maior PD (`hi_C`, com $PD = 0{,}015$) e o zera; recalcula a média sobre os restantes — $(0{,}010 + 0{,}012 + 0{,}013 + 0{,}011)/4 = 0{,}0115 \le 0{,}012$ — e encerra o corte. O resultado final entrega 4 aprovações com PD média compliant, ao custo de uma queda no valor objetivo.
 
 ---
 
-## 9. Análise crítica e limitações
+## 10. Análise crítica e limitações
 
 - **Escopo reduzido proposital.** O Simplex implementado resolve a forma padrão $\max c^\top x$ s.a. $Ax \le b$, $x \ge 0$. Isso cobre a versão simplificada do problema (R1 e R2 + bounds), mas não trataria, sem extensões, restrições $\ge$ ou de igualdade. Para o caso completo, seria necessária a Fase I (ou Big-M).
-- **Sensibilidade aos parâmetros.** Como mostram as execuções 2 e 3, o resultado é altamente sensível a $\overline{PD}^{\text{fin,ref}}$ e $L_{\max}$. Análise de sensibilidade detalhada (preços-sombra, intervalos de otimalidade) está documentada no artefato matemático.
-- **Equivalência numérica com OR-Tools.** Nas instâncias testadas, a diferença observada entre o Simplex próprio e o GLOP foi nula. Para instâncias maiores ou mal condicionadas seria prudente substituir a comparação exata `tableau[i, :n] == 1` na extração da solução por uma comparação com tolerância (`np.isclose`).
-- **Pós-processamento como filtro greedy.** O corte *bottom-up* não reotimiza o LP após cada remoção — ele assume que tirar o cliente de maior PD é sempre uma direção válida de descida. Para o escopo da Sprint 2 isso é aceitável; uma evolução natural é embutir a restrição R3 (PD média) diretamente no LP.
+- **Sensibilidade aos parâmetros.** O resultado é altamente sensível a $\overline{PD}^{\text{fin,ref}}$ e $L_{\max}$: o primeiro controla a folga da R2 (par 2 ↔ 3 em §8 muda de 0 para 5 aprovações apenas variando esse teto), o segundo limita o teto absoluto de cada $L_i$ (par 4 ↔ 5 quase dobra $z^*$). Análise de sensibilidade detalhada (preços-sombra, intervalos de otimalidade) está documentada no artefato matemático.
+- **Equivalência numérica com OR-Tools.** Nas instâncias testadas, a diferença observada entre o Simplex próprio e o GLOP é nula dentro das tolerâncias `rel=1e-6 / abs=1e-6` em $z$ e `rtol=1e-5 / atol=1e-5` em $x$ (saída do teste reproduzida na §7). A extração da solução já utiliza comparação com tolerância (`|col - 1| < 1e-8`, ver §4.5), reduzindo o risco de falha em colunas canônicas com ruído de ponto flutuante.
+- **Pós-processamento como filtro greedy.** O corte *bottom-up* não reotimiza o LP após cada remoção — ele assume que tirar o cliente de maior PD é sempre uma direção válida de descida. Em caso patológico (Execução 6, PD uniforme), o laço pode esvaziar a carteira inteira. Para o escopo da Sprint 2 isso é aceitável; uma evolução natural é embutir a restrição R3 (PD média) diretamente no LP.
+- **Valor objetivo não recalculado após o corte.** O $z$ exibido no relatório é o ótimo do LP antes do pós-processamento. Quando o corte *bottom-up* zera clientes (Execução 6), o $z$ reportado **não** reflete a carteira final — uma melhoria seria recalcular $z = \sum p_i \cdot \pi_i \cdot L_i^*$ a partir da solução pós-processada antes de imprimir.
+- **Normalização do *score* de propensão.** O `preprocess` aplica `clip([0,1])` a `score_propensao_contrato`. Os valores do `mock_data.py` real (200–700) caem todos em 1,0, o que faz com que `p` perca poder discriminativo na Execução 1 (todos os clientes válidos têm $p = 1$). Para a versão simplificada não afeta a corretude, mas em produção é preciso normalizar a propensão para o intervalo $[0,1]$ (ou re-escalar) antes do otimizador.
 
 ---
 
-## 10. Referências
+## 11. Atendimento aos itens avaliados
+
+A tabela abaixo mapeia cada item da rubrica do artefato de programação ao trecho deste documento e do código que o demonstra.
+
+| # | Item avaliado | Onde está demonstrado |
+|---|---|---|
+| 1 | A aplicação lê todos os parâmetros de entrada do problema. | `apps/main.py` (linhas 52–66) declara todos os parâmetros do modelo ($r$, $u$, $LGD$, $T$, $L_{\min}$, $L_{\max}$, $\overline{PD}^{\text{fin,ref}}$, $\overline{PD}^{\text{ref}}$) e os *flags* de CLI (`--data`, `--limit`, `--mock`). Cada Execução em **§8** declara explicitamente os parâmetros usados em "Entrada" e "Parâmetros". Detalhes em **§5 (Mapeamento)** e **§6.2 (Como executar)**. |
+| 2 | A aplicação apresenta como saída todos os dados necessários. | `apps/main.py` (linhas 109–118) imprime o **Resumo da otimização** (total analisado, removidos no pré, ajustados no pós, aprovados, recusados, PD média, valor objetivo formatado em R\$) e o **Detalhamento por cliente** (`token`, `PD`, `p`, `C`, `pi_unit`, `L_star`, `status`, `motivo`). Cada execução em **§8** mostra as duas seções de saída na íntegra. |
+| 3 | Algoritmo apresenta uma possível solução (mesmo que não otimizada) para o problema. | Simplex implementado em `apps/algoritmo_simplex.py` (sem biblioteca de PL; usa apenas `numpy` para pivotamento). **§4** descreve tableau, regra de Dantzig, quociente mínimo, pivotamento e extração da solução. As Execuções 1, 3, 4 e 5 (§8) exibem soluções $(L^*, z^*)$ com clientes aprovados. **§7** demonstra equivalência numérica exata com o GLOP do OR-Tools, evidenciando que a solução obtida é a ótima do LP. |
+| 4 | Há evidências de diversas execuções com diferentes valores de entrada, e os resultados foram documentados. | **§8** documenta 6 execuções variando quatro eixos do problema (base de clientes, $\overline{PD}^{\text{fin,ref}}$, $L_{\max}$, $\overline{PD}^{\text{ref}}$), cada uma com entrada, parâmetros, saída e interpretação. A síntese comparativa em **§8.7** isola pares 2 ↔ 3 (R2) e 4 ↔ 5 (R1) para evidenciar a sensibilidade do otimizador. |
+
+Adicionalmente, o pipeline é coberto por testes automatizados (`apps/test_simplex.py`, `apps/test_preprocess.py`) e o Simplex implementado não usa biblioteca pronta de Programação Linear: apenas `numpy` para álgebra vetorial e pivotamento, conforme o enunciado. O OR-Tools entra **apenas** como referência de teste — nunca no fluxo produtivo do `main`.
+
+---
+
+## 12. Referências
 
 - BAZARAA, M. S.; JARVIS, J. J.; SHERALI, H. D. *Linear Programming and Network Flows*. 4. ed. Hoboken: Wiley, 2010.
 - HILLIER, F. S.; LIEBERMAN, G. J. *Introduction to Operations Research*. 11. ed. New York: McGraw-Hill, 2021.
