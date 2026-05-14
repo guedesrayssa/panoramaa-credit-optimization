@@ -1,3 +1,6 @@
+import numpy as np
+
+
 def postprocess(df, solution, l_min, pd_ref):
     x, z = solution
 
@@ -5,6 +8,26 @@ def postprocess(df, solution, l_min, pd_ref):
     out["L_star"] = x
 
     # Aplicar piso de limite
+    out.loc[(out["L_star"] > 0) & (out["L_star"] < l_min), "L_star"] = 0.0
+
+    # Garante que o limite nao excede a capacidade de pagamento
+    if "C" not in out.columns:
+        raise KeyError("Coluna obrigatoria ausente: C")
+
+    out["L_star"] = np.minimum(out["L_star"], out["C"].astype(float))
+
+    # Arredondar limites para o multiplo de 500 mais proximo, sem subir acima da capacidade
+    step = 50.0
+    mask = out["L_star"] >= l_min
+    rounded = np.round(out.loc[mask, "L_star"] / step) * step
+    rounded_down = np.floor(out.loc[mask, "L_star"] / step) * step
+    out.loc[mask, "L_star"] = np.where(
+        rounded <= out.loc[mask, "C"],
+        rounded,
+        rounded_down,
+    )
+
+    # Reaplica piso apos arredondamento
     out.loc[(out["L_star"] > 0) & (out["L_star"] < l_min), "L_star"] = 0.0
 
     # Monitorar inadimplencia fisica (PD media) e aplicar corte bottom-up se necessario
