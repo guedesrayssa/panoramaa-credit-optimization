@@ -57,12 +57,14 @@ def simplex(c, A, b):
 
         print_tableau(tableau)
 
-    # Extraindo solução
+    # Extraindo solução: verifica se a coluna inteira é vetor unitário
+    # (evita leitura incorreta de variáveis não-básicas em casos degenerados)
     x = np.zeros(n)
-    for i in range(m):
-        basic_var = np.where(tableau[i, :n] == 1)[0]
-        if len(basic_var) == 1:
-            x[basic_var[0]] = tableau[i, -1]
+    for j in range(n):
+        col = tableau[:-1, j]
+        nonzeros = np.where(np.abs(col) > 1e-8)[0]
+        if len(nonzeros) == 1 and np.abs(col[nonzeros[0]] - 1.0) < 1e-8:
+            x[j] = max(0.0, tableau[nonzeros[0], -1])
 
     z = tableau[-1, -1]
 
