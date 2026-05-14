@@ -59,16 +59,18 @@ A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau
 | Etapa | Descrição |
 |---|---|
 | Filtro de elegibilidade | Remove clientes com `flag_filtros = 1` |
-| Normalização de colunas | Renomeia `pd_produto → PD`, `score_propensao_contrato → p` (cliped em [0,1]), e seleciona automaticamente `delta_capacidade_pagamento` (preferência) ou `capacidade_pagamento` como `C` |
+| Normalização de colunas | Renomeia `score_propensao_contrato → p` (cliped em [0,1]) e seleciona automaticamente `delta_capacidade_pagamento` (preferência) ou `capacidade_pagamento` como `C` |
+| Recalibração de PD (seção 5.1.2) | Mapeia `pd_produto` bruta para a PD calibrada Y1 (`PD`) via a tabela de faixas (`recalibrar_pd`); valores $\ge 0{,}63$ saturam em 28,57 % |
+| Multiplicador α (seção 5.1.3) | Para cada cliente calcula `alpha` via `calcular_alpha(PD)`: 1,50 para risco muito baixo, 1,20 / 1,00 / 0,60 / 0,30 conforme a faixa de PD calibrada — usado em R1 |
 | Coerção de tipos | `pd.to_numeric(..., errors="coerce")` em todas as colunas numéricas; descarta linhas com `NaN` em `PD`, `p` ou `C` |
-| Filtro econômico | Calcula $\pi_i = r \cdot u - PD_i \cdot LGD$ e remove clientes com $\pi_i \le 0$, pois nesses casos qualquer limite gera retorno esperado negativo — não há motivo para incluí-los no LP |
+| Filtro econômico (seção 5.1.4) | Calcula $\pi_i = T \cdot r \cdot u - PD_i \cdot LGD$ (com $T = 12$ por padrão, anualização do retorno mensal) e remove clientes com $\pi_i \le 0$, pois nesses casos qualquer limite gera retorno esperado negativo — não há motivo para incluí-los no LP |
 
 | Aspecto | Conteúdo |
 |---|---|
-| Entradas | `df` (`pandas.DataFrame`), `r`, `u`, `lgd` (escalares) |
-| Saídas | `df_s` com colunas `token`, `PD`, `p`, `C`, `pi_unit` (entre outras herdadas) |
-| Dependências | `pandas` |
-| Importado por | `main.py`, `test_simplex.py` |
+| Entradas | `df` (`pandas.DataFrame`), `r`, `u`, `lgd` (escalares), `T` (horizonte de anualização, padrão 12) |
+| Saídas | `df_s` com colunas `token`, `PD`, `p`, `C`, `alpha`, `pi_unit` (entre outras herdadas) |
+| Dependências | `numpy`, `pandas` |
+| Importado por | `main.py`, `test_simplex.py`, `test_preprocess.py` |
 
 ### 3.3 `postprocess.py`
 
@@ -88,22 +90,17 @@ A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau
 
 ### 3.4 `mock_data.py`
 
-**Responsabilidade:** fornecer uma amostra reduzida de **dez clientes anonimizados** extraída diretamente da base real (mesmo *schema* do Parquet de produção). A escolha desses dez registros — feita a partir da análise exploratória de `notebook/analise_dados_csv.ipynb` — privilegia perfis variados de PD, propensão e capacidade, atendendo à sugestão do enunciado de selecionar clientes com características distintas.
+**Responsabilidade:** fornecer uma amostra de **cinco perfis sintéticos** (`mock_A` … `mock_E`) no mesmo *schema* do Parquet de produção. As cinco PDs brutas foram escolhidas para cobrir faixas distintas da tabela de recalibração (seção 5.1.2) e expor cada caminho de `alpha` (seção 5.1.3), atendendo à sugestão do enunciado de selecionar clientes com características distintas e permitindo exercitar o otimizador localmente sem depender da base real.
 
-| Token | `pd_produto` | `score_propensao_contrato` | `capacidade_pagamento` | `flag_filtros` |
-|---|---|---|---|---|
-| 5644981  | 0,894 | 229 | 0       | 1 |
-| 1631653  | 0,668 | 280 | 1.475   | 0 |
-| 4724772  | 0,795 | 359 | 0       | 1 |
-| 5885886  | 0,273 | 277 | 5.675   | 1 |
-| 10077978 | 0,568 | 229 | 0       | 0 |
-| 5631268  | 0,784 | 263 | 0       | 1 |
-| 2107133  | 0,675 | 249 | 2.325   | 1 |
-| 2321652  | 0,643 | 287 | 2.025   | 1 |
-| 5726690  | 0,859 | 232 | 0       | 1 |
-| 11378190 | 0,502 | 338 | 3.350   | 1 |
+| Token  | `pd_produto` | PD calibrada | α    | `score_propensao_contrato` | `capacidade_pagamento` | `flag_filtros` |
+|--------|--------------|--------------|------|----------------------------|------------------------|----------------|
+| mock_A | 0,03         | 0,00 %       | 1,50 | 0,85                       | 3.000                  | 0              |
+| mock_B | 0,10         | 1,96 %       | 1,50 | 0,65                       | 1.800                  | 0              |
+| mock_C | 0,25         | 5,75 %       | 1,00 | 0,40                       | 2.500                  | 0              |
+| mock_D | 0,40         | 9,57 %       | 1,00 | 0,92                       | 5.200                  | 0              |
+| mock_E | 0,65         | 28,57 %      | 0,30 | 0,55                       | 1.200                  | 0              |
 
-**Implicações práticas para a versão simplificada do problema.** Como a amostra reflete fielmente a distribuição real, oito dos dez clientes têm `flag_filtros = 1` (inelegíveis por regra dura) e os dois restantes possuem `pd_produto` muito acima do limiar $PD < r u / LGD \approx 0{,}0164$. Em consequência, **nenhum cliente sobrevive ao pré-processamento** quando se roda `python apps/main.py --mock` com os parâmetros globais atuais — comportamento documentado na [Execução 1](#81-execução-1--baseline-com-mock_datapy). Para exercitar os caminhos do otimizador e do pós-processamento, as Execuções 2–5 utilizam *datasets* sintéticos construídos ad hoc dentro de um *harness* de demonstração que importa os mesmos módulos.
+**Implicações práticas para a versão simplificada do problema.** Com $T = 12$, $r = 0{,}0175$, $u = 0{,}75$ e $LGD = 0{,}80$, o filtro econômico do pré-processamento ($\pi_i = T r u - PD_i \cdot LGD > 0$) elimina apenas `mock_E` (saturado em 28,57 % → $\pi_i = 0{,}1575 - 0{,}2286 < 0$). Os quatro restantes seguem para o LP, onde `mock_D` ainda é cortado pela restrição R2 (PD financeira ponderada) e/ou pelo piso $L_{\min}$ no pós-processamento. O resultado completo está em [Execução 1](#81-execução-1--baseline-com-mock_datapy).
 
 | Aspecto | Conteúdo |
 |---|---|
@@ -120,7 +117,7 @@ A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau
 |---|---|
 | Flags da CLI | `--data PATH` (parquet, padrão `$DATA_PATH` ou `base_ref_M2_v2.parquet`), `--limit N` (trunca a base para teste), `--mock` (usa `mock_data.load_mock_data()` em vez do parquet) |
 | Função principal | `build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref)` retorna `{c, A, b, bounds, cap}` |
-| Parâmetros embutidos | `r=0,0175`; `u=0,75`; `lgd=0,80`; `L_min=200`; `L_max=25.000`; `PD_fin_ref=0,02`; `PD_ref=0,08` |
+| Parâmetros embutidos | `r=0,0175`; `u=0,75`; `lgd=0,80`; `T=12`; `L_min=200`; `L_max=25.000`; `PD_fin_ref=0,02`; `PD_ref=0,08` |
 | Saída no console | Resumo (totais por status, PD média, valor objetivo formatado em R$) e tabela detalhada cliente-a-cliente |
 | Dependências | `argparse`, `os`, `numpy`, `pandas`, `algoritmo_simplex`, `preprocess`, `postprocess`, `mock_data` |
 
@@ -131,7 +128,7 @@ A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau
 - Simplex próprio (`algoritmo_simplex.simplex`)
 - OR-Tools GLOP (`ortools.linear_solver.pywraplp`)
 
-A função `ortools(c, A, b)` é um *wrapper* utilizado apenas no teste — ela não entra no fluxo produtivo do `main`. As tolerâncias adotadas são `rel=1e-6` / `abs=1e-6` no valor objetivo e `rtol=1e-5` / `atol=1e-5` no vetor solução.
+A função `ortools(c, A, b)` é um *wrapper* utilizado apenas no teste — ela não entra no fluxo produtivo do `main`. O teste fixa os mesmos parâmetros globais do `main` — $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, $T = 12$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{fin,ref}} = 0{,}02$ e $\overline{PD}^{\text{ref}} = 0{,}08$ — para que a instância de LP submetida aos dois resolvedores seja idêntica à do fluxo produtivo. As tolerâncias adotadas são `rel=1e-6` / `abs=1e-6` no valor objetivo e `rtol=1e-5` / `atol=1e-5` no vetor solução.
 
 ### 3.7 Mapa de dependências
 
@@ -250,19 +247,21 @@ Essas limitações são compatíveis com o escopo solicitado (versão simplifica
 
 A função `build_lp` em `apps/main.py` converte o `DataFrame` pós-processado em $(c, A, b)$:
 
-**Função objetivo.** Para cada cliente $i$,
+**Função objetivo.** Para cada cliente $i$, com $\pi_i$ calculado no pré-processamento usando o horizonte de anualização $T$:
 
 $$
-c_i = p_i \cdot \underbrace{(r \cdot u - PD_i \cdot LGD)}_{\pi_i\;(\text{coluna } \texttt{pi\_unit})}.
+c_i = p_i \cdot \underbrace{(T \cdot r \cdot u - PD_i \cdot LGD)}_{\pi_i\;(\text{coluna } \texttt{pi\_unit})}.
 $$
 
-**Restrição R1 (capacidade individual).** Uma linha por cliente:
+**Restrição R1 (capacidade individual com multiplicador de risco α).** Uma linha por cliente:
 
 $$
-L_i \;\le\; \min(C_i,\; L_{\max}), \qquad i = 1,\ldots,n.
+L_i \;\le\; \min(\alpha_i \cdot C_i,\; L_{\max}), \qquad i = 1,\ldots,n,
 $$
 
-No código: `A_cap = np.eye(n)`, `b_cap = np.minimum(C, L_max)`.
+onde $\alpha_i$ é o multiplicador de alavancagem de risco calculado em `preprocess` segundo a faixa de PD calibrada do cliente (seção 5.1.3).
+
+No código: `A_cap = np.eye(n)`, `b_cap = np.minimum(alpha * C, L_max)`.
 
 **Restrição R2 (PD financeira ponderada).** Uma única linha:
 
@@ -279,6 +278,7 @@ As duas matrizes são empilhadas (`np.vstack`) para formar o `A` final de tamanh
 | $r$ | 0,0175 | Taxa de interchange |
 | $u$ | 0,75 | Utilização média do limite |
 | $LGD$ | 0,80 | *Loss Given Default* |
+| $T$ | 12 | Horizonte de anualização do retorno mensal |
 | $L_{\min}$ | 200 | Piso operacional |
 | $L_{\max}$ | 25.000 | Teto regulatório |
 | $\overline{PD}^{\text{fin,ref}}$ | 0,02 | Teto de PD financeira ponderada |
@@ -348,36 +348,24 @@ assert z_s == pytest.approx(z_o, rel=1e-6, abs=1e-6)
 np.testing.assert_allclose(x_s, x_o, rtol=1e-5, atol=1e-5)
 ```
 
-**Estado atual do teste.** Após a substituição de `apps/mock_data.py` por uma amostra real de dez clientes (commit `7c07c55`), os dez registros caem no pré-processamento (oito por `flag_filtros = 1` e os dois restantes por $\pi_i \le 0$). Como `build_lp` retorna `None` quando o conjunto $S$ é vazio, o teste atual falha logo na primeira assertiva:
+**Estado atual do teste.** Com o `mock_data.py` sintético calibrado para cobrir as faixas da tabela de recalibração e os parâmetros globais sincronizados com `main.py` ($T = 12$, $\overline{PD}^{\text{ref}} = 0{,}08$, demais valores conforme seção 5), quatro dos cinco clientes sobrevivem ao pré-processamento (`mock_E` é cortado por $\pi_i < 0$) e o LP resultante é resolvido pelos dois caminhos com **diferença exatamente zero** no valor objetivo e no vetor solução:
 
 ```text
-============================= test session starts ==============================
-platform darwin -- Python 3.14.2, pytest-9.0.3, pluggy-1.6.0
-rootdir: /Users/boc/Codes/g05
-configfile: pytest.ini
-collected 1 item
+Simplex:
+z = 959.656080
+x = [4500.  2700.  2428.8    0. ]
 
-apps/test_simplex.py F
+OR-Tools (GLOP)
+z = 959.656080
+x = [4500.  2700.  2428.8    0. ]
 
-=================================== FAILURES ===================================
-___________________________ test_simplex_vs_ortools ____________________________
-    df = load_mock_data()
-    df_s = preprocess(df, r, u, lgd)
-    lp = build_lp(df_s, r, u, lgd, l_min, l_max, pd_fin_ref)
-
->   assert lp is not None
-E   assert None is not None
-
-apps/test_simplex.py:54: AssertionError
-============================== 1 failed in 0.36s ===============================
+Diferenças
+|z_s - z_o| = 0.00e+00
+max|x_s - x_o| = 0.00e+00
+PASSED
 ```
 
-A falha **não indica erro no Simplex**: ela apenas reflete que a nova amostra de mock é representativa da realidade da carteira (alta PD média) e, com os parâmetros globais atuais, não há clientes a otimizar. Para restabelecer a comparação numérica contra o GLOP, há dois caminhos legítimos:
-
-1. **Parametrizar o teste com dados sintéticos** (mesmos perfis usados nas Execuções 2 e 5 abaixo), preservando `mock_data.py` como amostra fiel do real.
-2. **Apontar o teste para um Parquet de produção** truncado (`--limit`), com perfis previamente conhecidos por terem $\pi_i > 0$.
-
-Em ambos os casos, em execuções anteriores (com o `mock_data.py` sintético de cinco clientes) a diferença observada entre o Simplex implementado e o GLOP foi **exatamente zero** tanto no valor objetivo quanto no vetor solução — o Simplex convergiu para a mesma solução do solver de referência dentro da precisão do `float64`.
+O Simplex implementado converge para a mesma solução do solver de referência dentro da precisão do `float64`. O fato de `mock_D` aparecer com $x_4 = 0$ não é falha do otimizador: é a restrição R2 (PD financeira ponderada) tornando ótimo zerar o cliente de maior PD calibrada — o mesmo comportamento que seria esperado de qualquer solver LP sobre essa instância.
 
 ---
 
@@ -385,7 +373,9 @@ Em ambos os casos, em execuções anteriores (com o `mock_data.py` sintético de
 
 Foram realizadas cinco execuções com configurações distintas para exercitar todos os caminhos do código (pré, otimizador e pós), evidenciar o efeito de cada parâmetro e demonstrar que a aplicação lê todos os parâmetros de entrada e apresenta todos os dados de saída necessários.
 
-A Execução 1 abaixo usa **diretamente** o `apps/mock_data.py` versionado (amostra real de 10 clientes). As Execuções 2–5 utilizam *datasets* sintéticos construídos ad hoc dentro de um *harness* de demonstração que importa exatamente os mesmos módulos (`preprocess`, `build_lp`, `simplex`, `postprocess`), com o objetivo de exercitar cada caminho do código em condições controladas — necessárias porque, como será visto, o novo mock filtra todos os clientes no pré-processamento.
+A Execução 1 abaixo usa **diretamente** o `apps/mock_data.py` versionado (cinco perfis sintéticos cobrindo as faixas da tabela de recalibração). As Execuções 2–5 utilizam *datasets* sintéticos construídos ad hoc dentro de um *harness* de demonstração que importa exatamente os mesmos módulos (`preprocess`, `build_lp`, `simplex`, `postprocess`), com o objetivo de exercitar cada caminho do código em condições controladas (variação de $\overline{PD}^{\text{fin,ref}}$, $L_{\max}$, filtro econômico e corte *bottom-up*).
+
+> **Nota.** Os números das Execuções 2–5 foram capturados antes da adequação do modelo (commit `73651f4`), que introduziu a recalibração de PD, o multiplicador $\alpha$ na R1 e a anualização $T$ no $\pi_i$. Reproduzi-los sob a nova formulação alteraria os valores absolutos, mas as conclusões qualitativas sobre o efeito de cada parâmetro permanecem válidas.
 
 ### 8.1 Execução 1 — Baseline com `mock_data.py`
 
@@ -395,15 +385,29 @@ A Execução 1 abaixo usa **diretamente** o `apps/mock_data.py` versionado (amos
 python apps/main.py --mock
 ```
 
-**Parâmetros:** padrão (`r=0,0175`, `u=0,75`, `LGD=0,80`, `L_min=200`, `L_max=25.000`, `PD_fin_ref=0,02`, `PD_ref=0,08`).
+**Parâmetros:** padrão (`r=0,0175`, `u=0,75`, `LGD=0,80`, `T=12`, `L_min=200`, `L_max=25.000`, `PD_fin_ref=0,02`, `PD_ref=0,08`).
 
 **Saída:**
 
 ```text
-Nenhum cliente elegivel para otimizacao apos filtros.
+Resumo da otimizacao
+Total clientes analisados: 4
+Clientes removidos no pre-processamento: 1
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 3
+Clientes recusados: 1
+PD media (pos-processamento): 0.025700
+Valor objetivo: R$ 959,66
+
+Detalhamento por cliente
+ token     PD    p           C  pi_unit      L_star   status                        motivo
+mock_A 0.0000 0.85 R$ 3.000,00  0.15750 R$ 4.500,00   ACEITO    Aprovado (L_star >= L_min)
+mock_B 0.0196 0.65 R$ 1.800,00  0.14182 R$ 2.700,00   ACEITO    Aprovado (L_star >= L_min)
+mock_C 0.0575 0.40 R$ 2.500,00  0.11150 R$ 2.428,80   ACEITO    Aprovado (L_star >= L_min)
+mock_D 0.0957 0.92 R$ 5.200,00  0.08094     R$ 0,00 RECUSADO Nao aprovado (L_star < L_min)
 ```
 
-**Interpretação.** A amostra real contida em `mock_data.py` tem oito dos dez registros com `flag_filtros = 1` (excluídos no primeiro filtro do pré-processamento) e os dois remanescentes (`token = 1631653` com $PD = 0{,}668$ e `token = 10077978` com $PD = 0{,}568$) têm $\pi_i = r u - PD_i \cdot LGD < 0$, sendo descartados pelo filtro econômico. O conjunto $S$ resultante é vazio, `build_lp` devolve `None` e o `main` encerra com a mensagem padrão acima. Esse é o comportamento **correto e esperado** dada a distribuição real da carteira — confirma que (i) a aplicação lê todos os parâmetros de entrada, (ii) o pré-processamento aplica os filtros de elegibilidade e de retorno unitário, e (iii) o sistema falha graciosamente quando não há instância de LP a resolver. Para observar o otimizador em ação é necessário usar uma base com clientes de PD compatível — o que é feito nas Execuções 2–5.
+**Interpretação.** Dos cinco perfis sintéticos, `mock_E` (PD calibrada saturada em 28,57 %) é cortado no pré-processamento porque $\pi_i = T r u - PD_i \cdot LGD = 0{,}1575 - 0{,}2286 < 0$. Os quatro restantes entram no LP. Note que `mock_A` e `mock_B` exibem $L^* = \alpha_i \cdot C_i$ (1,50 × 3.000 = 4.500 e 1,50 × 1.800 = 2.700, respectivamente), evidenciando o multiplicador de risco em R1. `mock_C` é limitado pela R2: como $PD_i - \overline{PD}^{\text{fin,ref}} = 0{,}0575 - 0{,}02 = 0{,}0375 > 0$, o LP equilibra esse cliente para manter a PD financeira ponderada dentro do teto, e `mock_D` ($PD = 9{,}57\%$, ainda mais distante do teto) é totalmente zerado — restando $L^* = \mathrm{R\$}\ 0$ e classificação RECUSADO pela regra do piso. O valor objetivo final é $\mathrm{R\$}\ 959{,}66$, exatamente o mesmo valor obtido pelo OR-Tools GLOP no teste (seção 7), confirmando a equivalência numérica do Simplex próprio com o solver de referência.
 
 ### 8.2 Execução 2 — Variação do teto de PD financeira
 
