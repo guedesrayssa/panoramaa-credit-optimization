@@ -75,6 +75,8 @@
 </div>
 
 
+&emsp;Os três fluxos mapeados, em conjunto com as telas do wireframe, demonstram que a plataforma PANorama cobre de forma completa o ciclo operacional da analista de crédito: da configuração dos parâmetros à exportação do resultado, passando pela comparação entre estratégias de concessão. A estrutura em fluxos independentes garante que cada objetivo de negócio mapeado nas User Stories tenha um caminho claro e direto na interface, sem etapas desnecessárias ou dependências entre fluxos.
+
 
 **Ferramenta utilizada:** Figma
 
