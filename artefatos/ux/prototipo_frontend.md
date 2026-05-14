@@ -265,7 +265,31 @@ Oferecer uma interface de parâmetros avançados para a calibragem fina da balan
 
 ## 8. Limitações e Próximos Passos
 
-> _Descreva o que ainda não foi implementado no protótipo atual (ex: fluxos secundários, estados de erro, versão mobile). Indique quais melhorias estão planejadas para a próxima iteração e quais feedbacks já foram coletados._
+&emsp;Neste primeiro momento, o protótipo focou na estruturação dos fluxos principais, garantindo que as User Stories prioritárias pudessem ser validadas conceitualmente. No entanto, o projeto possui as seguintes limitações e evoluções planejadas para a próxima iteração:
+
+### 8.1 Implementação de Microinterações com p5.js
+&emsp;Para a próxima sprint, planejamos enriquecer a experiência do usuário por meio da biblioteca **p5.js**. O objetivo é implementar componentes visuais dinâmicos e animações gráficas mais ricas que ajudem a comunicar a complexidade dos algoritmos matemáticos de otimização de crédito. As microinterações visam tornar a balança de decisão (Retorno x Perda) e a comparação de cenários muito mais tangíveis, reduzindo a carga cognitiva e aumentando a sensação de controle do analista.
+
+### 8.2 Estudo de Atenção Visual (Attention Insight)
+&emsp;Como parte do processo de refinamento contínuo, as telas iniciais foram submetidas a uma análise preditiva utilizando a plataforma **Attention Insight**. Este site utiliza modelos de Inteligência Artificial baseados em dados massivos de rastreamento ocular (*eye-tracking*) para simular a visão humana. O modelo calcula e gera instantaneamente "mapas de calor" preditivos, indicando onde a atenção do usuário se concentrará nos primeiros segundos de contato com a interface.
+
+&emsp;Os testes retornaram uma média de nota (Clarity Score) entre **55 e 57** para as telas da plataforma, indicando um nível de clareza visual médio/bom (dentro do intervalo ideal de legibilidade e sem saturação de informações). Os mapas confirmaram que a hierarquia de cores e a tipografia estão direcionando os olhos do analista corretamente para os KPIs mais críticos e para os botões primários de ação, conforme planejado nas Decisões de Design.
+
+<br>
+
+<div align="center" style="display: flex; justify-content: center; gap: 10px;">
+    <img src="../../assets/attention_dashboard.png" alt="Heatmap do Dashboard" style="width:30%; max-width:250px;">
+    <img src="../../assets/attention_tela2.png" alt="Heatmap de Execução" style="width:30%; max-width:250px;">
+    <img src="../../assets/attention_tela3.png" alt="Heatmap de Resultados" style="width:30%; max-width:250px;">
+</div>
+<div align="center">
+    <br>
+    <sub>Figura 12: Análises de calor preditivas das interfaces. Fonte: Attention Insight (2026).</sub>
+</div>
+
+<br>
+
+&emsp;Para as próximas etapas, essas métricas servirão de base para aprimoramentos. Com a adoção das simulações do p5.js e com os refinamentos de contraste sugeridos pela plataforma, o objetivo é elevar a nota média de clareza para a casa dos 65+, garantindo assim uma absorção imediata da estratégia de crédito por parte da usuária final.
 
 ---
 
