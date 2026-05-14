@@ -1,3 +1,9 @@
+'''
+Este código implementa o algoritmo Simplex, essa implementação foi baseada na aula do professor Goya, ao ser comentado
+com ele sobre a utilização desse mesmo código ele somente pediu para deixar explícito que esse código foi extraido
+da aula dele.
+'''
+
 import numpy as np
 
 def print_tableau(tableau):

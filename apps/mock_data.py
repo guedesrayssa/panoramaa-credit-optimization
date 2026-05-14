@@ -2,48 +2,27 @@ import pandas as pd
 
 
 def load_mock_data():
-    # pd_produto escolhidos para cobrir diferentes faixas da tabela de recalibração (seção 5.1.2):
-    #   mock_A: 0.03  → faixa [0.02, 0.04] → PD calibrada=0.00%,  alpha=1.50
-    #   mock_B: 0.10  → faixa [0.05, 0.14] → PD calibrada=1.96%,  alpha=1.50
-    #   mock_C: 0.25  → faixa [0.25, 0.28] → PD calibrada=5.75%,  alpha=1.00
-    #   mock_D: 0.40  → faixa [0.37, 0.43] → PD calibrada=9.57%,  alpha=1.00
-    #   mock_E: 0.65  → saturação >= 0.63  → PD calibrada=28.57%, alpha=0.30 (filtrado: pi_unit < 0)
     data = [
-        {
-            "token": "mock_A",
-            "pd_produto": 0.03,
-            "score_propensao_contrato": 0.85,
-            "capacidade_pagamento": 3000,
-            "flag_filtros": 0,
-        },
-        {
-            "token": "mock_B",
-            "pd_produto": 0.10,
-            "score_propensao_contrato": 0.65,
-            "capacidade_pagamento": 1800,
-            "flag_filtros": 0,
-        },
-        {
-            "token": "mock_C",
-            "pd_produto": 0.25,
-            "score_propensao_contrato": 0.40,
-            "capacidade_pagamento": 2500,
-            "flag_filtros": 0,
-        },
-        {
-            "token": "mock_D",
-            "pd_produto": 0.40,
-            "score_propensao_contrato": 0.92,
-            "capacidade_pagamento": 5200,
-            "flag_filtros": 0,
-        },
-        {
-            "token": "mock_E",
-            "pd_produto": 0.65,
-            "score_propensao_contrato": 0.55,
-            "capacidade_pagamento": 1200,
-            "flag_filtros": 0,
-        },
+        {'token': 8774592, 'pd_produto': 0.815, 'score_propensao_contrato': 608.0, 'capacidade_pagamento': 150.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 3860107, 'pd_produto': 0.798, 'score_propensao_contrato': 281.0, 'capacidade_pagamento': 25.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 9232428, 'pd_produto': 0.623, 'score_propensao_contrato': 339.0, 'capacidade_pagamento': 3150.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 1549442, 'pd_produto': 0.6890000000000001, 'score_propensao_contrato': 271.0, 'capacidade_pagamento': 0.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 1774166, 'pd_produto': 0.4599999999999999, 'score_propensao_contrato': 643.0, 'capacidade_pagamento': 350.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 1032609, 'pd_produto': 0.817, 'score_propensao_contrato': 705.0, 'capacidade_pagamento': 0.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 6436006, 'pd_produto': 0.128, 'score_propensao_contrato': 93.0, 'capacidade_pagamento': 2975.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 9131957, 'pd_produto': 0.6970000000000001, 'score_propensao_contrato': 382.0, 'capacidade_pagamento': 425.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 1120970, 'pd_produto': 0.4569999999999999, 'score_propensao_contrato': 251.0, 'capacidade_pagamento': 275.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 8825304, 'pd_produto': 0.279, 'score_propensao_contrato': 141.0, 'capacidade_pagamento': 5350.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
+        {'token': 3468674, 'pd_produto': 0.726, 'score_propensao_contrato': 325.0, 'capacidade_pagamento': 725.0, 'flag_filtros': 1, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 8832735, 'pd_produto': 0.747, 'score_propensao_contrato': 395.0, 'capacidade_pagamento': 675.0, 'flag_filtros': 0, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 6873510, 'pd_produto': 0.871, 'score_propensao_contrato': 227.0, 'capacidade_pagamento': 1250.0, 'flag_filtros': 1, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 9361242, 'pd_produto': 0.746, 'score_propensao_contrato': 516.0, 'capacidade_pagamento': 0.0, 'flag_filtros': 1, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 5083322, 'pd_produto': 0.6819999999999999, 'score_propensao_contrato': 266.0, 'capacidade_pagamento': 0.0, 'flag_filtros': 1, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 7269150, 'pd_produto': 0.2069999999999999, 'score_propensao_contrato': 156.0, 'capacidade_pagamento': 4375.0, 'flag_filtros': 0, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 9253983, 'pd_produto': 0.3199999999999999, 'score_propensao_contrato': 45.0, 'capacidade_pagamento': 24525.0, 'flag_filtros': 1, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 8688191, 'pd_produto': 0.865, 'score_propensao_contrato': 435.0, 'capacidade_pagamento': 0.0, 'flag_filtros': 1, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 792552, 'pd_produto': 0.776, 'score_propensao_contrato': 416.0, 'capacidade_pagamento': 0.0, 'flag_filtros': 1, 'grupo_amostra': 'ignora_flag_filtros'},
+        {'token': 4218946, 'pd_produto': 0.894, 'score_propensao_contrato': 311.0, 'capacidade_pagamento': 0.0, 'flag_filtros': 1, 'grupo_amostra': 'ignora_flag_filtros'},
     ]
 
     return pd.DataFrame(data)
