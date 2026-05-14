@@ -23,8 +23,8 @@ def build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref):
 	# Objetivo: c_i = p_i * (r*u - PD_i*LGD)
 	c = (df["p"] * df["pi_unit"]).to_numpy(dtype=float)
 
-	# Limite por capacidade (cap) e L_max
-	cap = np.minimum(df["C"].to_numpy(dtype=float), float(l_max))
+	# Limite por capacidade ajustado pelo multiplicador alpha e L_max (R1, seção 5.1.3)
+	cap = np.minimum(df["alpha"].to_numpy(dtype=float) * df["C"].to_numpy(dtype=float), float(l_max))
 
 	# Restricoes A_ub x <= b_ub
 	# 1) L_i <= cap_i
@@ -59,6 +59,7 @@ def main():
 	r = 0.0175
 	u = 0.75
 	lgd = 0.80
+	T = 12
 	l_min = 200
 	l_max = 25_000
 	pd_fin_ref = 0.02
@@ -73,7 +74,7 @@ def main():
 
 	base_count = len(df)
 
-	df_s = preprocess(df, r, u, lgd)
+	df_s = preprocess(df, r, u, lgd, T)
 	lp = build_lp(df_s, r, u, lgd, l_min, l_max, pd_fin_ref)
 
 	if lp is None:
