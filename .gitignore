@@ -68,3 +68,9 @@ htmlcov/
 # Dados locais grandes
 # =========================
 *.parquet
+*.csv
+*.json
+*.xlsx
+/csv/
+/data/
+apps/mock_data.py
