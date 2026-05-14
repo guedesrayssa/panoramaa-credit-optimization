@@ -246,20 +246,18 @@ Oferecer uma interface de parâmetros avançados para a calibragem fina da balan
 
 ## 7. Alinhamento com as Heurísticas de Nielsen
 
-> _Para cada heurística abaixo, avalie brevemente se o protótipo a respeita e, se houver alguma violação identificada, descreva como pretende corrigi-la nas próximas iterações._
-
 | Heurística                                                          | Como foi aplicada no protótipo |
 | ------------------------------------------------------------------- | ------------------------------ |
-| 1. Visibilidade do status do sistema                                | _Descreva_                     |
-| 2. Correspondência entre o sistema e o mundo real                   | _Descreva_                     |
-| 3. Controle e liberdade do usuário                                  | _Descreva_                     |
-| 4. Consistência e padrões                                           | _Descreva_                     |
-| 5. Prevenção de erros                                               | _Descreva_                     |
-| 6. Reconhecimento em vez de memorização                             | _Descreva_                     |
-| 7. Flexibilidade e eficiência de uso                                | _Descreva_                     |
-| 8. Estética e design minimalista                                    | _Descreva_                     |
-| 9. Ajuda ao usuário para reconhecer, diagnosticar e recuperar erros | _Descreva_                     |
-| 10. Ajuda e documentação                                            | _Descreva_                     |
+| **1. Visibilidade do status do sistema**                            | Barra de progresso clara e checklist ("Processando...") informam o analista sobre o andamento da execução do modelo (Fluxo 2). Há indicadores de etapa ativa na configuração (Fluxo 1). |
+| **2. Correspondência com o mundo real**                             | Uso de vocabulário de negócios familiar aos analistas do Banco Pan ("PD", "LGD", "Taxa de Interchange", "Retorno x Perda", "Safra M3"). |
+| **3. Controle e liberdade do usuário**                              | Presença contínua de botões "Voltar" (ex: na tela de Metas de Produção). Capacidade de rodar o modelo sob demanda e cancelar/descartar cenários insatisfatórios (Fluxo 2). |
+| **4. Consistência e padrões**                                       | Aplicação rigorosa dos tokens de cor, tipografia e espaçamento do Design System do Banco Pan em todas as telas, criando previsibilidade visual (ex: botões de ação sempre em Cyan). |
+| **5. Prevenção de erros**                                           | Uso de *sliders* com limites mínimos e máximos predefinidos para parâmetros críticos, impedindo a inserção de valores matematicamente inválidos antes de executar o modelo (Fluxos 1 e 4). |
+| **6. Reconhecimento em vez de memorização**                         | A comparação de cenários (Fluxo 3) exibe as métricas de duas safras/execuções lado a lado em uma única tela, poupando a memória de curto prazo do usuário. |
+| **7. Flexibilidade e eficiência de uso**                            | Funcionalidades avançadas (Ajustes no Algoritmo / Balança de Decisão) ficam ocultas sob o menu de "Parâmetros avançados" (Fluxo 4), mantendo o fluxo principal simples para novatos e ágil para experts. |
+| **8. Estética e design minimalista**                                | Layout limpo focando em dados primários e gráficos essenciais, validado pelos testes preditivos do *Attention Insight* que mostraram foco adequado da visão sem poluição de informações. |
+| **9. Ajuda ao usuário para recuperar erros**                        | A tela de resultados aponta visualmente (via indicadores de cor e status) se as restrições de teto de risco foram ou não respeitadas, indicando claramente quando a execução precisa ser reajustada. |
+| **10. Ajuda e documentação**                                        | *Tooltips* interativos acompanham os *sliders* de configuração (Fluxos 1 e 4) e representações visuais na "Balança de Decisão" ajudam a documentar instantaneamente como as variáveis afetam o modelo. |
 
 ---
 
@@ -278,9 +276,9 @@ Oferecer uma interface de parâmetros avançados para a calibragem fina da balan
 <br>
 
 <div align="center" style="display: flex; justify-content: center; gap: 10px;">
-    <img src="../../assets/attention_dashboard.png" alt="Heatmap do Dashboard" style="width:30%; max-width:250px;">
-    <img src="../../assets/attention_tela2.png" alt="Heatmap de Execução" style="width:30%; max-width:250px;">
-    <img src="../../assets/attention_tela3.png" alt="Heatmap de Resultados" style="width:30%; max-width:250px;">
+    <img src="../../assets/A1.jpg" alt="Heatmap do Dashboard" style="width:50%; max-width:250px;">
+    <img src="../../assets/A2.jpg" alt="Heatmap de Execução" style="width:50%; max-width:250px;">
+    <img src="../../assets/A3.jpg" alt="Heatmap de Resultados" style="width:50%; max-width:250px;">
 </div>
 <div align="center">
     <br>
@@ -295,6 +293,5 @@ Oferecer uma interface de parâmetros avançados para a calibragem fina da balan
 
 ## 9. Referências
 
-> _Liste as referências utilizadas: guias de design, bibliotecas de componentes, benchmarks de produtos similares, artigos de UX, etc._
 
 - [Design System Banco Pan](https://designsystem.bancopan.com.br/)
