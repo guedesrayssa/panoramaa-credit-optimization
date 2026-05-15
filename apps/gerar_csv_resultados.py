@@ -1,3 +1,8 @@
+""""
+Este arquivo tem como finalidade exportar os resultados do algoritmo para uma arquivo .csv.
+Sendo possível realizar uma analise detalhade a aprofundade dos dados
+"""
+
 import os
 import sys
 import numpy as np
