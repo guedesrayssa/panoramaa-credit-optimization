@@ -34,6 +34,8 @@ dist/
 *.egg-info/
 .eggs/
 pip-wheel-metadata/
+.claude/
+.worktrees/
 
 # Testes e cobertura
 .pytest_cache/
@@ -68,3 +70,9 @@ htmlcov/
 # Dados locais grandes
 # =========================
 *.parquet
+*.csv
+*.json
+*.xlsx
+/csv/
+/data/
+apps/mock_data.py
