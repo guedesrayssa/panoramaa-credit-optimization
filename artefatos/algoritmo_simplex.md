@@ -38,7 +38,7 @@ g05/
 
 ## 3. Modularização
 
-A aplicação foi dividida em **seis módulos** com responsabilidades únicas. A separação isola o núcleo algorítmico (sem dependência do domínio) das regras de negócio (pré e pós-processamento), facilitando testes e substituições futuras.
+A aplicação foi dividida em **sete módulos** com responsabilidades únicas. A separação isola o núcleo algorítmico (sem dependência do domínio) das regras de negócio (pré e pós-processamento), facilitando testes e substituições futuras.
 
 ### 3.1 `algoritmo_simplex.py`
 
@@ -60,11 +60,11 @@ A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau
 | Etapa | Descrição |
 |---|---|
 | Filtro de elegibilidade | Remove clientes com `flag_filtros = 1` |
-| Normalização de colunas | Renomeia `score_propensao_contrato → p` (cliped em [0,1]) e seleciona automaticamente `delta_capacidade_pagamento` (preferência) ou `capacidade_pagamento` como `C` |
-| Recalibração de PD (seção 5.1.2) | Mapeia `pd_produto` bruta para a PD calibrada Y1 (`PD`) via a tabela de faixas (`recalibrar_pd`); valores $\ge 0{,}63$ saturam em 28,57 % |
-| Multiplicador α (seção 5.1.3) | Para cada cliente calcula `alpha` via `calcular_alpha(PD)`: 1,50 para risco muito baixo, 1,20 / 1,00 / 0,60 / 0,30 conforme a faixa de PD calibrada — usado em R1 |
+| Normalização de colunas | Renomeia `score_propensao_contrato → p` (clipped em [0,1]) e seleciona automaticamente `delta_capacidade_pagamento` (preferência) ou `capacidade_pagamento` como `C` |
+| Recalibração de PD (artefato matemático, seção 5.1.2) | Mapeia `pd_produto` bruta para a PD calibrada Y1 (`PD`) via a tabela de faixas (`recalibrar_pd`); valores $\ge 0{,}63$ saturam em 28,57 % |
+| Multiplicador α (artefato matemático, seção 5.1.3) | Para cada cliente calcula `alpha` via `calcular_alpha(PD)`: 1,50 para risco muito baixo, 1,20 / 1,00 / 0,60 / 0,30 conforme a faixa de PD calibrada — usado em R1 |
 | Coerção de tipos | `pd.to_numeric(..., errors="coerce")` em todas as colunas numéricas; descarta linhas com `NaN` em `PD`, `p` ou `C` |
-| Filtro econômico (seção 5.1.4) | Calcula $\pi_i = T \cdot r \cdot u - PD_i \cdot LGD$ (com $T = 12$ por padrão, anualização do retorno mensal) e remove clientes com $\pi_i \le 0$, pois nesses casos qualquer limite gera retorno esperado negativo — não há motivo para incluí-los no LP |
+| Filtro econômico (artefato matemático, seção 5.1.4) | Calcula $\pi_i = T \cdot r \cdot u - PD_i \cdot LGD$ (com $T = 12$ por padrão, anualização do retorno mensal) e remove clientes com $\pi_i \le 0$, pois nesses casos qualquer limite gera retorno esperado negativo — não há motivo para incluí-los no LP |
 
 | Aspecto | Conteúdo |
 |---|---|
@@ -86,7 +86,7 @@ A função principal é `simplex(c, A, b)`; o utilitário `print_tableau(tableau
 |---|---|
 | Entradas | `df_s` (do pré-processamento), `solution = (x, z)`, `l_min`, `pd_ref` |
 | Saídas | `out` (DataFrame com nova coluna `L_star`), `z` (valor objetivo retornado pelo Simplex), `pd_media` (PD média da carteira final) |
-| Dependências | apenas `pandas` (importa via `df.copy()`) |
+| Dependências | apenas `pandas` |
 | Importado por | `main.py` |
 
 ### 3.4 `mock_data.py`
@@ -112,7 +112,7 @@ Cada registro inclui as colunas mínimas de produção (`token`, `pd_produto`, `
 | Aspecto | Conteúdo |
 |---|---|
 | Flags da CLI | `--data PATH` (parquet, padrão `$DATA_PATH` ou `base_ref_M2_v2.parquet`), `--limit N` (trunca a base para teste), `--mock` (usa `mock_data.load_mock_data()` em vez do parquet) |
-| Função principal | `build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref)` retorna `{c, A, b, bounds, cap}` |
+| Função principal | `build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref)` retorna `{c, A, b, bounds, cap}`, onde `c`, `A`, `b` são os componentes canônicos do LP; `cap` é o vetor $\min(\alpha_i \cdot C_i, L_{\max})$ por cliente — o RHS de R1, exposto separadamente para inspeção em `test_preprocess.py`; e `bounds` é uma lista de $n$ pares `(0.0, L_max)` no formato scipy/OR-Tools, retornado para uso em resolvedores externos e não consumido pelo Simplex próprio |
 | Parâmetros embutidos | `r=0,0175`; `u=0,75`; `lgd=0,80`; `T=12`; `L_min=200`; `L_max=25.000`; `PD_fin_ref=0,02`; `PD_ref=0,08` |
 | Saída no console | Resumo (totais por status, PD média, valor objetivo formatado em R$) e tabela detalhada cliente-a-cliente |
 | Dependências | `argparse`, `os`, `numpy`, `pandas`, `algoritmo_simplex`, `preprocess`, `postprocess`, `mock_data` |
@@ -126,7 +126,16 @@ Cada registro inclui as colunas mínimas de produção (`token`, `pd_produto`, `
 
 A função `ortools(c, A, b)` é um *wrapper* utilizado apenas no teste — ela não entra no fluxo produtivo do `main`. O teste fixa os mesmos parâmetros globais do `main` — $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, $T = 12$, $L_{\min} = 200$, $L_{\max} = 25.000$, $\overline{PD}^{\text{fin,ref}} = 0{,}02$ e $\overline{PD}^{\text{ref}} = 0{,}08$ — para que a instância de LP submetida aos dois resolvedores seja idêntica à do fluxo produtivo. As tolerâncias adotadas são `rel=1e-6` / `abs=1e-6` no valor objetivo e `rtol=1e-5` / `atol=1e-5` no vetor solução.
 
-### 3.7 Mapa de dependências
+### 3.7 `test_preprocess.py`
+
+**Responsabilidade:** verificar unitariamente cada etapa do pré-processamento — recalibração de PD, multiplicador $\alpha$, filtro de retorno esperado e construção de `cap` — sem depender de dados externos. Cada caso constrói um `DataFrame` sintético mínimo via `_base_cliente`, isolando a função testada. Os testes cobrem quatro blocos:
+
+- `recalibrar_pd` (8 casos): todas as faixas da tabela de recalibração (artefato matemático, seção 5.1.2), incluindo saturação em 28,57 % e entrada abaixo da menor faixa.
+- `calcular_alpha` (5 casos): os cinco níveis de risco da tabela de $\alpha$ (artefato matemático, seção 5.1.3), nas fronteiras exatas de cada faixa.
+- `preprocess` (4 casos): verifica que `PD` retornada é a calibrada (não a bruta), que `alpha` consta no DataFrame resultante, que `pi_unit` usa $T = 12$ e que o filtro de retorno negativo opera corretamente com $T = 12$.
+- `build_lp` via `main` (3 casos): verifica que `cap` respeita $\alpha$ para clientes de risco muito baixo (1,50×) e muito alto (0,60×), e que $L_{\max}$ trunca `cap` quando $\alpha \cdot C_i > L_{\max}$.
+
+### 3.8 Mapa de dependências
 
 ```text
 main.py
@@ -570,10 +579,11 @@ As Execuções 2 ↔ 3 isolam a sensibilidade ao teto da R2 (zero ou cinco aprov
 
 ## 9. Uso dos notebooks
 
-O fluxo atual de dados usa dois notebooks principais:
+O fluxo atual de dados usa dois notebooks principais e um exploratório:
 
 - **`parquet_to_csv.ipynb`**: converte os arquivos `.parquet` de referência em CSV na pasta `csv/`.
 - **`analise_dados_csv.ipynb`**: carrega três CSVs, amostra 10.000 clientes por arquivo, gera análises exploratórias e exporta `apps/mock_data.py` com 20 clientes (dois grupos de 10).
+- **`base_de_dados.ipynb`**: notebook inicial de inspeção da base; não integra o fluxo de geração de dados, servindo apenas como referência de exploração.
 
 Para atualizar o `mock_data.py`, execute a última célula do notebook de análise após a carga dos CSVs.
 
@@ -584,7 +594,7 @@ Para atualizar o `mock_data.py`, execute a última célula do notebook de análi
 - **Escopo reduzido proposital.** O Simplex implementado resolve a forma padrão $\max c^\top x$ s.a. $Ax \le b$, $x \ge 0$. Isso cobre a versão simplificada do problema (R1 e R2 + bounds), mas não trataria, sem extensões, restrições $\ge$ ou de igualdade. Para o caso completo, seria necessária a Fase I (ou Big-M).
 - **Sensibilidade aos parâmetros.** O resultado é altamente sensível a $\overline{PD}^{\text{fin,ref}}$ e $L_{\max}$: o primeiro controla a folga da R2 (par 2 ↔ 3 em §8 muda de 0 para 5 aprovações apenas variando esse teto), o segundo limita o teto absoluto de cada $L_i$ (par 4 ↔ 5 quase dobra $z^*$). Análise de sensibilidade detalhada (preços-sombra, intervalos de otimalidade) está documentada no artefato matemático.
 - **Equivalência numérica com OR-Tools.** Nas instâncias testadas, a diferença observada entre o Simplex próprio e o GLOP é nula dentro das tolerâncias `rel=1e-6 / abs=1e-6` em $z$ e `rtol=1e-5 / atol=1e-5` em $x$ (saída do teste reproduzida na §7). A extração da solução já utiliza comparação com tolerância (`|col - 1| < 1e-8`, ver §4.5), reduzindo o risco de falha em colunas canônicas com ruído de ponto flutuante.
-- **Pós-processamento como filtro greedy.** O corte *bottom-up* não reotimiza o LP após cada remoção — ele assume que tirar o cliente de maior PD é sempre uma direção válida de descida. Em caso patológico (Execução 6, PD uniforme), o laço pode esvaziar a carteira inteira. Para o escopo da Sprint 2 isso é aceitável; uma evolução natural é embutir a restrição R3 (PD média) diretamente no LP.
+- **Pós-processamento como filtro greedy.** O corte *bottom-up* não reotimiza o LP após cada remoção — ele assume que tirar o cliente de maior PD é sempre uma direção válida de descida. Em caso patológico (Execução 6, PD uniforme), o laço pode esvaziar a carteira inteira. Para o escopo da Sprint 2 isso é aceitável; uma evolução natural é embutir a restrição de inadimplência física ($\overline{PD}^{\text{ref}}$) diretamente no LP.
 - **Valor objetivo não recalculado após o corte.** O $z$ exibido no relatório é o ótimo do LP antes do pós-processamento. Quando o corte *bottom-up* zera clientes (Execução 6), o $z$ reportado **não** reflete a carteira final — uma melhoria seria recalcular $z = \sum p_i \cdot \pi_i \cdot L_i^*$ a partir da solução pós-processada antes de imprimir.
 - **Normalização do *score* de propensão.** O `preprocess` aplica `clip([0,1])` a `score_propensao_contrato`. Os valores do `mock_data.py` real (200–700) caem todos em 1,0, o que faz com que `p` perca poder discriminativo na Execução 1 (todos os clientes válidos têm $p = 1$). Para a versão simplificada não afeta a corretude, mas em produção é preciso normalizar a propensão para o intervalo $[0,1]$ (ou re-escalar) antes do otimizador.
 
@@ -598,7 +608,7 @@ A tabela abaixo mapeia cada item da rubrica do artefato de programação ao trec
 |---|---|---|
 | 1 | A aplicação lê todos os parâmetros de entrada do problema. | `apps/main.py` (linhas 52–66) declara todos os parâmetros do modelo ($r$, $u$, $LGD$, $T$, $L_{\min}$, $L_{\max}$, $\overline{PD}^{\text{fin,ref}}$, $\overline{PD}^{\text{ref}}$) e os *flags* de CLI (`--data`, `--limit`, `--mock`). Cada Execução em **§8** declara explicitamente os parâmetros usados em "Entrada" e "Parâmetros". Detalhes em **§5 (Mapeamento)** e **§6.2 (Como executar)**. |
 | 2 | A aplicação apresenta como saída todos os dados necessários. | `apps/main.py` (linhas 109–118) imprime o **Resumo da otimização** (total analisado, removidos no pré, ajustados no pós, aprovados, recusados, PD média, valor objetivo formatado em R\$) e o **Detalhamento por cliente** (`token`, `PD`, `p`, `C`, `pi_unit`, `L_star`, `status`, `motivo`). Cada execução em **§8** mostra as duas seções de saída na íntegra. |
-| 3 | Algoritmo apresenta uma possível solução (mesmo que não otimizada) para o problema. | Simplex implementado em `apps/algoritmo_simplex.py` (sem biblioteca de PL; usa apenas `numpy` para pivotamento). **§4** descreve tableau, regra de Dantzig, quociente mínimo, pivotamento e extração da solução. As Execuções 1, 3, 4 e 5 (§8) exibem soluções $(L^*, z^*)$ com clientes aprovados. **§7** demonstra equivalência numérica exata com o GLOP do OR-Tools, evidenciando que a solução obtida é a ótima do LP. |
+| 3 | Algoritmo apresenta uma possível solução (mesmo que não otimizada) para o problema. | Simplex implementado em `apps/algoritmo_simplex.py` (sem biblioteca de PL; usa apenas `numpy` para pivotamento). **§4** descreve tableau, regra de Bland, quociente mínimo, pivotamento e extração da solução. As Execuções 1, 3, 4 e 5 (§8) exibem soluções $(L^*, z^*)$ com clientes aprovados. **§7** demonstra equivalência numérica exata com o GLOP do OR-Tools, evidenciando que a solução obtida é a ótima do LP. |
 | 4 | Há evidências de diversas execuções com diferentes valores de entrada, e os resultados foram documentados. | **§8** documenta 6 execuções variando quatro eixos do problema (base de clientes, $\overline{PD}^{\text{fin,ref}}$, $L_{\max}$, $\overline{PD}^{\text{ref}}$), cada uma com entrada, parâmetros, saída e interpretação. A síntese comparativa em **§8.7** isola pares 2 ↔ 3 (R2) e 4 ↔ 5 (R1) para evidenciar a sensibilidade do otimizador. |
 
 Adicionalmente, o pipeline é coberto por testes automatizados (`apps/test_simplex.py`, `apps/test_preprocess.py`) e o Simplex implementado não usa biblioteca pronta de Programação Linear: apenas `numpy` para álgebra vetorial e pivotamento, conforme o enunciado. O OR-Tools entra **apenas** como referência de teste — nunca no fluxo produtivo do `main`.
