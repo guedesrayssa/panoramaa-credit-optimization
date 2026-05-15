@@ -98,7 +98,7 @@ Em termos de negócio, busca-se responder às seguintes perguntas estratégicas 
 | $u$ | Taxa de utilização média do limite (fração do limite efetivamente usada) | **0,75** (75%) |
 | $T$ | Horizonte de anualização da receita, em meses | **12** (ver 5.3) |
 | $LGD$ | Loss Given Default, fração do limite perdida em caso de default | **0,80** (valor confirmado pelo parceiro) |
-| $C_i$ | Capacidade de pagamento mensal do cliente $i$ | `delta_capacidade_pagamento` |
+| $C_i$ | Capacidade de pagamento mensal do cliente $i$ | `delta_capacidade_pagamento` (preferência); fallback para `capacidade_pagamento` quando a coluna delta não estiver presente |
 | $\alpha_{f(i)}$ | Multiplicador de alavancagem de risco do cliente $i$, função da sua faixa de risco | Tabela com 5 níveis em $[0{,}3;\ 1{,}5]$ (ver 5.1.3) |
 | $\overline{PD}^{\text{ref}}$ | Teto de inadimplência física da carteira | Fornecido pelo parceiro |
 | $\overline{PD}^{\text{fin,ref}}$ | Teto de inadimplência financeira ponderada | Fornecido pelo parceiro |
@@ -285,7 +285,7 @@ A formulação atual passou por revisões substanciais em relação à versão e
 4. **Eliminação das variáveis binárias $x_i$.** A Sprint 1 utilizava variáveis de decisão binárias $x_i \in \{0, 1\}$ para indicar se cada cliente recebia oferta, acopladas ao limite via a restrição R7 ($L_{\min} \cdot x_i \leq L_i \leq L_{\max} \cdot x_i$). Essa formulação configurava um problema de Programação Linear Inteira Mista (MILP), computacionalmente mais caro. A versão atual remove $x_i$ inteiramente: a decisão de ofertar ou não é absorvida pelo pré-processamento (filtros de elegibilidade, retorno negativo) e pelo pós-processamento (aplicação do piso $L_{\min}$). O modelo passa a ser LP puro, com variável de decisão $L_i \in \mathbb{R}_{+}$, resolvendo grandes safras em segundos.
 5. **Remoção da restrição R6 (meta mínima de produção financeira $V_{\min}$).** A Sprint 1 incluía uma restrição $\sum L_i \geq V_{\min}$ que impunha um volume mínimo de produção por safra. Essa restrição foi removida na versão atual por dois motivos: (i) o banco não forneceu um valor de referência para $V_{\min}$; (ii) em cenários de aperto de risco, forçar um piso de volume poderia obrigar o solver a conceder crédito a clientes não rentáveis, conflitando com a função objetivo.
 6. **Consolidação das restrições de domínio.** Na Sprint 1, havia 7 restrições explícitas (R1–R7), incluindo restrições separadas para limite mínimo (R2), domínio e acoplamento (R7) e inadimplência física (R4). Na versão atual, o número de restrições do LP foi reduzido para 3 (R1 — capacidade ajustada por risco, R2 — inadimplência financeira ponderada, R3 — não-negatividade): a elegibilidade (antiga R1) e o filtro de retorno negativo (novo) foram movidos para o pré-processamento; o limite mínimo (antigo R2) passou ao pós-processamento; a inadimplência física (antiga R4) é monitorada ex-post; e o acoplamento (antiga R7) tornou-se desnecessário com a remoção de $x_i$.
-8. **Confirmação do $LGD$ em 0,80.** Na Sprint 1, o LGD era listado como parâmetro pendente ("a ser fornecido pelo banco"), e os exemplos hipotéticos usavam $LGD = 0{,}60$ como placeholder. A versão atual utiliza $LGD = 0{,}80$, valor confirmado pelo parceiro. Essa mudança é significativa: o limiar de rentabilidade marginal, combinado com a anualização ($T = 12$), ficou em $PD^* = T \cdot r \cdot u / LGD \approx 19{,}69\%$, enquanto na Sprint 1, sem anualização e com $LGD = 0{,}60$, o limiar era $PD^* \approx 2{,}04\%$. A combinação dos dois ajustes (anualização + LGD confirmado) redefine completamente o perfil de seletividade da carteira.
+7. **Confirmação do $LGD$ em 0,80.** Na Sprint 1, o LGD era listado como parâmetro pendente ("a ser fornecido pelo banco"), e os exemplos hipotéticos usavam $LGD = 0{,}60$ como placeholder. A versão atual utiliza $LGD = 0{,}80$, valor confirmado pelo parceiro. Essa mudança é significativa: o limiar de rentabilidade marginal, combinado com a anualização ($T = 12$), ficou em $PD^* = T \cdot r \cdot u / LGD \approx 19{,}69\%$, enquanto na Sprint 1, sem anualização e com $LGD = 0{,}60$, o limiar era $PD^* \approx 2{,}04\%$. A combinação dos dois ajustes (anualização + LGD confirmado) redefine completamente o perfil de seletividade da carteira.
 
 ### 8.2 Limitações estruturais do modelo
 
@@ -433,7 +433,7 @@ A folga de uma restrição $a_j^\top L \leq b_j$ é $s_j = b_j - a_j^\top L^*$. 
 |-----------|-------|---------------------------------|
 | R1: $L_i \leq C_i$ | $C_i - L_i^*$ | A capacidade individual do cliente $i$ é o gargalo. |
 | $L_i \leq L_{\max}$ | $L_{\max} - L_i^*$ | O teto de política é o gargalo, não a capacidade. |
-| R4 (PD financeira) | $\overline{PD}^{\text{fin,ref}} \cdot \sum_i L_i^* - \sum_i PD_i \cdot L_i^*$ | O apetite de risco da carteira é o gargalo. |
+| R2 (PD financeira ponderada) | $\overline{PD}^{\text{fin,ref}} \cdot \sum_i L_i^* - \sum_i PD_i \cdot L_i^*$ | O apetite de risco da carteira é o gargalo. |
 
 Identificar quais restrições estão ativas é um diagnóstico imediato de **onde a carteira está pressionada**, e portanto de qual alavanca (capacidade, política, apetite de risco) tem maior potencial de destrancar valor. O *ranging* do RHS, fornecido pelo solver, delimita o intervalo no qual o preço-sombra associado permanece válido; fora dele, é preciso reotimizar.
 
@@ -451,29 +451,29 @@ Em palavras: quantos reais de retorno esperado o banco ganha para cada R\$ 1 (ou
 
 #### 9.3.3 Exemplo numérico
 
-Para preservar a continuidade com o caso hipotético da seção 7.1 e com a análise de 9.2, o exemplo a seguir aproveita o cliente D (único rentável aos parâmetros atuais) e adiciona dois clientes complementares, G e H, posicionados na **região crítica** entre $PD^* \approx 1{,}64\%$ e o limiar antigo de 2,19%. Esses são exatamente os clientes que, segundo a análise de 9.1, foram expulsos da carteira pelo aperto do LGD de 0,60 para 0,80 e cuja sensibilidade marginal é mais informativa.
+Para preservar a continuidade com o caso hipotético da seção 7.1 e com a análise de 9.2, o exemplo a seguir utiliza os clientes D e G (aprovados, $PD_i \ll PD^* \approx 19{,}69\%$) e acrescenta o cliente H com $PD_H = 25\%$, excluído em pré-processamento por $\pi_H < 0$ — perfil idêntico ao cliente E da seção 9.2.3. Essa composição permite ilustrar preços-sombra de restrições ativas (R1 de D e G), o custo reduzido de um cliente rejeitado (H) e a dinâmica do teto R2 quando ativo.
 
-Parâmetros vigentes: $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, logo $r u = 0{,}013125$ e $PD^* = r u / LGD \approx 1{,}64\%$.
+Parâmetros vigentes: $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, $T = 12$, logo $T \cdot r \cdot u = 0{,}1575$ e $PD^* = T \cdot r \cdot u / LGD \approx 19{,}69\%$.
 
-| Cliente | $PD_i$ | $C_i$ (R\$) | $p_i$ | $\pi_i = r u - PD_i \cdot LGD$ | $c_i = p_i \cdot \pi_i$ |
+| Cliente | $PD_i$ | $C_i$ (R\$) | $p_i$ | $\pi_i = T \cdot r \cdot u - PD_i \cdot LGD$ | $c_i = p_i \cdot \pi_i$ |
 |---------|--------|-------------|-------|--------------------------------|-------------------------|
-| D | 0,010 | 5.000 | 0,90 | +0,005125 | +0,004613 |
-| G | 0,015 | 8.000 | 0,80 | +0,001125 | +0,000900 |
-| H | 0,018 | 4.000 | 0,75 | $-$0,001275 | $-$0,000956 |
+| D | 0,010 | 5.000 | 0,90 | +0,14950 | +0,13455 |
+| G | 0,015 | 8.000 | 0,80 | +0,14550 | +0,11640 |
+| H | 0,250 | 2.000 | 0,50 | $-$0,04250 | $-$0,02125 |
 
-Considerando $\overline{PD}^{\text{fin,ref}} = 0{,}015$ (R4 inativa neste recorte), a solução ótima leva D e G ao teto da capacidade e exclui H:
+Considerando $\overline{PD}^{\text{fin,ref}} = 0{,}015$ (R2 inativa neste recorte), H é removido no pré-processamento ($\pi_H < 0$) e a solução ótima leva D e G ao teto da capacidade:
 
-$$L_D^* = 5.000, \quad L_G^* = 8.000, \quad L_H^* = 0, \quad Z^* \approx R\$\ 30{,}27$$
+$$L_D^* = 5.000, \quad L_G^* = 8.000, \quad L_H^* = 0, \quad Z^* \approx R\$\ 1.603{,}95$$
 
 **Preços-sombra das R1 ativas:**
 
-$$y_D^{C} = 0{,}004613, \quad y_G^{C} = 0{,}000900, \quad y_H^{C} = 0$$
+$$y_D^{C} = 0{,}13455, \quad y_G^{C} = 0{,}11640, \quad y_H^{C} = 0$$
 
-Cada R\$ 1 adicional de capacidade comprovada do cliente D gera R\$ 0,0046 de retorno esperado; para G, R\$ 0,0009. Para H, capacidade adicional não vale nada na margem, pois o cliente é estruturalmente não rentável aos parâmetros vigentes. Esse ranking diz ao time de crédito que, se for investir em atualização cadastral ou comprovação de renda, D tem cinco vezes mais valor marginal por real adicional de capacidade do que G.
+Cada R\$ 1 adicional de capacidade comprovada do cliente D gera R\$ 0,1346 de retorno esperado; para G, R\$ 0,1164. Para H, capacidade adicional não vale nada na margem, pois o cliente é estruturalmente não rentável aos parâmetros vigentes. Esse ranking indica que D tem cerca de 16% mais valor marginal por real adicional de capacidade do que G — diferença que orienta investimentos em atualização cadastral ou comprovação de renda.
 
-**Custo reduzido de H:** $\bar c_H = -0{,}000956$. Para H entrar na carteira, seu coeficiente precisaria subir em pelo menos 0,000956. Traduzindo: $PD_H$ teria que cair de 1,80% para no máximo 1,64% (o limiar de rentabilidade), ou $r$ teria que subir de 1,75% para cerca de 1,92%. Esse último número conversa diretamente com o $r_{\min, i}$ de 9.2 e mostra que H está muito mais próximo da carteira do que os clientes A e F daquela seção, cujo $r_{\min}$ era 2,13%.
+**Custo reduzido de H:** $\bar c_H = -0{,}02125$. Para H entrar na carteira, seu coeficiente precisaria subir em pelo menos 0,02125. Traduzindo: $PD_H$ teria que cair de 25,00% para abaixo de 19,69% (o limiar de rentabilidade), ou $r$ teria que subir de 1,75% para acima de 2,22% — valor idêntico ao $r_{\min}$ do cliente E na seção 9.2.3, confirmando a continuidade entre as duas análises.
 
-**Cenário com R4 ativa.** Se o teto de risco fosse mais apertado, por exemplo $\overline{PD}^{\text{fin,ref}} = 0{,}012$, a solução acima violaria R4 (PD ponderada da carteira: $\frac{0{,}010 \cdot 5000 + 0{,}015 \cdot 8000}{13.000} \approx 1{,}31\%$). O solver rebalancearia cortando $L_G^*$ (cliente com maior PD entre os ofertados) até atingir o teto, derrubando $Z^*$. A queda no retorno seria o custo total do aperto, e o preço-sombra $y^{R4}$ correspondente quantificaria esse custo na margem, fornecendo o número que sustenta a discussão sobre calibração de $\overline{PD}^{\text{fin,ref}}$ com a área de Política.
+**Cenário com R2 ativa.** Se o teto de risco fosse mais apertado, por exemplo $\overline{PD}^{\text{fin,ref}} = 0{,}012$, a solução acima violaria R2 (PD ponderada da carteira: $\frac{0{,}010 \cdot 5{.}000 + 0{,}015 \cdot 8{.}000}{13{.}000} \approx 1{,}31\%$). O solver rebalancearia cortando $L_G^*$ (cliente com maior PD entre os ofertados) até atingir o teto, derrubando $Z^*$. A queda no retorno seria o custo total do aperto, e o preço-sombra $y^{R2}$ correspondente quantificaria esse custo na margem, fornecendo o número que sustenta a discussão sobre calibração de $\overline{PD}^{\text{fin,ref}}$ com a área de Política.
 
 Essa leitura, o que vale relaxar, em quanto, e até onde, transforma o LP de uma caixa de otimização em um instrumento de diagnóstico estratégico da carteira.
 
