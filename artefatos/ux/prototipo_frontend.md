@@ -290,11 +290,11 @@ Oferecer uma interface de parâmetros avançados para a calibragem fina da balan
 
 <br>
 
-<div align="center" style="display: flex; justify-content: center; gap: 10px;">
-    <img src="../../assets/A1.jpg" alt="Heatmap do Dashboard" style="width:30%; max-width:150px;">
-    <img src="../../assets/A2.jpg" alt="Heatmap de Execução" style="width:30%; max-width:150px;">
-    <img src="../../assets/A3.jpg" alt="Heatmap de Resultados" style="width:30%; max-width:150px;">
-</div>
+<p align="center">
+    <img src="../../assets/A1.jpg" alt="Heatmap do Dashboard" width="30%">
+    <img src="../../assets/A2.jpg" alt="Heatmap de Execução" width="30%">
+    <img src="../../assets/A3.jpg" alt="Heatmap de Resultados" width="30%">
+</p>
 <div align="center">
     <br>
     <sub>Figura 12: Análises de calor preditivas das interfaces. Fonte: Attention Insight (2026).</sub>
