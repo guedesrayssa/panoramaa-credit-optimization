@@ -16,9 +16,9 @@
 
 ---
 
-#  Definição Ótima de Limites Pré-Aprovados de Crédito
+#  PANorama
 
-**Grupo 05 — Turma Ciência da Computação**
+**Grupo 05 - PANamericanos**
 
 ## Integrantes
 
@@ -37,9 +37,9 @@
 
 ## Descrição do Projeto
 
-Este projeto, desenvolvido em parceria com o **Banco Pan / BTG Pactual**, tem como objetivo desenvolver um modelo de otimização linear para apoiar a definição de limites pré-aprovados de cartão de crédito. A solução busca maximizar o retorno esperado do banco respeitando restrições de risco, política de crédito e capacidade de pagamento de cada cliente, transformando uma prática empírica em uma decisão científica e sistemática.
+Desenvolvido em parceria com o **Banco Pan / BTG Pactual**, o projeto implementa um solver de programação linear para definir o limite ótimo de cartão de crédito (`L*`) de cada cliente correntista elegível. O algoritmo Simplex foi implementado do zero — sem bibliotecas de otimização — e é validado numericamente contra o solver GLOP do Google OR-Tools.
 
-O problema é tratado como um problema de pesquisa operacional: para cada cliente correntista elegível, o modelo determina o limite ótimo a ser ofertado, equilibrando a probabilidade de inadimplência, o retorno via interchange e a alavancagem frente à capacidade de pagamento.
+O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restrições de capacidade de pagamento individual, inadimplência financeira ponderada e teto de PD média da carteira, transformando uma decisão empírica em uma abordagem sistemática de Pesquisa Operacional.
 
 ---
 
@@ -47,48 +47,172 @@ O problema é tratado como um problema de pesquisa operacional: para cada client
 
 ```
 /
-├── README.md                      # Documentação principal
-├── .gitignore                     # Regras de arquivos locais e gerados
-├── assets/                        # Logos e materiais visuais
-├── artefatos/                     # Documentação acadêmica e técnica
-│   ├── artigo/                    # Artigo científico
-│   ├── matematica/                # Modelagem matemática e formulação
-│   ├── negocios/                  # Entendimento de negócio
-│   └── ux/                        # Entendimento da experiência do usuário
-├── documentos/                    # Documentos complementares
-├── notebook/                      # Notebooks de análise
-├── slides/                        # Apresentações das sprints
-└── src/                           # Código-fonte do modelo de otimização
+├── README.md                          # Documentação principal
+├── pytest.ini                         # Configuração do pytest
+├── assets/                            # Logos e materiais visuais
+├── artefatos/                         # Documentação acadêmica e técnica
+│   ├── artigo/                        # Artigo científico
+│   ├── matematica/                    # Modelagem matemática e formulação LP
+│   ├── negocios/                      # Entendimento de negócio
+│   └── ux/                            # Personas, user stories e protótipo
+├── notebook/                          # Notebooks exploratórios (não integram o pipeline)
+│   ├── base_de_dados.ipynb            # Inspeção dos arquivos .parquet
+│   ├── parquet_to_csv.ipynb           # Conversão parquet → CSV
+│   └── analise_dados_csv.ipynb        # EDA + geração de mock_data.py
+├── slides/                            # Apresentações das sprints
+└── apps/                              # Código-fonte do modelo de otimização
+    ├── main.py                        # Ponto de entrada CLI e construção do LP
+    ├── preprocess.py                  # Filtros, recalibração de PD e cálculo de α
+    ├── algoritmo_simplex.py           # Solver Simplex tabular (sem biblioteca LP)
+    ├── postprocess.py                 # Piso, arredondamento e corte por PD média
+    ├── mock_data.py                   # 20 clientes de amostra para testes locais
+    ├── gerar_csv_resultados.py        # Exporta resultados completos em CSV
+    ├── test_preprocess.py             # Testes unitários do pré-processamento
+    ├── test_simplex.py                # Validação numérica do Simplex vs. OR-Tools
+    └── requirements.txt              # Dependências do projeto
 ```
+
+---
+
+## Arquitetura do Pipeline
+
+```
+dados (.parquet ou mock)
+        ↓
+  preprocess.py     filtra inelegíveis (flag_filtros=1), recalibra PD,
+                    calcula α por faixa de risco, descarta retorno negativo
+        ↓
+  main.py           monta o problema LP: função objetivo p·π·L,
+  (build_lp)        restrição de capacidade (α·C) e de PD ponderada
+        ↓
+  algoritmo_simplex.py   resolve via Simplex tabular com regra de Bland
+        ↓
+  postprocess.py    aplica piso R$200, arredonda para múltiplos de R$50,
+                    corta clientes de maior PD se carteira superar 8%
+        ↓
+  terminal (resumo + tabela por cliente) / resultados_otimizacao.csv
+```
+
+### Parâmetros globais do modelo
+
+| Parâmetro | Valor padrão | Descrição |
+| --- | --- | --- |
+| `r` | 1,75% | Taxa de interchange mensal |
+| `u` | 75% | Taxa de utilização média do limite |
+| `LGD` | 80% | Perda dado o default |
+| `T` | 12 meses | Horizonte de anualização da PD |
+| `L_min` | R$ 200 | Piso operacional do limite |
+| `L_max` | R$ 25.000 | Teto regulatório do limite |
+| `PD_fin_ref` | 2% | Teto de inadimplência financeira ponderada (restrição LP) |
+| `PD_ref` | 8% | Teto de PD média física da carteira (corte pós-processamento) |
+
+> `PD_fin_ref` e `L_max` são os parâmetros de maior impacto: variar `PD_fin_ref` de 0,5% para 5% pode mudar o resultado de 0 para 5 aprovações nos dados de amostra.
 
 ---
 
 ## Como Rodar
 
-> Este projeto é desenvolvido em Python. As instruções de execução serão adicionadas ao longo do desenvolvimento.
-
 ### Pré-requisitos
 
 | Ferramenta | Versão mínima | Observação |
 | --- | --- | --- |
-| Python | _a definir_ | _a definir_ |
-| — | — | — |
+| Python | 3.10 | Recomendado 3.12+ |
+| pip | — | Incluído com o Python |
 
-### Instalação e execução
+### Instalação
 
 ```bash
-# A preencher conforme o projeto avançar
+git clone <url-do-repositório>
+cd g05/apps
+pip install -r requirements.txt
+```
+
+### Dados
+
+Os arquivos `.parquet` de entrada devem estar na raiz do projeto (`g05/`):
+
+```text
+g05/
+├── base_ref_M1_v2.parquet
+├── base_ref_M2_v2.parquet
+├── base_ref_M3_v2.parquet
+└── apps/
+```
+
+Esses arquivos não são versionados (estão no `.gitignore`) e devem ser obtidos separadamente com o parceiro.
+
+### Execução
+
+O ponto de entrada é `apps/main.py`. Os exemplos abaixo partem do diretório `apps/`.
+
+**Início rápido — dados simulados (sem arquivo externo):**
+
+```bash
+python main.py --mock
+```
+
+**Com base de dados real (arquivo `.parquet`):**
+
+```bash
+python main.py --data caminho/para/base_ref_M2_v2.parquet
+```
+
+**Processando apenas os primeiros N clientes** (útil para validação rápida):
+
+```bash
+python main.py --data caminho/para/base_ref_M2_v2.parquet --limit 500
+```
+
+### O que acontece ao executar
+
+O script percorre três etapas em sequência:
+
+1. **Pré-processamento** — remove clientes inelegíveis, recalibra a PD (probabilidade de inadimplência) e calcula o multiplicador de alavancagem (α) por faixa de risco.
+2. **Otimização** — executa o Simplex para encontrar o limite de crédito ótimo (`L*`) de cada cliente, maximizando o retorno do banco dentro das restrições de risco e capacidade de pagamento.
+3. **Pós-processamento** — aplica piso mínimo de R$&nbsp;200, arredonda para múltiplos de R$&nbsp;50 e, se a inadimplência média da carteira superar 8%, remove os clientes de maior PD até o índice voltar ao limite.
+
+Ao final, o terminal imprime um resumo agregado seguido de uma tabela por cliente:
+
+```text
+Resumo da otimizacao
+Total clientes analisados: 1000
+Clientes removidos no pre-processamento: 42
+Clientes ajustados no pos-processamento (piso): 5
+Clientes aprovados: 901
+Clientes recusados: 52
+PD media (pos-processamento): 0.034210
+Valor objetivo: R$ 1.234.567,89
+
+Detalhamento por cliente
+ token     PD       p            C   pi_unit      L_star    status   motivo
+   ...
+```
+
+> **Colunas:** `token` = identificador do cliente · `PD` = prob. de inadimplência calibrada · `p` = score de propensão [0,1] · `C` = capacidade de pagamento · `pi_unit` = retorno unitário esperado · `L*` = limite ofertado.
+
+**Para exportar os resultados em CSV** (executa com dados mock e salva em `apps/resultados_otimizacao.csv`):
+
+```bash
+python gerar_csv_resultados.py
 ```
 
 ---
 
 ## Execução de Testes
 
-> Instruções de teste serão documentadas conforme o desenvolvimento avançar.
+Dois arquivos de teste, ambos executados a partir de `apps/`:
 
 ```bash
-# A preencher
+pytest       # resumido
+pytest -v    # detalhado por teste
 ```
+
+| Arquivo | O que cobre |
+| --- | --- |
+| `test_preprocess.py` | Tabela de recalibração de PD (8 casos), limiares de α (5 casos), filtro econômico e construção do LP |
+| `test_simplex.py` | Compara a solução do Simplex próprio com o GLOP (OR-Tools) — tolerância de 1e-6 no valor objetivo e 1e-5 na solução `x` |
+
+> OR-Tools é usado **apenas para validação** nos testes. O pipeline de produção usa exclusivamente o Simplex implementado em `algoritmo_simplex.py`.
 
 ---
 
@@ -135,8 +259,8 @@ O problema é tratado como um problema de pesquisa operacional: para cada client
 ## Licença
 
 <p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
-  <a property="dct:title" rel="cc:attributionURL" href="https://git.inteli.edu.br/graduacao/2026-1b/t15/g05">Definição Ótima de Limites Pré-Aprovados de Crédito</a> por
-  <a rel="cc:attributionURL dct:creator" property="cc:attributionName">Inteli, Breno, Lorenzo, Pedro Soares, Pedro Siqueira, Rafael, Raiane, Rayssa e Yuri</a>
+  <a property="dct:title" rel="cc:attributionURL" href="https://git.inteli.edu.br/graduacao/2026-1b/t15/g05">PANorama</a> por
+  <a rel="cc:attributionURL dct:creator" property="cc:attributionName"> Breno, Lorenzo, Pedro Soares, Pedro Siqueira, Rafael, Raiane, Rayssa e Yuri</a>
   é licenciado sob
   <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">
     Attribution 4.0 International (CC BY 4.0)
