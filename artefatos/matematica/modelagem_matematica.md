@@ -529,8 +529,7 @@ A força do modelo está em fornecer uma gramática estruturada para que cada n�
 
 A planilha a seguir contém os cálculos detalhados da análise de sensibilidade, incluindo os tableaux de variação de $LGD$, os intervalos de otimalidade de $r$ por cliente e os cenários de preços-sombra apresentados na seção 9:
 
-🔗 [Planilha de Análise de Sensibilidade — Google Sheets](https://docs.google.com/spreadsheets/d/155zCgWQfHgw3u_BeH8lOJUSRsjhroeKdkP8W-w8FFh0/edit?usp=sharing)
-
+🔗 [Planilha de Análise de Sensibilidade — Google Sheets](https://1drv.ms/x/c/ae1a85164efc8bae/IQBAS9omvVHZTLJhkuqz3nOyAXSKZ_SBG1AWlJpQ7SxRGQs?e=FdHX4q)
 ---
 
 ## Referências
