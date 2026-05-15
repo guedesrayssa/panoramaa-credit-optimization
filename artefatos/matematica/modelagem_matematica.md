@@ -400,11 +400,27 @@ Parâmetros base: $T = 12$, $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, logo $
 
 #### 9.2.4 Sensibilidade de $LGD$ — o coeficiente de maior alavancagem sistêmica
 
-Uma variação em $LGD$ desloca $PD^*$ para toda a carteira simultaneamente. A relação é:
+Uma variação em $LGD$ desloca $PD^*$ para toda a carteira simultaneamente. Para quantificar esse impacto sem recorrer a cálculo diferencial, a análise é conduzida diretamente por **tableau de cenários**: avalia-se o breakeven $PD^* = T \cdot r \cdot u / LGD$ para um conjunto discreto de valores de $LGD$, observando o deslocamento absoluto e relativo a cada passo.
 
-$$\frac{\partial PD^*}{\partial LGD} = -\frac{T \cdot r \cdot u}{LGD^2}$$
+**Tableau de sensibilidade de $LGD$**
 
-Com os parâmetros atuais: $\partial PD^* / \partial LGD = -0{,}1575 / 0{,}64 \approx -0{,}246$. Isso significa que **cada aumento de 0,10 no $LGD$ reduz o breakeven em $\approx 2{,}46$ p.p.**, expulsando todos os clientes com PD calibrada nessa faixa. A relação é não-linear (hipérbole): o impacto de uma mesma variação de $LGD$ é maior quando $LGD$ está em valores baixos, porque o denominador $LGD^2$ é menor — reduções de LGD na faixa baixa deslocam $PD^*$ mais do que reduções equivalentes na faixa alta.
+| $LGD$ | $PD^* = 0{,}1575 / LGD$ | $\Delta PD^*$ vs. cenário anterior | Clientes reincorporados / expulsos |
+|--------|--------------------------|-------------------------------------|------------------------------------|
+| 0,50 | 31,50% | — | referência otimista extremo |
+| 0,55 | 28,64% | −2,86 p.p. | expulsa clientes com PD entre 28,6% e 31,5% |
+| 0,60 | 26,25% | −2,39 p.p. | expulsa clientes com PD entre 26,3% e 28,6% |
+| 0,65 | 24,23% | −2,02 p.p. | expulsa clientes com PD entre 24,2% e 26,3% |
+| 0,70 | 22,50% | −1,73 p.p. | expulsa clientes com PD entre 22,5% e 24,2% |
+| 0,75 | 21,00% | −1,50 p.p. | expulsa clientes com PD entre 21,0% e 22,5% |
+| **0,80** | **19,69%** | **−1,31 p.p.** | **valor oficial — referência atual** |
+| 0,85 | 18,53% | −1,16 p.p. | expulsa clientes com PD entre 18,5% e 19,7% |
+| 0,90 | 17,50% | −1,03 p.p. | expulsa clientes com PD entre 17,5% e 18,5% |
+| 0,95 | 16,58% | −0,92 p.p. | expulsa clientes com PD entre 16,6% e 17,5% |
+| 1,00 | 15,75% | −0,83 p.p. | expulsa clientes com PD entre 15,8% e 16,6% |
+
+**Leitura do tableau:** cada linha representa um cenário de $LGD$. A coluna $\Delta PD^*$ mostra o deslocamento do breakeven causado por um incremento fixo de 0,05 em $LGD$. A progressão decrescente dos $\Delta$ — de 2,86 p.p. na faixa baixa para 0,83 p.p. na faixa alta — evidencia o **caráter hiperbólico da relação**: o mesmo aumento de 0,05 em $LGD$ tem impacto muito maior sobre o breakeven quando $LGD$ está próximo de 0,50 do que quando está próximo de 1,00. Isso ocorre porque o breakeven é inversamente proporcional a $LGD$: a margem de redução absoluta comprime à medida que $LGD$ cresce.
+
+**Implicação operacional:** com $LGD$ oficial em 0,80 ($PD^* \approx 19{,}69\%$), uma melhoria de 0,10 na recuperação de crédito — reduzindo $LGD$ de 0,80 para 0,70 — elevaria o breakeven de 19,69% para 22,50%, reincorporando à carteira todos os clientes com PD calibrada nessa faixa. Inversamente, uma deterioração de 0,10 (de 0,80 para 0,90) derrubaria o breakeven para 17,50%, expulsando os clientes com PD entre 17,5% e 19,7%. O tableau deixa claro que **cada variação de 0,05 em $LGD$ equivale a um choque sistêmico de aproximadamente 1 a 1,5 p.p. no critério de elegibilidade de toda a base**, tornando $LGD$ o parâmetro de maior alavancagem do modelo.
 
 ![Breakeven PD* em função do LGD — sensibilidade sistêmica](../../assets/grafico_9_2_lgd_breakeven.png)
 
