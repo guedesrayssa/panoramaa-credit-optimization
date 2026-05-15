@@ -161,7 +161,7 @@ Exibir o status do modelo enquanto os cálculos ocorrem e, após o término, apr
 
 <br>
 
-&emsp;A primeira tela retorna um feedback para  o usuário mostrando o progresso (US07), já indicando uma heuristica de Nielsen, que será abordado posteriormente. Na tela seguinte, as métricas-chave de aprovação e rentabilidade são exibidas com grande destaque visual. Caso os tetos tenham sido respeitados, a analista recebe o reforço visual (check verde) e tem imediato acesso aos botões de exportação (US02) ou salvamento como cenário. a tela está prototipa com o carregamendo pensado para transmitir a experiência do usuário de "rodar" o modelo.
+&emsp;A primeira tela retorna um feedback para  o usuário mostrando o progresso (US07), já indicando uma heuristica de Nielsen, que será abordado posteriormente. Na tela seguinte, as métricas-chave de aprovação e rentabilidade são exibidas com grande destaque visual. Caso os tetos tenham sido respeitados, a analista recebe o reforço visual (check verde) e tem imediato acesso aos botões de exportação (US02) ou salvamento como cenário. A tela está prototipada com o carregamento pensado para transmitir a experiência do usuário de "rodar" o modelo.
 
 ### 5.3 Fluxo 3: Comparar Cenários
 
@@ -198,7 +198,7 @@ Oferecer uma interface de parâmetros avançados para a calibragem fina da balan
 
 <br>
 
-&emsp;A partir da tela de Metas de Produção (ou via sidebar), o usuário pode acessar os "parâmetros avançados". Esse fluxo é um facilitador para o cientista de dados e para a equipe de estratégias (Persona Secundária e Principal), transferindo o ajuste da LGD, taxa de interchange e propensão de contratação para uma interface visual. O modelo responde refletindo o impacto dessas variáveis na balança entre Retorno e Perda. o sliders estão prototipados de forma iterativa.
+&emsp;A partir da tela de Metas de Produção (ou via sidebar), o usuário pode acessar os "parâmetros avançados". Esse fluxo é um facilitador para o cientista de dados e para a equipe de estratégias (Persona Secundária e Principal), transferindo o ajuste da LGD, taxa de interchange e propensão de contratação para uma interface visual. O modelo responde refletindo o impacto dessas variáveis na balança entre Retorno e Perda. Os sliders estão prototipados de forma interativa.
 
 ---
 
