@@ -16,9 +16,9 @@
 
 ---
 
-#  Definição Ótima de Limites Pré-Aprovados de Crédito
+#  PANorama
 
-**Grupo 05 — Turma Ciência da Computação**
+**Grupo 05 - PANamericanos**
 
 ## Integrantes
 
@@ -135,8 +135,8 @@ O problema é tratado como um problema de pesquisa operacional: para cada client
 ## Licença
 
 <p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
-  <a property="dct:title" rel="cc:attributionURL" href="https://git.inteli.edu.br/graduacao/2026-1b/t15/g05">Definição Ótima de Limites Pré-Aprovados de Crédito</a> por
-  <a rel="cc:attributionURL dct:creator" property="cc:attributionName">Inteli, Breno, Lorenzo, Pedro Soares, Pedro Siqueira, Rafael, Raiane, Rayssa e Yuri</a>
+  <a property="dct:title" rel="cc:attributionURL" href="https://git.inteli.edu.br/graduacao/2026-1b/t15/g05">PANorama</a> por
+  <a rel="cc:attributionURL dct:creator" property="cc:attributionName"> Breno, Lorenzo, Pedro Soares, Pedro Siqueira, Rafael, Raiane, Rayssa e Yuri</a>
   é licenciado sob
   <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">
     Attribution 4.0 International (CC BY 4.0)
