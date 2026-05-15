@@ -77,19 +77,25 @@ def main():
 
     if lp is not None:
         x, z = s.simplex(lp["c"], lp["A"], lp["b"])
-        out, z_final, pd_media = postprocess(df_s, (x, z), l_min, pd_ref)
+        out, _, pd_media = postprocess(df_s, (x, z), l_min, pd_ref)
         out["status"] = np.where(out["L_star"] >= l_min, "ACEITO", "RECUSADO")
         out["cap_ajustada"] = lp["cap"]
+        out["c_i"] = out["p"] * out["pi_unit"]
+        out["Z_i"] = out["L_star"] * out["c_i"]
+        # Z_final recalculado a partir do L_star real (após arredondamento/filtragem do postprocess)
+        z_final = float(out["Z_i"].sum())
 
         # Mescla resultado nos elegíveis de volta ao df_all
         df_all = df_all.merge(
-            out[["token", "L_star", "status", "cap_ajustada"]],
+            out[["token", "L_star", "status", "cap_ajustada", "c_i", "Z_i"]],
             on="token", how="left"
         )
     else:
         df_all["L_star"] = np.nan
         df_all["status"] = np.nan
         df_all["cap_ajustada"] = np.nan
+        df_all["c_i"] = np.nan
+        df_all["Z_i"] = np.nan
 
     # Clientes filtrados recebem status FILTRADO
     df_all["status"] = df_all.apply(
@@ -115,6 +121,9 @@ def main():
         "alpha",         # multiplicador de alavancagem
         "pi_unit",       # retorno esperado unitário (T*r*u - PD*LGD)
         "cap_ajustada",  # min(alpha * C, L_max)
+        # Coeficiente objetivo e contribuição individual
+        "c_i",           # p * pi_unit (coeficiente objetivo por cliente)
+        "Z_i",           # L_star * c_i (contribuição individual ao Z)
         # Resultado da otimização
         "L_star",        # limite ótimo atribuído
         "status",        # ACEITO / RECUSADO / motivo filtro
