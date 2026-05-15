@@ -31,17 +31,25 @@
 
 ## 3. Wireframes
 
-<div align="center" style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+<div align="center">
     <img src="../../assets/wireframe.png" alt="Wireframes Iniciais" style="max-width:400px;height:auto;">
-    <img src="../../assets/wireframe2.png" alt="Evolução dos Wireframes" style="max-width:400px;height:auto;">
 </div>
 <div align="center">
     <br>
-    <sub>Figuras 1 e 2: Wireframes Iniciais e Evolução. Fonte: Autoria própria (2026).</sub>
+    <sub>Figura 1: Wireframes Iniciais. Fonte: Autoria própria (2026).</sub>
 </div>
 <br>
 
 &emsp;Os wireframes foram elaborados com foco na experiência do analista de crédito, priorizando clareza na visualização das métricas, facilidade de configuração dos parâmetros de concessão e autonomia na análise dos cenários gerados pelo modelo. A evolução de baixa para alta fidelidade materializa o planejamento das telas.
+
+<div align="center">
+    <img src="../../assets/wireframe2.png" alt="Evolução dos Wireframes" style="max-width:400px;height:auto;">
+</div>
+<div align="center">
+    <br>
+    <sub>Figura 2: Evolução dos Wireframes. Fonte: Autoria própria (2026).</sub>
+</div>
+<br>
 
 &emsp;As telas representadas buscam traduzir as principais User Stories levantadas durante a etapa de levantamento de requisitos, contemplando funcionalidades como validação dos tetos de inadimplência da carteira otimizada, ajuste de metas de produção, exportação de resultados e comparação entre cenários de concessão. O objetivo é demonstrar como o usuário irá interagir com o sistema e como as informações serão organizadas para apoiar a tomada de decisão.
 
