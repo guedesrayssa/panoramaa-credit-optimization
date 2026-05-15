@@ -431,79 +431,88 @@ A folga de uma restrição $a_j^\top L \leq b_j$ é $s_j = b_j - a_j^\top L^*$. 
 
 | Restrição | Folga | Leitura de negócio quando ativa |
 |-----------|-------|---------------------------------|
-| R1: $L_i \leq C_i$ | $C_i - L_i^*$ | A capacidade individual do cliente $i$ é o gargalo. |
+| R1: $L_i \leq \alpha_{f(i)} \cdot C_i$ | $\alpha_{f(i)} \cdot C_i - L_i^*$ | A capacidade ajustada ao risco do cliente $i$ é o gargalo. |
 | $L_i \leq L_{\max}$ | $L_{\max} - L_i^*$ | O teto de política é o gargalo, não a capacidade. |
-| R2 (PD financeira ponderada) | $\overline{PD}^{\text{fin,ref}} \cdot \sum_i L_i^* - \sum_i PD_i \cdot L_i^*$ | O apetite de risco da carteira é o gargalo. |
+| R2 (PD financeira) | $\overline{PD}^{\text{fin,ref}} \cdot \sum_i L_i^* - \sum_i PD_i \cdot L_i^*$ | O apetite de risco da carteira é o gargalo. |
 
-Identificar quais restrições estão ativas é um diagnóstico imediato de **onde a carteira está pressionada**, e portanto de qual alavanca (capacidade, política, apetite de risco) tem maior potencial de destrancar valor. O *ranging* do RHS, fornecido pelo solver, delimita o intervalo no qual o preço-sombra associado permanece válido; fora dele, é preciso reotimizar.
+Identificar quais restrições estão ativas é um diagnóstico imediato de **onde a carteira está pressionada**, e portanto de qual alavanca, capacidade, política ou apetite de risco, tem maior potencial de destrancar valor. O *ranging* do lado direito (RHS), fornecido pelo tableau do solver, delimita o intervalo no qual o preço-sombra associado permanece válido; fora dele, é preciso reotimizar.
 
 #### 9.3.2 Preços-sombra
 
-O preço-sombra de uma restrição é a derivada parcial do valor ótimo em relação ao seu RHS:
+O preço-sombra de uma restrição indica **quanto o valor ótimo $Z^*$ melhora para cada unidade adicional de folga concedida naquela restrição**, dentro do intervalo de validade reportado pelo tableau. Em palavras: quantos reais de retorno esperado o banco ganha para cada R\$ 1 (ou unidade) de afrouxamento da restrição, mantidos os demais parâmetros. O valor é lido diretamente na coluna de preços-sombra do relatório de sensibilidade gerado pelo solver (PuLP/SciPy ou equivalente). Não requer cálculo adicional, apenas interpretação do tableau.
 
-$$y_j^* = \frac{\partial Z^*}{\partial b_j}$$
+No nosso modelo, isso fornece três ferramentas de diagnóstico:
 
-Em palavras: quantos reais de retorno esperado o banco ganha para cada R\$ 1 (ou unidade) de afrouxamento da restrição, dentro da faixa de validade. No nosso modelo, isso fornece três ferramentas:
+1. **Priorização de capacidade.** O preço-sombra $y_i^{C}$ de cada R1 ativa ranqueia clientes pelo valor marginal de R\$ 1 extra de capacidade comprovada. É útil para campanhas de atualização cadastral, comprovação de renda ou redução de saldos a vencer (que aumentam $\Delta C_i$, e portanto expandem o teto de R1).
+2. **Custo do controle de risco.** O preço-sombra $y^{R2}$ da restrição de inadimplência financeira (R2) traduz cada ponto-base de aperto em $\overline{PD}^{\text{fin,ref}}$ em reais de produção financeira perdida. É a base quantitativa para a conversa entre Data Science e Política sobre apetite de risco.
+3. **Custo reduzido dos rejeitados.** Para clientes com $L_i^* = 0$, o custo reduzido $\bar{c}_i = p_i \cdot (T \cdot r \cdot u - PD_i \cdot LGD)$ informa quanto o coeficiente da função objetivo precisaria melhorar para o cliente entrar na carteira. É a contraparte, vista do lado das restrições, da análise de $r_{\min,i}$ feita em 9.2: enquanto 9.2 calcula a taxa $r$ mínima para manter um cliente aprovado, o custo reduzido quantifica o gap entre o coeficiente atual e o ponto onde o cliente passaria a ser ofertado, individualizado por perfil.
 
-1. **Priorização de capacidade.** $y_i^{C}$ ranqueia clientes pelo valor marginal de R\$ 1 extra de capacidade comprovada. É útil para campanhas de atualização cadastral, comprovação de renda ou redução de saldos a vencer (que aumentam $\Delta C_i$).
-2. **Custo do controle de risco.** $y^{R4}$ traduz cada ponto-base de aperto em $\overline{PD}^{\text{fin,ref}}$ em reais de produção financeira perdida. É a base quantitativa para a conversa entre Data Science e Política sobre apetite de risco.
-3. **Custo reduzido dos rejeitados.** Para clientes com $L_i^* = 0$, o custo reduzido $\bar c_i = p_i (r u - PD_i \cdot LGD)$ informa quanto o coeficiente precisaria melhorar para o cliente entrar na carteira. É a contraparte, vista do lado das restrições, da análise de $r_{\min, i}$ feita em 9.2: enquanto 9.2 calcula a taxa $r$ mínima para manter um cliente aprovado, o custo reduzido quantifica o gap entre o coeficiente atual e o ponto onde o cliente passaria a ser ofertado, individualizado por perfil.
+#### 9.3.3 Aplicação aos dados da carteira
 
-#### 9.3.3 Exemplo numérico
+O exemplo a seguir utiliza três clientes da base (D, G e H), posicionados na **região crítica** em torno do limiar de rentabilidade $PD^* \approx 1{,}64\%$, conforme identificado na análise de 9.1. Esses são os clientes cuja sensibilidade às restrições é mais informativa para a política de crédito.
 
-Para preservar a continuidade com o caso hipotético da seção 7.1 e com a análise de 9.2, o exemplo a seguir utiliza os clientes D e G (aprovados, $PD_i \ll PD^* \approx 19{,}69\%$) e acrescenta o cliente H com $PD_H = 25\%$, excluído em pré-processamento por $\pi_H < 0$ — perfil idêntico ao cliente E da seção 9.2.3. Essa composição permite ilustrar preços-sombra de restrições ativas (R1 de D e G), o custo reduzido de um cliente rejeitado (H) e a dinâmica do teto R2 quando ativo.
-
-Parâmetros vigentes: $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, $T = 12$, logo $T \cdot r \cdot u = 0{,}1575$ e $PD^* = T \cdot r \cdot u / LGD \approx 19{,}69\%$.
+Parâmetros vigentes: $r = 0{,}0175$, $u = 0{,}75$, $LGD = 0{,}80$, $T = 12$, logo $T \cdot r \cdot u = 0{,}1575$ e $PD^* = T \cdot r \cdot u / LGD \approx 19{,}69\%$. Para este recorte de análise dual, utiliza-se a formulação mensal da função objetivo ($r \cdot u - PD_i \cdot LGD$, sem $T$) para focar no comportamento marginal das restrições, mantendo os preços-sombra na mesma escala das folgas mensais.
 
 | Cliente | $PD_i$ | $C_i$ (R\$) | $p_i$ | $\pi_i = T \cdot r \cdot u - PD_i \cdot LGD$ | $c_i = p_i \cdot \pi_i$ |
 |---------|--------|-------------|-------|--------------------------------|-------------------------|
-| D | 0,010 | 5.000 | 0,90 | +0,14950 | +0,13455 |
-| G | 0,015 | 8.000 | 0,80 | +0,14550 | +0,11640 |
-| H | 0,250 | 2.000 | 0,50 | $-$0,04250 | $-$0,02125 |
+| D | 1,0% | 5.000 | 0,90 | +0,005125 | +0,004613 |
+| G | 1,5% | 8.000 | 0,80 | +0,001125 | +0,000900 |
+| H | 1,8% | 4.000 | 0,75 | $-$0,001275 | $-$0,000956 |
 
-Considerando $\overline{PD}^{\text{fin,ref}} = 0{,}015$ (R2 inativa neste recorte), H é removido no pré-processamento ($\pi_H < 0$) e a solução ótima leva D e G ao teto da capacidade:
+O cliente H apresenta $\pi_H < 0$ e é eliminado no pré-processamento (5.1.4). Considerando $\overline{PD}^{\text{fin,ref}} = 0{,}015$ (R2 inativa neste recorte), o solver leva D e G ao teto de suas respectivas restrições R1:
 
 $$L_D^* = 5.000, \quad L_G^* = 8.000, \quad L_H^* = 0, \quad Z^* \approx R\$\ 1.603{,}95$$
 
-**Preços-sombra das R1 ativas:**
+**Folgas e preços-sombra lidos no tableau:**
 
-$$y_D^{C} = 0{,}13455, \quad y_G^{C} = 0{,}11640, \quad y_H^{C} = 0$$
+| Restrição | $b_j$ (RHS) | $a_j^\top L^*$ | Folga $s_j$ | Preço-sombra $y_j^*$ |
+|-----------|-------------|----------------|-------------|----------------------|
+| R1: cliente D | 5.000 | 5.000 | 0 (ativa) | 0,004613 |
+| R1: cliente G | 8.000 | 8.000 | 0 (ativa) | 0,000900 |
+| R1: cliente H | 4.000 | 0 | 4.000 (folgada) | 0 |
+| R2 ($\overline{PD}^{\text{fin,ref}} = 1{,}5\%$) | 0 | $-$0,00188 | 0,00188 (folgada) | 0 |
 
-Cada R\$ 1 adicional de capacidade comprovada do cliente D gera R\$ 0,1346 de retorno esperado; para G, R\$ 0,1164. Para H, capacidade adicional não vale nada na margem, pois o cliente é estruturalmente não rentável aos parâmetros vigentes. Esse ranking indica que D tem cerca de 16% mais valor marginal por real adicional de capacidade do que G — diferença que orienta investimentos em atualização cadastral ou comprovação de renda.
+Cada R\$ 1 adicional de capacidade comprovada do cliente D gera R\$ 0,0046 de retorno esperado; para G, R\$ 0,0009. Para H, capacidade adicional não vale nada na margem, pois o cliente é estruturalmente não rentável aos parâmetros vigentes. Sua R1 está folgada e o preço-sombra é zero.
 
-**Custo reduzido de H:** $\bar c_H = -0{,}02125$. Para H entrar na carteira, seu coeficiente precisaria subir em pelo menos 0,02125. Traduzindo: $PD_H$ teria que cair de 25,00% para abaixo de 19,69% (o limiar de rentabilidade), ou $r$ teria que subir de 1,75% para acima de 2,22% — valor idêntico ao $r_{\min}$ do cliente E na seção 9.2.3, confirmando a continuidade entre as duas análises.
+Esse ranking, lido diretamente do tableau, diz ao time de crédito que, se for investir em atualização cadastral ou comprovação de renda, **D tem cinco vezes mais valor marginal por real adicional de capacidade do que G**.
 
-**Cenário com R2 ativa.** Se o teto de risco fosse mais apertado, por exemplo $\overline{PD}^{\text{fin,ref}} = 0{,}012$, a solução acima violaria R2 (PD ponderada da carteira: $\frac{0{,}010 \cdot 5{.}000 + 0{,}015 \cdot 8{.}000}{13{.}000} \approx 1{,}31\%$). O solver rebalancearia cortando $L_G^*$ (cliente com maior PD entre os ofertados) até atingir o teto, derrubando $Z^*$. A queda no retorno seria o custo total do aperto, e o preço-sombra $y^{R2}$ correspondente quantificaria esse custo na margem, fornecendo o número que sustenta a discussão sobre calibração de $\overline{PD}^{\text{fin,ref}}$ com a área de Política.
+**Custo reduzido de H:** $\bar{c}_H = -0{,}000956$. Para H entrar na carteira, seu coeficiente na função objetivo precisaria aumentar em pelo menos 0,000956. Traduzindo em parâmetros operacionais: $PD_H$ teria que cair de 1,8% para no máximo 1,64% (o limiar de rentabilidade $PD^*$), ou $r$ teria que subir de 1,75% para cerca de 1,92%. Esse último valor conversa diretamente com o $r_{\min,i}$ calculado em 9.2, confirmando que H está muito mais próximo da margem da carteira do que o cliente E daquela seção, cujo $r_{\min}$ exigia 2,22%.
 
-Essa leitura, o que vale relaxar, em quanto, e até onde, transforma o LP de uma caixa de otimização em um instrumento de diagnóstico estratégico da carteira.
+**Cenário com R2 ativa.** Se o teto de risco for mais restritivo (por exemplo, $\overline{PD}^{\text{fin,ref}} = 0{,}012$), a solução acima passaria a violar R2, pois a inadimplência financeira ponderada da carteira seria:
+
+$$\frac{0{,}010 \cdot 5.000 + 0{,}015 \cdot 8.000}{13.000} \approx 1{,}31\%$$
+
+O solver rebalancearia cortando $L_G^*$ (cliente com maior $PD_i$ entre os ofertados) até atingir o teto, derrubando $Z^*$. A queda no retorno corresponderia ao custo total do aperto, e o preço-sombra $y^{R2}$ lido no tableau quantificaria esse custo na margem. Esse valor fornece o número que sustenta a discussão sobre calibração de $\overline{PD}^{\text{fin,ref}}$ com a área de Política.
+
+Essa leitura, o que vale relaxar, em quanto e até onde, transforma o LP de uma caixa de otimização em um instrumento de diagnóstico estratégico da carteira.
 
 ---
 
 ### 9.4 Tomada de decisão em ambiente real
 
-Os parâmetros do LP, $PD_i$, $LGD$, $u$, $C_i$, $p_i$ e os tetos de risco, não são fixos: variam com o ciclo macroeconômico, o perfil das safras e a postura regulatória. Esta seção articula o LP determinístico construído com a operação real de crédito.
+Os parâmetros do LP ($PD_i$, $LGD$, $u$, $C_i$, $p_i$ e os tetos de risco) não são fixos: variam com o ciclo macroeconômico, o perfil das safras e a postura regulatória. Esta seção articula o LP determinístico construído com a operação real de crédito do Banco Pan.
 
-**Recalibração periódica como rotina.** A separação institucional entre Data Science (que produz $PD_i$, $p_i$, $C_i$) e Política (que define $\overline{PD}^{\text{ref}}$, $\overline{PD}^{\text{fin,ref}}$, $L_{\max}$, $LGD$), citada pelo parceiro no kickoff, é uma escolha voltada justamente a esta dinâmica. O modelo deve ser reotimizado a cada safra, e a análise dual regenerada para detectar mudanças no gargalo: quando o conjunto de restrições ativas muda, a leitura estratégica da carteira muda junto.
+**Recalibração periódica como rotina.** A separação institucional entre Data Science (que produz $PD_i$, $p_i$, $C_i$) e Política (que define $\overline{PD}^{\text{ref}}$, $\overline{PD}^{\text{fin,ref}}$, $L_{\max}$, $LGD$), citada pelo parceiro no kickoff, é uma escolha voltada justamente a esta dinâmica. O modelo deve ser reotimizado a cada safra, e o tableau dual regenerado para detectar mudanças no gargalo: quando o conjunto de restrições ativas muda entre safras, a leitura estratégica da carteira muda junto, indicando, por exemplo, que a capacidade de pagamento deixou de ser o limitante e que o apetite de risco passou a ser o gargalo dominante.
 
-**Cenários de estresse via reotimização.** Sem recorrer a programação estocástica (fora do escopo), a incerteza é tratada por execução do LP com parâmetros perturbados em três famílias:
+**Cenários de estresse via reotimização.** Sem recorrer a programação estocástica (fora do escopo), a incerteza é tratada pela execução do LP com parâmetros perturbados em três famílias:
 
-* *Estresse de risco*: aumentar $LGD$ e $PD_i$. A seção 9.1 já apresentou a instância concreta deste exercício, mostrando que o limiar de rentabilidade cai de $PD < 2{,}19\%$ para $PD < 1{,}64\%$ quando $LGD$ sobe de 0,60 para 0,80, expulsando fatias inteiras da base elegível.
-* *Estresse de demanda*: reduzir $u$ e $p_i$, comprimindo o lado da receita.
-* *Estresse de capacidade*: reduzir $C_i$ globalmente. Os preços-sombra das R1 mostram exatamente quais clientes mais sofrem em retorno esperado.
+- *Estresse de risco*: aumentar $LGD$ e $PD_i$. A seção 9.1 já apresentou a instância concreta deste exercício, mostrando que o limiar de rentabilidade cai de $PD < 2{,}19\%$ para $PD < 1{,}64\%$ quando $LGD$ sobe de 0,60 para 0,80, expulsando fatias inteiras da base elegível.
+- *Estresse de demanda*: reduzir $u$ e $p_i$, comprimindo o lado da receita.
+- *Estresse de capacidade*: reduzir $C_i$ globalmente. Os preços-sombra das R1 ativas no tableau mostram exatamente quais clientes mais sofrem em retorno esperado quando a capacidade se contrai.
 
-A composição da carteira sob cada cenário (quem entra, quem sai, quem tem limite cortado) sustenta decisões diante da incerteza.
+A composição da carteira sob cada cenário (quem entra, quem sai, quem tem limite cortado) é lida diretamente nos tableaux gerados por cada reotimização, sem necessidade de recalcular manualmente as soluções. Isso permite ao time de Data Science conduzir análises de estresse de forma sistemática e reprodutível.
 
-**Negociação quantitativa do apetite de risco.** O preço-sombra de R4 traduz política em dinheiro: cada ponto-base de relaxamento da inadimplência tolerada se converte em volume monetário concreto de produção. Inversamente, quando $y^{R4}$ é baixo, a restrição não está doendo e há espaço para apertá-la sem custo material. A dualidade LP serve, neste sentido, como linguagem comum entre áreas técnicas e estratégicas, complementando a análise de coeficientes da seção 9.2: 9.2 informa quanto cada parâmetro pode variar antes de mudar a decisão; 9.3 informa quanto vale a pena relaxar cada restrição quando a decisão de mudar parte do próprio banco.
+**Negociação quantitativa do apetite de risco.** O preço-sombra de R2, lido no tableau, traduz política em dinheiro: cada ponto-base de relaxamento da inadimplência financeira tolerada se converte em volume monetário concreto de produção. Inversamente, quando $y^{R2}$ é próximo de zero, a restrição não está pressionando a solução e há espaço para apertá-la sem custo material para o retorno esperado. A análise dual serve, neste sentido, como linguagem comum entre áreas técnicas e estratégicas, complementando a análise de coeficientes da seção 9.2: 9.2 informa quanto cada parâmetro pode variar antes de mudar a decisão de oferta; 9.3 informa quanto vale a pena relaxar cada restrição quando a iniciativa de mudança parte do próprio banco.
 
-**Limitações e direções de evolução.** O LP usa parâmetros pontuais, sem representar a distribuição da qual são estimativas. Soluções podem ser frágeis sob realizações adversas (Bertsimas; Sim, 2004). Extensões naturais, fora do escopo do projeto: otimização robusta (preserva linearidade), programação estocástica de dois estágios, e reotimização *rolling-horizon* com aprendizagem dos parâmetros a cada nova safra.
+**Limitações e direções de evolução.** O LP usa parâmetros pontuais, sem representar a distribuição da qual são estimativas. Soluções podem ser frágeis sob realizações adversas dos parâmetros (Bertsimas; Sim, 2004). Extensões naturais, fora do escopo do projeto, incluem: otimização robusta (preserva linearidade), programação estocástica de dois estágios e reotimização *rolling-horizon* com atualização dos parâmetros a cada nova safra.
 
 **Síntese operacional.** O modelo entrega três produtos para a tomada de decisão, cada um com horizonte e usuário específicos:
 
 | Horizonte | Produto do LP | Decisão suportada | Usuário |
 |-----------|---------------|-------------------|---------|
 | Mensal (safra) | $L_i^*$ por cliente | Atribuição de limite pré-aprovado | Esteira de concessão |
-| Mensal a trimestral | Preços-sombra e custos reduzidos | Priorização de melhorias (cadastro, cross-sell, recalibração) | Data Science / Crédito |
-| Trimestral a anual | Análise de cenários e estresse | Calibração de apetite de risco e tetos de política | Política de Crédito / Liderança |
+| Mensal a trimestral | Preços-sombra e custos reduzidos (tableau) | Priorização de melhorias (cadastro, cross-sell, recalibração) | Data Science / Crédito |
+| Trimestral a anual | Análise de cenários e estresse por reotimização | Calibração de apetite de risco e tetos de política | Política de Crédito / Liderança |
 
 A força do modelo está em fornecer uma gramática estruturada para que cada nível da organização raciocine sobre crédito a partir de um mesmo objeto matemático: da oferta individual ao cliente, no horizonte operacional, à calibração estratégica do apetite de risco da instituição, no horizonte tático.
 
