@@ -73,6 +73,5 @@ htmlcov/
 *.csv
 *.json
 *.xlsx
-/csv/
 /data/
 apps/mock_data.py
