@@ -198,6 +198,21 @@ python gerar_csv_resultados.py
 
 ---
 
+## Backend (API)
+
+Skeleton de backend em FastAPI fica em `apps/backend/`. Setup rápido (a partir da raiz do repo):
+
+```bash
+python -m venv apps/backend/.venv
+source apps/backend/.venv/bin/activate
+pip install -r apps/backend/requirements.txt
+uvicorn apps.backend.main:app --reload --port 8000
+```
+
+Healthcheck em http://localhost:8000/health e Swagger em http://localhost:8000/docs. Mais detalhes em `apps/backend/README.md`.
+
+---
+
 ## Execução de Testes
 
 Dois arquivos de teste, ambos executados a partir de `apps/`:
