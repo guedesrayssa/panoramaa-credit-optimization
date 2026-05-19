@@ -32,6 +32,37 @@
 >
 > **Tamanho esperado:** 5 a 8 parágrafos + tabela.
 
+
+&ensp; A definição otimizada de limites de crédito por meio de programação matemática é um problema com tradição na literatura internacional e nacional, embora a aplicação específica a cartões pré-aprovados de varejo bancário no Brasil ainda apresente espaços relevantes para contribuição. 
+
+&ensp; Esta seção apresenta o resultado da revisão sistemática conduzida para identificar trabalhos correlatos, descrever suas abordagens e posicionar o presente trabalho em relação ao estado da arte.
+
+### 2.1. Metodologia da Revisão
+&ensp; A revisão foi conduzida seguindo o protocolo PRISMA, com pergunta de pesquisa estruturada no formato PICO adaptado: o problema investigado é a otimização de limites de crédito em carteiras de varejo bancário; a intervenção considerada é a programação linear ou outras técnicas de otimização prescritiva; e o contexto compreende instituições financeiras, gestão de risco de crédito e concessão de cartão.
+
+#### 2.1.1. Bases Bibliográficas Consultadas
+
+&ensp; A busca foi realizada nas seguintes bases, selecionadas por sua cobertura complementar entre trabalhos internacionais e produção científica nacional em pesquisa operacional aplicada às finanças:
+
+- Google Scholar: agregador genérico, utilizado para identificar literatura cinzenta relevante e citações cruzadas;
+- ScienceDirect: bases indexadas com cobertura ampla em pesquisa operacional aplicada a finanças;
+- SciELO Brasil: base nacional de periódicos científicos brasileiros, consultada para identificar a produção em pesquisa operacional aplicada ao crédito no contexto nacional;
+- arXiv: repositório de preprints, consultado para identificar produção recente ainda não publicada em revistas;
+
+#### 2.1.2. Queries Realizadas
+&ensp; Foram executadas oito queries de busca, sendo cinco em inglês e três em português, de modo a equilibrar a cobertura entre a literatura internacional consolidada e a produção brasileira. As palavras-chave foram derivadas dos eixos do PICO e refinadas iterativamente até estabilizar o conjunto de termos que retornava resultados aderentes ao escopo:
+| # | Query | Idioma |
+|-------|--------|-------------------|
+|1 | linear programming credit limit optimization bank | Inglês |
+|2 | prescriptive analytics credit card limit assignment | Inglês |
+|3 | portfolio optimization credit risk default probability | Inglês |
+|4 | operations research credit scoring limit allocation | Inglês |
+|5 | expected loss optimization retail credit portfolio | Inglês |
+|6 | otimização limite de crédito programação linear | Português |
+|7 | pesquisa operacional concessão crédito cartão | Português |
+|8 | modelo otimização risco de crédito carteira | Português |  
+
+
 ---
 
 ## 3. Materiais e Métodos
