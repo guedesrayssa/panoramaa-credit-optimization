@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 from apps.backend.core.config import get_settings
 from apps.backend.core.logging import setup_logging
-from apps.backend.routers import health
+from apps.backend.routers import health, optimize
 
 
 def create_app() -> FastAPI:
@@ -15,6 +15,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health.router)
+    app.include_router(optimize.router, prefix=settings.api_prefix)
 
     return app
 

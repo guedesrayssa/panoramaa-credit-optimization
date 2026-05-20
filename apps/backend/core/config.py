@@ -8,6 +8,19 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     api_prefix: str = "/api/v1"
 
+    # Algorithm defaults
+    r: float = 0.0175
+    u: float = 0.75
+    lgd: float = 0.80
+    T: int = 12
+    l_min: float = 200.0
+    l_max: float = 25_000.0
+    pd_ref: float = 0.08
+    pd_fin_ref: float = 0.02
+
+    # Optional parquet path for dataset="file"
+    data_path: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
