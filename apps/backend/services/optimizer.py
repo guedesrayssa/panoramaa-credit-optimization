@@ -4,11 +4,11 @@ import numpy as np
 import pandas as pd
 from fastapi import HTTPException, status
 
-from apps.algoritmos.algoritmo_simplex import simplex
-from apps.algoritmos.lp_builder import build_lp
-from apps.algoritmos.mock_data import load_mock_data
-from apps.algoritmos.postprocess import postprocess
-from apps.algoritmos.preprocess import preprocess
+from apps.algoritmo.algoritmo_simplex import simplex
+from apps.algoritmo.lp_builder import build_lp
+from apps.algoritmo.mock_data import load_mock_data
+from apps.algoritmo.postprocess import postprocess
+from apps.algoritmo.preprocess import preprocess
 
 from apps.backend.core.config import Settings
 from apps.backend.schemas.optimize import (

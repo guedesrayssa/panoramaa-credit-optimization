@@ -61,15 +61,24 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
 │   └── analise_dados_csv.ipynb        # EDA + geração de mock_data.py
 ├── slides/                            # Apresentações das sprints
 └── apps/                              # Código-fonte do modelo de otimização
-    ├── main.py                        # Ponto de entrada CLI e construção do LP
-    ├── preprocess.py                  # Filtros, recalibração de PD e cálculo de α
-    ├── algoritmo_simplex.py           # Solver Simplex tabular (sem biblioteca LP)
-    ├── postprocess.py                 # Piso, arredondamento e corte por PD média
-    ├── mock_data.py                   # 20 clientes de amostra para testes locais
-    ├── gerar_csv_resultados.py        # Exporta resultados completos em CSV
-    ├── test_preprocess.py             # Testes unitários do pré-processamento
-    ├── test_simplex.py                # Validação numérica do Simplex vs. OR-Tools
-    └── requirements.txt              # Dependências do projeto
+  ├── algoritmo/                     # Solver e utilitários do LP
+  │   ├── main.py                     # Ponto de entrada CLI e construção do LP
+  │   ├── preprocess.py               # Filtros, recalibração de PD e cálculo de α
+  │   ├── algoritmo_simplex.py        # Solver Simplex tabular (sem biblioteca LP)
+  │   ├── postprocess.py              # Piso, arredondamento e corte por PD média
+  │   ├── mock_data.py                # 20 clientes de amostra para testes locais
+  │   ├── gerar_csv_resultados.py     # Exporta resultados completos em CSV
+  │   ├── test_preprocess.py          # Testes unitários do pré-processamento
+  │   ├── test_simplex.py             # Validação numérica do Simplex vs. OR-Tools
+  │   └── requirements.txt            # Dependências do solver
+  ├── backend/                        # API FastAPI
+  ├── frontend/                       # Interface web (Vite + React)
+  ├── db/                             # Schema do Postgres
+  │   └── schema.sql
+  ├── docker-compose.yml              # Orquestração local
+  ├── Dockerfile.backend              # Imagem do FastAPI
+  ├── Dockerfile.algoritmo            # Imagem do worker
+  └── .env                            # Variáveis de ambiente (não versionar)
 ```
 
 ---
@@ -124,7 +133,7 @@ dados (.parquet ou mock)
 ```bash
 git clone <url-do-repositório>
 cd g05/apps
-pip install -r requirements.txt
+pip install -r algoritmo/requirements.txt
 ```
 
 ### Dados
@@ -143,7 +152,7 @@ Esses arquivos não são versionados (estão no `.gitignore`) e devem ser obtido
 
 ### Execução
 
-O ponto de entrada é `apps/main.py`. Os exemplos abaixo partem do diretório `apps/`.
+O ponto de entrada é `apps/algoritmo/main.py`. Os exemplos abaixo partem do diretório `apps/`.
 
 **Início rápido — dados simulados (sem arquivo externo):**
 
@@ -194,6 +203,45 @@ Detalhamento por cliente
 
 ```bash
 python gerar_csv_resultados.py
+```
+
+---
+
+## Docker (recomendado)
+
+Os comandos abaixo assumem que você está na pasta `apps/`.
+
+1. Crie o arquivo `.env` em `apps/` (não versionar):
+
+```env
+POSTGRES_DB=otimizador_credito
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+DATABASE_URL=postgresql://postgres:postgres@db:5432/otimizador_credito
+REDIS_URL=redis://redis:6379/0
+```
+
+2. Suba o ambiente:
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs -f
+```
+
+3. Acesso ao banco:
+
+```bash
+docker exec -it otimizador_db psql -U postgres -d otimizador_credito
+```
+
+### Observacao sobre persistencia
+
+O volume `postgres_data` e criado na primeira execucao e nao e apagado com
+`docker compose down`. Para reset completo do banco em desenvolvimento, use:
+
+```bash
+docker compose down -v
 ```
 
 ---
