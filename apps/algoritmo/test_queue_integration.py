@@ -1,6 +1,12 @@
 import os
+import sys
+from pathlib import Path
 
 import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from apps.algoritmo.worker import celery_app
 
@@ -9,6 +15,10 @@ from apps.algoritmo.worker import celery_app
 def test_queue_processes_two_requests():
     if os.getenv("RUN_CELERY_INTEGRATION") != "1":
         pytest.skip("Defina RUN_CELERY_INTEGRATION=1 e suba redis/worker para executar.")
+
+    redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    celery_app.conf.broker_url = redis_url
+    celery_app.conf.result_backend = redis_url
 
     payload_1 = {"dataset": "mock", "user_id": 101}
     payload_2 = {"dataset": "mock", "user_id": 202}
