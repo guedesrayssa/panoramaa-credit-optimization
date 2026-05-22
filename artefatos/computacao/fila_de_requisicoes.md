@@ -113,3 +113,98 @@ A task retorna um dict no formato:
 
 - Validacao do payload:
   - Implementar validacao no inicio de `_run_optimization` em [apps/algoritmo/tasks.py](apps/algoritmo/tasks.py).
+
+## Passo a passo para subir Redis e worker
+
+Os comandos abaixo assumem a pasta `apps/` como diretorio atual.
+
+1. Garanta o `.env` com `REDIS_URL` configurado:
+
+```bash
+cat .env
+```
+
+2. Suba apenas Redis e o worker:
+
+```bash
+docker compose up -d redis worker
+```
+
+3. Verifique se estao saudaveis:
+
+```bash
+docker compose ps
+docker compose logs -f redis
+docker compose logs -f worker
+```
+
+### Fluxo de funcionamento (Redis e worker)
+
+- Redis:
+  - Atua como broker de mensagens e backend de resultados do Celery.
+  - Recebe as mensagens publicadas na fila `otimizacao`.
+  - Mantem o estado/resultado das tasks enquanto a aplicacao nao persiste no banco.
+
+- Worker Celery:
+  - Escuta a fila `otimizacao` no Redis.
+  - Ao receber uma mensagem, executa `_run_optimization`.
+  - Retorna o resultado (summary + clients) para o backend de resultados do Redis.
+
+### Onde acoplar o produtor
+
+O produtor (backend ou outro servico) deve publicar tasks com o nome
+`algoritmo.run_optimization` e o payload descrito acima. Essa integracao
+fica do lado do produtor, sem necessidade de alterar o worker.
+
+## Teste rapido da fila (host, sem docker exec)
+
+Este teste dispara duas requisicoes mock simultaneas, simulando usuarios
+distintos. Ele assume que Redis e worker ja estao rodando via Docker e que
+o Redis esta acessivel em `localhost:6379`.
+
+```bash
+cd /home/inteli/Área\ de\ trabalho/projeto/g05/apps
+PYTHONPATH=.. REDIS_URL=redis://localhost:6379/0 python - <<'PY'
+from apps.algoritmo.worker import celery_app
+
+payload_1 = {"dataset": "mock", "user_id": 101}
+payload_2 = {"dataset": "mock", "user_id": 202}
+
+r1 = celery_app.send_task("algoritmo.run_optimization", args=[payload_1], queue="otimizacao")
+r2 = celery_app.send_task("algoritmo.run_optimization", args=[payload_2], queue="otimizacao")
+
+print("task_1_id=", r1.id)
+print("task_2_id=", r2.id)
+
+res1 = r1.get(timeout=60)
+res2 = r2.get(timeout=60)
+
+print("task_1_summary=", res1.get("summary"))
+print("task_2_summary=", res2.get("summary"))
+PY
+```
+
+## Teste automatizado (pytest)
+
+Existe um teste de integracao que dispara duas tasks mock e valida o retorno
+como `passed/failed` pelo pytest.
+
+Arquivo: [apps/algoritmo/test_queue_integration.py](apps/algoritmo/test_queue_integration.py)
+
+Como rodar na raiz do projeto(com Redis + worker ativos):
+
+```bash
+RUN_CELERY_INTEGRATION=1 pytest apps/algoritmo/test_queue_integration.py -v
+```
+
+### O que significa RUN_CELERY_INTEGRATION=1
+
+Essa variavel de ambiente serve como "chave de seguranca" para evitar
+execucao acidental do teste de integracao. Quando ela nao esta definida,
+o teste faz `skip` automaticamente.
+
+### Rodar todos os testes de integracao
+
+```bash
+RUN_CELERY_INTEGRATION=1 pytest -m integration -v
+```
