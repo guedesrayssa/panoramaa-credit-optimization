@@ -17,14 +17,14 @@ async def create_user(payload: UserCreate, connection: asyncpg.Connection = Depe
     try:
         return await UserRepository(connection).create(payload.nome, payload.email)
     except asyncpg.UniqueViolationError as exc:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email ja cadastrado.") from exc
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="E-mail já cadastrado.") from exc
 
 
 @router.get("/by-email/{email}", response_model=UserResponse)
 async def get_user_by_email(email: str, connection: asyncpg.Connection = Depends(get_connection)) -> dict:
     user = await UserRepository(connection).get_by_email(email)
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario nao encontrado.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado.")
     return user
 
 
@@ -32,7 +32,7 @@ async def get_user_by_email(email: str, connection: asyncpg.Connection = Depends
 async def get_user(user_id: int, connection: asyncpg.Connection = Depends(get_connection)) -> dict:
     user = await UserRepository(connection).get(user_id)
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario nao encontrado.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado.")
     return user
 
 
@@ -40,7 +40,7 @@ async def get_user(user_id: int, connection: asyncpg.Connection = Depends(get_co
 async def get_latest_execution(user_id: int, connection: asyncpg.Connection = Depends(get_connection)) -> dict:
     execution = await ExecutionRepository(connection).get_latest_for_user(user_id)
     if not execution:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execucao mais recente nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execução mais recente não encontrada.")
     return execution
 
 

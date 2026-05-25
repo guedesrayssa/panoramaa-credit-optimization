@@ -17,16 +17,17 @@ class ExecutionService:
         self.optimization_service = optimization_service or OptimizationService()
 
     async def create_and_run(self, payload: ExecutionCreate) -> dict:
+        # Primeiro grava a execução como em andamento para respeitar o índice único por usuário.
         async with self.pool.acquire() as connection:
             async with connection.transaction():
                 users = UserRepository(connection)
                 if not await users.get(payload.usuario_id):
-                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario nao encontrado.")
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado.")
                 executions = ExecutionRepository(connection)
                 if await executions.has_active_for_user(payload.usuario_id):
                     raise HTTPException(
                         status_code=status.HTTP_409_CONFLICT,
-                        detail="Usuario ja possui execucao em_execucao.",
+                        detail="Usuário já possui execução em_execucao.",
                     )
                 try:
                     execution = await executions.create(
@@ -38,17 +39,19 @@ class ExecutionService:
                 except asyncpg.UniqueViolationError as exc:
                     raise HTTPException(
                         status_code=status.HTTP_409_CONFLICT,
-                        detail="Usuario ja possui execucao em_execucao.",
+                        detail="Usuário já possui execução em_execucao.",
                     ) from exc
 
         start = perf_counter()
         try:
+            # Nesta entrega o solver é mockado, mas o contrato já é o mesmo da tabela resultados.
             results = await self.optimization_service.run_optimization(execution["execucao_id"], payload.parametros)
             elapsed = Decimal(str(round(perf_counter() - start, 2)))
             metrics = self._metrics_from_results(results, elapsed)
 
             async with self.pool.acquire() as connection:
                 async with connection.transaction():
+                    # Resultados e conclusão ficam na mesma transação para evitar execução parcial.
                     result_repo = ResultRepository(connection)
                     execution_repo = ExecutionRepository(connection)
                     await result_repo.insert_many(results)
@@ -69,6 +72,7 @@ class ExecutionService:
                     )
             if isinstance(exc, HTTPException):
                 raise exc
+            # A falha fica persistida para rastreabilidade operacional.
             return failed
 
     async def complete_existing(self, execucao_id: int, usuario_id: int) -> dict:
@@ -76,7 +80,7 @@ class ExecutionService:
             async with connection.transaction():
                 executions = ExecutionRepository(connection)
                 if not await executions.get_for_user(execucao_id, usuario_id):
-                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execucao nao encontrada.")
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execução não encontrada.")
                 metrics = await ResultRepository(connection).metrics_for_execution(execucao_id, usuario_id)
                 completed = await executions.complete(
                     execucao_id,

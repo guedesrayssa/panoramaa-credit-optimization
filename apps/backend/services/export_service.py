@@ -14,7 +14,7 @@ class ExportService:
     async def to_csv(self, execucao_id: int, usuario_id: int, approved_only: bool = False) -> str:
         rows = await self.repository.export_rows(execucao_id, usuario_id, approved_only)
         if not rows:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resultados nao encontrados.")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resultados não encontrados.")
         buffer = StringIO()
         writer = csv.DictWriter(buffer, fieldnames=list(rows[0].keys()))
         writer.writeheader()
@@ -26,7 +26,7 @@ class ExportService:
 
         rows = await self.repository.export_rows(execucao_id, usuario_id)
         if not rows:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resultados nao encontrados.")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resultados não encontrados.")
 
         workbook = Workbook()
         worksheet = workbook.active

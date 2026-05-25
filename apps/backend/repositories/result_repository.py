@@ -67,6 +67,7 @@ class ResultRepository:
         args: list[Any] = [execucao_id, usuario_id, limit, offset]
         if aprovado is not None:
             args.append(aprovado)
+        # O JOIN com execucoes garante que a execução consultada pertence ao usuario_id informado.
         rows = await self.connection.fetch(
             f"""
             SELECT {RESULT_COLUMNS}
@@ -98,6 +99,7 @@ class ResultRepository:
         return dict(row) if row else None
 
     async def latest_for_user(self, usuario_id: int, limit: int, offset: int) -> list[dict]:
+        # A view de últimos resultados é sempre revalidada pela execução do usuário.
         rows = await self.connection.fetch(
             f"""
             SELECT {RESULT_COLUMNS}

@@ -18,9 +18,10 @@ router = APIRouter(prefix="/executions", tags=["executions"])
 def get_pool_or_503(request: Request) -> asyncpg.Pool:
     pool: asyncpg.Pool | None = getattr(request.app.state, "db_pool", None)
     if pool is None:
+        # Evita erro interno quando o ambiente ainda não tem DATABASE_URL configurado.
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Banco nao configurado. Defina DATABASE_URL, POSTGRES_DSN ou SUPABASE_DB_URL.",
+            detail="Banco não configurado. Defina DATABASE_URL, POSTGRES_DSN ou SUPABASE_DB_URL.",
         )
     return pool
 
@@ -49,7 +50,7 @@ async def get_execution(
 ) -> dict:
     execution = await ExecutionRepository(connection).get_for_user(execution_id, usuario_id)
     if not execution:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execucao nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execução não encontrada.")
     return execution
 
 
@@ -61,7 +62,7 @@ async def get_execution_status(
 ) -> dict:
     execution = await ExecutionRepository(connection).get_for_user(execution_id, usuario_id)
     if not execution:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execucao nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execução não encontrada.")
     return {
         "execucao_id": execution["execucao_id"],
         "usuario_id": execution["usuario_id"],
@@ -84,7 +85,7 @@ async def fail_execution(
 ) -> dict:
     execution = await ExecutionRepository(connection).fail(execution_id, payload.usuario_id, payload.mensagem_erro)
     if not execution:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execucao nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execução não encontrada.")
     return execution
 
 
@@ -97,6 +98,6 @@ async def delete_execution(
     repository = ExecutionRepository(connection)
     deleted = await repository.delete(execution_id, usuario_id)
     if not deleted:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execucao nao encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execução não encontrada.")
     await repository.refresh_dashboard()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

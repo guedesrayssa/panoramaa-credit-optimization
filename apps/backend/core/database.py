@@ -12,6 +12,7 @@ async def create_pool() -> asyncpg.Pool | None:
         return None
 
     async def init_connection(connection: asyncpg.Connection) -> None:
+        # Mantém JSONB como dict/list no Python, evitando conversões manuais em cada query.
         await connection.set_type_codec(
             "jsonb",
             encoder=json.dumps,
@@ -25,9 +26,10 @@ async def create_pool() -> asyncpg.Pool | None:
 async def get_connection(request: Request) -> asyncpg.Connection:
     pool: asyncpg.Pool | None = getattr(request.app.state, "db_pool", None)
     if pool is None:
+        # O healthcheck pode subir sem banco; as rotas de dados falham explicitamente.
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Banco nao configurado. Defina DATABASE_URL, POSTGRES_DSN ou SUPABASE_DB_URL.",
+            detail="Banco não configurado. Defina DATABASE_URL, POSTGRES_DSN ou SUPABASE_DB_URL.",
         )
     async with pool.acquire() as connection:
         yield connection

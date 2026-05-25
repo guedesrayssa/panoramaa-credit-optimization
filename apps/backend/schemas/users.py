@@ -12,7 +12,7 @@ class UserCreate(BaseModel):
     def validate_email(cls, value: str) -> str:
         normalized = value.strip().lower()
         if "@" not in normalized or normalized.startswith("@") or normalized.endswith("@"):
-            raise ValueError("email invalido")
+            raise ValueError("E-mail inválido")
         return normalized
 
 

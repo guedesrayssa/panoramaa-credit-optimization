@@ -68,6 +68,7 @@ class ExecutionRepository:
         return dict(row) if row else None
 
     async def get_latest_for_user(self, usuario_id: int) -> dict | None:
+        # Regra do schema: a view de execução mais recente nunca deve ser consultada sem usuario_id.
         row = await self.connection.fetchrow(
             f"""
             SELECT {EXECUTION_COLUMNS}
@@ -144,4 +145,5 @@ class ExecutionRepository:
         return result == "DELETE 1"
 
     async def refresh_dashboard(self) -> None:
+        # A materialized view resume métricas consumidas pelo dashboard.
         await self.connection.execute("REFRESH MATERIALIZED VIEW dashboard_execucao")

@@ -21,7 +21,7 @@ class ResultService:
     async def get_client_result(self, execucao_id: int, usuario_id: int, cliente_id: str) -> dict:
         result = await self.repository.get_client(execucao_id, usuario_id, cliente_id)
         if not result:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resultado nao encontrado.")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resultado não encontrado.")
         return result
 
     async def latest_results(self, usuario_id: int, limit: int, offset: int) -> list[dict]:
