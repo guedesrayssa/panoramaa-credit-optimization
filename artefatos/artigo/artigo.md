@@ -71,7 +71,8 @@
 - **Critério 3:** Buscamos compor um conjunto final que cobrisse diferentes tradições metodológicas (programação linear inteira, otimização não convexa, aprendizado por reforço) e que contemplasse tanto a literatura internacional contemporânea quanto a produção nacional brasileira em pesquisa operacional aplicada ao crédito.
 
 **Recorte Temporal**
-&ensp; O recorte preferencial adotado foi 2019–2025, em coerência com a janela típica de revisões sistemáticas em ciências aplicadas. Foi prevista, contudo, exceção a esse recorte para trabalhos seminais cuja inclusão se justificasse por seu papel de fundamento metodológico para o problema específico, condicionada a duas condições objetivas: o trabalho ser referência obrigatória do paradigma metodológico adotado pelo presente projeto; e não existir, na janela 2019–2025, substituto de qualidade equivalente cobrindo a mesma contribuição conceitual. Essa exceção foi aplicada em três dos cinco trabalhos selecionados, com justificativa específica em cada caso:
+&ensp; Para a nossa revisão, demos preferência a trabalhos publicados entre 2019 e 2025, um período comum para este tipo de estudo. No entanto, abrimos exceções para alguns trabalhos mais antigos que são considerados fundamentais para a metodologia do nosso projeto. Essa exceção só foi aplicada quando o trabalho era uma referência essencial e não encontramos nenhum artigo mais recente que o substituísse com a mesma qualidade. Isso aconteceu em três dos cinco trabalhos que selecionamos, e cada caso foi justificado. São eles:
+
 ---
 
 ## 3. Materiais e Métodos
