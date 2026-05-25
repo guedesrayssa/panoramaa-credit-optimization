@@ -1,0 +1,228 @@
+.resultados-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #1E293B;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Success Banner */
+.results-success-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -1px rgba(0, 0, 0, 0.005);
+}
+
+.results-success-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid #10B981;
+  background-color: #ECFDF5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #10B981;
+  font-size: 1.8rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.results-success-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.results-success-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #001F5C;
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.results-success-desc {
+  font-size: 0.95rem;
+  color: #64748B;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* KPI Cards Layout */
+.results-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.results-kpi-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+  position: relative;
+  overflow: hidden;
+}
+
+.results-kpi-card.blue-accent {
+  border-left: 6px solid #002266; /* Dark blue stripe */
+}
+
+.results-kpi-card.cyan-accent {
+  border-left: 6px solid #00A3E0; /* Cyan/Light blue stripe */
+}
+
+.results-kpi-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #94A3B8;
+  margin-bottom: 2px;
+}
+
+.results-kpi-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.3rem;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+
+.results-kpi-subtext {
+  font-size: 0.775rem;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+/* Export Box */
+.export-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+}
+
+.export-card-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+}
+
+.export-buttons-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btn-export {
+  font-family: inherit;
+  font-size: 0.925rem;
+  font-weight: 600;
+  padding: 12px 28px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+}
+
+.btn-export:active {
+  transform: scale(0.98);
+}
+
+.btn-export.cyan {
+  background-color: #00A3E0;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 163, 224, 0.15);
+}
+
+.btn-export.cyan:hover {
+  background-color: #008cc2;
+}
+
+.btn-export.outline {
+  background-color: #FFFFFF;
+  border: 1px solid #D8E2EF;
+  color: #1E293B;
+}
+
+.btn-export.outline:hover {
+  background-color: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+.btn-export.navy {
+  background-color: #002266;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 34, 102, 0.15);
+}
+
+.btn-export.navy:hover {
+  background-color: #001747;
+}
+
+/* Footer Link */
+.results-footer-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  background-color: #F1F5F9;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #475569;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  width: fit-content;
+  transition: background-color 0.2s, color 0.2s;
+  margin-top: 8px;
+  border: none;
+}
+
+.results-footer-link:hover {
+  background-color: #E2E8F0;
+  color: #0F172A;
+}
+
+@media (max-width: 768px) {
+  .results-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .export-buttons-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .btn-export {
+    width: 100%;
+  }
+  .results-success-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
