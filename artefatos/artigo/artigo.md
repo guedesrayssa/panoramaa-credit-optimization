@@ -53,16 +53,25 @@
 &ensp; Foram executadas oito queries de busca, sendo cinco em inglês e três em português, de modo a equilibrar a cobertura entre a literatura internacional consolidada e a produção brasileira. As palavras-chave foram derivadas dos eixos do PICO e refinadas iterativamente até estabilizar o conjunto de termos que retornava resultados aderentes ao escopo:
 | # | Query | Idioma |
 |-------|--------|-------------------|
-|1 | linear programming credit limit optimization bank | Inglês |
-|2 | prescriptive analytics credit card limit assignment | Inglês |
-|3 | portfolio optimization credit risk default probability | Inglês |
-|4 | operations research credit scoring limit allocation | Inglês |
-|5 | expected loss optimization retail credit portfolio | Inglês |
-|6 | otimização limite de crédito programação linear | Português |
-|7 | pesquisa operacional concessão crédito cartão | Português |
-|8 | modelo otimização risco de crédito carteira | Português |  
+|1 | linear programming credit limit optimization bank | 
+|2 | prescriptive analytics credit card limit assignment | 
+|3 | portfolio optimization credit risk default probability | 
+|4 | operations research credit scoring limit allocation | 
+|5 | expected loss optimization retail credit portfolio | 
+|6 | otimização limite de crédito programação linear | 
+|7 | pesquisa operacional concessão crédito cartão | 
+|8 | modelo otimização risco de crédito carteira | 
 
+#### 2.1.3. Critérios de Inclusão e Exclusão
 
+&ensp; Após a triagem inicial por título e resumo, dez trabalhos foram considerados elegíveis para avaliação detalhada. Desses, cinco foram selecionados para inclusão na revisão final, com base em três critérios cumulativos aplicados a cada candidato:
+
+- **Critério 1:** Foram priorizados trabalhos que tratam de otimização prescritiva aplicada a decisões de crédito de varejo, com decisão modelada no nível do cliente ou de segmento próximo. Foram descartados trabalhos focados em logística bancária, mercado de capitais (debêntures, bonds, derivativos de crédito), risco sistêmico de carteiras institucionais e modelos puramente preditivos sem componente prescritivo.
+- **Critério 2:** Foram descartados trabalhos cujas hipóteses centrais se mostraram incompatíveis com a realidade do problema do parceiro, em especial modelos restritos a clientes transactor puro e trabalhos baseados em simulação agregada sem decisão individual
+- **Critério 3:** Buscamos compor um conjunto final que cobrisse diferentes tradições metodológicas (programação linear inteira, otimização não convexa, aprendizado por reforço) e que contemplasse tanto a literatura internacional contemporânea quanto a produção nacional brasileira em pesquisa operacional aplicada ao crédito.
+
+**Recorte Temporal**
+&ensp; O recorte preferencial adotado foi 2019–2025, em coerência com a janela típica de revisões sistemáticas em ciências aplicadas. Foi prevista, contudo, exceção a esse recorte para trabalhos seminais cuja inclusão se justificasse por seu papel de fundamento metodológico para o problema específico, condicionada a duas condições objetivas: o trabalho ser referência obrigatória do paradigma metodológico adotado pelo presente projeto; e não existir, na janela 2019–2025, substituto de qualidade equivalente cobrindo a mesma contribuição conceitual. Essa exceção foi aplicada em três dos cinco trabalhos selecionados, com justificativa específica em cada caso:
 ---
 
 ## 3. Materiais e Métodos
