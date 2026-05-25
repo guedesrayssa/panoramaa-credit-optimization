@@ -1,49 +1,93 @@
-# PANorama — Backend
+# PANORAMA Backend
 
-Skeleton de backend em FastAPI para o projeto PANorama.
+API FastAPI para o projeto PANORAMA, compativel com o schema PostgreSQL em `apps/db/schema.sql`.
 
-## Pré-requisitos
+## Instalacao
 
-- Python 3.10+ (recomendado 3.12+)
-
-## Setup
-
-Os comandos abaixo assumem que você está na **raiz do repositório** (`g05/`).
+Os comandos abaixo assumem que voce esta na raiz do repositorio.
 
 ```bash
 python -m venv apps/backend/.venv
-source apps/backend/.venv/bin/activate
+apps/backend/.venv/Scripts/activate
 pip install -r apps/backend/requirements.txt
 ```
 
-Copie o template de variáveis de ambiente, se for usar:
+No Linux/macOS:
 
 ```bash
-cp apps/backend/.env.example apps/backend/.env
+source apps/backend/.venv/bin/activate
 ```
 
-## Executar
+## Variaveis de ambiente
+
+Configure uma das variaveis abaixo apontando para o PostgreSQL/Supabase:
+
+```env
+DATABASE_URL=postgresql://usuario:senha@host:5432/postgres
+```
+
+Aliases aceitos:
+
+```env
+POSTGRES_DSN=postgresql://usuario:senha@host:5432/postgres
+SUPABASE_DB_URL=postgresql://usuario:senha@host:5432/postgres
+```
+
+## Rodar
+
+A partir da raiz do repositorio:
 
 ```bash
-uvicorn apps.backend.main:app --reload --port 8000
+uvicorn apps.backend.main:app --reload
 ```
 
-- Healthcheck: http://localhost:8000/health
-- Swagger UI: http://localhost:8000/docs
+Endpoints uteis:
 
-## Testes
+- Healthcheck: `GET http://localhost:8000/health`
+- Swagger UI: `http://localhost:8000/docs`
 
-```bash
-pytest apps/backend/tests/ -v
+## Exemplos de payload
+
+Criar usuario:
+
+```json
+{
+  "nome": "Joana Silva",
+  "email": "joana@example.com"
+}
 ```
 
-## Estrutura
+Criar execucao:
 
+```json
+{
+  "usuario_id": 1,
+  "parametros": {
+    "mock_total_clientes": 10,
+    "lgd": 0.8
+  },
+  "base_origem": "base_ref_M2_v2.parquet",
+  "base_hash": "sha256-exemplo"
+}
 ```
-apps/backend/
-├── main.py            # app factory + entrypoint do uvicorn
-├── core/              # config (pydantic-settings) e logging
-├── routers/           # endpoints
-├── schemas/           # modelos pydantic de request/response
-└── tests/             # testes do backend
+
+Marcar execucao como concluida:
+
+```json
+{
+  "usuario_id": 1
+}
 ```
+
+Marcar execucao como falha:
+
+```json
+{
+  "usuario_id": 1,
+  "mensagem_erro": "Erro ao processar a base de entrada"
+}
+```
+
+## Escopo de seguranca
+
+Rotas que consultam execucoes, resultados, dashboard e exports exigem `usuario_id` para validar propriedade dos dados. As views `execucao_mais_recente` e `resultados_ultima_execucao` sao sempre filtradas por usuario.
