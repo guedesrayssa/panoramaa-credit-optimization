@@ -9,8 +9,11 @@ from apps.algoritmo.lp_builder import build_lp
 from apps.algoritmo.mock_data import load_mock_data
 from apps.algoritmo.postprocess import postprocess
 from apps.algoritmo.preprocess import preprocess
+from apps.algoritmo.worker import celery_app
 
 from apps.backend.core.config import Settings
+from celery.result import AsyncResult
+
 from apps.backend.schemas.optimize import (
     ClientResult,
     OptimizeRequest,
@@ -97,3 +100,78 @@ def run_optimization(req: OptimizeRequest, settings: Settings) -> OptimizeRespon
     )
 
     return OptimizeResponse(summary=summary, clients=clients)
+
+
+def enqueue_optimization(req: OptimizeRequest, settings: Settings) -> str:
+    if req.dataset == "file" and not settings.data_path:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="dataset='file' requer 'data_path' configurado em Settings.",
+        )
+
+    payload = {
+        "dataset": req.dataset,
+        "limit": req.limit,
+        "data_path": settings.data_path,
+        "params": {
+            "r": settings.r,
+            "u": settings.u,
+            "lgd": req.lgd,
+            "T": settings.T,
+            "l_min": settings.l_min,
+            "l_max": settings.l_max,
+            "pd_fin_ref": req.pd_fin_ref,
+            "pd_ref": req.pd_ref,
+        },
+    }
+
+    result = celery_app.send_task(
+        "algoritmo.run_optimization",
+        args=[payload],
+        queue="otimizacao",
+    )
+    return result.id
+
+
+def get_task_status(task_id: str) -> dict:
+    result = AsyncResult(task_id, app=celery_app)
+    response = {
+        "task_id": task_id,
+        "status": result.status,
+        "result": None,
+        "error": None,
+    }
+
+    if result.successful():
+        response["result"] = result.result
+    elif result.failed():
+        response["error"] = str(result.result)
+
+    return response
+
+
+def revoke_task(task_id: str, terminate: bool = False) -> dict:
+    result = AsyncResult(task_id, app=celery_app)
+    result.revoke(terminate=terminate)
+    return {
+        "task_id": task_id,
+        "revoked": True,
+    }
+
+
+def pause_queue(queue: str) -> dict:
+    reply = celery_app.control.cancel_consumer(queue)
+    return {
+        "queue": queue,
+        "action": "pause",
+        "detail": reply,
+    }
+
+
+def resume_queue(queue: str) -> dict:
+    reply = celery_app.control.add_consumer(queue)
+    return {
+        "queue": queue,
+        "action": "resume",
+        "detail": reply,
+    }

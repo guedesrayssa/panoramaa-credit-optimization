@@ -48,3 +48,25 @@ class OptimizeSummary(BaseModel):
 class OptimizeResponse(BaseModel):
     summary: OptimizeSummary
     clients: list[ClientResult]
+
+
+class OptimizeEnqueueResponse(BaseModel):
+    task_id: str
+
+
+class TaskStatusResponse(BaseModel):
+    task_id: str
+    status: str
+    result: dict | None = None
+    error: str | None = None
+
+
+class TaskRevokeResponse(BaseModel):
+    task_id: str
+    revoked: bool
+
+
+class QueueControlResponse(BaseModel):
+    queue: str
+    action: Literal["pause", "resume"]
+    detail: dict | list | None = None

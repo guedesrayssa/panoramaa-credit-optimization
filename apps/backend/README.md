@@ -31,6 +31,14 @@ uvicorn apps.backend.main:app --reload --port 8000
 - Healthcheck: http://localhost:8000/health
 - Swagger UI: http://localhost:8000/docs
 
+## Rotas de fila (Celery)
+
+- `POST /api/v1/optimize` -> enfileira a otimizacao (retorna `task_id`).
+- `GET /api/v1/optimize/tasks/{task_id}` -> status/resultados da task.
+- `DELETE /api/v1/optimize/tasks/{task_id}` -> revoga a task (parametro opcional `terminate=true`).
+- `POST /api/v1/optimize/queue/pause` -> pausa o consumo da fila.
+- `POST /api/v1/optimize/queue/resume` -> retoma o consumo da fila.
+
 ## Testes
 
 ```bash

@@ -1,6 +1,7 @@
 # Fila de requisicoes (execucao assincrona)
 
 Este documento descreve a logica atual de execucao assincrona do solver via Celery e Redis, sem endpoints HTTP.
+As rotas abaixo expõem controle de fila e status das tasks.
 
 ## Visao geral do fluxo atual
 
@@ -9,6 +10,14 @@ Este documento descreve a logica atual de execucao assincrona do solver via Cele
 3. O resultado retorna como um dict JSON-safe (summary + clients), pronto para persistencia ou resposta.
 
 A fila e o broker sao configurados no worker via `REDIS_URL`.
+
+## Rotas de controle da fila (backend)
+
+- `POST /api/v1/optimize` -> enfileira a otimizacao (retorna `task_id`).
+- `GET /api/v1/optimize/tasks/{task_id}` -> consulta status/resultados da task.
+- `DELETE /api/v1/optimize/tasks/{task_id}` -> revoga a task (parametro `terminate=true` opcional).
+- `POST /api/v1/optimize/queue/pause` -> pausa o consumo da fila `otimizacao`.
+- `POST /api/v1/optimize/queue/resume` -> retoma o consumo da fila `otimizacao`.
 
 ## Componentes e responsabilidades
 
