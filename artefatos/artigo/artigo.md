@@ -71,7 +71,25 @@
 - **Critério 3:** Buscamos compor um conjunto final que cobrisse diferentes tradições metodológicas (programação linear inteira, otimização não convexa, aprendizado por reforço) e que contemplasse tanto a literatura internacional contemporânea quanto a produção nacional brasileira em pesquisa operacional aplicada ao crédito.
 
 **Recorte Temporal**
-&ensp; Para a nossa revisão, demos preferência a trabalhos publicados entre 2019 e 2025, um período comum para este tipo de estudo. No entanto, abrimos exceções para alguns trabalhos mais antigos que são considerados fundamentais para a metodologia do nosso projeto. Essa exceção só foi aplicada quando o trabalho era uma referência essencial e não encontramos nenhum artigo mais recente que o substituísse com a mesma qualidade. Isso aconteceu em três dos cinco trabalhos que selecionamos, e cada caso foi justificado. São eles:
+&ensp; Para a nossa revisão, demos preferência a trabalhos publicados entre 2019 e 2025, um período comum para este tipo de estudo. No entanto, abrimos exceções para alguns trabalhos mais antigos que são considerados fundamentais para a metodologia do nosso projeto. Essa exceção só foi aplicada quando o trabalho era uma referência essencial e não encontramos nenhum artigo mais recente que o substituísse com a mesma qualidade. Isso aconteceu em três dos cinco trabalhos que selecionamos, são eles: So e Thomas (2011), Scarpel e Milioni (2002) e Brito, Assaf Neto e Corrar (2009).
+
+#### 2.1.4 Fluxo PRISMA
+&ensp; O fluxo de seleção resultante é apresentado na tabela abaixo:
+
+```mermaid
+flowchart TD
+    A[Artigos elegíveis para inclusão<br/>n = 10] --> B{Avaliação detalhada<br/>via leitura completa}
+    B -->|Incluídos| C[Artigos incluídos na revisão final<br/>n = 5]
+    B -->|Excluídos| D[Excluídos após leitura completa<br/>n = 5]
+
+    style A fill:#1A2D4F,color:#fff,stroke:#1A2D4F
+    style B fill:#fff,stroke:#1A2D4F,color:#1A2D4F
+    style C fill:#FF6B35,color:#fff,stroke:#FF6B35
+    style D fill:#e0e0e0,color:#333,stroke:#999
+
+```
+
+
 
 ---
 
