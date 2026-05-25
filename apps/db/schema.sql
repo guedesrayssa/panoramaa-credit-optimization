@@ -46,12 +46,15 @@ CREATE TABLE execucoes (
         REFERENCES usuarios(usuario_id),
 
     -- Timeline ----------------------------------------------------------------
-    timestamp_inicio        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    timestamp_enfileirado   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    timestamp_inicio        TIMESTAMPTZ,
     timestamp_fim           TIMESTAMPTZ,
-    status                  VARCHAR(20)  NOT NULL DEFAULT 'em_execucao'
-        CHECK (status IN ('em_execucao', 'concluida', 'falhou')),
+    status                  VARCHAR(20)  NOT NULL DEFAULT 'em_fila'
+        CHECK (status IN ('em_fila', 'em_execucao', 'concluida', 'falhou', 'revogada')),
 
     -- Reprodutibilidade -------------------------------------------------------
+    task_id                 VARCHAR(64) UNIQUE,
+    queue                   VARCHAR(50) NOT NULL DEFAULT 'otimizacao',
     parametros              JSONB        NOT NULL,
     base_origem             VARCHAR(255),       -- ex: 'base_ref_M2_v2.parquet'
     base_hash               VARCHAR(64),        -- SHA-256 da base de entrada
@@ -73,7 +76,10 @@ CREATE TABLE execucoes (
 
     -- Restricoes --------------------------------------------------------------
     CONSTRAINT chk_exec_timestamps
-        CHECK (timestamp_fim IS NULL OR timestamp_fim >= timestamp_inicio),
+        CHECK (
+            (timestamp_inicio IS NULL OR timestamp_inicio >= timestamp_enfileirado)
+            AND (timestamp_fim IS NULL OR timestamp_inicio IS NULL OR timestamp_fim >= timestamp_inicio)
+        ),
     CONSTRAINT chk_exec_objetivo_concluida
         CHECK (
             status <> 'concluida'
@@ -85,12 +91,13 @@ CREATE TABLE execucoes (
 CREATE INDEX idx_execucoes_timestamp ON execucoes (timestamp_inicio DESC);
 CREATE INDEX idx_execucoes_status    ON execucoes (status);
 CREATE INDEX idx_execucoes_usuario   ON execucoes (usuario_id);
+CREATE INDEX idx_execucoes_task_id   ON execucoes (task_id);
 
 -- Um ativo por usuario: usuarios distintos podem rodar simultaneamente,
 -- mas o mesmo usuario nao pode ter duas execucoes ativas ao mesmo tempo.
 CREATE UNIQUE INDEX idx_execucao_ativa_por_usuario
     ON execucoes (usuario_id, status)
-    WHERE status = 'em_execucao';
+    WHERE status IN ('em_fila', 'em_execucao');
 
 -- =============================================================================
 -- TABELA: resultados
