@@ -1,4 +1,5 @@
 import React from 'react';
+import Divider from '../components/Divider';
 import './Inicio.css';
 
 function Inicio({ setActiveTab }) {
@@ -35,49 +36,6 @@ function Inicio({ setActiveTab }) {
       teto: 'Retorno esperado: R$ 3,15 M',
       status: 'highlight',
       statusText: 'ROI estimado 188%',
-    },
-  ];
-
-  const quickActions = [
-    {
-      id: 'executar',
-      title: 'Nova Execução',
-      description: 'Configure os limites de risco, metas de produção da carteira e execute o algoritmo Simplex tabular sob demanda.',
-      buttonText: 'Configurar e Rodar',
-      icon: (
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-        </svg>
-      ),
-    },
-    {
-      id: 'resultados',
-      title: 'Ver Resultados',
-      description: 'Analise os limites de crédito sugeridos para os clientes, verifique a conformidade de risco e exporte a base.',
-      buttonText: 'Visualizar Relatórios',
-      icon: (
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="16" y1="13" x2="8" y2="13" />
-          <line x1="16" y1="17" x2="8" y2="17" />
-          <polyline points="10 9 9 9 8 9" />
-        </svg>
-      ),
-    },
-    {
-      id: 'cenarios',
-      title: 'Comparar Cenários',
-      description: 'Coloque dois cenários de concessão lado a lado para analisar trade-offs entre volume de produção, risco e rentabilidade.',
-      buttonText: 'Acessar Cenários',
-      icon: (
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
-      ),
     },
   ];
 
@@ -119,29 +77,64 @@ function Inicio({ setActiveTab }) {
         ))}
       </section>
 
+      <Divider />
+
       {/* Action Section */}
       <h4 className="section-title">Acesso Rápido</h4>
-      <section className="actions-grid">
-        {quickActions.map((action) => (
-          <div key={action.id} className="action-card">
-            <div className="action-header">
-              <div className="action-icon-wrapper">{action.icon}</div>
-              <h5 className="action-title">{action.title}</h5>
-            </div>
-            <p className="action-description">{action.description}</p>
+      <section className="promo-cards-grid">
+        {/* Nova Execução Card */}
+        <div className="promo-card">
+          <div className="promo-card-content">
+            <h5 className="promo-card-title">Nova Execução</h5>
+            <p className="promo-card-description">Configure parâmetros e execute o modelo de otimização linear</p>
             <button
               type="button"
-              className="action-button"
-              onClick={() => setActiveTab(action.id)}
+              className="promo-card-button"
+              onClick={() => setActiveTab('executar')}
             >
-              {action.buttonText}
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="arrow-icon">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
+              Ver Execução
             </button>
           </div>
-        ))}
+          <div className="promo-card-image-wrapper">
+            <img src="/bank.png" alt="Nova Execução" className="promo-card-image" />
+          </div>
+        </div>
+
+        {/* Comparar Cenários Card */}
+        <div className="promo-card">
+          <div className="promo-card-content">
+            <h5 className="promo-card-title">Comparar Cenários</h5>
+            <p className="promo-card-description">Salve e compare múltiplos cenários de concessão lado a lado</p>
+            <button
+              type="button"
+              className="promo-card-button"
+              onClick={() => setActiveTab('cenarios')}
+            >
+              Ver Cenário
+            </button>
+          </div>
+          <div className="promo-card-image-wrapper">
+            <img src="/charts.png" alt="Comparar Cenários" className="promo-card-image" />
+          </div>
+        </div>
+
+        {/* Resultados Card */}
+        <div className="promo-card">
+          <div className="promo-card-content">
+            <h5 className="promo-card-title">Resultados</h5>
+            <p className="promo-card-description">Revise e exporte os limites sugeridos da última execução</p>
+            <button
+              type="button"
+              className="promo-card-button"
+              onClick={() => setActiveTab('resultados')}
+            >
+              Ver Resultados
+            </button>
+          </div>
+          <div className="promo-card-image-wrapper">
+            <img src="/shield.png" alt="Resultados" className="promo-card-image" />
+          </div>
+        </div>
       </section>
     </div>
   );
