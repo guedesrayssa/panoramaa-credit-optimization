@@ -1,10 +1,10 @@
 # PANORAMA Backend
 
-API FastAPI para o projeto PANORAMA, compativel com o schema PostgreSQL em `apps/db/schema.sql`.
+API FastAPI para o projeto PANORAMA, compatível com o schema PostgreSQL em `apps/db/schema.sql`.
 
-## Instalacao
+## Instalação
 
-Os comandos abaixo assumem que voce esta na raiz do repositorio.
+Os comandos abaixo assumem que você está na raiz do repositório.
 
 ```bash
 python -m venv apps/backend/.venv
@@ -18,9 +18,9 @@ No Linux/macOS:
 source apps/backend/.venv/bin/activate
 ```
 
-## Variaveis de ambiente
+## Variáveis de ambiente
 
-Configure uma das variaveis abaixo apontando para o PostgreSQL/Supabase:
+Configure uma das variáveis abaixo apontando para o PostgreSQL/Supabase:
 
 ```env
 DATABASE_URL=postgresql://usuario:senha@host:5432/postgres
@@ -35,20 +35,20 @@ SUPABASE_DB_URL=postgresql://usuario:senha@host:5432/postgres
 
 ## Rodar
 
-A partir da raiz do repositorio:
+A partir da raiz do repositório:
 
 ```bash
 uvicorn apps.backend.main:app --reload
 ```
 
-Endpoints uteis:
+Endpoints úteis:
 
 - Healthcheck: `GET http://localhost:8000/health`
 - Swagger UI: `http://localhost:8000/docs`
 
 ## Exemplos de payload
 
-Criar usuario:
+Criar usuário:
 
 ```json
 {
@@ -57,7 +57,7 @@ Criar usuario:
 }
 ```
 
-Criar execucao:
+Criar execução:
 
 ```json
 {
@@ -71,7 +71,7 @@ Criar execucao:
 }
 ```
 
-Marcar execucao como concluida:
+Marcar execução como concluída:
 
 ```json
 {
@@ -79,7 +79,7 @@ Marcar execucao como concluida:
 }
 ```
 
-Marcar execucao como falha:
+Marcar execução como falha:
 
 ```json
 {
@@ -88,6 +88,6 @@ Marcar execucao como falha:
 }
 ```
 
-## Escopo de seguranca
+## Escopo de segurança
 
-Rotas que consultam execucoes, resultados, dashboard e exports exigem `usuario_id` para validar propriedade dos dados. As views `execucao_mais_recente` e `resultados_ultima_execucao` sao sempre filtradas por usuario.
+Rotas que consultam execuções, resultados, dashboard e exports exigem `usuario_id` para validar a propriedade dos dados. As views `execucao_mais_recente` e `resultados_ultima_execucao` são sempre filtradas por usuário.

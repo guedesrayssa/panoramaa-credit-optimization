@@ -6,14 +6,14 @@
 
 &ensp;A API foi construída para ser compatível com o schema PostgreSQL definido em `apps/db/schema.sql`, sem criar recursos que não existem no banco. Portanto, a implementação atual cobre apenas as entidades reais do sistema:
 
-- `usuarios`
-- `execucoes`
-- `resultados`
-- `execucao_mais_recente`
-- `resultados_ultima_execucao`
-- `dashboard_execucao`
+- `usuarios`;
+- `execucoes`;
+- `resultados`;
+- `execucao_mais_recente`;
+- `resultados_ultima_execucao`;
+- `dashboard_execucao`.
 
-&ensp;O back-end também contém uma primeira integração com o serviço de otimização. Nesta versão, o solver real ainda não foi acoplado à API de execução principal; por isso, o serviço `optimization_service.py` retorna resultados mockados no mesmo formato da tabela `resultados`. Essa decisão permite testar o fluxo completo de criação de execução, persistência dos resultados, atualização das métricas e consulta pelo front-end antes da integração definitiva com o algoritmo.
+&ensp;O back-end também contém uma primeira integração com o serviço de otimização. Nesta versão, o solver real ainda não foi acoplado à API de execução principal. Por isso, o serviço `optimization_service.py` retorna resultados mockados no mesmo formato da tabela `resultados`. Essa decisão permite testar o fluxo completo de criação de execução, persistência dos resultados, atualização das métricas e consulta pelo front-end antes da integração definitiva com o algoritmo.
 
 ## 2. Estrutura de pastas
 
@@ -61,7 +61,7 @@ apps/
       test_optimize.py
 ```
 
-&ensp;A separação em camadas foi feita para reduzir acoplamento:
+&ensp;A separação em camadas foi feita para reduzir acoplamento e facilitar manutenção:
 
 - `routers`: definem os endpoints HTTP.
 - `schemas`: validam entradas e saídas com Pydantic.
@@ -130,7 +130,7 @@ http://localhost:8000/health
 
 Método | Endpoint | Descrição | Requer `usuario_id`
 -------|----------|-----------|-------------------
-`GET` | `/health` | Verifica se a API está respondendo | Não
+`GET` | `/health` | Verifica se a API está respondendo. | Não
 
 #### `GET /health`
 
@@ -153,11 +153,11 @@ curl http://localhost:8000/health
 
 Método | Endpoint | Descrição | Requer `usuario_id`
 -------|----------|-----------|-------------------
-`POST` | `/api/v1/users` | Cria um usuário | Não
-`GET` | `/api/v1/users/{user_id}` | Busca usuário por ID | Não
-`GET` | `/api/v1/users/by-email/{email}` | Busca usuário por e-mail | Não
-`GET` | `/api/v1/users/{user_id}/latest-execution` | Busca a última execução concluída do usuário | Pela URL
-`GET` | `/api/v1/users/{user_id}/latest-results` | Lista resultados da última execução concluída do usuário | Pela URL
+`POST` | `/api/v1/users` | Cria um usuário. | Não
+`GET` | `/api/v1/users/{user_id}` | Busca usuário por ID. | Não
+`GET` | `/api/v1/users/by-email/{email}` | Busca usuário por e-mail. | Não
+`GET` | `/api/v1/users/{user_id}/latest-execution` | Busca a última execução concluída do usuário. | Pela URL
+`GET` | `/api/v1/users/{user_id}/latest-results` | Lista resultados da última execução concluída do usuário. | Pela URL
 
 #### `POST /api/v1/users`
 
@@ -182,14 +182,6 @@ Método | Endpoint | Descrição | Requer `usuario_id`
 }
 ```
 
-- **Erro comum**:
-
-```json
-{
-  "detail": "Email ja cadastrado."
-}
-```
-
 #### `GET /api/v1/users/{user_id}/latest-results`
 
 - **Descrição**: retorna os resultados da última execução concluída do usuário, usando a view `resultados_ultima_execucao` filtrada pela execução pertencente ao usuário.
@@ -197,20 +189,20 @@ Método | Endpoint | Descrição | Requer `usuario_id`
 
 Parâmetro | Tipo | Obrigatório | Descrição
 ----------|------|-------------|----------
-`limit` | inteiro | Não | Limite de resultados. Padrão: `100`
-`offset` | inteiro | Não | Deslocamento para paginação. Padrão: `0`
+`limit` | inteiro | Não | Limite de resultados. Padrão: `100`.
+`offset` | inteiro | Não | Deslocamento para paginação. Padrão: `0`.
 
 ### 6.3 Execuções
 
 Método | Endpoint | Descrição | Requer `usuario_id`
 -------|----------|-----------|-------------------
-`POST` | `/api/v1/executions` | Cria e executa uma otimização | No body
-`GET` | `/api/v1/executions` | Lista execuções de um usuário | Query param
-`GET` | `/api/v1/executions/{execution_id}` | Busca execução específica | Query param
-`GET` | `/api/v1/executions/{execution_id}/status` | Consulta status de execução | Query param
-`POST` | `/api/v1/executions/{execution_id}/complete` | Marca execução como concluída | No body
-`POST` | `/api/v1/executions/{execution_id}/fail` | Marca execução como falha | No body
-`DELETE` | `/api/v1/executions/{execution_id}` | Remove uma execução | Query param
+`POST` | `/api/v1/executions` | Cria e executa uma otimização. | No body
+`GET` | `/api/v1/executions` | Lista execuções de um usuário. | Query param
+`GET` | `/api/v1/executions/{execution_id}` | Busca execução específica. | Query param
+`GET` | `/api/v1/executions/{execution_id}/status` | Consulta status de execução. | Query param
+`POST` | `/api/v1/executions/{execution_id}/complete` | Marca execução como concluída. | No body
+`POST` | `/api/v1/executions/{execution_id}/fail` | Marca execução como falha. | No body
+`DELETE` | `/api/v1/executions/{execution_id}` | Remove uma execução. | Query param
 
 #### `POST /api/v1/executions`
 
@@ -229,36 +221,11 @@ Método | Endpoint | Descrição | Requer `usuario_id`
 }
 ```
 
-- **Resposta (201)**:
-
-```json
-{
-  "execucao_id": 10,
-  "usuario_id": 1,
-  "timestamp_inicio": "2026-05-25T15:30:00Z",
-  "timestamp_fim": "2026-05-25T15:30:01Z",
-  "status": "concluida",
-  "parametros": {
-    "mock_total_clientes": 10,
-    "lgd": 0.8
-  },
-  "base_origem": "base_ref_M2_v2.parquet",
-  "base_hash": "sha256-exemplo",
-  "num_clientes_entrada": 10,
-  "num_clientes_elegiveis": 10,
-  "num_clientes_aprovados": 3,
-  "tempo_execucao_seg": "0.01",
-  "valor_objetivo_lp": "123.4500",
-  "lucro_total_realizado": "100.0000",
-  "mensagem_erro": null
-}
-```
-
 - **Resposta quando já existe execução ativa (409)**:
 
 ```json
 {
-  "detail": "Usuario ja possui execucao em_execucao."
+  "detail": "Usuário já possui execução em_execucao."
 }
 ```
 
@@ -279,7 +246,7 @@ curl "http://localhost:8000/api/v1/executions?usuario_id=1&limit=20&offset=0"
 ```json
 {
   "usuario_id": 1,
-  "mensagem_erro": "Erro ao processar a base de entrada"
+  "mensagem_erro": "Erro ao processar a base de entrada."
 }
 ```
 
@@ -287,10 +254,10 @@ curl "http://localhost:8000/api/v1/executions?usuario_id=1&limit=20&offset=0"
 
 Método | Endpoint | Descrição | Requer `usuario_id`
 -------|----------|-----------|-------------------
-`GET` | `/api/v1/executions/{execution_id}/results` | Lista resultados da execução | Query param
-`GET` | `/api/v1/executions/{execution_id}/results/{client_id}` | Busca resultado de um cliente | Query param
-`GET` | `/api/v1/executions/{execution_id}/approved-results` | Lista resultados aprovados | Query param
-`GET` | `/api/v1/executions/{execution_id}/rejected-results` | Lista resultados rejeitados | Query param
+`GET` | `/api/v1/executions/{execution_id}/results` | Lista resultados da execução. | Query param
+`GET` | `/api/v1/executions/{execution_id}/results/{client_id}` | Busca resultado de um cliente. | Query param
+`GET` | `/api/v1/executions/{execution_id}/approved-results` | Lista resultados aprovados. | Query param
+`GET` | `/api/v1/executions/{execution_id}/rejected-results` | Lista resultados rejeitados. | Query param
 
 #### `GET /api/v1/executions/{execution_id}/results`
 
@@ -299,9 +266,9 @@ Método | Endpoint | Descrição | Requer `usuario_id`
 
 Parâmetro | Tipo | Obrigatório | Descrição
 ----------|------|-------------|----------
-`usuario_id` | inteiro | Sim | Usuário dono da execução
-`limit` | inteiro | Não | Limite de resultados. Padrão: `100`
-`offset` | inteiro | Não | Deslocamento para paginação. Padrão: `0`
+`usuario_id` | inteiro | Sim | Usuário dono da execução.
+`limit` | inteiro | Não | Limite de resultados. Padrão: `100`.
+`offset` | inteiro | Não | Deslocamento para paginação. Padrão: `0`.
 
 - **Exemplo**:
 
@@ -309,39 +276,13 @@ Parâmetro | Tipo | Obrigatório | Descrição
 curl "http://localhost:8000/api/v1/executions/10/results?usuario_id=1&limit=100&offset=0"
 ```
 
-- **Resposta (200)**:
-
-```json
-[
-  {
-    "execucao_id": 10,
-    "cliente_id": "CLI-00001",
-    "pd_original": "0.02000000",
-    "pd_recalibrada": "0.02500000",
-    "faixa_pd": "baixa",
-    "alpha": "1.000000",
-    "lgd": "0.80",
-    "retorno_esperado": "0.1200",
-    "pi_unit": "0.03200000",
-    "p": "0.75000000",
-    "l_otimo_lp": "2500.0000",
-    "l_final": "2500.00",
-    "lucro_lp": "60.0000",
-    "lucro_realizado": "60.0000",
-    "elegivel": true,
-    "aprovado": true,
-    "motivo_rejeicao": null
-  }
-]
-```
-
 ### 6.5 Dashboard
 
 Método | Endpoint | Descrição | Requer `usuario_id`
 -------|----------|-----------|-------------------
-`GET` | `/api/v1/dashboard` | Lista métricas agregadas de execuções | Query param
-`GET` | `/api/v1/dashboard/latest` | Retorna dashboard da execução mais recente | Query param
-`GET` | `/api/v1/dashboard/executions/{execution_id}` | Retorna dashboard de uma execução | Query param
+`GET` | `/api/v1/dashboard` | Lista métricas agregadas de execuções. | Query param
+`GET` | `/api/v1/dashboard/latest` | Retorna o dashboard da execução mais recente. | Query param
+`GET` | `/api/v1/dashboard/executions/{execution_id}` | Retorna o dashboard de uma execução. | Query param
 
 #### `GET /api/v1/dashboard/latest`
 
@@ -352,33 +293,13 @@ Método | Endpoint | Descrição | Requer `usuario_id`
 curl "http://localhost:8000/api/v1/dashboard/latest?usuario_id=1"
 ```
 
-- **Resposta (200)**:
-
-```json
-{
-  "execucao_id": 10,
-  "usuario_id": 1,
-  "timestamp_inicio": "2026-05-25T15:30:00Z",
-  "valor_objetivo_lp": "123.4500",
-  "lucro_total_realizado": "100.0000",
-  "custo_pos_processamento": "23.4500",
-  "total_clientes": 10,
-  "total_aprovados": 3,
-  "total_rejeitados": 7,
-  "taxa_aprovacao_pct": "30.00",
-  "exposicao_total": "12000.00",
-  "limite_medio": "4000.00",
-  "pd_media_carteira": "0.04000000"
-}
-```
-
 ### 6.6 Exportações
 
 Método | Endpoint | Descrição | Requer `usuario_id`
 -------|----------|-----------|-------------------
-`GET` | `/api/v1/executions/{execution_id}/export/csv` | Exporta resultados em CSV | Query param
-`GET` | `/api/v1/executions/{execution_id}/export/xlsx` | Exporta resultados em XLSX | Query param
-`GET` | `/api/v1/executions/{execution_id}/export/approved/csv` | Exporta aprovados em CSV | Query param
+`GET` | `/api/v1/executions/{execution_id}/export/csv` | Exporta resultados em CSV. | Query param
+`GET` | `/api/v1/executions/{execution_id}/export/xlsx` | Exporta resultados em XLSX. | Query param
+`GET` | `/api/v1/executions/{execution_id}/export/approved/csv` | Exporta aprovados em CSV. | Query param
 
 #### `GET /api/v1/executions/{execution_id}/export/csv`
 
@@ -402,10 +323,10 @@ curl -o resultados.xlsx "http://localhost:8000/api/v1/executions/10/export/xlsx?
 
 Método | Endpoint | Descrição
 -------|----------|----------
-`GET` | `/api/v1/optimize/defaults` | Retorna parâmetros padrão do otimizador
-`POST` | `/api/v1/optimize` | Executa o pipeline antigo de otimização mock/file
+`GET` | `/api/v1/optimize/defaults` | Retorna parâmetros padrão do otimizador.
+`POST` | `/api/v1/optimize` | Executa o pipeline antigo de otimização mock/file.
 
-&ensp;Essas rotas já existiam no backend e foram preservadas para manter compatibilidade com os testes e fluxos anteriores do projeto.
+&ensp;Essas rotas já existiam no back-end e foram preservadas para manter compatibilidade com os testes e fluxos anteriores do projeto.
 
 ## 7. Procedimento para executar a aplicação
 
@@ -427,7 +348,7 @@ source apps/backend/.venv/bin/activate
 
 ### 7.2 Subir o banco com Docker
 
-&ensp;O projeto possui um `docker-compose.yml` em `apps/` com PostgreSQL, Redis, backend e worker. Para subir os serviços:
+&ensp;O projeto possui um `docker-compose.yml` em `apps/`, com PostgreSQL, Redis, back-end e worker. Para subir os serviços:
 
 ```bash
 cd apps
@@ -440,7 +361,7 @@ docker compose up --build
 apps/db/schema.sql
 ```
 
-### 7.3 Rodar o backend localmente
+### 7.3 Rodar o back-end localmente
 
 &ensp;A partir da raiz do repositório:
 
@@ -456,7 +377,7 @@ http://localhost:8000/docs
 
 ### 7.4 Executar testes
 
-&ensp;Os testes do backend podem ser executados com:
+&ensp;Os testes do back-end podem ser executados com:
 
 ```bash
 pytest apps/backend/tests -v
@@ -484,7 +405,7 @@ pytest apps/backend/tests -v
 
 ## 9. Limitações da versão atual
 
-&ensp;A versão atual entrega o primeiro fluxo funcional de backend integrado ao banco, mas ainda possui limitações planejadas:
+&ensp;A versão atual entrega o primeiro fluxo funcional de back-end integrado ao banco, mas ainda possui limitações planejadas:
 
 - O solver real ainda não está acoplado ao endpoint `POST /api/v1/executions`.
 - A execução ainda ocorre de forma síncrona dentro da requisição principal.
@@ -508,6 +429,7 @@ pytest apps/backend/tests -v
 
 ## 11. Fila de requisições e execução assíncrona
 
+## 12. Integração com o front-end
 
 ## 13. Conclusão
 
