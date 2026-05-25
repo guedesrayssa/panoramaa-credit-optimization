@@ -6,10 +6,8 @@ function Layout({ activeTab, setActiveTab, children }) {
   // Map internal tab keys to clean user-facing titles
   const pageTitles = {
     inicio: 'Início',
-    executar: 'Executar',
+    executar: 'Nova Execução',
     resultados: 'Resultados',
-    cenarios: 'Cenários',
-    ajustes: 'Ajustes no Algoritmo',
   };
 
   return (

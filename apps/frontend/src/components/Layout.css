@@ -41,8 +41,8 @@
 
 /* Safra Badge */
 .safra-badge {
-  background-color: #E6F6FC; /* Very light cyan */
-  color: #00A3E0; /* Vibrant Cyan matching Figma */
+  background-color: #E6F6FC; 
+  color: #00A3E0;
   padding: 6px 16px;
   border-radius: 100px;
   font-size: 0.8rem;

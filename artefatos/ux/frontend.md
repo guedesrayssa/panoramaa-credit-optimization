@@ -1,6 +1,6 @@
 # Protótipo do Front-End Implementado
 
-O front-end da aplicação **PANorama Credit Optimizer** foi desenvolvido em **React** utilizando o bundler **Vite** para máxima performance no desenvolvimento e compilação de arquivos estáticos. A interface implementa o padrão estético do Banco Pan com componentes responsivos e gráficos integrados.
+O front-end da aplicação **PANorama** foi desenvolvido em **React** utilizando o bundler **Vite** para máxima performance no desenvolvimento e compilação de arquivos estáticos. A interface implementa o padrão estético do Banco Pan com componentes responsivos e gráficos integrados.
 
 O código-fonte do front-end está localizado na pasta [apps/frontend/](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend).
 
@@ -51,14 +51,3 @@ npm run preview
 ```
 
 ---
-
-## 📂 Estrutura de Pastas de Desenvolvimento
-
-A estrutura interna de desenvolvimento segue a organização padrão de mercado de React:
-
-* [src/components/](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/components): Componentes reutilizáveis globais da interface (ex: [Sidebar.jsx](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/components/Sidebar.jsx), [Layout.jsx](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/components/Layout.jsx)).
-* [src/pages/](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/pages): Componentes que representam as páginas principais da aplicação (ex: [Inicio.jsx](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/pages/Inicio.jsx), [Executar.jsx](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/pages/Executar.jsx), [Resultados.jsx](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/pages/Resultados.jsx)).
-* [src/assets/](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/assets): Imagens, logos e recursos estáticos do projeto.
-* [src/hooks/](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/hooks): Custom hooks utilitários de estado e ciclo de vida.
-* [src/services/](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/services): Lógica de chamadas de API e integração com o backend.
-* [src/utils/](file:///c:/Users/Inteli/Documents/G05/g05/apps/frontend/src/utils): Funções utilitárias e formatadores.
