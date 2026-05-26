@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import numpy as np
@@ -102,7 +103,34 @@ def run_optimization(req: OptimizeRequest, settings: Settings) -> OptimizeRespon
     return OptimizeResponse(summary=summary, clients=clients)
 
 
-def enqueue_optimization(req: OptimizeRequest, settings: Settings) -> str:
+def _map_status(celery_status: str) -> str:
+    if celery_status == "PENDING":
+        return "em_fila"
+    if celery_status in {"RECEIVED", "STARTED", "RETRY"}:
+        return "em_execucao"
+    if celery_status == "SUCCESS":
+        return "concluida"
+    if celery_status == "FAILURE":
+        return "falhou"
+    if celery_status == "REVOKED":
+        return "revogada"
+    return "em_execucao"
+
+
+async def _ensure_user(conn, usuario_id: int) -> None:
+    await conn.execute(
+        """
+        INSERT INTO usuarios (usuario_id, nome, email)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (usuario_id) DO NOTHING
+        """,
+        usuario_id,
+        f"Usuario {usuario_id}",
+        f"user{usuario_id}@local",
+    )
+
+
+async def enqueue_optimization(req: OptimizeRequest, settings: Settings, conn) -> str:
     if req.dataset == "file" and not settings.data_path:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -130,10 +158,36 @@ def enqueue_optimization(req: OptimizeRequest, settings: Settings) -> str:
         args=[payload],
         queue="otimizacao",
     )
-    return result.id
+    task_id = result.id
+
+    usuario_id = req.usuario_id
+    base_origem = settings.data_path if req.dataset == "file" else "mock"
+
+    await _ensure_user(conn, usuario_id)
+    await conn.execute(
+        """
+        INSERT INTO execucoes (
+            usuario_id,
+            status,
+            task_id,
+            queue,
+            parametros,
+            base_origem,
+            timestamp_enfileirado
+        )
+        VALUES ($1, 'em_fila', $2, $3, $4::jsonb, $5, NOW())
+        """,
+        usuario_id,
+        task_id,
+        "otimizacao",
+        json.dumps(payload),
+        base_origem,
+    )
+
+    return task_id
 
 
-def get_task_status(task_id: str) -> dict:
+async def get_task_status(task_id: str, conn) -> dict:
     result = AsyncResult(task_id, app=celery_app)
     response = {
         "task_id": task_id,
@@ -141,6 +195,38 @@ def get_task_status(task_id: str) -> dict:
         "result": None,
         "error": None,
     }
+
+    mapped = _map_status(result.status)
+    if mapped == "em_execucao":
+        await conn.execute(
+            """
+            UPDATE execucoes
+            SET status = $2,
+                timestamp_inicio = COALESCE(timestamp_inicio, NOW())
+            WHERE task_id = $1
+            """,
+            task_id,
+            mapped,
+        )
+    elif mapped in {"concluida", "falhou", "revogada"}:
+        await conn.execute(
+            """
+            UPDATE execucoes
+            SET status = $2,
+                timestamp_fim = COALESCE(timestamp_fim, NOW()),
+                mensagem_erro = COALESCE($3, mensagem_erro)
+            WHERE task_id = $1
+            """,
+            task_id,
+            mapped,
+            str(result.result) if mapped == "falhou" else None,
+        )
+    else:
+        await conn.execute(
+            "UPDATE execucoes SET status = $2 WHERE task_id = $1",
+            task_id,
+            mapped,
+        )
 
     if result.successful():
         response["result"] = result.result
@@ -150,9 +236,18 @@ def get_task_status(task_id: str) -> dict:
     return response
 
 
-def revoke_task(task_id: str, terminate: bool = False) -> dict:
+async def revoke_task(task_id: str, conn, terminate: bool = False) -> dict:
     result = AsyncResult(task_id, app=celery_app)
     result.revoke(terminate=terminate)
+    await conn.execute(
+        """
+        UPDATE execucoes
+        SET status = 'revogada',
+            timestamp_fim = COALESCE(timestamp_fim, NOW())
+        WHERE task_id = $1
+        """,
+        task_id,
+    )
     return {
         "task_id": task_id,
         "revoked": True,

@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class OptimizeRequest(BaseModel):
+    usuario_id: int = 1
     dataset: Literal["mock", "file"] = "mock"
     limit: int | None = None
     pd_ref: float = Field(..., gt=0, le=1, description="Teto de inadimplência física (PD média).")

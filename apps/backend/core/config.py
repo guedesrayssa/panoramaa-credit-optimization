@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # Optional parquet path for dataset="file"
     data_path: str | None = None
 
+    # Database
+    database_url: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

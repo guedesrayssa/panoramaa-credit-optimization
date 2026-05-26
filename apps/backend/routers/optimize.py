@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from apps.backend.core.config import Settings, get_settings
+from apps.backend.core.db import get_db_conn
 from apps.backend.schemas.optimize import (
     OptimizeDefaults,
     OptimizeEnqueueResponse,
@@ -35,22 +36,23 @@ def defaults(settings: Settings = Depends(get_settings)) -> OptimizeDefaults:
 
 
 @router.post("", response_model=OptimizeEnqueueResponse, status_code=202)
-def optimize(
+async def optimize(
     req: OptimizeRequest,
     settings: Settings = Depends(get_settings),
+    db=Depends(get_db_conn),
 ) -> OptimizeEnqueueResponse:
-    task_id = enqueue_optimization(req, settings)
+    task_id = await enqueue_optimization(req, settings, db)
     return OptimizeEnqueueResponse(task_id=task_id)
 
 
 @router.get("/tasks/{task_id}", response_model=TaskStatusResponse)
-def task_status(task_id: str) -> TaskStatusResponse:
-    return TaskStatusResponse(**get_task_status(task_id))
+async def task_status(task_id: str, db=Depends(get_db_conn)) -> TaskStatusResponse:
+    return TaskStatusResponse(**(await get_task_status(task_id, db)))
 
 
 @router.delete("/tasks/{task_id}", response_model=TaskRevokeResponse)
-def task_revoke(task_id: str, terminate: bool = False) -> TaskRevokeResponse:
-    return TaskRevokeResponse(**revoke_task(task_id, terminate=terminate))
+async def task_revoke(task_id: str, terminate: bool = False, db=Depends(get_db_conn)) -> TaskRevokeResponse:
+    return TaskRevokeResponse(**(await revoke_task(task_id, db, terminate=terminate)))
 
 
 @router.post("/queue/pause", response_model=QueueControlResponse)
