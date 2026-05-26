@@ -1,4 +1,4 @@
-# Back-end e Otimizador da Aplicação PANORAMA
+# Back-end e Otimizador da aplicação
 
 ## 1. Visão geral
 
@@ -415,23 +415,9 @@ pytest apps/backend/tests -v
 
 ## 10. Otimizador
 
-### 10.1 Formulação matemática
 
-### 10.2 Algoritmo clássico exato implementado
 
-### 10.3 Estrutura de dados de entrada
-
-### 10.4 Estrutura de dados de saída
-
-### 10.5 Procedimento de teste do otimizador
-
-### 10.6 Integração assíncrona com o back-end
-
-## 11. Fila de requisições e execução assíncrona
-
-## 12. Integração com o front-end
-
-## 13. Conclusão
+## 11. Conclusão
 
 &ensp;O back-end do PANORAMA estabelece a base de comunicação entre o front-end, o banco PostgreSQL/Supabase e o futuro otimizador definitivo. A implementação atual já cobre as principais operações necessárias para a interface: usuários, execuções, status, resultados, dashboard e exportações.
 
