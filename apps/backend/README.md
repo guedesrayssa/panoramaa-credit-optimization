@@ -1,49 +1,115 @@
-# PANorama — Backend
+# PANORAMA Backend
 
-Skeleton de backend em FastAPI para o projeto PANorama.
+API FastAPI para o projeto PANORAMA, compatível com o schema PostgreSQL em `apps/db/schema.sql`.
 
-## Pré-requisitos
+## Instalação
 
-- Python 3.10+ (recomendado 3.12+)
-
-## Setup
-
-Os comandos abaixo assumem que você está na **raiz do repositório** (`g05/`).
+Os comandos abaixo assumem que você está na raiz do repositório.
 
 ```bash
 python -m venv apps/backend/.venv
-source apps/backend/.venv/bin/activate
+apps/backend/.venv/Scripts/activate
 pip install -r apps/backend/requirements.txt
 ```
 
-Copie o template de variáveis de ambiente, se for usar:
+No Linux/macOS:
 
 ```bash
-cp apps/backend/.env.example apps/backend/.env
+source apps/backend/.venv/bin/activate
 ```
 
-## Executar
+## Variáveis de ambiente
+
+Configure uma das variáveis abaixo apontando para o PostgreSQL/Supabase:
+
+```env
+DATABASE_URL=postgresql://usuario:senha@host:5432/postgres
+```
+
+Aliases aceitos:
+
+```env
+POSTGRES_DSN=postgresql://usuario:senha@host:5432/postgres
+SUPABASE_DB_URL=postgresql://usuario:senha@host:5432/postgres
+```
+
+## Rodar
+
+A partir da raiz do repositório:
 
 ```bash
-uvicorn apps.backend.main:app --reload --port 8000
+uvicorn apps.backend.main:app --reload
 ```
 
-- Healthcheck: http://localhost:8000/health
-- Swagger UI: http://localhost:8000/docs
+Endpoints úteis:
 
-## Testes
+- Healthcheck: `GET http://localhost:8000/health`
+- Swagger UI: `http://localhost:8000/docs`
+
+## Testes com Bruno
+
+A coleção Bruno fica em `apps/backend/bruno`.
+
+Para abrir no Bruno Desktop:
+
+1. Abra o Bruno.
+2. Selecione **Open Collection**.
+3. Escolha a pasta `apps/backend/bruno`.
+4. Selecione o ambiente `local`.
+
+Para rodar pelo CLI:
 
 ```bash
-pytest apps/backend/tests/ -v
+cd apps/backend/bruno
+npx @usebruno/cli run --env-file environments/local.bru -r
 ```
 
-## Estrutura
+Para rodar somente as rotas que não dependem do banco:
 
+```bash
+cd apps/backend/bruno
+npx @usebruno/cli run 01-health 02-optimize --env-file environments/local.bru -r
 ```
-apps/backend/
-├── main.py            # app factory + entrypoint do uvicorn
-├── core/              # config (pydantic-settings) e logging
-├── routers/           # endpoints
-├── schemas/           # modelos pydantic de request/response
-└── tests/             # testes do backend
+
+## Exemplos de payload
+
+Criar usuário:
+
+```json
+{
+  "nome": "Joana Silva",
+  "email": "joana@example.com"
+}
 ```
+
+Criar execução:
+
+```json
+{
+  "usuario_id": 1,
+  "parametros": {
+    "mock_total_clientes": 10,
+    "lgd": 0.8
+  },
+  "base_origem": "base_ref_M2_v2.parquet",
+  "base_hash": "sha256-exemplo"
+}
+```
+
+Marcar execução como concluída:
+
+```json
+{
+  "usuario_id": 1
+}
+```
+
+Marcar execução como falha:
+
+```json
+{
+  "usuario_id": 1,
+  "mensagem_erro": "Erro ao processar a base de entrada"
+}
+```
+

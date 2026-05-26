@@ -1,0 +1,35 @@
+meta {
+  name: Criar usuário
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Usuário Bruno",
+    "email": "{{userEmail}}"
+  }
+}
+
+tests {
+  test("cria usuário ou informa e-mail duplicado", function () {
+    expect(res.status).to.be.oneOf([201, 409]);
+  });
+
+  test("guarda usuario_id quando usuário é criado", function () {
+    if (res.status === 201) {
+      expect(res.body).to.have.property("usuario_id");
+      bru.setVar("usuario_id", res.body.usuario_id);
+    }
+  });
+}

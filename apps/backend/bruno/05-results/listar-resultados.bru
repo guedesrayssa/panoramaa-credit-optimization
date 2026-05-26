@@ -1,0 +1,23 @@
+meta {
+  name: Listar resultados
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/executions/{{execucao_id}}/results?usuario_id={{usuario_id}}&limit=20&offset=0
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("retorna resultados e guarda cliente_id", function () {
+    expect(res.body).to.be.an("array");
+    expect(res.body.length).to.be.greaterThan(0);
+    bru.setVar("cliente_id", res.body[0].cliente_id);
+  });
+}
