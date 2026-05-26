@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
-ExecutionStatus = Literal["em_execucao", "concluida", "falhou"]
+ExecutionStatus = Literal["em_fila", "em_execucao", "concluida", "falhou", "revogada"]
 
 
 class ExecutionCreate(BaseModel):

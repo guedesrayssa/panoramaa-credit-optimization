@@ -19,7 +19,7 @@ class DashboardRepository:
             SELECT {DASHBOARD_COLUMNS}
             FROM dashboard_execucao
             WHERE usuario_id = $1
-            ORDER BY timestamp_inicio DESC
+            ORDER BY timestamp_inicio DESC NULLS LAST
             LIMIT $2 OFFSET $3
             """,
             usuario_id,
@@ -34,7 +34,7 @@ class DashboardRepository:
             SELECT {DASHBOARD_COLUMNS}
             FROM dashboard_execucao
             WHERE usuario_id = $1
-            ORDER BY timestamp_inicio DESC
+            ORDER BY timestamp_inicio DESC NULLS LAST
             LIMIT 1
             """,
             usuario_id,

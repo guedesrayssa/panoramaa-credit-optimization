@@ -20,7 +20,7 @@ class ExecutionRepository:
             """
             SELECT EXISTS (
                 SELECT 1 FROM execucoes
-                WHERE usuario_id = $1 AND status = 'em_execucao'
+                WHERE usuario_id = $1 AND status IN ('em_fila', 'em_execucao')
             )
             """,
             usuario_id,
@@ -29,8 +29,15 @@ class ExecutionRepository:
     async def create(self, usuario_id: int, parametros: dict, base_origem: str | None, base_hash: str | None) -> dict:
         row = await self.connection.fetchrow(
             f"""
-            INSERT INTO execucoes (usuario_id, parametros, base_origem, base_hash)
-            VALUES ($1, $2::jsonb, $3, $4)
+            INSERT INTO execucoes (
+                usuario_id,
+                status,
+                timestamp_inicio,
+                parametros,
+                base_origem,
+                base_hash
+            )
+            VALUES ($1, 'em_execucao', NOW(), $2::jsonb, $3, $4)
             RETURNING {EXECUTION_COLUMNS}
             """,
             usuario_id,

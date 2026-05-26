@@ -46,6 +46,14 @@ Endpoints úteis:
 - Healthcheck: `GET http://localhost:8000/health`
 - Swagger UI: `http://localhost:8000/docs`
 
+Rotas de fila (Celery):
+
+- `POST /api/v1/optimize` -> enfileira e retorna `task_id`.
+- `GET /api/v1/optimize/tasks/{task_id}` -> status e resultado da task.
+- `DELETE /api/v1/optimize/tasks/{task_id}` -> revoga task (`terminate=true` opcional).
+- `POST /api/v1/optimize/queue/pause` -> pausa consumo da fila.
+- `POST /api/v1/optimize/queue/resume` -> retoma consumo da fila.
+
 ## Testes com Bruno
 
 A coleção Bruno fica em `apps/backend/bruno`.

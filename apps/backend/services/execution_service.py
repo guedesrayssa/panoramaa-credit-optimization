@@ -27,7 +27,7 @@ class ExecutionService:
                 if await executions.has_active_for_user(payload.usuario_id):
                     raise HTTPException(
                         status_code=status.HTTP_409_CONFLICT,
-                        detail="Usuário já possui execução em_execucao.",
+                        detail="Usuário já possui execução em_fila ou em_execucao.",
                     )
                 try:
                     execution = await executions.create(
@@ -36,10 +36,10 @@ class ExecutionService:
                         payload.base_origem,
                         payload.base_hash,
                     )
-                except asyncpg.UniqueViolationError as exc:
+                except asyncpg.exceptions.UniqueViolationError as exc:
                     raise HTTPException(
                         status_code=status.HTTP_409_CONFLICT,
-                        detail="Usuário já possui execução em_execucao.",
+                        detail="Usuário já possui execução em_fila ou em_execucao.",
                     ) from exc
 
         start = perf_counter()

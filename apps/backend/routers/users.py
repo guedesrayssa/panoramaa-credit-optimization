@@ -1,5 +1,5 @@
 import asyncpg
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from ..core.database import get_connection
 from ..repositories.execution_repository import ExecutionRepository
@@ -13,11 +13,19 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-async def create_user(payload: UserCreate, connection: asyncpg.Connection = Depends(get_connection)) -> dict:
+async def create_user(
+    payload: UserCreate,
+    response: Response,
+    connection: asyncpg.Connection = Depends(get_connection),
+) -> dict:
     try:
         return await UserRepository(connection).create(payload.nome, payload.email)
     except asyncpg.UniqueViolationError as exc:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="E-mail já cadastrado.") from exc
+        existing = await UserRepository(connection).get_by_email(payload.email)
+        if not existing:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="E-mail já cadastrado.") from exc
+        response.status_code = status.HTTP_200_OK
+        return existing
 
 
 @router.get("/by-email/{email}", response_model=UserResponse)

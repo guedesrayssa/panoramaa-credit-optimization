@@ -3,20 +3,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from apps.backend.core.config import get_settings
-from apps.backend.core.database import create_pool
+from apps.backend.core.db import close_db_pool, init_db_pool
 from apps.backend.core.logging import setup_logging
 from apps.backend.routers import dashboard, executions, exports, health, optimize, results, users
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    app.state.db_pool = await create_pool()
-    try:
-        yield
-    finally:
-        pool = getattr(app.state, "db_pool", None)
-        if pool is not None:
-            await pool.close()
 
 
 def create_app() -> FastAPI:
@@ -25,9 +14,9 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        if not settings.database_url:
+        if not settings.db_dsn:
             raise RuntimeError("DATABASE_URL nao configurado.")
-        await init_db_pool(app, settings.database_url)
+        await init_db_pool(app, settings.db_dsn)
         try:
             yield
         finally:

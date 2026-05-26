@@ -1,8 +1,8 @@
-import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import asyncpg
 from fastapi import HTTPException, status
 
 from apps.algoritmo.algoritmo_simplex import simplex
@@ -164,25 +164,31 @@ async def enqueue_optimization(req: OptimizeRequest, settings: Settings, conn) -
     base_origem = settings.data_path if req.dataset == "file" else "mock"
 
     await _ensure_user(conn, usuario_id)
-    await conn.execute(
-        """
-        INSERT INTO execucoes (
+    try:
+        await conn.execute(
+            """
+            INSERT INTO execucoes (
+                usuario_id,
+                status,
+                task_id,
+                queue,
+                parametros,
+                base_origem,
+                timestamp_enfileirado
+            )
+            VALUES ($1, 'em_fila', $2, $3, $4::jsonb, $5, NOW())
+            """,
             usuario_id,
-            status,
             task_id,
-            queue,
-            parametros,
+            "otimizacao",
+            payload,
             base_origem,
-            timestamp_enfileirado
         )
-        VALUES ($1, 'em_fila', $2, $3, $4::jsonb, $5, NOW())
-        """,
-        usuario_id,
-        task_id,
-        "otimizacao",
-        json.dumps(payload),
-        base_origem,
-    )
+    except asyncpg.exceptions.UniqueViolationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Usuário já possui execução em_fila ou em_execucao.",
+        ) from exc
 
     return task_id
 

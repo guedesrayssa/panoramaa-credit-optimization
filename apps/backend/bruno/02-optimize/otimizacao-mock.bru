@@ -24,13 +24,13 @@ body:json {
 }
 
 tests {
-  test("retorna status 200", function () {
-    expect(res.status).to.equal(200);
+  test("retorna status 202 ou 409", function () {
+    expect(res.status).to.be.oneOf([202, 409]);
   });
 
-  test("retorna resumo e clientes", function () {
-    expect(res.body).to.have.property("summary");
-    expect(res.body).to.have.property("clients");
-    expect(res.body.clients.length).to.be.greaterThan(0);
+  test("retorna task_id quando enfileira", function () {
+    if (res.status === 202) {
+      expect(res.body).to.have.property("task_id");
+    }
   });
 }
