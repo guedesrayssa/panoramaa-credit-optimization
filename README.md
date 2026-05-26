@@ -216,6 +216,36 @@ pytest -v    # detalhado por teste
 
 ---
 
+## Atualizações da Interface
+
+### Tabela Completa de Resultados (Modal)
+* **O que foi adicionado**: Um modal interativo contendo a tabela de limites sugeridos a partir da tela de **Resultados**.
+* **Propósito**: Permitir a visualização detalhada e a validação individual dos dados de crédito (ID, Nome, Renda Mensal, Score, Limite Atual, Limite Sugerido e Status) de uma amostra de 30 clientes antes de exportar as tabelas oficiais de limites. O modal é de fácil acesso e fechamento pelo botão "X" ou pelo rodapé.
+
+### Painel de Visualização do Algoritmo (Balança de Decisão)
+* **O que foi adicionado**: Uma tela interativa de parametrização dinâmica e visualização sob a aba **"Visualização"** na barra lateral.
+* **Propósito**: Permitir que analistas e cientistas de dados simulem e vejam instantaneamente como as mudanças de variáveis (PD, Propensão de contratação, Capacidade de pagamento, Taxa de interchange e LGD) impactam a balança de decisão entre Retorno e Perda e o valor final do Retorno Unitário esperado (Pi Unitário). As barras verticais do gráfico e os indicadores variam dinamicamente conforme os sliders são manuseados.
+
+---
+
+## Melhorias com Base em Feedback de Usabilidade
+Com base no feedback recebido para melhorar o suporte à tomada de decisão e a usabilidade do protótipo, foram implementados os seguintes refinamentos detalhados:
+
+1. **Dados Parciais nas Telas de Resultados**:
+   * *O que foi feito*: Adicionamos um modal interativo que exibe uma amostragem detalhada de 30 clientes da carteira de crédito.
+   * *Dados exibidos*: Inclui as colunas **ID do Cliente**, **Nome Completo**, **Renda Mensal (BRL)**, **Score de Crédito**, **Limite Atual (BRL)**, **Limite Sugerido Otimizado (BRL)** e **Status do Cliente** (Aprovado).
+   * *Propósito*: Apoiado na necessidade de conferir resultados pontuais e parciais sem depender do time de tecnologia, permitindo auditar o impacto individual das propostas de limite.
+
+2. **Visualização de Detalhes de Cada Cenário**:
+   * *O que foi feito*: Inclusão do botão *"Ver detalhes do cenário"* em cada um dos cartões listados na tela de cenários.
+   * *Dados exibidos*: Ao clicar, abre-se um modal detalhando os **Parâmetros de Entrada** (taxa de interchange, perda dado o default LGD e safra), as **Restrições & Metas** (teto de inadimplência física e financeira) e um **Resumo dos KPIs da Carteira** (total aprovados, inadimplência simulada, rentabilidade líquida e limite médio por cliente).
+   * *Propósito*: Permitir que o analista audite a fundo e compare o escopo gerador de cada simulação antes de tomar a decisão de política de crédito.
+
+3. **Clareza nos Ajustes do Algoritmo (Visualização)**:
+   * *O que foi feito*: Reestruturação completa do gráfico da Balança de Decisão de barras verticais para **barras horizontais comparativas** com as porcentagens exatas calculadas exibidas ao lado de cada uma. Também foram adicionadas as **unidades de medida** (%, R$) e um bloco de **"Contexto de Uso"** explicando que o painel serve para simular a sensibilidade do coeficiente de rentabilidade unitária (`c_i = p * pi_unit`).
+
+---
+
 ## Corpo Docente
 
 | Função           | Nome                              | Link                                                                        |

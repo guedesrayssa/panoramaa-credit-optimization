@@ -51,3 +51,24 @@ npm run preview
 ```
 
 ---
+
+## Atualizações da Interface
+
+### Tabela Completa de Resultados (Modal)
+Foi adicionado um modal de visualização contendo uma tabela interativa demonstrativa com 30 clientes da carteira e suas respectivas informações (ID, Nome do Cliente, Renda Mensal, Score, Limite Atual, Limite Sugerido e Status), permitindo a conferência individual na tela de Resultados.
+
+### Painel de Visualização do Algoritmo (Balança de Decisão)
+Foi criado um simulador interativo sob a aba **"Visualização"** na barra lateral, contendo sliders de PD, Propensão, Capacidade, Interchange e LGD. O simulador reflete em tempo real o impacto das variáveis na balança de decisão (Retorno vs. Perda) e no Pi Unitário esperado.
+
+---
+
+## Melhorias com Base em Feedback de Usabilidade
+Com base nos feedbacks de usabilidade coletados:
+1. **Dados parciais**: Inclusão de amostragem detalhada (30 clientes com ID, Nome, Renda, Score, Limite Atual/Sugerido e Status) em modal na visualização de resultados.
+2. **Detalhes dos cenários**: Adicionado botão "Ver detalhes do cenário" nos cartões da lista de cenários para inspecionar parâmetros aplicados (taxas, limites e indicadores da carteira).
+3. **Clareza no simulador do algoritmo**: As barras de decisão agora são horizontais (para fácil legibilidade direta), com unidades de medida explícitas e um texto descritivo do "Contexto de Uso".
+
+
+
+
+

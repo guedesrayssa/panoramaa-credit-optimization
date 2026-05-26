@@ -311,3 +311,31 @@ Oferecer uma interface de parâmetros avançados para a calibragem fina da balan
 - [Análise de atenção visual - Attention Insight cenários](https://app.attentioninsight.com/single-analysis/share/DnXZ47b5K1lYDxkw16Nv)
 - [Análise de atenção visual - Attention Insight execução](https://app.attentioninsight.com/single-analysis/share/R13edglxVk7dmJQmMPzv)
 - [Design System Banco Pan](https://designsystem.bancopan.com.br/)
+
+---
+
+## 10. Atualizações da Interface
+
+### Tabela Completa de Resultados (Modal)
+* **Descrição**: Adicionado um modal de visualização contendo uma tabela interativa demonstrativa com 30 clientes da carteira e suas respectivas informações detalhadas (ID, Nome do Cliente, Renda Mensal, Score, Limite Atual, Limite Sugerido e Status).
+* **Objetivo**: Auxiliar a equipe de políticas de crédito a realizar validações individuais pontuais sobre os resultados sugeridos pelo solver linear antes de exportá-los para produção.
+
+### Painel de Visualização do Algoritmo (Balança de Decisão)
+* **Descrição**: Adicionado um simulador interativo sob a aba "Visualização" onde os analistas podem mover sliders de PD, Propensão, Capacidade, Interchange e LGD.
+* **Objetivo**: Fornecer um meio visual em tempo real (gráfico de barras dinâmico de Retorno e Perda) para entender a sensibilidade do algoritmo e o impacto das regras de negócio no Retorno Unitário esperado (Pi Unitário).
+
+---
+
+## 11. Melhorias com Base em Feedback de Usabilidade
+
+Com base nos testes de usabilidade e feedbacks coletados, implementamos os seguintes refinamentos detalhados para aumentar a clareza analítica do protótipo:
+- **Resultados e Dados Parciais**: Acréscimo de modais com tabelas e dados parciais das simulações, permitindo que a analista audite clientes individualmente. O modal exibe colunas detalhadas como ID, Nome Completo, Renda Mensal (BRL), Score de Crédito, Limite Atual (BRL), Limite Sugerido (BRL) e o Status.
+- **Detalhamento de Cenários**: Possibilidade de abrir um modal com os dados de modelagem específicos de cada cenário clicando em "Ver detalhes do cenário". Este modal traz a fundo os parâmetros de entrada (interchange, LGD, safra), as restrições (tetos de inadimplência física e financeira) e o resumo de métricas gerais da carteira simulada.
+- **Clareza nos Ajustes do Algoritmo**:
+  - Conversão das barras do gráfico de vertical para horizontal para facilitação do contraste de tamanho.
+  - Inclusão das unidades de medida em cada parâmetro (%, R$).
+  - Inclusão do contêiner explicativo "Contexto de Uso" sobre a aplicação da Balança de Decisão.
+
+
+
+
