@@ -1,6 +1,7 @@
 # Fila de requisicoes (execucao assincrona)
 
 Este documento descreve a logica atual de execucao assincrona do solver via Celery e Redis, sem endpoints HTTP.
+As rotas abaixo expõem controle de fila e status das tasks.
 
 ## Visao geral do fluxo atual
 
@@ -9,6 +10,14 @@ Este documento descreve a logica atual de execucao assincrona do solver via Cele
 3. O resultado retorna como um dict JSON-safe (summary + clients), pronto para persistencia ou resposta.
 
 A fila e o broker sao configurados no worker via `REDIS_URL`.
+
+## Rotas de controle da fila (backend)
+
+- `POST /api/v1/optimize` -> enfileira a otimizacao (retorna `task_id`).
+- `GET /api/v1/optimize/tasks/{task_id}` -> consulta status/resultados da task.
+- `DELETE /api/v1/optimize/tasks/{task_id}` -> revoga a task (parametro `terminate=true` opcional).
+- `POST /api/v1/optimize/queue/pause` -> pausa o consumo da fila `otimizacao`.
+- `POST /api/v1/optimize/queue/resume` -> retoma o consumo da fila `otimizacao`.
 
 ## Componentes e responsabilidades
 
@@ -208,3 +217,46 @@ o teste faz `skip` automaticamente.
 ```bash
 RUN_CELERY_INTEGRATION=1 pytest -m integration -v
 ```
+
+## Testes das rotas de fila (backend)
+
+Os testes abaixo validam as rotas de enfileiramento, status, revoke e controle
+de consumo da fila.
+
+Arquivo: [apps/backend/tests/test_optimize.py](apps/backend/tests/test_optimize.py)
+
+Como rodar:
+
+```bash
+pytest apps/backend/tests/test_optimize.py -v
+```
+
+### Execucao registrada (ultima rodada)
+
+- Comando: `pytest apps/backend/tests/test_optimize.py -v`
+- Resultado: 10 testes aprovados
+
+### Cenarios cobertos (rotas de fila)
+
+- Enfileiramento com payload valido (retorna `task_id`).
+- Enfileiramento com `dataset=file` sem `data_path` (retorna 400).
+- Payload incompleto (retorna 422).
+- Consulta de status com task `SUCCESS` (retorna `result`).
+- Consulta de status com task `FAILURE` (retorna `error`).
+- Revogacao simples e revogacao com `terminate=true`.
+- Pausar e retomar consumo da fila padrao.
+- Pausar e retomar consumo de fila customizada.
+
+### Tabela de acompanhamento
+
+| Teste | Endpoint | Cenario | Resultado esperado |
+| --- | --- | --- | --- |
+| `test_optimize_mock_enqueues_task` | `POST /api/v1/optimize` | enqueue com mock | 202 + `task_id` |
+| `test_optimize_file_without_data_path_returns_400` | `POST /api/v1/optimize` | file sem `data_path` | 400 |
+| `test_optimize_missing_fields_returns_422` | `POST /api/v1/optimize` | payload incompleto | 422 |
+| `test_task_status_returns_payload` | `GET /api/v1/optimize/tasks/{task_id}` | task `SUCCESS` | 200 + `result` |
+| `test_task_status_failed_returns_error` | `GET /api/v1/optimize/tasks/{task_id}` | task `FAILURE` | 200 + `error` |
+| `test_task_revoke_returns_ack` | `DELETE /api/v1/optimize/tasks/{task_id}` | revoke simples | 200 + `revoked` |
+| `test_task_revoke_with_terminate_flag` | `DELETE /api/v1/optimize/tasks/{task_id}` | revoke com `terminate=true` | 200 + `revoked` |
+| `test_queue_pause_resume` | `POST /api/v1/optimize/queue/pause|resume` | fila padrao | 200 + `action` |
+| `test_queue_pause_resume_with_custom_queue` | `POST /api/v1/optimize/queue/pause|resume` | fila customizada | 200 + `action` |

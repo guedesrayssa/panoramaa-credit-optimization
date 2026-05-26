@@ -23,6 +23,16 @@ def create_app() -> FastAPI:
     settings = get_settings()
     setup_logging(settings.log_level)
 
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if not settings.database_url:
+            raise RuntimeError("DATABASE_URL nao configurado.")
+        await init_db_pool(app, settings.database_url)
+        try:
+            yield
+        finally:
+            await close_db_pool(app)
+
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,

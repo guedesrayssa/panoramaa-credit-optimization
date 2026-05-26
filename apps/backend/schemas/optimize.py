@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class OptimizeRequest(BaseModel):
+    usuario_id: int = 1
     dataset: Literal["mock", "file"] = "mock"
     limit: int | None = None
     pd_ref: float = Field(..., gt=0, le=1, description="Teto de inadimplência física (PD média).")
@@ -48,3 +49,25 @@ class OptimizeSummary(BaseModel):
 class OptimizeResponse(BaseModel):
     summary: OptimizeSummary
     clients: list[ClientResult]
+
+
+class OptimizeEnqueueResponse(BaseModel):
+    task_id: str
+
+
+class TaskStatusResponse(BaseModel):
+    task_id: str
+    status: str
+    result: dict | None = None
+    error: str | None = None
+
+
+class TaskRevokeResponse(BaseModel):
+    task_id: str
+    revoked: bool
+
+
+class QueueControlResponse(BaseModel):
+    queue: str
+    action: Literal["pause", "resume"]
+    detail: dict | list | None = None
