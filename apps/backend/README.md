@@ -46,6 +46,31 @@ Endpoints úteis:
 - Healthcheck: `GET http://localhost:8000/health`
 - Swagger UI: `http://localhost:8000/docs`
 
+## Testes com Bruno
+
+A coleção Bruno fica em `apps/backend/bruno`.
+
+Para abrir no Bruno Desktop:
+
+1. Abra o Bruno.
+2. Selecione **Open Collection**.
+3. Escolha a pasta `apps/backend/bruno`.
+4. Selecione o ambiente `local`.
+
+Para rodar pelo CLI:
+
+```bash
+cd apps/backend/bruno
+npx @usebruno/cli run --env-file environments/local.bru -r
+```
+
+Para rodar somente as rotas que não dependem do banco:
+
+```bash
+cd apps/backend/bruno
+npx @usebruno/cli run 01-health 02-optimize --env-file environments/local.bru -r
+```
+
 ## Exemplos de payload
 
 Criar usuário:
@@ -88,6 +113,3 @@ Marcar execução como falha:
 }
 ```
 
-## Escopo de segurança
-
-Rotas que consultam execuções, resultados, dashboard e exports exigem `usuario_id` para validar a propriedade dos dados. As views `execucao_mais_recente` e `resultados_ultima_execucao` são sempre filtradas por usuário.
