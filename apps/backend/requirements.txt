@@ -11,3 +11,4 @@ pytest
 numpy
 pandas
 pyarrow
+openpyxl

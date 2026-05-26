@@ -1,0 +1,36 @@
+meta {
+  name: Otimização mock
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/optimize
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "dataset": "mock",
+    "pd_ref": 0.08,
+    "pd_fin_ref": 0.02,
+    "lgd": 0.8
+  }
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("retorna resumo e clientes", function () {
+    expect(res.body).to.have.property("summary");
+    expect(res.body).to.have.property("clients");
+    expect(res.body.clients.length).to.be.greaterThan(0);
+  });
+}
