@@ -51,7 +51,7 @@ function Sidebar({ activeTab, setActiveTab }) {
     { id: 'executar', label: 'Nova Execução', icon: <ExecutarIcon /> },
     { id: 'resultados', label: 'Resultados', icon: <ResultadosIcon /> },
     { id: 'cenarios', label: 'Cenários', icon: <CenariosIcon /> },
-    { id: 'ajustes', label: 'Ajustes no Algoritmo', icon: <AjustesIcon /> },
+    { id: 'ajustes', label: 'Visualização', icon: <AjustesIcon /> },
   ];
 
   return (
@@ -66,7 +66,7 @@ function Sidebar({ activeTab, setActiveTab }) {
       <nav className="sidebar-menu">
         <ul>
           {menuItems.map((item) => {
-            const isClickable = item.id === 'inicio' || item.id === 'executar' || item.id === 'resultados';
+            const isClickable = item.id === 'inicio' || item.id === 'executar' || item.id === 'resultados' || item.id === 'cenarios' || item.id === 'ajustes';
             return (
               <li key={item.id}>
                 <button

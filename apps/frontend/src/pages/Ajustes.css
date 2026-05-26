@@ -1,0 +1,268 @@
+.ajustes-container {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  gap: 32px;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #1E293B;
+  box-sizing: border-box;
+}
+
+/* Base Card Style */
+.ajustes-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 24px;
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+  box-sizing: border-box;
+}
+
+.parametros-card {
+  flex: 1.1;
+  gap: 28px;
+}
+
+.balanca-card {
+  flex: 0.9;
+  gap: 28px;
+  justify-content: space-between;
+}
+
+.ajustes-card-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+}
+
+/* Sliders List */
+.sliders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slider-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.slider-value-display {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+/* Custom Styled Range Input */
+.ajustes-range-input {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #E2E8F0;
+  outline: none;
+  margin: 8px 0;
+  transition: background 0.2s;
+}
+
+/* Webkit browser thumb */
+.ajustes-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFF0F2; /* Very pale pink */
+  border: 2px solid #00A3E0; /* Bright blue border */
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 163, 224, 0.2);
+}
+
+.ajustes-range-input::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background: #FFE3E8;
+}
+
+.ajustes-range-input::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+}
+
+/* Mozilla browser thumb */
+.ajustes-range-input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFF0F2;
+  border: 2px solid #00A3E0;
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 163, 224, 0.2);
+}
+
+.ajustes-range-input::-moz-range-thumb:hover {
+  transform: scale(1.1);
+  background: #FFE3E8;
+}
+
+/* ---------------------------------------------------- */
+/* CONTEXTO DE USO CARD STYLES                          */
+/* ---------------------------------------------------- */
+
+.contexto-uso-card {
+  background-color: #F0F7FF; /* Light blue-grey tint */
+  border: 1px solid rgba(0, 163, 224, 0.15);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contexto-uso-badge {
+  font-size: 0.725rem;
+  font-weight: 700;
+  color: #00A3E0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.contexto-uso-text {
+  font-size: 0.85rem;
+  color: #475569;
+  line-height: 1.45;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------- */
+/* HORIZONTAL GRAPH STYLES                              */
+/* ---------------------------------------------------- */
+
+.balanca-graph-container-horizontal {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  padding: 24px 0;
+  box-sizing: border-box;
+}
+
+.graph-bar-row-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.graph-bar-label-horizontal {
+  width: 72px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #64748B;
+  flex-shrink: 0;
+}
+
+.graph-bar-track-horizontal {
+  flex-grow: 1;
+  height: 16px;
+  background-color: #F1F5F9;
+  border-radius: 100px;
+  overflow: hidden;
+  display: flex;
+  box-sizing: border-box;
+}
+
+.graph-bar-fill-horizontal {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.graph-bar-fill-horizontal.fill-retorno {
+  background-color: #5CCFEE; /* Light blue/cyan as in image */
+}
+
+.graph-bar-fill-horizontal.fill-perda {
+  background-color: #002266; /* Dark blue as in image */
+}
+
+.graph-bar-value-horizontal {
+  width: 64px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0F172A;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Indicators Row */
+.indicators-row {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.indicator-box {
+  background-color: #EFF6FF; /* Very light slate-blue background */
+  border-radius: 16px;
+  padding: 18px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.indicator-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1.3;
+}
+
+.indicator-value {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.indicator-value.negative,
+.indicator-value.positive,
+.indicator-value.highlight-cyan {
+  color: #00A3E0; /* Bright cyan text */
+}
+
+@media (max-width: 900px) {
+  .ajustes-container {
+    flex-direction: column;
+    gap: 24px;
+  }
+  
+  .parametros-card,
+  .balanca-card {
+    width: 100%;
+    flex: none;
+  }
+}

@@ -3,6 +3,8 @@ import Layout from './components/Layout';
 import Inicio from './pages/Inicio';
 import Executar from './pages/Executar';
 import Resultados from './pages/Resultados';
+import Cenarios from './pages/Cenarios';
+import Ajustes from './pages/Ajustes';
 import './App.css';
 
 function App() {
@@ -16,7 +18,11 @@ function App() {
       case 'executar':
         return <Executar setActiveTab={setActiveTab} />;
       case 'resultados':
-        return <Resultados />;
+        return <Resultados setActiveTab={setActiveTab} />;
+      case 'cenarios':
+        return <Cenarios setActiveTab={setActiveTab} />;
+      case 'ajustes':
+        return <Ajustes />;
       default:
         return <Inicio setActiveTab={setActiveTab} />;
     }

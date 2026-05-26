@@ -8,6 +8,8 @@ function Layout({ activeTab, setActiveTab, children }) {
     inicio: 'Início',
     executar: 'Nova Execução',
     resultados: 'Resultados',
+    cenarios: 'Comparar Cenários',
+    ajustes: 'Visualização do Algoritmo',
   };
 
   return (
