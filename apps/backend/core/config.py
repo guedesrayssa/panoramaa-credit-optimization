@@ -26,6 +26,21 @@ class Settings(BaseSettings):
     # Optional parquet path for dataset="file"
     data_path: str | None = None
 
+    # Upload settings
+    upload_max_mb: int = 200
+    upload_allowed_types: list[str] = ["csv", "parquet"]
+    presign_expiration_seconds: int = 900
+
+    # Storage (S3/MinIO)
+    storage_provider: str = "minio"
+    storage_endpoint_url: str | None = None
+    storage_public_endpoint_url: str | None = None
+    storage_access_key: str | None = None
+    storage_secret_key: str | None = None
+    storage_bucket: str | None = None
+    storage_region: str | None = None
+    storage_use_ssl: bool = False
+
     # Database
     database_url: str | None = None
 

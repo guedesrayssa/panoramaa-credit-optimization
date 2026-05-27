@@ -4,7 +4,7 @@ import asyncpg
 
 
 EXECUTION_COLUMNS = """
-    execucao_id, usuario_id, timestamp_inicio, timestamp_fim, status,
+    execucao_id, usuario_id, file_id, timestamp_inicio, timestamp_fim, status,
     parametros, base_origem, base_hash, num_clientes_entrada,
     num_clientes_elegiveis, num_clientes_aprovados, tempo_execucao_seg,
     valor_objetivo_lp, lucro_total_realizado, mensagem_erro

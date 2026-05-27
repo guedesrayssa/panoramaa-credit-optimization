@@ -30,6 +30,33 @@ CREATE TABLE usuarios (
 CREATE INDEX idx_usuarios_email ON usuarios (email);
 
 -- =============================================================================
+-- TABELA: uploads
+-- =============================================================================
+-- Metadados de arquivos enviados via storage externo (S3/MinIO).
+-- O backend valida tamanho e formato antes de liberar a execucao.
+-- =============================================================================
+
+CREATE TABLE uploads (
+    file_id           UUID         PRIMARY KEY,
+    usuario_id        BIGINT       NOT NULL
+        REFERENCES usuarios(usuario_id),
+    status            VARCHAR(20)  NOT NULL
+        CHECK (status IN ('pending', 'uploaded', 'validated', 'rejected')),
+    original_filename VARCHAR(255) NOT NULL,
+    content_type      VARCHAR(120),
+    size_bytes        BIGINT,
+    storage_bucket    VARCHAR(255) NOT NULL,
+    storage_key       VARCHAR(1024) NOT NULL,
+    file_format       VARCHAR(20),
+    validation_error  TEXT,
+    created_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_uploads_usuario ON uploads (usuario_id);
+CREATE INDEX idx_uploads_status ON uploads (status);
+
+-- =============================================================================
 -- TABELA: execucoes
 -- =============================================================================
 -- Metadados de cada rodada do solver. Imutavel apos status = 'concluida'.
@@ -44,6 +71,10 @@ CREATE TABLE execucoes (
     -- Dono da execucao ----------------------------------------------------
     usuario_id              BIGINT       NOT NULL
         REFERENCES usuarios(usuario_id),
+
+    -- Referencia do arquivo (quando aplicavel) ----------------------------
+    file_id                 UUID
+        REFERENCES uploads(file_id),
 
     -- Timeline ----------------------------------------------------------------
     timestamp_enfileirado   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
@@ -92,6 +123,7 @@ CREATE INDEX idx_execucoes_timestamp ON execucoes (timestamp_inicio DESC);
 CREATE INDEX idx_execucoes_status    ON execucoes (status);
 CREATE INDEX idx_execucoes_usuario   ON execucoes (usuario_id);
 CREATE INDEX idx_execucoes_task_id   ON execucoes (task_id);
+CREATE INDEX idx_execucoes_file_id   ON execucoes (file_id);
 
 -- Um ativo por usuario: usuarios distintos podem rodar simultaneamente,
 -- mas o mesmo usuario nao pode ter duas execucoes ativas ao mesmo tempo.

@@ -1,11 +1,12 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class OptimizeRequest(BaseModel):
     usuario_id: int = 1
     dataset: Literal["mock", "file"] = "mock"
+    file_id: str | None = None
     limit: int | None = None
     pd_ref: float = Field(..., gt=0, le=1, description="Teto de inadimplência física (PD média).")
     pd_fin_ref: float = Field(..., gt=0, le=1, description="Teto de inadimplência financeira ponderada por PD.")
@@ -13,6 +14,12 @@ class OptimizeRequest(BaseModel):
     # Aceitos por compatibilidade com a UI; ainda não há restrição correspondente no LP.
     min_clientes: int | None = None
     min_volume: float | None = None
+
+    @model_validator(mode="after")
+    def _validate_file_id(self):
+        if self.dataset == "file" and not self.file_id:
+            raise ValueError("file_id e obrigatorio quando dataset='file'.")
+        return self
 
 
 class OptimizeDefaults(BaseModel):

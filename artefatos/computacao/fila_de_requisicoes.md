@@ -42,7 +42,8 @@ A fila e o broker sao configurados no worker via `REDIS_URL`.
 A task aceita um dicionario com os campos abaixo (todos opcionais):
 
 - `dataset`: "mock" ou "file". Default: "mock".
-- `data_path`: caminho do parquet quando `dataset == "file"` (se nao vier, usa `DATA_PATH`).
+- `data_path`: caminho do parquet quando `dataset == "file"` (legado, usa `DATA_PATH`).
+- `file_bucket`, `file_key`, `file_format`: referencia ao arquivo no storage (fluxo recomendado).
 - `limit`: inteiro para limitar o numero de linhas.
 - `params`: sobrescreve os parametros globais.
 
@@ -51,7 +52,9 @@ Exemplo:
 ```json
 {
   "dataset": "file",
-  "data_path": "/dados/base_ref_M2_v2.parquet",
+  "file_bucket": "uploads",
+  "file_key": "uploads/1/8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1.parquet",
+  "file_format": "parquet",
   "limit": 500,
   "params": {
     "r": 0.0175,
@@ -110,6 +113,30 @@ A task retorna um dict no formato:
   - Ajustar em [apps/algoritmo/tasks.py](apps/algoritmo/tasks.py) na funcao `_get_params`.
 
 ## Onde implementar novas funcionalidades
+
+### Plano de implementacao (frontend + upload sem disco local)
+
+- Objetivo: permitir upload de arquivos grandes sem salvar em disco local do backend.
+- Foco de validacao: tamanho maximo do arquivo + formato valido (CSV/Parquet).
+
+Fluxo sugerido:
+
+1. O frontend solicita ao backend uma URL pre-assinada de upload.
+2. O backend valida metadados (tamanho maximo e tipo) e retorna a URL.
+3. O frontend faz upload direto para o storage com a URL temporaria.
+4. O frontend confirma o upload e envia apenas o `file_id` para a rota de execucao.
+5. A execucao le o arquivo direto do storage, sem path local.
+
+Rotas minimas sugeridas:
+
+- `POST /api/v1/uploads/presign` -> gera URL pre-assinada (valida tamanho/tipo).
+- `POST /api/v1/uploads/confirm` -> confirma upload e registra metadados.
+- `POST /api/v1/optimize` -> recebe `file_id` (ou `dataset=mock`).
+
+Validacoes recomendadas:
+
+- Tamanho maximo (ex: 100 MB) validado no backend e no frontend.
+- Tipo permitido (CSV/Parquet) checado por extensao + `content-type`.
 
 - Persistencia no banco (execucoes/resultados):
   - Adicionar uma camada de escrita no inicio/fim da task em [apps/algoritmo/tasks.py](apps/algoritmo/tasks.py).

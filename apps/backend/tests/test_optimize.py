@@ -43,7 +43,7 @@ def test_optimize_file_without_data_path_returns_400(client, monkeypatch):
         "lgd": 0.80,
     }
     response = client.post("/api/v1/optimize", json=payload)
-    assert response.status_code == 400
+    assert response.status_code == 422
 
 
 def test_optimize_missing_fields_returns_422(client):

@@ -33,6 +33,20 @@ POSTGRES_DSN=postgresql://usuario:senha@host:5432/postgres
 SUPABASE_DB_URL=postgresql://usuario:senha@host:5432/postgres
 ```
 
+Variaveis para storage (MinIO/S3):
+
+```env
+STORAGE_ENDPOINT_URL=http://minio:9000
+STORAGE_PUBLIC_ENDPOINT_URL=http://localhost:9000
+STORAGE_ACCESS_KEY=minioadmin
+STORAGE_SECRET_KEY=minioadmin
+STORAGE_BUCKET=uploads
+STORAGE_REGION=us-east-1
+STORAGE_USE_SSL=false
+UPLOAD_MAX_MB=200
+PRESIGN_EXPIRATION_SECONDS=900
+```
+
 ## Rodar
 
 A partir da raiz do repositório:
@@ -53,6 +67,11 @@ Rotas de fila (Celery):
 - `DELETE /api/v1/optimize/tasks/{task_id}` -> revoga task (`terminate=true` opcional).
 - `POST /api/v1/optimize/queue/pause` -> pausa consumo da fila.
 - `POST /api/v1/optimize/queue/resume` -> retoma consumo da fila.
+
+Rotas de upload:
+
+- `POST /api/v1/uploads/presign` -> gera URL pre-assinada.
+- `POST /api/v1/uploads/confirm` -> confirma upload e valida formato/tamanho.
 
 ## Testes com Bruno
 
@@ -101,6 +120,39 @@ Criar execução:
   },
   "base_origem": "base_ref_M2_v2.parquet",
   "base_hash": "sha256-exemplo"
+}
+```
+
+Gerar URL pre-assinada:
+
+```json
+{
+  "usuario_id": 1,
+  "file_name": "base_ref.csv",
+  "content_type": "text/csv",
+  "size_bytes": 1048576
+}
+```
+
+Confirmar upload:
+
+```json
+{
+  "usuario_id": 1,
+  "file_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1"
+}
+```
+
+Enfileirar otimizacao com arquivo:
+
+```json
+{
+  "usuario_id": 1,
+  "dataset": "file",
+  "file_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1",
+  "lgd": 0.8,
+  "pd_ref": 0.08,
+  "pd_fin_ref": 0.02
 }
 ```
 
