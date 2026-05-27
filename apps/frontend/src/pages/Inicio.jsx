@@ -2,7 +2,8 @@ import React from 'react';
 import Divider from '../components/Divider';
 import './Inicio.css';
 
-function Inicio({ setActiveTab }) {
+function Inicio({ setActiveTab, user }) {
+  const firstName = user && user.name ? user.name.split(' ')[0] : 'Joana';
   // Mock data for the last run KPIs
   const kpis = [
     {
@@ -44,7 +45,7 @@ function Inicio({ setActiveTab }) {
       {/* Overview Banner */}
       <section className="dashboard-hero">
         <div className="hero-text">
-          <h3>Olá, Joana!</h3>
+          <h3>Olá, {firstName}!</h3>
           <p>Esta é a visão geral da última rodada de otimização executada para a carteira de crédito.</p>
         </div>
       </section>

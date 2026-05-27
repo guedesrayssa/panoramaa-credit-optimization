@@ -2,7 +2,7 @@ import React from 'react';
 import Sidebar from './Sidebar';
 import './Layout.css';
 
-function Layout({ activeTab, setActiveTab, children }) {
+function Layout({ activeTab, setActiveTab, user, onLogout, children }) {
   // Map internal tab keys to clean user-facing titles
   const pageTitles = {
     inicio: 'Início',
@@ -15,7 +15,7 @@ function Layout({ activeTab, setActiveTab, children }) {
   return (
     <div className="panorama-layout">
       {/* Navigation Sidebar */}
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} user={user} onLogout={onLogout} />
 
       {/* Main Workspace Area */}
       <main className="panorama-workspace">

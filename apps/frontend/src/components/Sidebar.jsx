@@ -45,7 +45,14 @@ const AjustesIcon = () => (
   </svg>
 );
 
-function Sidebar({ activeTab, setActiveTab }) {
+function Sidebar({ activeTab, setActiveTab, user, onLogout }) {
+  const name = user && user.name ? user.name : 'Joana Amorim';
+  const initials = name
+    .split(' ')
+    .map(n => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase();
   const menuItems = [
     { id: 'inicio', label: 'Início', icon: <HomeIcon /> },
     { id: 'executar', label: 'Nova Execução', icon: <ExecutarIcon /> },
@@ -91,9 +98,19 @@ function Sidebar({ activeTab, setActiveTab }) {
 
       {/* Profile Footer */}
       <div className="sidebar-profile">
-        <div className="profile-avatar">JA</div>
+        <div className="profile-avatar">{initials}</div>
         <div className="profile-info">
-          <span className="profile-name">Joana Amorim</span>
+          <span className="profile-name">{name}</span>
+          {onLogout && (
+            <button 
+              type="button" 
+              className="profile-logout-btn" 
+              onClick={onLogout}
+              title="Sair da conta"
+            >
+              Sair da conta
+            </button>
+          )}
         </div>
       </div>
     </aside>
