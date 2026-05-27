@@ -332,6 +332,8 @@ Método | Endpoint | Descrição
 
 &ensp;O diagrama abaixo sintetiza como os componentes do PANORAMA se relacionam em tempo de execução: o front-end React consome a API FastAPI via HTTP/REST; o back-end publica tarefas no Redis (broker Celery) e persiste o estado no PostgreSQL; o Worker consome a fila, executa o pipeline Simplex e devolve os resultados ao banco. Todo o ambiente é orquestrado por Docker Compose.
 
+![Diagrama de arquitetura do PANORAMA](../../assets/Diagrama%20de%20arquitetura.png)
+
 ## 8. Procedimento para executar a aplicação
 
 ### 8.1 Instalação local
