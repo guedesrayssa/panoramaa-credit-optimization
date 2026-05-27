@@ -1,0 +1,172 @@
+.login-page-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  background-color: #FFFFFF;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Left side - Login Form */
+.login-form-side {
+  flex: 1.1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 48px;
+  box-sizing: border-box;
+  background-color: #FFFFFF;
+}
+
+.login-form-wrapper {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: #00133D;
+  margin: 0 0 32px 0;
+  letter-spacing: -0.5px;
+}
+
+.login-form-group {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.login-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.login-input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  border: 1.5px solid #00133D; /* Borda escura conforme a referência */
+  border-radius: 8px; /* Cantos arredondados condizentes */
+  background-color: #FFFFFF;
+  color: #1E293B;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.login-input:focus {
+  outline: none;
+  border-color: #00A3E0;
+  box-shadow: 0 0 0 3px rgba(0, 163, 224, 0.15);
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.login-password-toggle:hover {
+  color: #334155;
+}
+
+.login-error-message {
+  color: #EF4444;
+  font-size: 0.825rem;
+  margin-top: -12px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+/* Button Panel Row */
+.login-buttons-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.login-btn {
+  flex: 1;
+  padding: 14px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px; /* Cantos condizentes */
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: center;
+  box-sizing: border-box;
+  display: inline-block;
+}
+
+.login-btn-primary {
+  background-color: #00A3E0;
+  color: #FFFFFF;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 163, 224, 0.15);
+}
+
+.login-btn-primary:hover {
+  background-color: #0087B8;
+  box-shadow: 0 6px 16px rgba(0, 163, 224, 0.25);
+  transform: translateY(-1px);
+}
+
+.login-btn-secondary {
+  background-color: #FFFFFF;
+  color: #1E293B;
+  border: 1.5px solid #E2E8F0;
+}
+
+.login-btn-secondary:hover {
+  background-color: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+/* Right side - Illustration Card occupying full area and keeping curves */
+.login-illustration-side {
+  flex: 0.95;
+  background-color: #00A3E0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Brightness gradient merging the form side with the illustration side */
+.login-glow-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 140px;
+  background: linear-gradient(to right, #FFFFFF 0%, rgba(255, 255, 255, 0.8) 25%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.login-illustration-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Mantém proporções e cobre a área com a ilustração oficial */
+  z-index: 1;
+}
