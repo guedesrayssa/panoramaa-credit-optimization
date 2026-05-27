@@ -137,45 +137,36 @@ Esta seção descreve todo o processamento aplicado aos dados, o algoritmo de ot
 
 #### 3.2.1 Visão Geral do Pipeline
 
-```
-requisicao HTTP (POST /api/v1/optimize)
-        |
-        v
-  [API grava metadados em execucoes]
-        |
-        v
-  [publica task no Redis]
-        |
-        v
-  [Worker consome fila]
-        |
-        v
-dados brutos (.parquet ou mock)
-        |
-        v
-  [3.2.3] Pré-processamento
-        filtro de elegibilidade -> recalibração de PD ->
-        multiplicador α -> filtro de retorno negativo
-        |
-        v
-  [3.2.4] Formulação do LP (build_lp)
-        monta c, A, b a partir dos dados preparados
-        |
-        v
-  [3.2.5] Algoritmo Simplex tabular
-        resolve max cᵀx s.a. Ax ≤ b, x ≥ 0
-        |
-        v
-  [3.2.6] Pós-processamento
-        piso R$200 -> arredondamento R$50 -> corte por PD média
-        |
-        v
-  [3.2.6+] Persistência
-        grava resultados em PostgreSQL
-        atualiza execucoes (status = concluida)
-        |
-        v
-  resposta assíncrona (GET /tasks/{task_id})
+```mermaid
+flowchart TD
+    A["Requisição de otimização"]
+    B["Registro da execução\ne enfileiramento"]
+    C["Execução assíncrona\npelo worker"]
+
+    subgraph PRE["Pré-processamento"]
+        P1["Filtro de elegibilidade"]
+        P2["Recalibração de PD"]
+        P3["Multiplicador de alavancagem α"]
+        P4["Filtro de retorno esperado negativo"]
+        P1 --> P2 --> P3 --> P4
+    end
+
+    subgraph LP["Otimização"]
+        F["Formulação do Programa Linear"]
+        G["Resolução via Algoritmo Simplex"]
+        F --> G
+    end
+
+    subgraph POS["Pós-processamento"]
+        Q1["Aplicação do piso mínimo\ne arredondamento"]
+        Q2["Corte por inadimplência\nfísica média"]
+        Q1 --> Q2
+    end
+
+    H["Persistência dos resultados"]
+    I["Resultado disponível\npara consulta"]
+
+    A --> B --> C --> PRE --> LP --> POS --> H --> I
 ```
 
 O princípio central de design do pipeline é a separação entre regras de negócio e solver: todas as transformações que dependem dos dados do cliente são computadas antes do solver, entregando a ele apenas constantes numéricas. Isso garante que o LP seja estritamente linear — condição necessária para a corretude e eficiência do Simplex. Além disso, a arquitetura adiciona uma separação entre orquestração (API) e computação (worker): a API nunca executa o solver diretamente; ela apenas gerencia o ciclo de vida da execução e serve como ponto único de integração para o frontend.
