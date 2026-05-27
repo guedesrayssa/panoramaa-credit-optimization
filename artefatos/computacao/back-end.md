@@ -334,6 +334,8 @@ Método | Endpoint | Descrição
 
 ![Diagrama de arquitetura do PANORAMA](../../assets/Diagrama%20de%20arquitetura.png)
 
+&ensp;A divisão entre Frontend, Backend, fila de tarefas, Worker computacional e banco de dados permite que o sistema mantenha alta organização estrutural, facilidade de manutenção e capacidade de evolução futura. O uso de processamento assíncrono com Celery e Redis reduz o acoplamento entre as requisições do usuário e a execução do algoritmo, tornando a aplicação mais resiliente para operações de longa duração.
+
 ## 8. Procedimento para executar a aplicação
 
 ### 8.1 Instalação local
