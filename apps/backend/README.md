@@ -55,6 +55,9 @@ A partir da raiz do repositório:
 uvicorn apps.backend.main:app --reload
 ```
 
+Observacao:
+- No Docker, a API publica em `http://localhost:8001` (porta externa).
+
 Endpoints úteis:
 
 - Healthcheck: `GET http://localhost:8000/health`
@@ -154,6 +157,24 @@ Enfileirar otimizacao com arquivo:
   "pd_ref": 0.08,
   "pd_fin_ref": 0.02
 }
+```
+
+Regras importantes:
+- `dataset="file"` exige `file_id` validado.
+- Arquivos acima de `UPLOAD_MAX_MB` sao rejeitados.
+
+## Testes automatizados
+
+Unitarios (rotas de fila):
+
+```bash
+pytest apps/backend/tests/test_optimize.py -v
+```
+
+E2E (upload + fila + MinIO):
+
+```bash
+RUN_UPLOAD_INTEGRATION=1 pytest apps/backend/tests/test_upload_integration.py -v
 ```
 
 Marcar execução como concluída:

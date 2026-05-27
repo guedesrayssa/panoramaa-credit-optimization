@@ -3,6 +3,11 @@
 Este documento descreve a logica atual de execucao assincrona do solver via Celery e Redis, sem endpoints HTTP.
 As rotas abaixo expõem controle de fila e status das tasks.
 
+Introducao da funcionalidade de upload:
+- O objetivo e aceitar arquivos grandes sem gravacao local no backend.
+- O frontend envia o arquivo direto para o storage (MinIO) usando URL pre-assinada.
+- O backend valida tamanho/formato e so entao enfileira a execucao.
+
 ## Visao geral do fluxo atual
 
 1. O backend (ou qualquer produtor) publica uma mensagem na fila `otimizacao` do Redis.
@@ -127,6 +132,11 @@ Fluxo sugerido:
 4. O frontend confirma o upload e envia apenas o `file_id` para a rota de execucao.
 5. A execucao le o arquivo direto do storage, sem path local.
 
+Importancia desses passos:
+- O backend valida tamanho antes de emitir a URL, evitando uploads grandes.
+- A confirmacao garante que o arquivo enviado e realmente CSV/Parquet.
+- A fila recebe apenas metadados do storage, reduzindo acoplamento ao ambiente.
+
 Rotas minimas sugeridas:
 
 - `POST /api/v1/uploads/presign` -> gera URL pre-assinada (valida tamanho/tipo).
@@ -137,6 +147,25 @@ Validacoes recomendadas:
 
 - Tamanho maximo (ex: 100 MB) validado no backend e no frontend.
 - Tipo permitido (CSV/Parquet) checado por extensao + `content-type`.
+
+### Estado atual (implementado)
+
+- Upload via MinIO com URL pre-assinada.
+- Validacao de tamanho e formato no backend (`uploads/confirm`).
+- `dataset="file"` usa `file_id` e metadados do storage na fila.
+- Worker consome `file_bucket`/`file_key` e le o CSV/Parquet do storage.
+
+Pontos de impacto positivo:
+- Escala melhor com arquivos grandes (sem upload para o backend).
+- Reduz uso de disco local e riscos de gargalo.
+- Melhora a seguranca (URL temporaria e escopo por arquivo).
+- Mantem a fila e o worker desacoplados do frontend.
+
+Variaveis de ambiente relevantes (apps/.env):
+
+- `STORAGE_ENDPOINT_URL`, `STORAGE_PUBLIC_ENDPOINT_URL`
+- `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_BUCKET`
+- `UPLOAD_MAX_MB`, `PRESIGN_EXPIRATION_SECONDS`
 
 - Persistencia no banco (execucoes/resultados):
   - Adicionar uma camada de escrita no inicio/fim da task em [apps/algoritmo/tasks.py](apps/algoritmo/tasks.py).
@@ -243,6 +272,131 @@ o teste faz `skip` automaticamente.
 
 ```bash
 RUN_CELERY_INTEGRATION=1 pytest -m integration -v
+```
+
+### Teste e2e de upload + fila (MinIO)
+
+Arquivo: [apps/backend/tests/test_upload_integration.py](apps/backend/tests/test_upload_integration.py)
+
+Como rodar (MinIO + backend + worker ativos):
+
+```bash
+RUN_UPLOAD_INTEGRATION=1 pytest apps/backend/tests/test_upload_integration.py -v
+```
+
+O que o teste valida:
+1) Cria usuario.
+2) Gera URL pre-assinada.
+3) Faz upload do CSV no MinIO.
+4) Confirma e valida o arquivo.
+5) Enfileira a otimizacao e aguarda `SUCCESS`.
+
+Evidencia (ultimo run local):
+
+```text
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /home/inteli/miniconda3/envs/inteliM6/bin/python
+cachedir: .pytest_cache
+rootdir: /home/inteli/Área de trabalho/projeto/g05
+configfile: pytest.ini
+plugins: anyio-4.13.0
+collected 1 item
+
+apps/backend/tests/test_upload_integration.py::test_upload_to_minio_and_optimize PASSED
+
+============================== 1 passed in 1.25s ===============================
+```
+
+### Testes unitarios (rotas de fila)
+
+```bash
+/home/inteli/miniconda3/envs/inteliM6/bin/python -m pytest apps/backend/tests/test_optimize.py -v
+```
+
+Evidencia (ultimo run local):
+
+```text
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /home/inteli/miniconda3/envs/inteliM6/bin/python
+cachedir: .pytest_cache
+rootdir: /home/inteli/Área de trabalho/projeto/g05
+configfile: pytest.ini
+plugins: anyio-4.13.0
+collected 10 items
+
+apps/backend/tests/test_optimize.py::test_optimize_defaults_returns_all_keys PASSED
+apps/backend/tests/test_optimize.py::test_optimize_mock_enqueues_task PASSED
+apps/backend/tests/test_optimize.py::test_optimize_file_without_data_path_returns_400 PASSED
+apps/backend/tests/test_optimize.py::test_optimize_missing_fields_returns_422 PASSED
+apps/backend/tests/test_optimize.py::test_task_status_returns_payload PASSED
+apps/backend/tests/test_optimize.py::test_task_status_failed_returns_error PASSED
+apps/backend/tests/test_optimize.py::test_task_revoke_returns_ack PASSED
+apps/backend/tests/test_optimize.py::test_task_revoke_with_terminate_flag PASSED
+apps/backend/tests/test_optimize.py::test_queue_pause_resume PASSED
+apps/backend/tests/test_optimize.py::test_queue_pause_resume_with_custom_queue PASSED
+
+============================== 10 passed in 0.28s ==============================
+```
+
+### Testes Bruno (health + optimize)
+
+```bash
+cd apps/backend/bruno
+npx @usebruno/cli run 01-health 02-optimize --env-file environments/local.bru -r
+```
+
+Evidencia (ultimo run local):
+
+```text
+01-health/health (200 OK) - 10 ms
+Tests
+  ✓ retorna status 200
+  ✓ retorna status ok
+02-optimize/defaults (200 OK) - 2 ms
+Tests
+  ✓ retorna status 200
+  ✓ retorna parâmetros padrão
+02-optimize/otimizacao-mock (409 Conflict) - 28 ms
+Tests
+  ✓ retorna status 202 ou 409
+  ✓ retorna task_id quando enfileira
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 3 (3 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     6/6      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │     322      │
+└───────────────┴──────────────┘
+```
+
+### Testes Celery (integracao Redis + worker)
+
+```bash
+RUN_CELERY_INTEGRATION=1 /home/inteli/miniconda3/envs/inteliM6/bin/python -m pytest apps/algoritmo/test_queue_integration.py -v
+```
+
+Evidencia (ultimo run local):
+
+```text
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /home/inteli/miniconda3/envs/inteliM6/bin/python
+cachedir: .pytest_cache
+rootdir: /home/inteli/Área de trabalho/projeto/g05
+configfile: pytest.ini
+plugins: anyio-4.13.0
+collected 1 item
+
+apps/algoritmo/test_queue_integration.py::test_queue_processes_two_requests PASSED
+
+============================== 1 passed in 0.46s ===============================
 ```
 
 ## Testes das rotas de fila (backend)
