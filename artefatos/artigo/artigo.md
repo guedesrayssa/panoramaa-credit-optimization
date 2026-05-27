@@ -84,11 +84,11 @@ O horizonte $T = 12$ merece justificativa especial: $r \cdot u$ representa recei
 
 O núcleo algorítmico é implementado integralmente em **Python 3.10+**, escolha justificada pelo ecossistema científico maduro, pela facilidade de integração com os sistemas internos do banco e pela exigência explícita do parceiro de entrega do motor de decisão em Python.
 
-**NumPy** (versão 1.24+) é a única dependência do núcleo algorítmico. Todo o tableau do Simplex — incluindo as operações de pivotamento, o teste da razão mínima e a extração da solução ótima — é implementado exclusivamente com operações matriciais NumPy (`np.zeros`, `np.eye`, `np.where`, `np.min`, `np.isclose`, fatiamento de arrays). A escolha de não usar `scipy.optimize` ou qualquer solver externo no núcleo é uma exigência do escopo do projeto: o Simplex deve ser implementado do zero.
+**NumPy** (versão 2.1.0) é a única dependência do núcleo algorítmico. Todo o tableau do Simplex — incluindo as operações de pivotamento, o teste da razão mínima e a extração da solução ótima — é implementado exclusivamente com operações matriciais NumPy (`np.zeros`, `np.eye`, `np.where`, `np.min`, `np.isclose`, fatiamento de arrays). A escolha de não usar `scipy.optimize` ou qualquer solver externo no núcleo é uma exigência do escopo do projeto: o Simplex deve ser implementado do zero.
 
 **pandas** (versão 2.0+) é responsável por toda a manipulação tabular do pipeline: leitura e filtragem dos DataFrames de clientes, aplicação das transformações de pré-processamento, construção das colunas derivadas (`PD`, `p`, `C`, `alpha`, `pi_unit`) e formatação da saída por cliente. A separação entre a manipulação de dados (pandas) e a álgebra linear do solver (NumPy) é mantida rigorosamente: o módulo `algoritmo_simplex.py` recebe apenas arrays NumPy e desconhece a estrutura de DataFrame.
 
-**PyArrow** (versão 12.0+) habilita a leitura dos arquivos Parquet fornecidos pelo parceiro via `pandas.read_parquet`. É uma dependência de produção usada apenas no caminho de dados reais; no modo mock, não é acionada.
+**PyArrow** (versão 21.0.0) habilita a leitura dos arquivos Parquet fornecidos pelo parceiro via `pandas.read_parquet`. É uma dependência de produção usada apenas no caminho de dados reais; no modo mock, não é acionada.
 
 **Google OR-Tools** (pacote `ortools`, versão 9.x) é utilizado exclusivamente no ambiente de desenvolvimento e nos testes automatizados de validação numérica. O solver GLOP do OR-Tools resolve a mesma instância de LP processada pelo Simplex implementado, e os resultados são comparados. OR-Tools **não** participa do fluxo produtivo de otimização em nenhuma hipótese.
 
