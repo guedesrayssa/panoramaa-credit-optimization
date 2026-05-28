@@ -26,16 +26,6 @@
 
 ## 2. Trabalhos Relacionados
 
-> **O que fazer:**
->
-> - Abrir com um parágrafo descrevendo o protocolo de revisão sistemática utilizado (PRISMA): bases consultadas, queries aplicadas, critérios de inclusão e exclusão, e quantos trabalhos foram selecionados ao final.
-> - Para cada trabalho selecionado (mínimo 3), escrever um parágrafo descritivo em citação indireta (ABNT) cobrindo: objetivo do estudo, metodologia, principais resultados, pontos positivos e limitações frente ao problema deste projeto.
-> - Inserir a tabela comparativa de benchmark com colunas: Referência, Problema Abordado, Método/Algoritmo, Tipo de Dado, Restrições Modeladas, Resultado Principal, Limitação Principal. A última linha deve posicionar o presente trabalho.
-> - Fechar com um parágrafo de posicionamento: como este trabalho avança ou se diferencia em relação ao estado da arte levantado.
->
-> **Tamanho esperado:** 5 a 8 parágrafos + tabela.
-
-
 &ensp; A definição otimizada de limites de crédito por meio de programação matemática é um problema com tradição na literatura internacional e nacional, embora a aplicação específica a cartões pré-aprovados de varejo bancário no Brasil ainda apresente espaços relevantes para contribuição. 
 
 &ensp; Esta seção apresenta o resultado da revisão sistemática conduzida para identificar trabalhos correlatos, descrever suas abordagens e posicionar o presente trabalho em relação ao estado da arte.
