@@ -1,0 +1,94 @@
+import React from 'react';
+import './Sidebar.css';
+
+// SVG Icons defined as inline components for ease of use and high performance
+const HomeIcon = () => (
+  <svg className="menu-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <polyline points="9 22 9 12 15 12 15 22" />
+  </svg>
+);
+
+const ExecutarIcon = () => (
+  <svg className="menu-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10" />
+    <polygon points="10 8 16 12 10 16 10 8" />
+  </svg>
+);
+
+const ResultadosIcon = () => (
+  <svg className="menu-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="20" x2="18" y2="10" />
+    <line x1="12" y1="20" x2="12" y2="4" />
+    <line x1="6" y1="20" x2="6" y2="14" />
+  </svg>
+);
+
+const CenariosIcon = () => (
+  <svg className="menu-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="9" width="12" height="13" rx="2" ry="2" />
+    <path d="M22 15V5a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v2" />
+  </svg>
+);
+
+const AjustesIcon = () => (
+  <svg className="menu-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="4" y1="21" x2="4" y2="14" />
+    <line x1="4" y1="10" x2="4" y2="3" />
+    <line x1="12" y1="21" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12" y2="3" />
+    <line x1="20" y1="21" x2="20" y2="16" />
+    <line x1="20" y1="12" x2="20" y2="3" />
+    <line x1="2" y1="14" x2="6" y2="14" />
+    <line x1="10" y1="8" x2="14" y2="8" />
+    <line x1="18" y1="16" x2="22" y2="16" />
+  </svg>
+);
+
+function Sidebar({ activeTab, setActiveTab }) {
+  const menuItems = [
+    { id: 'inicio', label: 'Início', icon: <HomeIcon /> },
+    { id: 'executar', label: 'Executar', icon: <ExecutarIcon /> },
+    { id: 'resultados', label: 'Resultados', icon: <ResultadosIcon /> },
+    { id: 'cenarios', label: 'Cenários', icon: <CenariosIcon /> },
+    { id: 'ajustes', label: 'Ajustes no Algoritmo', icon: <AjustesIcon /> },
+  ];
+
+  return (
+    <aside className="panorama-sidebar">
+      {/* Brand Header */}
+      <div className="sidebar-brand">
+        <h1 className="brand-title">PANORAMA</h1>
+        <span className="brand-subtitle">Credit Optimizer</span>
+      </div>
+
+      {/* Navigation Menu */}
+      <nav className="sidebar-menu">
+        <ul>
+          {menuItems.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                className={`menu-button ${activeTab === item.id ? 'active' : ''}`}
+                onClick={() => setActiveTab(item.id)}
+              >
+                {item.icon}
+                <span className="menu-label">{item.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* Profile Footer */}
+      <div className="sidebar-profile">
+        <div className="profile-avatar">JA</div>
+        <div className="profile-info">
+          <span className="profile-name">Joana Amorim</span>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+export default Sidebar;

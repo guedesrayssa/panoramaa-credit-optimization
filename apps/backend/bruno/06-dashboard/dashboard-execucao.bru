@@ -1,0 +1,22 @@
+meta {
+  name: Dashboard da execução
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/dashboard/executions/{{execucao_id}}?usuario_id={{usuario_id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("retorna métricas da execução", function () {
+    expect(res.body.execucao_id).to.equal(Number(bru.getVar("execucao_id")));
+    expect(res.body.total_clientes).to.be.greaterThan(0);
+  });
+}

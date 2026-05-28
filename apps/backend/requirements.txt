@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+asyncpg
+celery
+redis
+python-dotenv
+pydantic
+httpx
+pytest
+numpy
+pandas
+pyarrow
+openpyxl

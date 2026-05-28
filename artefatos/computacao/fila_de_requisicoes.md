@@ -1,0 +1,262 @@
+# Fila de requisicoes (execucao assincrona)
+
+Este documento descreve a logica atual de execucao assincrona do solver via Celery e Redis, sem endpoints HTTP.
+As rotas abaixo expõem controle de fila e status das tasks.
+
+## Visao geral do fluxo atual
+
+1. O backend (ou qualquer produtor) publica uma mensagem na fila `otimizacao` do Redis.
+2. O worker Celery consome a mensagem e executa o pipeline completo do solver.
+3. O resultado retorna como um dict JSON-safe (summary + clients), pronto para persistencia ou resposta.
+
+A fila e o broker sao configurados no worker via `REDIS_URL`.
+
+## Rotas de controle da fila (backend)
+
+- `POST /api/v1/optimize` -> enfileira a otimizacao (retorna `task_id`).
+- `GET /api/v1/optimize/tasks/{task_id}` -> consulta status/resultados da task.
+- `DELETE /api/v1/optimize/tasks/{task_id}` -> revoga a task (parametro `terminate=true` opcional).
+- `POST /api/v1/optimize/queue/pause` -> pausa o consumo da fila `otimizacao`.
+- `POST /api/v1/optimize/queue/resume` -> retoma o consumo da fila `otimizacao`.
+
+## Componentes e responsabilidades
+
+- Worker Celery: [apps/algoritmo/worker.py](apps/algoritmo/worker.py)
+  - Configura o broker/backend.
+  - Define a fila padrao `otimizacao`.
+  - Garante o registro das tasks na inicializacao.
+
+- Task principal: [apps/algoritmo/tasks.py](apps/algoritmo/tasks.py)
+  - `run_optimization_task`: ponto de entrada da fila.
+  - `_run_optimization`: executa preprocess -> LP -> simplex -> postprocess.
+  - Retorna um payload JSON com `summary` e `clients`.
+
+- Pipeline de negocio (funcoes do solver):
+  - Preprocessamento: [apps/algoritmo/preprocess.py](apps/algoritmo/preprocess.py)
+  - Montagem do LP: [apps/algoritmo/lp_builder.py](apps/algoritmo/lp_builder.py)
+  - Solver Simplex: [apps/algoritmo/algoritmo_simplex.py](apps/algoritmo/algoritmo_simplex.py)
+  - Pos-processamento: [apps/algoritmo/postprocess.py](apps/algoritmo/postprocess.py)
+
+## Payload esperado pela fila
+
+A task aceita um dicionario com os campos abaixo (todos opcionais):
+
+- `dataset`: "mock" ou "file". Default: "mock".
+- `data_path`: caminho do parquet quando `dataset == "file"` (se nao vier, usa `DATA_PATH`).
+- `limit`: inteiro para limitar o numero de linhas.
+- `params`: sobrescreve os parametros globais.
+
+Exemplo:
+
+```json
+{
+  "dataset": "file",
+  "data_path": "/dados/base_ref_M2_v2.parquet",
+  "limit": 500,
+  "params": {
+    "r": 0.0175,
+    "u": 0.75,
+    "lgd": 0.8,
+    "T": 12,
+    "l_min": 200,
+    "l_max": 25000,
+    "pd_fin_ref": 0.02,
+    "pd_ref": 0.08
+  }
+}
+```
+
+## Resultado retornado
+
+A task retorna um dict no formato:
+
+```json
+{
+  "summary": {
+    "status": "APROVADA",
+    "total_clientes": 1000,
+    "aprovados": 901,
+    "recusados": 99,
+    "pd_media": 0.03421,
+    "valor_objetivo": 1234567.89
+  },
+  "clients": [
+    {
+      "token": "...",
+      "PD": 0.03,
+      "p": 0.7,
+      "C": 1500.0,
+      "pi_unit": 0.0123,
+      "L_star": 1200.0,
+      "status": "ACEITO",
+      "motivo": "Aprovado (L_star >= L_min)"
+    }
+  ]
+}
+```
+
+## Onde implementar mudancas de negocio
+
+- Regras de elegibilidade, recalibracao e calculo de `alpha`:
+  - Ajustar em [apps/algoritmo/preprocess.py](apps/algoritmo/preprocess.py).
+
+- Restricoes do LP e funcao objetivo:
+  - Ajustar em [apps/algoritmo/lp_builder.py](apps/algoritmo/lp_builder.py).
+
+- Regras de pos-processamento (piso, arredondamento, corte por PD):
+  - Ajustar em [apps/algoritmo/postprocess.py](apps/algoritmo/postprocess.py).
+
+- Parametros globais default (r, u, lgd, T, l_min, l_max, pd_fin_ref, pd_ref):
+  - Ajustar em [apps/algoritmo/tasks.py](apps/algoritmo/tasks.py) na funcao `_get_params`.
+
+## Onde implementar novas funcionalidades
+
+- Persistencia no banco (execucoes/resultados):
+  - Adicionar uma camada de escrita no inicio/fim da task em [apps/algoritmo/tasks.py](apps/algoritmo/tasks.py).
+
+- Status e progresso:
+  - Usar estados do Celery (STARTED/SUCCESS/FAILURE) e atualizar metadados na task.
+
+- Multiplas filas ou prioridades:
+  - Ajustar `task_default_queue` e rotas do Celery em [apps/algoritmo/worker.py](apps/algoritmo/worker.py).
+
+- Validacao do payload:
+  - Implementar validacao no inicio de `_run_optimization` em [apps/algoritmo/tasks.py](apps/algoritmo/tasks.py).
+
+## Passo a passo para subir Redis e worker
+
+Os comandos abaixo assumem a pasta `apps/` como diretorio atual.
+
+1. Garanta o `.env` com `REDIS_URL` configurado:
+
+```bash
+cat .env
+```
+
+2. Suba apenas Redis e o worker:
+
+```bash
+docker compose up -d redis worker
+```
+
+3. Verifique se estao saudaveis:
+
+```bash
+docker compose ps
+docker compose logs -f redis
+docker compose logs -f worker
+```
+
+### Fluxo de funcionamento (Redis e worker)
+
+- Redis:
+  - Atua como broker de mensagens e backend de resultados do Celery.
+  - Recebe as mensagens publicadas na fila `otimizacao`.
+  - Mantem o estado/resultado das tasks enquanto a aplicacao nao persiste no banco.
+
+- Worker Celery:
+  - Escuta a fila `otimizacao` no Redis.
+  - Ao receber uma mensagem, executa `_run_optimization`.
+  - Retorna o resultado (summary + clients) para o backend de resultados do Redis.
+
+### Onde acoplar o produtor
+
+O produtor (backend ou outro servico) deve publicar tasks com o nome
+`algoritmo.run_optimization` e o payload descrito acima. Essa integracao
+fica do lado do produtor, sem necessidade de alterar o worker.
+
+## Teste rapido da fila (host, sem docker exec)
+
+Este teste dispara duas requisicoes mock simultaneas, simulando usuarios
+distintos. Ele assume que Redis e worker ja estao rodando via Docker e que
+o Redis esta acessivel em `localhost:6379`.
+
+```bash
+cd /home/inteli/Área\ de\ trabalho/projeto/g05/apps
+PYTHONPATH=.. REDIS_URL=redis://localhost:6379/0 python - <<'PY'
+from apps.algoritmo.worker import celery_app
+
+payload_1 = {"dataset": "mock", "user_id": 101}
+payload_2 = {"dataset": "mock", "user_id": 202}
+
+r1 = celery_app.send_task("algoritmo.run_optimization", args=[payload_1], queue="otimizacao")
+r2 = celery_app.send_task("algoritmo.run_optimization", args=[payload_2], queue="otimizacao")
+
+print("task_1_id=", r1.id)
+print("task_2_id=", r2.id)
+
+res1 = r1.get(timeout=60)
+res2 = r2.get(timeout=60)
+
+print("task_1_summary=", res1.get("summary"))
+print("task_2_summary=", res2.get("summary"))
+PY
+```
+
+## Teste automatizado (pytest)
+
+Existe um teste de integracao que dispara duas tasks mock e valida o retorno
+como `passed/failed` pelo pytest.
+
+Arquivo: [apps/algoritmo/test_queue_integration.py](apps/algoritmo/test_queue_integration.py)
+
+Como rodar na raiz do projeto(com Redis + worker ativos):
+
+```bash
+RUN_CELERY_INTEGRATION=1 pytest apps/algoritmo/test_queue_integration.py -v
+```
+
+### O que significa RUN_CELERY_INTEGRATION=1
+
+Essa variavel de ambiente serve como "chave de seguranca" para evitar
+execucao acidental do teste de integracao. Quando ela nao esta definida,
+o teste faz `skip` automaticamente.
+
+### Rodar todos os testes de integracao
+
+```bash
+RUN_CELERY_INTEGRATION=1 pytest -m integration -v
+```
+
+## Testes das rotas de fila (backend)
+
+Os testes abaixo validam as rotas de enfileiramento, status, revoke e controle
+de consumo da fila.
+
+Arquivo: [apps/backend/tests/test_optimize.py](apps/backend/tests/test_optimize.py)
+
+Como rodar:
+
+```bash
+pytest apps/backend/tests/test_optimize.py -v
+```
+
+### Execucao registrada (ultima rodada)
+
+- Comando: `pytest apps/backend/tests/test_optimize.py -v`
+- Resultado: 10 testes aprovados
+
+### Cenarios cobertos (rotas de fila)
+
+- Enfileiramento com payload valido (retorna `task_id`).
+- Enfileiramento com `dataset=file` sem `data_path` (retorna 400).
+- Payload incompleto (retorna 422).
+- Consulta de status com task `SUCCESS` (retorna `result`).
+- Consulta de status com task `FAILURE` (retorna `error`).
+- Revogacao simples e revogacao com `terminate=true`.
+- Pausar e retomar consumo da fila padrao.
+- Pausar e retomar consumo de fila customizada.
+
+### Tabela de acompanhamento
+
+| Teste | Endpoint | Cenario | Resultado esperado |
+| --- | --- | --- | --- |
+| `test_optimize_mock_enqueues_task` | `POST /api/v1/optimize` | enqueue com mock | 202 + `task_id` |
+| `test_optimize_file_without_data_path_returns_400` | `POST /api/v1/optimize` | file sem `data_path` | 400 |
+| `test_optimize_missing_fields_returns_422` | `POST /api/v1/optimize` | payload incompleto | 422 |
+| `test_task_status_returns_payload` | `GET /api/v1/optimize/tasks/{task_id}` | task `SUCCESS` | 200 + `result` |
+| `test_task_status_failed_returns_error` | `GET /api/v1/optimize/tasks/{task_id}` | task `FAILURE` | 200 + `error` |
+| `test_task_revoke_returns_ack` | `DELETE /api/v1/optimize/tasks/{task_id}` | revoke simples | 200 + `revoked` |
+| `test_task_revoke_with_terminate_flag` | `DELETE /api/v1/optimize/tasks/{task_id}` | revoke com `terminate=true` | 200 + `revoked` |
+| `test_queue_pause_resume` | `POST /api/v1/optimize/queue/pause|resume` | fila padrao | 200 + `action` |
+| `test_queue_pause_resume_with_custom_queue` | `POST /api/v1/optimize/queue/pause|resume` | fila customizada | 200 + `action` |

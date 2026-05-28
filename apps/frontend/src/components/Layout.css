@@ -1,0 +1,66 @@
+/* Workspace Layout Styles */
+.panorama-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #F8FAFC; /* Light gray-blue background for contrast */
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.panorama-workspace {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Workspace Header */
+.workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+  height: 72px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.workspace-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1E293B; /* Slate 800 */
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Safra Badge */
+.safra-badge {
+  background-color: #E6F6FC; /* Very light cyan */
+  color: #00A3E0; /* Vibrant Cyan matching Figma */
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border: 1px solid rgba(0, 163, 224, 0.15);
+  font-family: 'Inter', system-ui, sans-serif;
+  user-select: none;
+  box-shadow: 0 1px 3px rgba(0, 163, 224, 0.05);
+}
+
+/* Main Content Wrapper */
+.workspace-content {
+  flex-grow: 1;
+  padding: 32px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}

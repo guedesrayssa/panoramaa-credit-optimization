@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 import algoritmo_simplex as s
+from lp_builder import build_lp
 from mock_data import load_mock_data
 from postprocess import postprocess
 from preprocess import preprocess
@@ -12,42 +13,6 @@ from preprocess import preprocess
 
 def load_data(path):
 	return pd.read_parquet(path)
-
-
-def build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref):
-	# Conjunto S
-	n = len(df)
-	if n == 0:
-		return None
-
-	# Objetivo: c_i = p_i * (r*u - PD_i*LGD)
-	c = (df["p"] * df["pi_unit"]).to_numpy(dtype=float)
-
-	# Limite por capacidade ajustado pelo multiplicador alpha e L_max (R1, seção 5.1.3)
-	cap = np.minimum(df["alpha"].to_numpy(dtype=float) * df["C"].to_numpy(dtype=float), float(l_max))
-
-	# Restricoes A_ub x <= b_ub
-	# 1) L_i <= cap_i
-	A_cap = np.eye(n)
-	b_cap = cap.copy()
-
-	# 2) PD financeira: sum (PD_i - PD_fin_ref) * L_i <= 0
-	A_pd = (df["PD"].to_numpy(dtype=float) - float(pd_fin_ref)).reshape(1, n)
-	b_pd = np.array([0.0])
-
-	A = np.vstack([A_cap, A_pd])
-	b = np.concatenate([b_cap, b_pd])
-
-	# Bounds (non-negativity)
-	bounds = [(0.0, float(l_max)) for _ in range(n)]
-
-	return {
-		"c": c,
-		"A": A,
-		"b": b,
-		"bounds": bounds,
-		"cap": cap,
-	}
 def main():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("--data", default=os.getenv("DATA_PATH", "base_ref_M2_v2.parquet"))
