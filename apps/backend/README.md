@@ -80,6 +80,14 @@ Rotas de upload:
 
 A coleção Bruno fica em `apps/backend/bruno`.
 
+Resumo do funcionamento:
+- Abra a coleção no Bruno Desktop e selecione o ambiente `local`.
+- Garanta a API rodando (no Docker, `http://localhost:8001`).
+- As pastas `01-health` e `02-optimize` nao dependem do PostgreSQL.
+- A partir de `03-users`, e necessario banco configurado.
+- O fluxo completo salva `usuario_id`, `execucao_id` e `cliente_id` como variaveis de runtime.
+- O email padrao do ambiente local e `bruno.panorama@example.com`.
+
 Para abrir no Bruno Desktop:
 
 1. Abra o Bruno.
