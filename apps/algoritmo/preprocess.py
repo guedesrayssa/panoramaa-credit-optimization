@@ -63,11 +63,11 @@ def _pick_capacity_column(df):
     raise KeyError("Nenhuma coluna de capacidade encontrada (delta_capacidade_pagamento/capacidade_pagamento)")
 
 
-def preprocess(df, r, u, lgd, T=12):
+def preprocess(df, r, u, lgd, T=12, *, flag_enabled=False):
     df = df.copy()
 
     # Filtro de elegibilidade (seção 5.1.1)
-    if "flag_filtros" in df.columns:
+    if flag_enabled and "flag_filtros" in df.columns:
         df = df[df["flag_filtros"].fillna(0).astype(int) != 1]
 
     if "pd_produto" not in df.columns:
