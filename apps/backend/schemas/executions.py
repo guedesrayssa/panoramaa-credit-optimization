@@ -29,6 +29,7 @@ class ExecutionResponse(BaseModel):
 
     execucao_id: int
     usuario_id: int
+    file_id: str | None = None
     timestamp_inicio: datetime
     timestamp_fim: datetime | None = None
     status: ExecutionStatus

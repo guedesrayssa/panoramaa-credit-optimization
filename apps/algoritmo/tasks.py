@@ -6,6 +6,7 @@ import pandas as pd
 from . import algoritmo_simplex as s
 from .lp_builder import build_lp
 from .mock_data import load_mock_data
+from .storage import read_dataframe_from_storage
 from .postprocess import postprocess
 from .preprocess import preprocess
 from .worker import celery_app
@@ -16,7 +17,15 @@ def _load_dataframe(payload: dict) -> pd.DataFrame:
     if dataset == "mock":
         return load_mock_data()
 
+    file_bucket = payload.get("file_bucket")
+    file_key = payload.get("file_key")
+    file_format = payload.get("file_format")
     data_path = payload.get("data_path") or os.getenv("DATA_PATH")
+
+    if file_bucket and file_key:
+        df = read_dataframe_from_storage(file_bucket, file_key, file_format, payload.get("limit"))
+        return df
+
     if not data_path:
         raise ValueError("data_path nao informado para dataset='file'.")
 

@@ -15,6 +15,7 @@ from apps.algoritmo.worker import celery_app
 from apps.backend.core.config import Settings
 from celery.result import AsyncResult
 
+from apps.backend.repositories.uploads_repository import UploadsRepository
 from apps.backend.schemas.optimize import (
     ClientResult,
     OptimizeRequest,
@@ -131,10 +132,10 @@ async def _ensure_user(conn, usuario_id: int) -> None:
 
 
 async def enqueue_optimization(req: OptimizeRequest, settings: Settings, conn) -> str:
-    if req.dataset == "file" and not settings.data_path:
+    if req.dataset == "file" and not settings.data_path and not req.file_id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="dataset='file' requer 'data_path' configurado em Settings.",
+            detail="dataset='file' requer file_id ou data_path configurado.",
         )
 
     payload = {
@@ -153,6 +154,25 @@ async def enqueue_optimization(req: OptimizeRequest, settings: Settings, conn) -
         },
     }
 
+    base_origem = settings.data_path if req.dataset == "file" else "mock"
+    file_id = None
+    if req.dataset == "file":
+        uploads = UploadsRepository(conn)
+        upload = await uploads.get_for_user(req.file_id, req.usuario_id)
+        if not upload:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Upload nao encontrado.")
+        if upload["status"] != "validated":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Upload ainda nao validado.",
+            )
+        payload["file_id"] = str(upload["file_id"])
+        payload["file_bucket"] = upload["storage_bucket"]
+        payload["file_key"] = upload["storage_key"]
+        payload["file_format"] = upload["file_format"]
+        base_origem = upload["original_filename"]
+        file_id = upload["file_id"]
+
     result = celery_app.send_task(
         "algoritmo.run_optimization",
         args=[payload],
@@ -161,14 +181,13 @@ async def enqueue_optimization(req: OptimizeRequest, settings: Settings, conn) -
     task_id = result.id
 
     usuario_id = req.usuario_id
-    base_origem = settings.data_path if req.dataset == "file" else "mock"
-
     await _ensure_user(conn, usuario_id)
     try:
         await conn.execute(
             """
             INSERT INTO execucoes (
                 usuario_id,
+                file_id,
                 status,
                 task_id,
                 queue,
@@ -176,9 +195,10 @@ async def enqueue_optimization(req: OptimizeRequest, settings: Settings, conn) -
                 base_origem,
                 timestamp_enfileirado
             )
-            VALUES ($1, 'em_fila', $2, $3, $4::jsonb, $5, NOW())
+            VALUES ($1, $2, 'em_fila', $3, $4, $5::jsonb, $6, NOW())
             """,
             usuario_id,
+            file_id,
             task_id,
             "otimizacao",
             payload,
@@ -214,7 +234,37 @@ async def get_task_status(task_id: str, conn) -> dict:
             task_id,
             mapped,
         )
-    elif mapped in {"concluida", "falhou", "revogada"}:
+    elif mapped == "concluida":
+        valor_objetivo = 0
+        lucro_total = 0
+        if isinstance(result.result, dict):
+            summary = result.result.get("summary", {})
+            valor_objetivo = summary.get("valor_objetivo", 0) or 0
+            clients = result.result.get("clients") or []
+            lucro_total = sum(
+                (
+                    float(item.get("pi_unit", 0))
+                    * float(item.get("p", 0))
+                    * float(item.get("L_star", 0))
+                )
+                for item in clients
+                if item.get("status") == "ACEITO"
+            )
+        await conn.execute(
+            """
+            UPDATE execucoes
+            SET status = $2,
+                timestamp_fim = COALESCE(timestamp_fim, NOW()),
+                valor_objetivo_lp = $3,
+                lucro_total_realizado = $4
+            WHERE task_id = $1
+            """,
+            task_id,
+            mapped,
+            valor_objetivo,
+            lucro_total,
+        )
+    elif mapped in {"falhou", "revogada"}:
         await conn.execute(
             """
             UPDATE execucoes

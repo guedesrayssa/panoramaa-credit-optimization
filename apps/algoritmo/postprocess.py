@@ -42,4 +42,10 @@ def postprocess(df, solution, l_min, pd_ref):
             if pd_media <= pd_ref:
                 break
 
-    return out, z, pd_media
+    # Recalcular z com os limites ajustados para refletir o lucro final do pipeline
+    if "p" not in out.columns or "pi_unit" not in out.columns:
+        raise KeyError("Colunas obrigatorias ausentes: p e/ou pi_unit")
+
+    z_final = float((out["L_star"] * out["p"] * out["pi_unit"]).sum())
+
+    return out, z_final, pd_media

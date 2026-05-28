@@ -26,6 +26,7 @@ Registra a execucao e a vinculacao com Celery.
 Campos principais:
 - `execucao_id`: chave primaria.
 - `usuario_id`: dono da execucao.
+- `file_id`: referencia opcional ao upload (quando dataset="file").
 - `task_id`: id da task no Celery (para consulta/revogacao).
 - `queue`: fila utilizada (default `otimizacao`).
 - `parametros`: JSON com parametros da execucao.
@@ -48,6 +49,11 @@ Regras importantes:
 - `timestamp_inicio` >= `timestamp_enfileirado`.
 - `timestamp_fim` >= `timestamp_inicio`.
 - Ao concluir, `valor_objetivo_lp` e `lucro_total_realizado` devem existir.
+
+Por que o `file_id` foi adicionado:
+- Evita depender de path local e permite rastrear o arquivo usado na execucao.
+- Mantem a execucao ligada ao upload validado.
+- Facilita auditoria e reproducao.
 
 ## Tabela `resultados`
 
@@ -77,6 +83,32 @@ Metricas agregadas por execucao:
 - O backend enfileira o job e grava `task_id` em `execucoes`.
 - O worker atualiza `status` e timestamps conforme o ciclo da task.
 - O Redis guarda o estado temporario; o Postgres mantem historico e auditoria.
+
+## Tabela `uploads`
+
+Metadados de arquivos enviados para storage externo (MinIO/S3).
+
+Funcionalidade principal:
+- Guardar o estado do upload e garantir que apenas arquivos validados
+  possam ser usados na fila de execucao.
+
+Campos principais:
+- `file_id`: UUID do arquivo (chave primaria).
+- `usuario_id`: dono do upload.
+- `status`: `pending`, `uploaded`, `validated`, `rejected`.
+- `original_filename`: nome original informado no upload.
+- `content_type`, `size_bytes`: metadados do arquivo.
+- `storage_bucket`, `storage_key`: caminho do objeto no storage.
+- `file_format`: formato detectado (`csv` ou `parquet`).
+- `validation_error`: motivo de rejeicao quando aplicavel.
+
+Relacao com execucoes:
+- `execucoes.file_id` aponta para `uploads.file_id` quando `dataset="file"`.
+
+Impacto positivo no schema:
+- Centraliza validacao e rastreabilidade de arquivos.
+- Evita inconsistencias entre metadados de execucao e arquivo real.
+- Prepara o banco para storage externo sem acoplamento a paths locais.
 
 ## Arquivo de schema
 

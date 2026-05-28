@@ -12,3 +12,4 @@ numpy
 pandas
 pyarrow
 openpyxl
+boto3
