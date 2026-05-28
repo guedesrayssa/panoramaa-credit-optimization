@@ -47,6 +47,38 @@ class ExecutionRepository:
         )
         return dict(row)
 
+    async def create_enqueued(self, usuario_id: int, parametros: dict, base_origem: str | None, base_hash: str | None) -> dict:
+        row = await self.connection.fetchrow(
+            f"""
+            INSERT INTO execucoes (
+                usuario_id,
+                status,
+                timestamp_enfileirado,
+                parametros,
+                base_origem,
+                base_hash
+            )
+            VALUES ($1, 'em_fila', NOW(), $2::jsonb, $3, $4)
+            RETURNING {EXECUTION_COLUMNS}
+            """,
+            usuario_id,
+            parametros,
+            base_origem,
+            base_hash,
+        )
+        return dict(row)
+
+    async def update_task_id(self, execucao_id: int, task_id: str) -> None:
+        await self.connection.execute(
+            """
+            UPDATE execucoes
+            SET task_id = $2
+            WHERE execucao_id = $1
+            """,
+            execucao_id,
+            task_id,
+        )
+
     async def list_by_user(self, usuario_id: int, limit: int, offset: int) -> list[dict]:
         rows = await self.connection.fetch(
             f"""

@@ -9,6 +9,8 @@ from ..repositories.result_repository import ResultRepository
 from ..repositories.user_repository import UserRepository
 from ..schemas.executions import ExecutionCreate
 from .optimization_service import OptimizationService
+from apps.algoritmo.worker import celery_app
+from apps.backend.core.config import get_settings
 
 
 class ExecutionService:
@@ -17,7 +19,7 @@ class ExecutionService:
         self.optimization_service = optimization_service or OptimizationService()
 
     async def create_and_run(self, payload: ExecutionCreate) -> dict:
-        # Primeiro grava a execução como em andamento para respeitar o índice único por usuário.
+        # Criar execução em estado 'em_fila' e enfileirar o trabalho no Celery.
         async with self.pool.acquire() as connection:
             async with connection.transaction():
                 users = UserRepository(connection)
@@ -30,7 +32,7 @@ class ExecutionService:
                         detail="Usuário já possui execução em_fila ou em_execucao.",
                     )
                 try:
-                    execution = await executions.create(
+                    execution = await executions.create_enqueued(
                         payload.usuario_id,
                         payload.parametros,
                         payload.base_origem,
@@ -42,38 +44,29 @@ class ExecutionService:
                         detail="Usuário já possui execução em_fila ou em_execucao.",
                     ) from exc
 
-        start = perf_counter()
-        try:
-            # Nesta entrega o solver é mockado, mas o contrato já é o mesmo da tabela resultados.
-            results = await self.optimization_service.run_optimization(execution["execucao_id"], payload.parametros)
-            elapsed = Decimal(str(round(perf_counter() - start, 2)))
-            metrics = self._metrics_from_results(results, elapsed)
+        # Monta o payload para o worker — inclui execucao_id para rastreabilidade.
+        settings = get_settings()
+        task_payload = {
+            "execucao_id": execution["execucao_id"],
+            "params": payload.parametros,
+            "dataset": "mock",
+            "data_path": settings.data_path,
+            "base_origem": payload.base_origem,
+            "base_hash": payload.base_hash,
+        }
 
-            async with self.pool.acquire() as connection:
-                async with connection.transaction():
-                    # Resultados e conclusão ficam na mesma transação para evitar execução parcial.
-                    result_repo = ResultRepository(connection)
-                    execution_repo = ExecutionRepository(connection)
-                    await result_repo.insert_many(results)
-                    completed = await execution_repo.complete(
-                        execution["execucao_id"],
-                        payload.usuario_id,
-                        **metrics,
-                    )
-                    await execution_repo.refresh_dashboard()
-                    return completed
-        except Exception as exc:
-            async with self.pool.acquire() as connection:
-                async with connection.transaction():
-                    failed = await ExecutionRepository(connection).fail(
-                        execution["execucao_id"],
-                        payload.usuario_id,
-                        str(exc),
-                    )
-            if isinstance(exc, HTTPException):
-                raise exc
-            # A falha fica persistida para rastreabilidade operacional.
-            return failed
+        result = celery_app.send_task(
+            "algoritmo.run_optimization",
+            args=[task_payload],
+            queue="otimizacao",
+        )
+        task_id = result.id
+
+        # Persiste task_id na execução criada
+        async with self.pool.acquire() as connection:
+            await ExecutionRepository(connection).update_task_id(execution["execucao_id"], task_id)
+
+        return {"execucao_id": execution["execucao_id"], "task_id": task_id, "status": "em_fila"}
 
     async def complete_existing(self, execucao_id: int, usuario_id: int) -> dict:
         async with self.pool.acquire() as connection:

@@ -28,12 +28,18 @@ body:json {
 
 tests {
   test("cria e conclui execução", function () {
-    expect(res.status).to.equal(201);
-    expect(res.body.status).to.equal("concluida");
+    // now async: enfileirado
+    expect(res.status).to.equal(202);
+    expect(res.body).to.have.property("status");
+    expect(res.body.status).to.equal("em_fila");
   });
 
   test("guarda execucao_id", function () {
     expect(res.body).to.have.property("execucao_id");
     bru.setVar("execucao_id", res.body.execucao_id);
+    // também guarda task_id retornado pelo backend
+    if (res.body.task_id) {
+      bru.setVar("task_id", res.body.task_id);
+    }
   });
 }

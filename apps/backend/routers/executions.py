@@ -9,6 +9,7 @@ from ..schemas.executions import (
     ExecutionFail,
     ExecutionResponse,
     ExecutionStatusResponse,
+    ExecucaoEnfileiradaResponse,
 )
 from ..services.execution_service import ExecutionService
 
@@ -26,7 +27,7 @@ def get_pool_or_503(request: Request) -> asyncpg.Pool:
     return pool
 
 
-@router.post("", response_model=ExecutionResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=ExecucaoEnfileiradaResponse, status_code=status.HTTP_202_ACCEPTED)
 async def create_execution(payload: ExecutionCreate, request: Request) -> dict:
     service = ExecutionService(get_pool_or_503(request))
     return await service.create_and_run(payload)

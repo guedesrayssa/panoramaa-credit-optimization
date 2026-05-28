@@ -50,3 +50,9 @@ class ExecutionStatusResponse(BaseModel):
     usuario_id: int
     status: ExecutionStatus
     mensagem_erro: str | None = None
+
+
+class ExecucaoEnfileiradaResponse(BaseModel):
+    execucao_id: int
+    task_id: str
+    status: ExecutionStatus
