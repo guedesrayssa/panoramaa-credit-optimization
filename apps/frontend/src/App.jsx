@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Layout from './components/Layout';
 import Inicio from './pages/Inicio';
 import Executar from './pages/Executar';
@@ -9,10 +9,17 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import './App.css';
 
+const csvOptions = [
+  { value: 'base_ref_M1_v2.csv', label: 'Safra M1 - CSV' },
+  { value: 'base_ref_M2_v2.csv', label: 'Safra M2 - CSV' },
+  { value: 'base_ref_M3_v2.csv', label: 'Safra M3 - CSV' },
+];
+
 function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [authPage, setAuthPage] = useState('login');
   const [activeTab, setActiveTab] = useState('inicio');
+  const [selectedCsv, setSelectedCsv] = useState('base_ref_M3_v2.csv');
 
   // Se o usuário não estiver logado, renderiza as telas de autenticação
   if (!currentUser) {
@@ -63,9 +70,19 @@ function App() {
   };
 
   return (
-    <Layout activeTab={activeTab} setActiveTab={setActiveTab} user={currentUser} onLogout={handleLogout}>
-      {renderContent()}
-    </Layout>
+    <>
+      <Layout 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+        user={currentUser} 
+        onLogout={handleLogout}
+        csvOptions={csvOptions}
+        selectedCsv={selectedCsv}
+        onSelectedCsvChange={setSelectedCsv}
+      >
+        {renderContent()}
+      </Layout>
+    </>
   );
 }
 

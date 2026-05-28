@@ -1,8 +1,7 @@
-import React from 'react';
 import Sidebar from './Sidebar';
 import './Layout.css';
 
-function Layout({ activeTab, setActiveTab, user, onLogout, children }) {
+function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedCsv, onSelectedCsvChange, children }) {
   // Map internal tab keys to clean user-facing titles
   const pageTitles = {
     inicio: 'Início',
@@ -22,7 +21,23 @@ function Layout({ activeTab, setActiveTab, user, onLogout, children }) {
         {/* Upper Workspace Header */}
         <header className="workspace-header">
           <h2 className="workspace-title">{pageTitles[activeTab]}</h2>
-          <div className="safra-badge">Safra M3</div>
+          <div className="header-actions">
+            <label className="csv-select-wrapper">
+              <span className="csv-select-label">Modelo</span>
+              <select
+                className="csv-select"
+                value={selectedCsv}
+                onChange={(event) => onSelectedCsvChange(event.target.value)}
+                aria-label="Selecionar CSV da safra"
+              >
+                {csvOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </header>
 
         {/* Dynamic Page Content */}
