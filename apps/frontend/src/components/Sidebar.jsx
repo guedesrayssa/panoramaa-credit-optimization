@@ -1,4 +1,3 @@
-import React from 'react';
 import './Sidebar.css';
 
 // SVG Icons defined as inline components for ease of use and high performance

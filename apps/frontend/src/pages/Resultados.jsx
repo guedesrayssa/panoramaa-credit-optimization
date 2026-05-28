@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './Resultados.css';
 
 // Mock list of 30 clients for the modal table

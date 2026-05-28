@@ -1,5 +1,3 @@
-import React from 'react';
-
 function Divider({ margin = '8px 0 16px 0', color = '#E2E8F0' }) {
   return (
     <div

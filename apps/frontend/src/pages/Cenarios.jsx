@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './Cenarios.css';
 
 const INITIAL_CENARIOS = [
@@ -92,7 +92,6 @@ function Cenarios({ setActiveTab }) {
     const r2 = s2.kpis.rentabilidadeNum;
     
     const higherRent = r1 > r2 ? s1 : s2;
-    const lowerRent = r1 > r2 ? s2 : s1;
     
     const diffRent = Math.abs(r1 - r2);
     // Format profit difference
