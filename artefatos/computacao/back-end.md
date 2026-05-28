@@ -328,9 +328,17 @@ Método | Endpoint | Descrição
 
 &ensp;Essas rotas já existiam no back-end e foram preservadas para manter compatibilidade com os testes e fluxos anteriores do projeto.
 
-## 7. Procedimento para executar a aplicação
+## 7. Diagrama de arquitetura
 
-### 7.1 Instalação local
+&ensp;O diagrama abaixo sintetiza como os componentes do PANORAMA se relacionam em tempo de execução: o front-end React consome a API FastAPI via HTTP/REST; o back-end publica tarefas no Redis (broker Celery) e persiste o estado no PostgreSQL; o Worker consome a fila, executa o pipeline Simplex e devolve os resultados ao banco. Todo o ambiente é orquestrado por Docker Compose.
+
+![Diagrama de arquitetura do PANORAMA](../../assets/Diagrama%20de%20arquitetura.png)
+
+&ensp;A divisão entre Frontend, Backend, fila de tarefas, Worker computacional e banco de dados permite que o sistema mantenha alta organização estrutural, facilidade de manutenção e capacidade de evolução futura. O uso de processamento assíncrono com Celery e Redis reduz o acoplamento entre as requisições do usuário e a execução do algoritmo, tornando a aplicação mais resiliente para operações de longa duração.
+
+## 8. Procedimento para executar a aplicação
+
+### 8.1 Instalação local
 
 &ensp;A partir da raiz do repositório:
 
@@ -346,7 +354,7 @@ pip install -r apps/backend/requirements.txt
 source apps/backend/.venv/bin/activate
 ```
 
-### 7.2 Subir o banco com Docker
+### 8.2 Subir o banco com Docker
 
 &ensp;O projeto possui um `docker-compose.yml` em `apps/`, com PostgreSQL, Redis, back-end e worker. Para subir os serviços:
 
@@ -361,7 +369,7 @@ docker compose up --build
 apps/db/schema.sql
 ```
 
-### 7.3 Rodar o back-end localmente
+### 8.3 Rodar o back-end localmente
 
 &ensp;A partir da raiz do repositório:
 
@@ -375,7 +383,7 @@ uvicorn apps.backend.main:app --reload
 http://localhost:8000/docs
 ```
 
-### 7.4 Executar testes
+### 8.4 Executar testes
 
 &ensp;Os testes do back-end podem ser executados com:
 
@@ -385,7 +393,7 @@ pytest apps/backend/tests -v
 
 &ensp;Os testes existentes validam o healthcheck e as rotas legadas do otimizador (`/api/v1/optimize/defaults` e `/api/v1/optimize`).
 
-## 8. Testes e validação
+## 9. Testes e validação
 
 &ensp;A API foi organizada para facilitar testes por camada:
 
@@ -403,7 +411,7 @@ pytest apps/backend/tests -v
 - proteção contra consulta de execução de outro usuário;
 - exportação CSV e XLSX.
 
-## 9. Limitações da versão atual
+## 10. Limitações da versão atual
 
 &ensp;A versão atual entrega o primeiro fluxo funcional de back-end integrado ao banco, mas ainda possui limitações planejadas:
 
@@ -413,11 +421,11 @@ pytest apps/backend/tests -v
 - A materialized view `dashboard_execucao` é atualizada após conclusão ou remoção de execução.
 - O serviço de otimização mockado deve ser substituído pelo algoritmo definitivo.
 
-## 10. Otimizador
+## 11. Otimizador
 
 
 
-## 11. Conclusão
+## 12. Conclusão
 
 &ensp;O back-end do PANORAMA estabelece a base de comunicação entre o front-end, o banco PostgreSQL/Supabase e o futuro otimizador definitivo. A implementação atual já cobre as principais operações necessárias para a interface: usuários, execuções, status, resultados, dashboard e exportações.
 
