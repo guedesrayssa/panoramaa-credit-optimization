@@ -12,7 +12,13 @@ from preprocess import preprocess
 
 
 def load_data(path):
-	return pd.read_parquet(path)
+	_, ext = os.path.splitext(path)
+	ext = ext.lower()
+	if ext == ".csv":
+		return pd.read_csv(path)
+	if ext in {".parquet", ".pq"}:
+		return pd.read_parquet(path)
+	raise ValueError(f"Formato nao suportado: {ext}")
 def main():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("--data", default=os.getenv("DATA_PATH", "base_ref_M2_v2.parquet"))
