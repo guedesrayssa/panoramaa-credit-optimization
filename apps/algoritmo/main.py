@@ -26,6 +26,8 @@ def main():
 	parser.add_argument("--mock", action="store_true")
 	parser.add_argument("--output", default="resultados_otimizacao.csv",
                         help="Caminho do CSV com detalhamento por cliente")
+	parser.add_argument("--flag_enabled", action="store_true",
+		help="Aplica o filtro de flag_filtros no preprocessamento")
 	args = parser.parse_args()
 
 	# Parametros globais (conforme modelagem atual)
@@ -47,7 +49,7 @@ def main():
 
 	base_count = len(df)
 
-	df_s = preprocess(df, r, u, lgd, T)
+	df_s = preprocess(df, r, u, lgd, T, flag_enabled=args.flag_enabled)
 	lp = build_lp(df_s, r, u, lgd, l_min, l_max, pd_fin_ref)
 
 	if lp is None:
@@ -81,6 +83,7 @@ def main():
 	cols = [c for c in cols if c in view.columns]
 
 	print("\nResumo da otimizacao")
+	print(f"Filtro flag_filtros aplicado: {args.flag_enabled}")
 	print(f"Total clientes analisados: {len(out)}")
 	print(f"Clientes removidos no pre-processamento: {pre_removed}")
 	print(f"Clientes ajustados no pos-processamento (piso): {post_floor}")

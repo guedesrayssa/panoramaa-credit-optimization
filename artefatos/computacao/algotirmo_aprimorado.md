@@ -251,13 +251,90 @@ O arquivo `gerar_csv_resultados.py` torna-se redundante com essa mudança, sendo
 
 ---
 
-## 5. Arquivos alterados
+## 5. Controle do filtro por flag no preprocess
+
+### 5.1 Problema observado
+
+Durante os testes com bases maiores, foi observado que o filtro de elegibilidade
+por `flag_filtros` removia um volume elevado de clientes. Isso dificultava a
+comparacao entre execucoes com e sem esse criterio.
+
+### 5.2 Solucao adotada
+
+O filtro por flag passou a ser opcional via CLI. Por padrao, o preprocess
+nao aplica o filtro; ao habilitar a flag, a limpeza por `flag_filtros=1`
+e executada normalmente.
+
+Argumento adicionado:
+
+```python
+parser.add_argument(
+    "--flag_enabled",
+    action="store_true",
+    help="Aplica o filtro de flag_filtros no preprocessamento",
+)
+```
+
+Uso:
+
+```bash
+python main.py --data caminho/para/base_ref_M2_v2.parquet --flag_enabled
+```
+
+### 5.3 Evidencia de execucao (com e sem flag)
+
+Execucao com filtro habilitado:
+
+```text
+$ python apps/algoritmo/main.py --data base_ref_M2_v2.parquet --limit 500000 --output resultado_500k.csv --flag_enabled
+
+Resumo da otimizacao
+Filtro flag_filtros aplicado: True
+Total clientes analisados: 88472
+Clientes removidos no pre-processamento: 411528
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 39241
+Clientes recusados: 49231
+PD media (pos-processamento): 0.014459
+Valor objetivo: R$ 10.881.977,11
+
+Detalhamento por cliente exportado para: resultado_500k.csv  (88472 linhas)
+```
+
+Execucao sem filtro:
+
+```text
+$ python apps/algoritmo/main.py --data base_ref_M2_v2.parquet --limit 500000 --output resultado_500k_no_flag.csv
+
+Resumo da otimizacao
+Filtro flag_filtros aplicado: False
+Total clientes analisados: 157583
+Clientes removidos no pre-processamento: 342417
+Clientes ajustados no pos-processamento (piso): 0
+Clientes aprovados: 71549
+Clientes recusados: 86034
+PD media (pos-processamento): 0.022187
+Valor objetivo: R$ 14.904.831,76
+
+Detalhamento por cliente exportado para: resultado_500k_no_flag.csv  (157583 linhas)
+```
+
+Os resultados confirmam o impacto direto do filtro: ao habilitar `flag_filtros`,
+o volume de clientes elegiveis cai de forma significativa, reduzindo o total
+otimizado e o valor objetivo. Sem o filtro, a base cresce e o lucro esperado
+aumenta, mas a PD media da carteira tambem sobe, evidenciando o trade-off entre
+escala e risco.
+
+---
+
+## 6. Arquivos alterados
 
 | Arquivo | Mudança |
 |---|---|
 | `algoritmo_simplex.py` | Parâmetro `bounds`, `at_upper`, flip, ratio test estendido, extração |
 | `lp_builder.py` | Remove `np.eye(n)`, corrige bounds para cap por cliente (bug fix) |
-| `main.py` | `max_iter` escalado por `len(df_s)`; `--output` para CSV; passa `bounds` |
+| `main.py` | `max_iter` escalado por `len(df_s)`; `--output` para CSV; passa `bounds`; `--flag_enabled` |
+| `preprocess.py` | Filtro por `flag_filtros` tornou-se opcional |
 | `postprocess.py` | Recalcula z com L_star ajustado |
 | `requirements.txt` | Sem alteração |
 | `gerar_csv_resultados.py` | Removido (funcionalidade absorvida por `main.py --output`) |
