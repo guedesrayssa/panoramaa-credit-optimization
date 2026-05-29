@@ -1,0 +1,21 @@
+meta {
+  name: Defaults do otimizador
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/optimize/defaults
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("retorna parâmetros padrão", function () {
+    expect(res.body).to.include.keys("r", "u", "lgd", "T", "l_min", "l_max", "pd_ref", "pd_fin_ref");
+  });
+}

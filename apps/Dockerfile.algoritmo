@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY algoritmo/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY algoritmo/ ./apps/algoritmo/
+
+CMD ["celery", "-A", "apps.algoritmo.worker.celery_app", "worker", "--loglevel=info", "--concurrency=2", "-Q", "otimizacao"]

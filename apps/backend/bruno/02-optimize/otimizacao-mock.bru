@@ -1,0 +1,36 @@
+meta {
+  name: Otimização mock
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/optimize
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "dataset": "mock",
+    "pd_ref": 0.08,
+    "pd_fin_ref": 0.02,
+    "lgd": 0.8
+  }
+}
+
+tests {
+  test("retorna status 202 ou 409", function () {
+    expect(res.status).to.be.oneOf([202, 409]);
+  });
+
+  test("retorna task_id quando enfileira", function () {
+    if (res.status === 202) {
+      expect(res.body).to.have.property("task_id");
+    }
+  });
+}

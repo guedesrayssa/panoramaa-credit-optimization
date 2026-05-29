@@ -5,54 +5,29 @@ import numpy as np
 import pandas as pd
 
 import algoritmo_simplex as s
+from lp_builder import build_lp
 from mock_data import load_mock_data
 from postprocess import postprocess
 from preprocess import preprocess
 
 
 def load_data(path):
-	return pd.read_parquet(path)
-
-
-def build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref):
-	# Conjunto S
-	n = len(df)
-	if n == 0:
-		return None
-
-	# Objetivo: c_i = p_i * (r*u - PD_i*LGD)
-	c = (df["p"] * df["pi_unit"]).to_numpy(dtype=float)
-
-	# Limite por capacidade ajustado pelo multiplicador alpha e L_max (R1, seção 5.1.3)
-	cap = np.minimum(df["alpha"].to_numpy(dtype=float) * df["C"].to_numpy(dtype=float), float(l_max))
-
-	# Restricoes A_ub x <= b_ub
-	# 1) L_i <= cap_i
-	A_cap = np.eye(n)
-	b_cap = cap.copy()
-
-	# 2) PD financeira: sum (PD_i - PD_fin_ref) * L_i <= 0
-	A_pd = (df["PD"].to_numpy(dtype=float) - float(pd_fin_ref)).reshape(1, n)
-	b_pd = np.array([0.0])
-
-	A = np.vstack([A_cap, A_pd])
-	b = np.concatenate([b_cap, b_pd])
-
-	# Bounds (non-negativity)
-	bounds = [(0.0, float(l_max)) for _ in range(n)]
-
-	return {
-		"c": c,
-		"A": A,
-		"b": b,
-		"bounds": bounds,
-		"cap": cap,
-	}
+	_, ext = os.path.splitext(path)
+	ext = ext.lower()
+	if ext == ".csv":
+		return pd.read_csv(path)
+	if ext in {".parquet", ".pq"}:
+		return pd.read_parquet(path)
+	raise ValueError(f"Formato nao suportado: {ext}")
 def main():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("--data", default=os.getenv("DATA_PATH", "base_ref_M2_v2.parquet"))
 	parser.add_argument("--limit", type=int, default=None)
 	parser.add_argument("--mock", action="store_true")
+	parser.add_argument("--output", default="resultados_otimizacao.csv",
+                        help="Caminho do CSV com detalhamento por cliente")
+	parser.add_argument("--flag_enabled", action="store_true",
+		help="Aplica o filtro de flag_filtros no preprocessamento")
 	args = parser.parse_args()
 
 	# Parametros globais (conforme modelagem atual)
@@ -74,14 +49,15 @@ def main():
 
 	base_count = len(df)
 
-	df_s = preprocess(df, r, u, lgd, T)
+	df_s = preprocess(df, r, u, lgd, T, flag_enabled=args.flag_enabled)
 	lp = build_lp(df_s, r, u, lgd, l_min, l_max, pd_fin_ref)
 
 	if lp is None:
 		print("Nenhum cliente elegivel para otimizacao apos filtros.")
 		return
 
-	x, z = s.simplex(lp["c"], lp["A"], lp["b"])
+	max_iter = len(df_s) * 3
+	x, z = s.simplex(lp["c"], lp["A"], lp["b"], bounds=lp["bounds"], max_iter=max_iter)
 	out, z, pd_media = postprocess(df_s, (x, z), l_min, pd_ref)
 
 	pre_removed = base_count - len(df_s)
@@ -107,6 +83,7 @@ def main():
 	cols = [c for c in cols if c in view.columns]
 
 	print("\nResumo da otimizacao")
+	print(f"Filtro flag_filtros aplicado: {args.flag_enabled}")
 	print(f"Total clientes analisados: {len(out)}")
 	print(f"Clientes removidos no pre-processamento: {pre_removed}")
 	print(f"Clientes ajustados no pos-processamento (piso): {post_floor}")
@@ -115,7 +92,8 @@ def main():
 	print(f"PD media (pos-processamento): {pd_media:.6f}")
 	print(f"Valor objetivo: {_fmt_money(z)}")
 	print("\nDetalhamento por cliente")
-	print(view[cols].to_string(index=False))
+	view[cols].to_csv(args.output, index=False)
+	print(f"\nDetalhamento por cliente exportado para: {args.output}  ({len(out)} linhas)")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+numpy
+pandas
+pyarrow
+ortools
+pytest
+celery
+redis
+psycopg2-binary
+python-dotenv
+boto3

@@ -1,0 +1,45 @@
+meta {
+  name: Criar execução
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/executions
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "usuario_id": {{usuario_id}},
+    "parametros": {
+      "mock_total_clientes": 8,
+      "lgd": 0.8
+    },
+    "base_origem": "bruno_mock.json",
+    "base_hash": "hash-bruno"
+  }
+}
+
+tests {
+  test("cria e conclui execução", function () {
+    // now async: enfileirado
+    expect(res.status).to.equal(202);
+    expect(res.body).to.have.property("status");
+    expect(res.body.status).to.equal("em_fila");
+  });
+
+  test("guarda execucao_id", function () {
+    expect(res.body).to.have.property("execucao_id");
+    bru.setVar("execucao_id", res.body.execucao_id);
+    // também guarda task_id retornado pelo backend
+    if (res.body.task_id) {
+      bru.setVar("task_id", res.body.task_id);
+    }
+  });
+}
