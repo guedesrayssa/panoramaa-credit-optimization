@@ -21,10 +21,10 @@ FRAME_DELAY = 1.0 / FPS
 MAX_DURATION = 30 # Maximum 30 seconds for detail zoom
 
 # Zoom Box Parameters (centered on mouse)
-ZOOM_W = 400
-ZOOM_H = 300
-OUTPUT_WIDTH = 800
-OUTPUT_HEIGHT = 600
+ZOOM_W = 1500
+ZOOM_H = 500
+OUTPUT_WIDTH = 1500
+OUTPUT_HEIGHT = 500
 
 def beep_start():
     winsound.Beep(1000, 100)
