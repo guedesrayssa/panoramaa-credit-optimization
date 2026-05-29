@@ -444,6 +444,11 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 ## Referências Bibliográficas
 ALFONSO-SÁNCHEZ, S.; SOLANO, J.; CORREA-BAHNSEN, A.; SENDOVA, K. P.; BRAVO, C. Optimizing credit limit adjustments under adversarial goals using reinforcement learning. European Journal of Operational Research, Amsterdam, v. 315, n. 2, p. 802–817, 2024. DOI: 10.1016/j.ejor.2023.12.025.
 
+BLAND, R. G. New finite pivoting rules for the simplex method. Mathematics of Operations Research, Catonsville, v. 2, n. 2, p. 103–107, 1977.
+
+BASEL COMMITTEE ON BANKING SUPERVISION (BCBS). International convergence of capital measurement and capital standards: a revised framework. Basel: Bank for International Settlements, 2006. Disponível em: https://www.bis.org/publ/bcbs128.htm. Acesso em: 29 maio 2026.
+
+
 BRITO, G. A. S.; ASSAF NETO, A.; CORRAR, L. J. Modelo de risco e decisão de crédito baseado em estrutura de capital com informação assimétrica. Pesquisa Operacional, Rio de Janeiro, v. 29, n. 1, p. 139–160, 2009.
 
 SCARPEL, R. A.; MILIONI, A. Z. Utilização conjunta de modelagem econométrica e otimização em decisões de concessão de crédito. Pesquisa Operacional, Rio de Janeiro, v. 22, n. 1, p. 61–72, 2002.
