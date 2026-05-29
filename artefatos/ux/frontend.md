@@ -25,6 +25,7 @@ O código-fonte do front-end está localizado na pasta [apps/frontend/](../../ap
 5. [Transição das Telas Figma para o Protótipo Atual](#5-transição-das-telas-figma-para-o-protótipo-atual)
 6. [Implementação de Micro-animações com p5.js](#6-implementação-de-micro-animações-com-p5js)
 7. [Novos Componentes e Adequação ao Feedback](#7-novos-componentes-e-adequação-ao-feedback)
+8. [Alinhamento Frontend ↔ Backend](#8-alinhamento-frontend--backend)
 
 ---
 
@@ -380,5 +381,38 @@ angle += 3.5;
 **Apresentação de Dados Detalhados na Tela de Resultados:** Para responder à necessidade de dados parciais adicionais que apoiem a análise de crédito antes da exportação, integramos um modal contendo uma tabela interativa contendo dados de clientes da carteira (exibindo ID anônimo, limite sugerido em múltiplos de R$50, probabilidade de inadimplência e rentabilidade esperada).
 
  **Detalhamento de Cenários Salvos:** Ajustamos a tela de cenários para permitir a consulta aos detalhes específicos de cada cenário cadastrado. Criamos um modal de detalhes (`details-modal`) padronizado que exibe os parâmetros de entrada e os indicadores parciais de produção para que o analista tenha dados históricos de apoio antes de selecionar cenários para comparação direta.
+
+---
+
+## 8. Alinhamento Frontend com Backend
+
+Esta seção descreve o contrato de integração entre as telas do frontend e as rotas da API FastAPI, documentando quais requisições cada tela dispara, como o fluxo assíncrono de execução é gerenciado via polling e o envelope de erros padronizado.
+
+### Mapeamento de Telas e Rotas
+
+**Dashboard:** Ao ser carregada, a tela dispara automaticamente um `GET /api/v1/execucoes` filtrando execuções com `status=concluida`, populando os cards de cenários salvos e os indicadores de histórico. Nenhuma interação do usuário é necessária — a requisição ocorre na montagem do componente.
+
+**Configurar Parâmetros e Executar:** Ao clicar em "Executar", o frontend serializa todos os valores dos sliders em um payload JSON e envia um `POST /api/v1/optimize`. Esse endpoint não executa o solver diretamente: registra a execução no banco e a enfileira no Redis, retornando imediatamente um `task_id` com status `202 Accepted`. O botão é desabilitado no clique para evitar envios duplicados.
+
+**Processando...:** Com o `task_id` em mãos, o frontend navega para a tela de progresso e inicia polling: a cada 2 segundos envia um `GET /api/v1/optimize/tasks/{task_id}`. Enquanto o status for `em_fila` ou `em_execucao`, o checklist animado avança. Quando o status muda para `concluida`, o polling é encerrado e o frontend navega para Resultados com os dados da última resposta. Se o status for `falhou`, um modal de erro é exibido. O botão "Cancelar" dispara `DELETE /api/v1/optimize/tasks/{task_id}`.
+
+**Resultados:** Não realiza requisições adicionais — consome diretamente o payload da última chamada de polling (`summary` e `clients`). "Exportar CSV" dispara `POST /api/v1/execucoes/{id}/export` com resposta binária baixada pelo navegador; "Salvar Cenário" dispara `POST /api/v1/execucoes/{id}/save`, marcando a execução no banco e invalidando o cache do Dashboard.
+
+**Comparar Cenários:** Lista execuções salvas via `GET /api/v1/execucoes` e aplica filtros de safra no lado do cliente. A validação de exatamente dois itens selecionados também é local, habilitando "Comparar" só quando satisfeita. O clique envia `GET /api/v1/execucoes/compare?ids={id1},{id2}`, e a resposta popula o modal de comparação.
+
+**Ajustes no Algoritmo:** Não realiza requisições durante a interação. Os sliders atualizam a "Balança de Decisão" em tempo real via cálculo local (`π = T × r × u − PD × LGD`). Os valores são armazenados no estado local e injetados no payload do próximo `POST /api/v1/optimize`.
+
+### Tabela Resumo
+
+| Tela | Ação | Método + Rota |
+|---|---|---|
+| Dashboard | Carrega lista de execuções | `GET /api/v1/execucoes` |
+| Configurar Parâmetros | Clica "Executar" | `POST /api/v1/optimize` |
+| Processando... | Polling de status (2s) | `GET /api/v1/optimize/tasks/{task_id}` |
+| Processando... | Clica "Cancelar" | `DELETE /api/v1/optimize/tasks/{task_id}` |
+| Resultados | Clica "Exportar CSV" | `POST /api/v1/execucoes/{id}/export` |
+| Resultados | Clica "Salvar Cenário" | `POST /api/v1/execucoes/{id}/save` |
+| Comparar Cenários | Clica "Comparar" | `GET /api/v1/execucoes/compare?ids={id1},{id2}` |
+| Ajustes no Algoritmo | Move sliders | *(cálculo local — sem requisição)* |
 
 
