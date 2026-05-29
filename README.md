@@ -26,7 +26,7 @@
 | ----------------------------- | -------------------------------------------------------------------------------- |
 | **Breno Farias Gomes Da Silva** | <a href="https://www.linkedin.com/in/brenofgsilva/">LinkedIn</a>               |
 | **Lorenzo Ferrari Aggio**     | <a href="https://www.linkedin.com/in/lorenzo-ferrari-aggio/">LinkedIn</a>        |
-| **Pedro Jorge Alves Soares**  | <a href="https://www.linkedin.com/in/rayssaguedess/">LinkedIn</a>                |
+| **Pedro Jorge Alves Soares**  | <a href="https://www.linkedin.com/in/pedro-jorge-alves-soares/">LinkedIn</a>     |
 | **Pedro Siqueira de Souza**   | <a href="https://www.linkedin.com/in/pedrosiqueirasouza/">LinkedIn</a>           |
 | **Rafael Josué**              | <a href="https://www.linkedin.com/in/rafael-josue/">LinkedIn</a>                 |
 | **Raiane Araujo Brandão**     | <a href="https://www.linkedin.com/in/raianearaujobrandao/">LinkedIn</a>          |
@@ -47,38 +47,56 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
 
 ```
 /
-├── README.md                          # Documentação principal
-├── pytest.ini                         # Configuração do pytest
-├── assets/                            # Logos e materiais visuais
-├── artefatos/                         # Documentação acadêmica e técnica
-│   ├── artigo/                        # Artigo científico
-│   ├── matematica/                    # Modelagem matemática e formulação LP
-│   ├── negocios/                      # Entendimento de negócio
-│   └── ux/                            # Personas, user stories e protótipo
-├── notebook/                          # Notebooks exploratórios (não integram o pipeline)
-│   ├── base_de_dados.ipynb            # Inspeção dos arquivos .parquet
-│   ├── parquet_to_csv.ipynb           # Conversão parquet → CSV
-│   └── analise_dados_csv.ipynb        # EDA + geração de mock_data.py
-├── slides/                            # Apresentações das sprints
-└── apps/                              # Código-fonte do modelo de otimização
-  ├── algoritmo/                     # Solver e utilitários do LP
-  │   ├── main.py                     # Ponto de entrada CLI e construção do LP
-  │   ├── preprocess.py               # Filtros, recalibração de PD e cálculo de α
-  │   ├── algoritmo_simplex.py        # Solver Simplex tabular (sem biblioteca LP)
-  │   ├── postprocess.py              # Piso, arredondamento e corte por PD média
-  │   ├── mock_data.py                # 20 clientes de amostra para testes locais
-  │   ├── gerar_csv_resultados.py     # Exporta resultados completos em CSV
-  │   ├── test_preprocess.py          # Testes unitários do pré-processamento
-  │   ├── test_simplex.py             # Validação numérica do Simplex vs. OR-Tools
-  │   └── requirements.txt            # Dependências do solver
-  ├── backend/                        # API FastAPI
-  ├── frontend/                       # Interface web (Vite + React)
-  ├── db/                             # Schema do Postgres
-  │   └── schema.sql
-  ├── docker-compose.yml              # Orquestração local
-  ├── Dockerfile.backend              # Imagem do FastAPI
-  ├── Dockerfile.algoritmo            # Imagem do worker
-  └── .env                            # Variáveis de ambiente (não versionar)
+├── README.md                          # Documentação principal do repositório
+├── pytest.ini                         # Configurações globais do pytest
+├── assets/                            # Imagens, fluxos visuais e logos do projeto
+├── artefatos/                         # Documentações e relatórios acadêmicos e técnicos
+│   ├── artigo/                        # Artigo científico da equipe
+│   ├── computacao/                    # Detalhamento técnico da arquitetura, backend e algoritmo
+│   ├── matematica/                    # Modelagem matemática do LP, restrições e formulação do Simplex
+│   ├── negocios/                      # Entendimento de negócio (Value Proposition Canvas, Matriz de Riscos, etc.)
+│   └── ux/                            # Mapeamento de Personas, User Stories e documentação do protótipo
+├── notebook/                          # Notebooks de análise exploratória
+│   ├── base_de_dados.ipynb            # Análise inicial dos datasets em formato Parquet
+│   ├── parquet_to_csv.ipynb           # Script de comutação Parquet para CSV
+│   └── analise_dados_csv.ipynb        # EDA e geração da massa de dados mockada
+├── slides/                            # Materiais e apresentações de defesas de Sprints
+└── apps/                              # Código-fonte do ecossistema PANorama
+    ├── algoritmo/                     # Módulo do Solver LP e Worker do Celery
+    │   ├── main.py                    # Script CLI para execução local independente
+    │   ├── preprocess.py              # Pré-processamento: filtros de elegibilidade e cálculo de alavancagem
+    │   ├── algoritmo_simplex.py       # Algoritmo do Simplex tabular implementado do zero
+    │   ├── lp_builder.py              # Construtor de problemas lineares para o solver
+    │   ├── postprocess.py             # Regras de negócio pós-solver (piso, múltiplos de 50 e corte de PD)
+    │   ├── storage.py                 # Cliente de storage para download de datasets a partir do MinIO
+    │   ├── tasks.py                   # Definição das tarefas assíncronas do Celery para o otimizador
+    │   ├── worker.py                  # Ponto de entrada para o worker do Celery
+    │   ├── mock_data.py               # Amostra simulada para testes locais (20 clientes)
+    │   ├── test_preprocess.py         # Testes de unidade do pré-processamento
+    │   ├── test_simplex.py            # Testes numéricos de corretude do solver contra OR-Tools
+    │   ├── test_worker.py             # Testes de validação de tarefas do worker Celery
+    │   ├── test_queue_integration.py  # Testes de integração de mensageria com Redis
+    │   └── requirements.txt           # Dependências específicas do módulo de otimização/worker
+    ├── backend/                       # API HTTP REST (FastAPI)
+    │   ├── bruno/                     # Coleção de testes de endpoints no Bruno Utility
+    │   ├── core/                      # Configurações globais de banco de dados, storage e logging
+    │   ├── repositories/              # Camada de acesso a banco de dados (PostgreSQL)
+    │   ├── routers/                   # Definição de endpoints HTTP e lógica dos controladores
+    │   ├── schemas/                   # Esquemas Pydantic para validação de entrada/saída de dados
+    │   ├── services/                  # Regras de negócio e integração de serviços (FastAPI <-> Celery)
+    │   └── tests/                     # Testes automatizados do back-end
+    ├── frontend/                      # Interface Web da aplicação (Vite + React)
+    │   ├── public/                    # Recursos visuais públicos (fotos, gifs de fluxo)
+    │   ├── src/                       # Componentes React e controle de rotas
+    │   ├── package.json               # Gerenciador de dependências e scripts do frontend
+    │   └── vite.config.js             # Arquivo de configurações do bundler Vite
+    ├── db/                            # Scripts de banco de dados
+    │   ├── migrations/                # Scripts SQL de evolução do schema
+    │   └── schema.sql                 # DDL de definição das tabelas do Postgres
+    ├── docker-compose.yml             # Orquestrador local do ambiente de desenvolvimento
+    ├── Dockerfile.backend             # Definição de container para a API do backend
+    ├── Dockerfile.algoritmo           # Definição de container para o worker do Celery
+    └── .env                           # Variáveis de ambiente configuráveis (não versionadas)
 ```
 
 ---
@@ -130,25 +148,31 @@ dados (.parquet ou mock)
 
 ## Como Rodar
 
-### Pré-requisitos
+O ecossistema PANorama é dividido em três componentes principais:
+1. **Algoritmo/Solver (Python):** O otimizador de programação linear via Simplex.
+2. **Backend/API (FastAPI):** A API REST de integração que recebe os arquivos, enfileira tarefas de otimização via Celery (Redis) e persiste dados no PostgreSQL.
+3. **Frontend (Vite + React):** A interface web interativa do analista de crédito.
 
-| Ferramenta | Versão mínima | Observação |
-| --- | --- | --- |
-| Python | 3.10 | Recomendado 3.12+ |
-| pip | — | Incluído com o Python |
+---
 
-### Instalação
+### 1. Inicialização do Algoritmo/Solver (CLI Local)
 
+Para rodar apenas o otimizador localmente pela linha de comando:
+
+#### Pré-requisitos
+* **Python** 3.10 ou superior (Recomendado 3.12+)
+* **pip** (instalador de pacotes do Python)
+
+#### Instalação
 ```bash
-git clone <url-do-repositório>
-cd g05/apps
-pip install -r algoritmo/requirements.txt
+# Navegue até a pasta do algoritmo
+cd apps/algoritmo
+# Instale as dependências
+pip install -r requirements.txt
 ```
 
-### Dados
-
-Os arquivos `.parquet` de entrada devem estar na raiz do projeto (`g05/`):
-
+#### Dados de Entrada
+Os arquivos `.parquet` reais de safra de clientes devem ser colocados na raiz do repositório (`g05/`):
 ```text
 g05/
 ├── base_ref_M1_v2.parquet
@@ -156,30 +180,69 @@ g05/
 ├── base_ref_M3_v2.parquet
 └── apps/
 ```
+*Esses arquivos são ignorados pelo versionamento (.gitignore) e devem ser obtidos separadamente.*
 
-Esses arquivos não são versionados (estão no `.gitignore`) e devem ser obtidos separadamente com o parceiro.
+#### Execução do Solver CLI
+Os exemplos abaixo partem do diretório `apps/algoritmo`:
 
-### Execução
+* **Início rápido — Dados simulados (Mock de 20 clientes):**
+  ```bash
+  python main.py --mock
+  ```
+* **Processamento com arquivo real (.parquet):**
+  ```bash
+  python main.py --data ../../base_ref_M2_v2.parquet
+  ```
+* **Processamento limitado (N primeiros clientes para teste rápido):**
+  ```bash
+  python main.py --data ../../base_ref_M2_v2.parquet --limit 500
+  ```
 
-O ponto de entrada é `apps/algoritmo/main.py`. Os exemplos abaixo partem do diretório `apps/`.
+---
 
-**Início rápido — dados simulados (sem arquivo externo):**
+### 2. Inicialização do Backend (API FastAPI)
 
+O backend expõe a API HTTP para a interface web, gerencia as filas Celery e persiste dados de cenários.
+
+#### Setup e Execução do Backend Local:
 ```bash
-python main.py --mock
+# Crie e ative um ambiente virtual na pasta do backend
+python -m venv apps/backend/.venv
+# Windows (PowerShell):
+apps/backend/.venv/Scripts/Activate.ps1
+# Linux/macOS:
+source apps/backend/.venv/bin/activate
+
+# Instale as dependências da API
+pip install -r apps/backend/requirements.txt
+
+# Inicialize o servidor local na porta 8000
+uvicorn apps.backend.main:app --reload --port 8000
 ```
+* **Swagger UI / Documentação de Rotas:** Acesse [http://localhost:8000/docs](http://localhost:8000/docs) com o servidor ativo.
+* **Healthcheck:** Acesse [http://localhost:8000/health](http://localhost:8000/health).
 
-**Com base de dados real (arquivo `.parquet`):**
+---
 
+### 3. Inicialização do Frontend (Vite + React)
+
+O frontend provê a interface do usuário com dashboards, sliders de simulação e comparador de cenários.
+
+#### Pré-requisitos
+* **Node.js** (Versão 18.0.0 ou superior)
+* **npm** ou **yarn**
+
+#### Setup e Execução do Frontend:
 ```bash
-python main.py --data caminho/para/base_ref_M2_v2.parquet
+# Navegue até a pasta do frontend
+cd apps/frontend
+# Instale as dependências
+npm install
+# Rode o servidor de desenvolvimento local
+npm run dev
 ```
-
-**Processando apenas os primeiros N clientes** (útil para validação rápida):
-
-```bash
-python main.py --data caminho/para/base_ref_M2_v2.parquet --limit 500
-```
+* A aplicação estará disponível por padrão no endereço [http://localhost:5173](http://localhost:5173).
+* Para compilar o código estático para produção: `npm run build` (gerará a build na pasta `dist/`).
 
 ### O que acontece ao executar
 
@@ -245,33 +308,41 @@ UPLOAD_MAX_MB=200
 PRESIGN_EXPIRATION_SECONDS=900
 ```
 
-2. Suba o ambiente:
+2. Suba o ambiente com um único comando:
 
 ```bash
 docker compose up -d --build
 ```
 
-3. Verifique os servicos:
+3. Verifique os serviços ativos e veja seus logs:
 
 ```bash
 docker compose ps
 docker compose logs -f
 ```
 
-4. Para parar os containers:
+4. Acesso ao banco de dados PostgreSQL rodando no Docker:
+
+```bash
+docker exec -it otimizador_db psql -U postgres -d otimizador_credito
+```
+
+5. Para parar os containers:
 
 ```bash
 docker compose down
 ```
 
-### MinIO (introducao e fluxo)
+> O volume `postgres_data` é criado na primeira execução para manter a persistência física dos dados. Ele não é apagado com `docker compose down`. Para realizar um reset completo do banco, execute:
+> ```bash
+> docker compose down -v
+> ```
 
-MinIO e um storage de objetos compativel com S3. Ele recebe os arquivos do frontend
-sem passar pelo backend, usando URL pre-assinada. Isso evita gravacao local e
-permite arquivos grandes com menor carga no servidor.
+### MinIO (Armazenamento de Objetos)
 
-Configuracao padrao (apps/.env):
+O MinIO é utilizado como storage de objetos compatível com S3. Ele permite o upload direto de arquivos de dados (CSV) do frontend sem sobrecarregar o backend HTTP, fazendo uso de URLs pré-assinadas de upload (Presigned URLs).
 
+**Configurações padrão no arquivo `.env`:**
 ```env
 MINIO_ROOT_USER=minioadmin
 MINIO_ROOT_PASSWORD=minioadmin
@@ -284,125 +355,12 @@ UPLOAD_MAX_MB=200
 PRESIGN_EXPIRATION_SECONDS=900
 ```
 
-Fluxo logico das acoes:
-1) `POST /api/v1/uploads/presign` -> backend valida tamanho/tipo e retorna URL temporaria.
-2) Frontend faz `PUT` direto no MinIO usando a URL.
-3) `POST /api/v1/uploads/confirm` -> backend confere tamanho e formato real.
-4) `POST /api/v1/optimize` com `file_id` -> enfileira a task.
-5) Worker le o arquivo no MinIO e executa a otimizacao.
-
-2. Suba o ambiente:
-
-```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f
-```
-
-3. Acesso ao banco:
-
-```bash
-docker exec -it otimizador_db psql -U postgres -d otimizador_credito
-```
-
-### Observacao sobre persistencia
-
-O volume `postgres_data` e criado na primeira execucao e nao e apagado com
-`docker compose down`. Para reset completo do banco em desenvolvimento, use:
-
-```bash
-docker compose down -v
-```
-
----
-
-## Backend (API)
-
-Skeleton de backend em FastAPI fica em `apps/backend/`. Setup rápido (a partir da raiz do repo):
-
-```bash
-python -m venv apps/backend/.venv
-source apps/backend/.venv/bin/activate
-pip install -r apps/backend/requirements.txt
-uvicorn apps.backend.main:app --reload --port 8000
-```
-
-Healthcheck em http://localhost:8000/health e Swagger em http://localhost:8000/docs. Mais detalhes em `apps/backend/README.md`.
-
-## Testes de integração (upload + fila)
-
-Requer MinIO + backend + worker ativos via Docker:
-
-```bash
-RUN_UPLOAD_INTEGRATION=1 pytest apps/backend/tests/test_upload_integration.py -v
-```
-
-## Testes unitarios (rotas de fila)
-
-```bash
-/home/inteli/miniconda3/envs/inteliM6/bin/python -m pytest apps/backend/tests/test_optimize.py -v
-```
-
-## Testes Bruno (health + optimize)
-
-```bash
-cd apps/backend/bruno
-npx @usebruno/cli run 01-health 02-optimize --env-file environments/local.bru -r
-```
-
-## Testes Celery (integracao Redis + worker)
-
-```bash
-RUN_CELERY_INTEGRATION=1 /home/inteli/miniconda3/envs/inteliM6/bin/python -m pytest apps/algoritmo/test_queue_integration.py -v
-```
-
----
-
-## Execução de Testes
-
-Dois arquivos de teste, ambos executados a partir de `apps/`:
-
-```bash
-pytest       # resumido
-pytest -v    # detalhado por teste
-```
-
-| Arquivo | O que cobre |
-| --- | --- |
-| `test_preprocess.py` | Tabela de recalibração de PD (8 casos), limiares de α (5 casos), filtro econômico e construção do LP |
-| `test_simplex.py` | Compara a solução do Simplex próprio com o GLOP (OR-Tools) — tolerância de 1e-6 no valor objetivo e 1e-5 na solução `x` |
-
-> OR-Tools é usado **apenas para validação** nos testes. O pipeline de produção usa exclusivamente o Simplex implementado em `algoritmo_simplex.py`.
-
----
-
-## Atualizações da Interface
-
-### Tabela Completa de Resultados (Modal)
-* **O que foi adicionado**: Um modal interativo contendo a tabela de limites sugeridos a partir da tela de **Resultados**.
-* **Propósito**: Permitir a visualização detalhada e a validação individual dos dados de crédito (ID, Nome, Renda Mensal, Score, Limite Atual, Limite Sugerido e Status) de uma amostra de 30 clientes antes de exportar as tabelas oficiais de limites. O modal é de fácil acesso e fechamento pelo botão "X" ou pelo rodapé.
-
-### Painel de Visualização do Algoritmo (Balança de Decisão)
-* **O que foi adicionado**: Uma tela interativa de parametrização dinâmica e visualização sob a aba **"Visualização"** na barra lateral.
-* **Propósito**: Permitir que analistas e cientistas de dados simulem e vejam instantaneamente como as mudanças de variáveis (PD, Propensão de contratação, Capacidade de pagamento, Taxa de interchange e LGD) impactam a balança de decisão entre Retorno e Perda e o valor final do Retorno Unitário esperado (Pi Unitário). As barras verticais do gráfico e os indicadores variam dinamicamente conforme os sliders são manuseados.
-
----
-
-## Melhorias com Base em Feedback de Usabilidade
-Com base no feedback recebido para melhorar o suporte à tomada de decisão e a usabilidade do protótipo, foram implementados os seguintes refinamentos detalhados:
-
-1. **Dados Parciais nas Telas de Resultados**:
-   * *O que foi feito*: Adicionamos um modal interativo que exibe uma amostragem detalhada de 30 clientes da carteira de crédito.
-   * *Dados exibidos*: Inclui as colunas **ID do Cliente**, **Nome Completo**, **Renda Mensal (BRL)**, **Score de Crédito**, **Limite Atual (BRL)**, **Limite Sugerido Otimizado (BRL)** e **Status do Cliente** (Aprovado).
-   * *Propósito*: Apoiado na necessidade de conferir resultados pontuais e parciais sem depender do time de tecnologia, permitindo auditar o impacto individual das propostas de limite.
-
-2. **Visualização de Detalhes de Cada Cenário**:
-   * *O que foi feito*: Inclusão do botão *"Ver detalhes do cenário"* em cada um dos cartões listados na tela de cenários.
-   * *Dados exibidos*: Ao clicar, abre-se um modal detalhando os **Parâmetros de Entrada** (taxa de interchange, perda dado o default LGD e safra), as **Restrições & Metas** (teto de inadimplência física e financeira) e um **Resumo dos KPIs da Carteira** (total aprovados, inadimplência simulada, rentabilidade líquida e limite médio por cliente).
-   * *Propósito*: Permitir que o analista audite a fundo e compare o escopo gerador de cada simulação antes de tomar a decisão de política de crédito.
-
-3. **Clareza nos Ajustes do Algoritmo (Visualização)**:
-   * *O que foi feito*: Reestruturação completa do gráfico da Balança de Decisão de barras verticais para **barras horizontais comparativas** com as porcentagens exatas calculadas exibidas ao lado de cada uma. Também foram adicionadas as **unidades de medida** (%, R$) e um bloco de **"Contexto de Uso"** explicando que o painel serve para simular a sensibilidade do coeficiente de rentabilidade unitária (`c_i = p * pi_unit`).
+**Fluxo de Execução com Upload de Arquivo:**
+1. O Frontend solicita uma URL pré-assinada: `POST /api/v1/uploads/presign` (o backend valida os metadados do arquivo).
+2. O Frontend envia o arquivo via requisição HTTP `PUT` diretamente ao MinIO usando a URL gerada.
+3. O Frontend confirma o upload com a API: `POST /api/v1/uploads/confirm` (o backend valida a existência e integridade do arquivo).
+4. O Frontend dispara a otimização informando o ID do arquivo: `POST /api/v1/optimize`.
+5. A API enfileira a tarefa assíncrona; o Worker Celery lê a base diretamente do bucket do MinIO para processamento do solver.
 
 ---
 
