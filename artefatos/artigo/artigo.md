@@ -176,7 +176,9 @@ Os demais campos da base — `score_interno`, `score_generico_1`, `score_generic
 | Teto de PD financeira | $\overline{PD}^{\text{fin,ref}}$ | 2% | Teto de inadimplência financeira ponderada (restrição LP) |
 | Teto de PD física | $\overline{PD}^{\text{ref}}$ | 8% | Teto de PD média da carteira (pós-processamento) |
 
-O horizonte $T = 12$ merece justificativa especial: $r \cdot u$ representa receita mensal de interchange por unidade de limite, enquanto a `pd_produto` é treinada como probabilidade de inadimplência anual (Y1), padrão regulatório de Basileia II. Sem o fator $T$, o modelo compararia magnitudes em horizontes temporais distintos, subestimando sistematicamente o retorno. A calibração com $T = 12$ foi verificada empiricamente pela aderência da razão receita/perda ao observado na base histórica.
+Os parâmetros $r$, $u$ e $LGD$ foram confirmados junto à instituição financeira parceira e são consistentes com os referenciais de mercado documentados na literatura e na regulação setorial. A taxa de utilização média $u = 75\%$ reflete a fração do limite efetivamente mobilizada pelos portadores em regime de crédito rotativo, valor convergente com o empregado por So e Thomas (2011) em modelagem análoga de carteira de cartão. O $LGD = 0{,}80$ é compatível com os referenciais de perda dado o default para crédito ao consumidor sem garantia real, faixa documentada no arcabouço regulatório de Basileia II para carteiras de varejo não garantido (BCBS, 2006). A taxa de interchange $r = 1{,}75\%$ a.m. está alinhada com os patamares observados no mercado de cartões de crédito rotativo no Brasil, segmento cuja receita de intercâmbio se situa tipicamente na faixa de 1,5% a 2,0% ao mês sobre o limite utilizado.
+
+O horizonte $T = 12$ merece justificativa especial: $r \cdot u$ representa receita mensal de interchange por unidade de limite, enquanto a `pd_produto` é treinada como probabilidade de inadimplência anual (Y1), padrão regulatório de Basileia II (BCBS, 2006). Sem o fator $T$, o modelo compararia magnitudes em horizontes temporais distintos, subestimando sistematicamente o retorno. A calibração com $T = 12$ foi verificada empiricamente pela aderência da razão receita/perda ao observado na base histórica.
 
 #### 3.1.2 Ferramentas e Bibliotecas
 
@@ -204,7 +206,7 @@ O núcleo algorítmico é implementado integralmente em **Python 3.10+**, escolh
 
 **Docker** e **Docker Compose** containerizam e orquestram toda a stack. O `docker-compose.yml` sobe quatro serviços: `db` (PostgreSQL 17), `redis` (Redis 7), `backend` (API FastAPI) e `worker` (Celery + algoritmo).
 
-**Bruno** é utilizada para testes manuais de API. A coleção documentada em `apps/backend/bruno/` cobre os endpoints de healthcheck, otimização, usuários e execuções.
+**Bruno** é utilizado para testes manuais de API. A coleção documentada em `apps/backend/bruno/` cobre os endpoints de healthcheck, otimização, usuários e execuções.
 
 **React 18** com **Vite** é o framework utilizado para o desenvolvimento do frontend. A interface compreende cinco telas funcionais que consomem a API REST do backend, permitindo que analistas de crédito configurem parâmetros, acompanhem execuções e visualizem resultados sem acesso à linha de comando.
 
@@ -222,12 +224,6 @@ O conjunto de testes é dividido em três grupos:
 - Testes unitários do algoritmo: `pytest apps/algoritmo/test_preprocess.py` e `test_simplex.py`.
 - Testes de integração da API: `pytest apps/backend/tests/test_optimize.py`.
 - Teste de integração da fila Celery: `RUN_CELERY_INTEGRATION=1 pytest apps/algoritmo/test_queue_integration.py`.
-
-#### 3.1.4 Arquitetura do Sistema
-
-A arquitetura segue um padrão produtor-consumidor com persistência relacional. A API FastAPI (backend) atua como produtor: recebe requisições HTTP, valida payloads, grava metadados na tabela `execucoes` e publica mensagens no broker Redis. O worker Celery atua como consumidor: consome a fila `otimizacao`, executa o pipeline de otimização e devolve o resultado. O backend então persiste os resultados detalhados na tabela `resultados` e atualiza o status da execução. Essa separação permite que múltiplos usuários disparem otimizações simultâneas sem bloquear a API, enquanto o worker processa os jobs de forma sequencial ou paralela conforme configuração.
-
-O frontend React consome os endpoints do backend para apresentar uma interface gráfica ao usuário final, completamente desacoplada do núcleo algorítmico.
 
 ### 3.2 Métodos
 
@@ -403,7 +399,7 @@ A solução ótima contínua $L^* = (L_1^*, \ldots, L_n^*)$ retornada pelo solve
 
 **Corte por inadimplência física (*bottom-up*).** O LP controla a inadimplência financeira ponderada (R2), mas não a inadimplência física — PD média simples dos clientes aprovados. Incluí-la como restrição do LP exigiria uma razão entre somatórias, o que é não-linear sem variáveis inteiras. Por isso, ela é monitorada no pós-processamento: calcula-se $\overline{PD} = \frac{1}{|A|} \sum_{i \in A} PD_i$, onde $A$ é o conjunto de clientes aprovados. Se $\overline{PD} > \overline{PD}^{\text{ref}}$ (teto de 8%), o cliente de maior $PD_i$ em $A$ é removido ($L_i^* \leftarrow 0$) e o processo repete-se até o teto ser respeitado ou a carteira ficar vazia.
 
-Na prática, esse corte raramente é acionado: o filtro da seção 3.2.3.4 já exclui clientes com $PD_i > 19{,}69\%$, muito acima do teto físico de 8%, de modo que a carteira aprovada raramente supera esse limiar.
+Na prática, esse corte raramente é acionado em razão de dois mecanismos combinados. O primeiro é o filtro da seção 3.2.3.4, que elimina previamente clientes com $PD_i > 19{,}69\%$. O segundo — e mais determinante — é o efeito disciplinador da própria restrição R2: ao exigir que a PD média ponderada pelos limites não ultrapasse $\overline{PD}^{\text{fin,ref}} = 2\%$, R2 força o solver a concentrar a alocação de limite predominantemente em clientes de baixa PD, deprimindo também a PD simples média da carteira aprovada para valores consistentemente inferiores ao teto físico de 8%. A inadimplência física é, portanto, controlada indiretamente pela restrição financeira antes mesmo de o pós-processamento ser alcançado.
 
 **Persistência estruturada.** Após a conclusão do pós-processamento, o worker retorna um payload contendo `summary` (métricas agregadas) e `clients` (lista de decisões individuais). O backend persiste esses dados no PostgreSQL: a tabela `execucoes` recebe o sumário e os metadados da rodada (`parametros` JSONB, `base_origem`, `base_hash` SHA-256, `valor_objetivo_lp`, `lucro_total_realizado`), enquanto a tabela `resultados` recebe uma linha por cliente, com um snapshot completo dos atributos que entraram no LP (`pd_original`, `pd_recalibrada`, `faixa_pd`, `alpha`, `pi_unit`, `p`, `l_otimo_lp`, `l_final`, `lucro_realizado`, `elegivel`, `aprovado`, `motivo_rejeicao`).
 
