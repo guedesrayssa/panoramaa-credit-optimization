@@ -29,8 +29,10 @@ Esta entrega do front-end priorizou o atendimento das necessidades mapeadas nas 
 | **US-05** | Configurar parâmetros críticos (PD, propensão, capacidade, LGD) na interface. | Média | Sliders interativos na Tela de Visualização/Ajustes. |
 | **US-06** | Simular diferentes combinações de metas de forma autônoma (trade-offs). | Média | Gráfico e sliders na Tela de Visualização/Ajustes. |
 | **US-07** | Execução rápida e sob demanda do modelo de otimização. | Alta | Tela de processamento com feedback visual e polling. |
-| **US-08** | Autenticar usuário para isolamento de dados e execuções paralelas. | Média | Tela de Login e Cadastro (Signup). |
-| **US-09** | Carregar bases de clientes em formato CSV através da interface. | Alta | Importação de arquivos no cabeçalho comum. |
+| **US-08*** | Autenticar usuário para isolamento de dados e execuções paralelas. | Média | Tela de Login e Cadastro (Signup). |
+| **US-09*** | Carregar bases de clientes em formato CSV através da interface. | Alta | Importação de arquivos no cabeçalho comum. |
+
+*\*Nota: As histórias US-08 e US-09 surgiram nesta sprint (Sprint 3) como fluxos adicionais identificados para otimizar a experiência de múltiplos usuários e a flexibilidade operacional do sistema.*
 
 ---
 
@@ -43,7 +45,7 @@ Esta entrega do front-end priorizou o atendimento das necessidades mapeadas nas 
 5. [Transição das Telas Figma para o Protótipo Atual](#5-transição-das-telas-figma-para-o-protótipo-atual)
 6. [Implementação de Micro-animações com p5.js](#6-implementação-de-micro-animações-com-p5js)
 7. [Novos Componentes e Adequação ao Feedback](#7-novos-componentes-e-adequação-ao-feedback)
-8. [Alinhamento Frontend ↔ Backend](#8-alinhamento-frontend--backend)
+8. [Alinhamento Frontend e Backend](#8-alinhamento-frontend--backend)
 
 ---
 
@@ -193,7 +195,7 @@ Esta seção apresenta os quatro fluxos principais desenvolvidos no protótipo d
 Esta mini seção detalha os novos fluxos adicionais implementados para otimizar a experiência de multiplos usuários e a flexibilidade operacional da ferramenta PANorama.
 
 ### Fluxo 5: Upload e Seleção de Base Personalizada (Importação de CSV)
-* **User Story Relacionada:**
+ **User Story Relacionada:**
   * **US09**: Como analista de crédito sênior, desejo realizar o upload de novas bases de clientes em formato CSV através da interface, para que eu possa rodar o modelo solver em carteiras personalizadas ou históricas sem depender do suporte de scripts ou atualizações manuais no código por parte da equipe de TI/Data Science.
 * **Justificativa e Regra de Negócio:** Este fluxo oferece maior liberdade operacional e adaptabilidade para a persona da analista de crédito (como a persona Joana). Em vez de estar limitada a bases de safras fixas integradas de forma estática no sistema, a analista pode carregar arquivos CSV contendo novos grupos de clientes recém-extraídos de produção, rodar estudos em safras históricas ou realizar testes de estresse em carteiras customizadas sob medida, dando plena autonomia para a simulação de políticas de concessão de crédito.
 
@@ -218,7 +220,7 @@ Esta mini seção detalha os novos fluxos adicionais implementados para otimizar
 
 
 ### Fluxo 6: Autenticação de Usuário (Login e Cadastro)
-* **User Story Relacionada:**
+ **User Story Relacionada:**
   * **US08**: Como analista ou gestor de crédito, desejo me registrar e autenticar na plataforma para que minhas execuções e cenários salvos fiquem isolados, garantindo que múltiplos usuários possam operar e rodar otimizações simultaneamente sem colisões ou interferência nos resultados.
 * **Justificativa** Em um ambiente corporativo no Banco PAN, diversas analistas de políticas de crédito trabalham simultaneamente no teste e ajuste de regras. Sem uma camada de autenticação, as execuções de otimização seriam de escopo global e causariam conflitos de concorrência na escrita (por exemplo, um usuário sobrescrevendo a simulação ativa de outro). A inclusão do Login e Cadastro de Contas resolve essa dor, identificando univocamente cada analista para isolar suas sessões e bases salvas.
 
