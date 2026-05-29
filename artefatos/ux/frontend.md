@@ -1,5 +1,8 @@
 # Protótipo do Front-End Implementado
 
+O front-end da aplicação PANorama foi desenvolvido em React utilizando o bundler Vite para otimizar o desenvolvimento local e a compilação dos arquivos estáticos. A interface implementa o padrão visual do Banco Pan e organiza os fluxos principais de uso do protótipo: autenticação, visão geral, execução do modelo, resultados, comparação de cenários e visualização do algoritmo.
+
+
 <div align="center">
     <img src="../../assets/Thumbnail2.png" alt="Capa do Protótipo PANorama" style="max-width:400px;height:auto;">
 </div>
@@ -8,8 +11,6 @@
     <sub>Figura 1: Capa do protótipo front-end implementado. Fonte: Autoria própria (2026).</sub>
 </div>
 <br>
-
-O front-end da aplicação PANorama foi desenvolvido em React utilizando o bundler Vite para otimizar o desenvolvimento local e a compilação dos arquivos estáticos. A interface implementa o padrão visual do Banco Pan e organiza os fluxos principais de uso do protótipo: autenticação, visão geral, execução do modelo, resultados, comparação de cenários e visualização do algoritmo.
 
 O código-fonte do front-end está localizado na pasta [apps/frontend/](../../apps/frontend/).
 
@@ -20,8 +21,8 @@ O código-fonte do front-end está localizado na pasta [apps/frontend/](../../ap
 1. [Setup para Iniciar o Projeto](#1-setup-para-iniciar-o-projeto)
 2. [Fluxos de Usabilidade e Demonstração](#2-fluxos-de-usabilidade-e-demonstração)
 3. [Novos Fluxos Desenvolvidos](#3-novos-fluxos-desenvolvidos)
-4. [Transição das Telas Figma para o Protótipo Atual](#4-transição-das-telas-figma-para-o-protótipo-atual)
-5. [Mapa do Fluxo Atual](#5-mapa-do-fluxo-atual)
+4. [Mapa do Fluxo Atual](#4-mapa-do-fluxo-atual)
+5. [Transição das Telas Figma para o Protótipo Atual](#5-transição-das-telas-figma-para-o-protótipo-atual)
 
 ---
 
@@ -205,7 +206,7 @@ Esta mini seção detalha os novos fluxos adicionais implementados para otimizar
 <table width="100%">
   <tr>
     <td width="50%" align="center" valign="middle">
-      <img src="../../assets/F.png" alt="Fluxo 6 - Diagrama" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <img src="../../assets/F6.png" alt="Fluxo 6 - Diagrama" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
       <br>
       <sub>Figura: Diagrama do Fluxo de Upload de CSV</sub>
     </td>
@@ -221,19 +222,9 @@ Esta mini seção detalha os novos fluxos adicionais implementados para otimizar
 
 ---
 
-## 4. Transição das Telas Figma para o Protótipo Atual
-
-&emsp;No processo de refinamento e evolução contínua da ferramenta, novos fluxos de usabilidade e telas foram primeiramente idealizados e desenhados no Figma, utilizando os princípios visuais do Banco Pan, antes de serem integrados como componentes interativos no protótipo funcional atual em React:
-
-1. **Autenticação (Login e Cadastro):** Desenhados no Figma como um fluxo completo para gerenciar o acesso de múltiplos usuários. No protótipo React, foram integradas as páginas `Login.jsx` e `Signup.jsx` associadas ao estado global do `App.jsx`, permitindo o isolamento da sessão e dos cenários de otimização de cada analista e viabilizando o uso simultâneo sem conflitos de concorrência.
-2. **Upload e Importação de Base CSV:** Concebidos no Figma como um modal interativo composto por uma zona de arraste de arquivos, feedback visual de processamento e tela de confirmação de sucesso. No protótipo React, foi incorporado um atalho de upload `📤` no cabeçalho comum (`Layout.jsx`), permitindo carregar arquivos dinâmicos no estado de React, com reset automático de status a cada reload de página (F5).
-
----
-
-## 5. Mapa do Fluxo Atual
+## 4. Mapa do Fluxo Atual
 
 O fluxo atual do protótipo é controlado principalmente pelo componente `App.jsx`, que mantém os estados globais de sessão, página ativa e CSV selecionado. A navegação interna acontece por abas via `activeTab`, enquanto os modais são renderizados localmente nas telas de Resultados e Cenários.
-
 
 É Possivel visualizar a documentação interativa e detalhada de todos os fluxos de tela no Figma Board oficial:
 [Fluxos da Solução - Figma Board](https://www.figma.com/board/WUgy6s7VuNsvMd5VvNiK6R/Fluxos-da-solu%C3%A7%C3%A3o?node-id=0-1&t=jogNYz4Aavqsu44l-1)
@@ -275,5 +266,23 @@ Cobre os módulos auxiliares: a tela de Início com atalhos rápidos para as pri
 <div align="center">
     <br>
     <sub>Figura 3: Diagrama de Início, Ajustes e Seleção de Modelo. Fonte: Autoria própria (2026).</sub>
+</div>
+<br>
+
+---
+
+## 5. Transição das Telas Figma para o Protótipo Atual
+
+&emsp;No processo de refinamento e evolução contínua da ferramenta, novos fluxos de usabilidade e telas foram primeiramente idealizados e desenhados no Figma, utilizando os princípios visuais do Banco Pan, antes de serem integrados como componentes interativos no protótipo funcional atual em React:
+
+1. **Autenticação (Login e Cadastro):** Desenhados no Figma como um fluxo completo para gerenciar o acesso de múltiplos usuários. No protótipo React, foram integradas as páginas `Login.jsx` e `Signup.jsx` associadas ao estado global do `App.jsx`, permitindo o isolamento da sessão e dos cenários de otimização de cada analista e viabilizando o uso simultâneo sem conflitos de concorrência.
+2. **Upload e Importação de Base CSV:** Concebidos no Figma como um modal interativo composto por uma zona de arraste de arquivos, feedback visual de processamento e tela de confirmação de sucesso. No protótipo React, foi incorporado um atalho de upload `📤` no cabeçalho comum (`Layout.jsx`), permitindo carregar arquivos dinâmicos no estado de React, com reset automático de status a cada reload de página (F5).
+
+<br>
+
+<div align="center">
+    <img src="../../assets/novas_telas.png" alt="Novas Telas Figma" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+    <br>
+    <sub>Figura: Novas Telas Figma integradas ao Protótipo</sub>
 </div>
 <br>
