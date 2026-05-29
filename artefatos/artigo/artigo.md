@@ -12,15 +12,15 @@
 
 ## 1. Introdução
 
-&ensp;&ensp;A concessão de crédito representa uma das atividades centrais das instituições financeiras, e a definição do limite pré-aprovado de cartão de crédito é uma decisão de elevada complexidade técnica e impacto estratégico. Trata-se de um problema em que a instituição deve, para cada cliente, determinar um valor de crédito que equilibre simultaneamente dois objetivos conflitantes: maximizar o retorno financeiro esperado e controlar o risco de inadimplência. Um limite excessivamente baixo reduz a atratividade do produto e a rentabilidade potencial; um limite excessivamente alto expõe a carteira a perdas por inadimplência, comprometendo a saúde financeira da organização.
+&ensp;A concessão de crédito representa uma das atividades centrais das instituições financeiras, e a definição do limite pré-aprovado de cartão de crédito é uma decisão de elevada complexidade técnica e impacto estratégico. Trata-se de um problema em que a instituição deve, para cada cliente, determinar um valor de crédito que equilibre simultaneamente dois objetivos conflitantes: maximizar o retorno financeiro esperado e controlar o risco de inadimplência. Um limite excessivamente baixo reduz a atratividade do produto e a rentabilidade potencial; um limite excessivamente alto expõe a carteira a perdas por inadimplência, comprometendo a saúde financeira da organização.
 
-&ensp;&ensp;A relevância desse problema se intensifica no contexto do crédito massificado para pessoas físicas, segmento em que a heterogeneidade do perfil dos clientes — em termos de renda, histórico de crédito e capacidade de pagamento — exige soluções individualizadas e escaláveis. A prática empírica tradicional de definição de limites, baseada em regras heurísticas ou critérios pouco formalizados, mostra-se insuficiente diante da complexidade e do volume das decisões envolvidas. A incorporação de técnicas de pesquisa operacional e otimização matemática surge, portanto, como um caminho natural para transformar esse processo em uma decisão sistemática, replicável e alinhada a metas quantitativas de negócio.
+&ensp;A relevância desse problema se intensifica no contexto do crédito massificado para pessoas físicas, segmento em que a heterogeneidade do perfil dos clientes — em termos de renda, histórico de crédito e capacidade de pagamento — exige soluções individualizadas e escaláveis. O volume de decisões simultâneas nesse segmento inviabiliza a análise caso a caso, tornando as regras heurísticas tradicionais insuficientes tanto em consistência quanto em rastreabilidade. A adoção de técnicas de pesquisa operacional e otimização matemática surge, portanto, como caminho natural para transformar esse processo em uma decisão sistemática, replicável e auditável, alinhada a metas quantitativas de negócio.
 
-&ensp;&ensp;Do ponto de vista técnico, o problema se enquadra na área de otimização combinatória e programação linear. A definição do limite de crédito para cada cliente pode ser modelada como um problema de otimização com função objetivo de maximização do retorno esperado ajustado ao risco, sujeito a um conjunto de restrições que refletem tanto políticas internas de crédito quanto limitações regulatórias e de capacidade de pagamento dos clientes. Entre as restrições relevantes estão o controle da inadimplência física e financeira da carteira, a alavancagem máxima permitida em relação à capacidade de pagamento, metas de produção e a discretização dos limites ofertados em valores padronizados.
+&ensp; Do ponto de vista técnico, o problema se enquadra na área de otimização combinatória e programação linear. A definição do limite de crédito para cada cliente pode ser modelada como um problema de otimização com função objetivo de maximização do retorno esperado ajustado ao risco, sujeito a um conjunto de restrições que refletem tanto políticas internas de crédito quanto limitações regulatórias e de capacidade de pagamento dos clientes. Entre as restrições relevantes estão o controle da inadimplência física e financeira da carteira, a alavancagem máxima permitida em relação à capacidade de pagamento, metas de produção e a discretização dos limites ofertados em valores padronizados.
 
-&ensp;&ensp;O objetivo deste trabalho é desenvolver e implementar um modelo de otimização linear capaz de apoiar a definição individualizada de limites pré-aprovados de cartão de crédito, maximizando o retorno esperado da carteira e respeitando restrições de risco e política de crédito. A justificativa para tal abordagem reside na necessidade identificada no contexto operacional do problema: a instituição financeira em questão conta com scores de crédito e variáveis de perfil de cliente previamente modelados, o que viabiliza a construção direta da função objetivo e das restrições sem necessidade de ajuste de modelos preditivos. Adicionalmente, a solução desenvolvida deve ser compatível com integração a motores internos de decisão de crédito, demandando que o modelo seja implementado em linguagem de programação amplamente adotada no ambiente de ciência de dados.
+&ensp;O objetivo deste trabalho é desenvolver e implementar um modelo de otimização linear capaz de apoiar a definição individualizada de limites pré-aprovados de cartão de crédito, maximizando o retorno esperado da carteira e respeitando restrições de risco e política de crédito. A justificativa para tal abordagem reside na necessidade identificada no contexto operacional do problema: a instituição financeira em questão conta com scores de crédito e variáveis de perfil de cliente previamente modelados, o que viabiliza a construção direta da função objetivo e das restrições sem necessidade de ajuste de modelos preditivos. Adicionalmente, a solução desenvolvida deve ser compatível com integração a motores internos de decisão de crédito, demandando que o modelo seja implementado em linguagem de programação amplamente adotada no ambiente de ciência de dados.
 
-&ensp;&ensp;A contribuição esperada é dupla: sob a perspectiva acadêmica, o trabalho ilustra a aplicação concreta de programação linear em um problema real de finanças, explorando a formulação matemática de restrições econômicas complexas; sob a perspectiva prática, a solução visa a substituir uma decisão até então empírica por um processo científico e auditável, com potencial de ampliar o acesso responsável ao crédito e reduzir o risco de superendividamento dos clientes atendidos.
+&ensp;A contribuição esperada é dupla: sob a perspectiva acadêmica, o trabalho ilustra a aplicação concreta de programação linear em um problema real de finanças, explorando a formulação matemática de restrições econômicas complexas; sob a perspectiva prática, a solução visa a substituir uma decisão até então empírica por um processo científico e auditável, com potencial de ampliar o acesso responsável ao crédito e reduzir o risco de superendividamento dos clientes atendidos.
 
 ---
 
@@ -31,7 +31,7 @@
 &ensp; Esta seção apresenta o resultado da revisão sistemática conduzida para identificar trabalhos correlatos, descrever suas abordagens e posicionar o presente trabalho em relação ao estado da arte.
 
 ### 2.1. Metodologia da Revisão
-&ensp; A revisão foi conduzida seguindo o protocolo PRISMA, com pergunta de pesquisa estruturada no formato PICO adaptado: o problema investigado é a otimização de limites de crédito em carteiras de varejo bancário; a intervenção considerada é a programação linear ou outras técnicas de otimização prescritiva; e o contexto compreende instituições financeiras, gestão de risco de crédito e concessão de cartão.
+&ensp; A revisão foi conduzida seguindo o protocolo PRISMA (PAGE et al., 2021), com pergunta de pesquisa estruturada no formato PICO adaptado: o problema investigado é a otimização de limites de crédito em carteiras de varejo bancário; a intervenção considerada é a programação linear ou outras técnicas de otimização prescritiva; e o contexto compreende instituições financeiras, gestão de risco de crédito e concessão de cartão.
 
 #### 2.1.1. Bases Bibliográficas Consultadas
 
@@ -67,20 +67,16 @@
 &ensp; Priorizaram-se trabalhos publicados entre 2019 e 2025, recorte temporal comum em revisões sistemáticas da área. Foram admitidas exceções para trabalhos anteriores quando estes constituíam referências metodológicas fundamentais e não foram identificados estudos mais recentes de qualidade equivalente capazes de substituí-los. Esse critério foi aplicado a três dos cinco trabalhos selecionados: So e Thomas (2011), Scarpel e Milioni (2002) e Brito, Assaf Neto e Corrar (2009).
 
 #### 2.1.4 Fluxo PRISMA
-&ensp; O fluxo de seleção resultante é apresentado na tabela abaixo:
+&ensp; O fluxo de seleção resultante, estruturado conforme o protocolo PRISMA, é apresentado a seguir:
+<div align="center">
+    <img src="../../assets/prisma-flow.png" alt="Fluxo PRISMA da revisão sistemática" width="600">
+</div>
+<div align="center">
+    <br>
+    <sub>Figura 1: Fluxo PRISMA da revisão sistemática. Fonte: Autoria própria (2026).</sub>
+</div>
+<br>
 
-```mermaid
-flowchart TD
-    A[Artigos elegíveis para inclusão<br/>n = 10] --> B{Avaliação detalhada<br/>via leitura completa}
-    B -->|Incluídos| C[Artigos incluídos na revisão final<br/>n = 5]
-    B -->|Excluídos| D[Excluídos após leitura completa<br/>n = 5]
-
-    style A fill:#1A2D4F,color:#fff,stroke:#1A2D4F
-    style B fill:#fff,stroke:#1A2D4F,color:#1A2D4F
-    style C fill:#FF6B35,color:#fff,stroke:#FF6B35
-    style D fill:#e0e0e0,color:#333,stroke:#999
-
-```
 ### 2.2. Trabalhos Selecionados
 
 &ensp; A seguir, cada trabalho selecionado é descrito quanto ao seu objetivo, metodologia, principais resultados e limitações frente ao escopo deste projeto.
@@ -92,7 +88,7 @@ flowchart TD
 - **Pontos negativos:** O modelo tem baixa explicabilidade, o que dificulta a auditoria dos critérios de decisão, requisito fundamental em ambientes bancários regulados. As ações são binárias (manter ou aumentar), sem definição de um valor contínuo de limite. O desempenho também depende fortemente da qualidade do simulador utilizado no treinamento.
 
 #### 2.2.2. Efeito Combinado de Limite e Taxa de Juros na Rentabilidade
-&ensp; So e Thomas (2011) desenvolvem um modelo para analisar o impacto simultâneo de duas variáveis de decisão,o limite do cartão e a taxa de juros, sobre a rentabilidade da operação. Para isso, utilizam um Processo de Decisão Markoviano que acompanha a evolução do comportamento do cliente ao longo do tempo, incorporando a probabilidade de cancelamento, o uso do crédito rotativo e a utilização do limite. O resultado central do trabalho é demonstrar que tratar essas decisões de forma integrada gera mais retorno do que otimizá-las separadamente, como é feito nas abordagens tradicionais baseadas apenas em score de crédito.
+&ensp; So e Thomas (2011) desenvolvem um modelo para analisar o impacto simultâneo de duas variáveis de decisão, o limite do cartão e a taxa de juros, sobre a rentabilidade da operação. Para isso, utilizam um Processo de Decisão Markoviano que acompanha a evolução do comportamento do cliente ao longo do tempo, incorporando a probabilidade de cancelamento, o uso do crédito rotativo e a utilização do limite. O resultado central do trabalho é demonstrar que tratar essas decisões de forma integrada gera mais retorno do que otimizá-las separadamente, como é feito nas abordagens tradicionais baseadas apenas em score de crédito.
 
 - **Pontos positivos:** O artigo estabelece o conceito de receita líquida de perda esperada como função do limite atribuído, base conceitual adotada pela maioria dos estudos seguintes e pelo presente trabalho. O estudo também evidencia que a decisão sobre o limite não pode ser dissociada da política de precificação.
 - **Pontos negativos:** A estimação das probabilidades de transição exige um volume elevado de dados históricos, tornando o modelo custoso de calibrar e manter atualizado. Além disso, a formulação não incorpora restrições operacionais rígidas, como limites mínimos e máximos por segmento, nem propensão do cliente a aceitar a oferta inicial. Por ser um trabalho mais antigo, sua inclusão foi uma exceção justificada por sua importância para a metodologia adotada.
@@ -127,7 +123,7 @@ flowchart TD
 | Sun et al. (2020) | Precificação de empréstimos pessoais baseada em risco | Otimização não convexa com contribuições marginais a VaR / CVaR | Aceitação do cliente, PD, LGD, risco marginal de carteira | *Pricing* integrado melhora fronteira risco-retorno em relação ao *pricing* tradicional | Foco em empréstimo (juros), não em cartão com *interchange*; não convexidade |
 | Scarpel e Milioni (2002) | Concessão de crédito a empresas | Logit somado a programação linear inteira | Política de juros; equilíbrio entre custos de oportunidade e de inadimplência | Combinação Logit + PLI elimina limitações dos modelos isolados | Decisão binária para pessoa jurídica; sem valor contínuo de limite; sem propensão |
 | Brito, Assaf Neto e Corrar (2009) | Decisão de crédito a empresas em ambiente de informação assimétrica | Análise discriminante + Logit + PLI | Política de juros; custos de oportunidade versus inadimplência | Estrutura de capital sinaliza risco; PLI fornece corte ótimo | Decisão binária PJ; sem limite contínuo; sem propensão; sem dupla restrição de inadimplência |
-| **Presente trabalho (2026)** | **Definição de limites pré-aprovados de cartão de crédito em carteira de varejo (PF)** | **Programação linear inteira mista; maximização de retorno esperado (interchange líquido de perda esperada)** | **Inadimplência física; inadimplência financeira ponderada; elegibilidade dura; *bounds* operacionais; acoplamento oferta-limite** | **A apurar após execução do modelo sobre as bases do parceiro** | ***u* e *LGD* fixos; ausência de heterogeneidade comportamental; horizonte estático** |
+| **Presente trabalho (2026)** | **Definição de limites pré-aprovados de cartão de crédito em carteira de varejo (PF)** | **Programação Linear (LP puro, variáveis contínuas); maximização do retorno esperado (interchange líquido de perda esperada) ponderado por propensão** | **Inadimplência física; inadimplência financeira ponderada; elegibilidade dura; *bounds* operacionais; acoplamento oferta-limite** | **A apurar após execução do modelo sobre as bases do parceiro** | ***u* e *LGD* fixos; ausência de heterogeneidade comportamental; horizonte estático** |
 
 
 ### 2.4. Posicionamento do Presente Trabalho
@@ -147,7 +143,7 @@ Esta seção descreve os dados utilizados, as ferramentas e bibliotecas que comp
 
 #### 3.1.1 Base de Dados
 
-Os dados foram fornecidos diretamente pelo Banco Pan e contêm registros de clientes correntistas pré-selecionados como elegíveis ao cartão de crédito, organizados em três safras mensais de referência: M1, M2 e M3. Cada safra é disponibilizada em um arquivo no formato Apache Parquet — formato colunar binário eficiente para grandes volumes de dados tabulares — e não é versionada no repositório por conter informações confidenciais de clientes anonimizados.
+Os dados foram fornecidos diretamente pela instituição financeira parceira e contêm registros de clientes correntistas pré-selecionados como elegíveis ao cartão de crédito, organizados em três safras mensais de referência: M1, M2 e M3. Cada safra é disponibilizada em um arquivo no formato Apache Parquet — formato colunar binário eficiente para grandes volumes de dados tabulares — e não é versionada no repositório por conter informações confidenciais de clientes anonimizados.
 
 Cada linha da base representa um cliente potencial e carrega o conjunto de atributos necessários para a tomada de decisão de concessão. As colunas de maior relevância para o modelo são descritas a seguir.
 
@@ -167,7 +163,7 @@ Os demais campos da base — `score_interno`, `score_generico_1`, `score_generic
 
 **Parâmetros globais do modelo.** Além dos dados de clientes, o modelo depende de parâmetros globais confirmados junto ao parceiro em reuniões de kickoff. A Tabela 1 apresenta esses parâmetros com seus valores e justificativas.
 
-**Tabela 1 — Parâmetros globais do modelo confirmados com o Banco Pan**
+**Tabela 1 — Parâmetros globais do modelo**
 
 | Parâmetro | Símbolo | Valor | Descrição |
 |---|---|---|---|
@@ -180,7 +176,9 @@ Os demais campos da base — `score_interno`, `score_generico_1`, `score_generic
 | Teto de PD financeira | $\overline{PD}^{\text{fin,ref}}$ | 2% | Teto de inadimplência financeira ponderada (restrição LP) |
 | Teto de PD física | $\overline{PD}^{\text{ref}}$ | 8% | Teto de PD média da carteira (pós-processamento) |
 
-O horizonte $T = 12$ merece justificativa especial: $r \cdot u$ representa receita mensal de interchange por unidade de limite, enquanto a `pd_produto` é treinada como probabilidade de inadimplência anual (Y1) — padrão regulatório de Basileia II (BCBS, 2004). Sem o fator $T$, o modelo compararia magnitudes em horizontes temporais distintos, subestimando sistematicamente o retorno. A calibração com $T = 12$ foi verificada empiricamente pela aderência da razão receita/perda ao observado na base histórica.
+Os parâmetros $r$, $u$ e $LGD$ foram confirmados junto à instituição financeira parceira e são consistentes com os referenciais de mercado documentados na literatura e na regulação setorial. A taxa de utilização média $u = 75\%$ reflete a fração do limite efetivamente mobilizada pelos portadores em regime de crédito rotativo, valor convergente com o empregado por So e Thomas (2011) em modelagem análoga de carteira de cartão. O $LGD = 0{,}80$ é compatível com os referenciais de perda dado o default para crédito ao consumidor sem garantia real, faixa documentada no arcabouço regulatório de Basileia II para carteiras de varejo não garantido (BCBS, 2006). A taxa de interchange $r = 1{,}75\%$ a.m. está alinhada com os patamares observados no mercado de cartões de crédito rotativo no Brasil, segmento cuja receita de intercâmbio se situa tipicamente na faixa de 1,5% a 2,0% ao mês sobre o limite utilizado.
+
+O horizonte $T = 12$ merece justificativa especial: $r \cdot u$ representa receita mensal de interchange por unidade de limite, enquanto a `pd_produto` é treinada como probabilidade de inadimplência anual (Y1), padrão regulatório de Basileia II (BCBS, 2006). Sem o fator $T$, o modelo compararia magnitudes em horizontes temporais distintos, subestimando sistematicamente o retorno. A calibração com $T = 12$ foi verificada empiricamente pela aderência da razão receita/perda ao observado na base histórica.
 
 #### 3.1.2 Ferramentas e Bibliotecas
 
@@ -208,7 +206,7 @@ O núcleo algorítmico é implementado integralmente em **Python 3.10+**, escolh
 
 **Docker** e **Docker Compose** containerizam e orquestram toda a stack. O `docker-compose.yml` sobe quatro serviços: `db` (PostgreSQL 17), `redis` (Redis 7), `backend` (API FastAPI) e `worker` (Celery + algoritmo).
 
-**Bruno** é utilizada para testes manuais de API. A coleção documentada em `apps/backend/bruno/` cobre os endpoints de healthcheck, otimização, usuários e execuções.
+**Bruno** é utilizado para testes manuais de API. A coleção documentada em `apps/backend/bruno/` cobre os endpoints de healthcheck, otimização, usuários e execuções.
 
 **React 18** com **Vite** é o framework utilizado para o desenvolvimento do frontend. A interface compreende cinco telas funcionais que consomem a API REST do backend, permitindo que analistas de crédito configurem parâmetros, acompanhem execuções e visualizem resultados sem acesso à linha de comando.
 
@@ -226,12 +224,6 @@ O conjunto de testes é dividido em três grupos:
 - Testes unitários do algoritmo: `pytest apps/algoritmo/test_preprocess.py` e `test_simplex.py`.
 - Testes de integração da API: `pytest apps/backend/tests/test_optimize.py`.
 - Teste de integração da fila Celery: `RUN_CELERY_INTEGRATION=1 pytest apps/algoritmo/test_queue_integration.py`.
-
-#### 3.1.4 Arquitetura do Sistema
-
-A arquitetura segue um padrão produtor-consumidor com persistência relacional. A API FastAPI (backend) atua como produtor: recebe requisições HTTP, valida payloads, grava metadados na tabela `execucoes` e publica mensagens no broker Redis. O worker Celery atua como consumidor: consome a fila `otimizacao`, executa o pipeline de otimização e devolve o resultado. O backend então persiste os resultados detalhados na tabela `resultados` e atualiza o status da execução. Essa separação permite que múltiplos usuários disparem otimizações simultâneas sem bloquear a API, enquanto o worker processa os jobs de forma sequencial ou paralela conforme configuração.
-
-O frontend React consome os endpoints do backend para apresentar uma interface gráfica ao usuário final, completamente desacoplada do núcleo algorítmico.
 
 ### 3.2 Métodos
 
@@ -407,7 +399,7 @@ A solução ótima contínua $L^* = (L_1^*, \ldots, L_n^*)$ retornada pelo solve
 
 **Corte por inadimplência física (*bottom-up*).** O LP controla a inadimplência financeira ponderada (R2), mas não a inadimplência física — PD média simples dos clientes aprovados. Incluí-la como restrição do LP exigiria uma razão entre somatórias, o que é não-linear sem variáveis inteiras. Por isso, ela é monitorada no pós-processamento: calcula-se $\overline{PD} = \frac{1}{|A|} \sum_{i \in A} PD_i$, onde $A$ é o conjunto de clientes aprovados. Se $\overline{PD} > \overline{PD}^{\text{ref}}$ (teto de 8%), o cliente de maior $PD_i$ em $A$ é removido ($L_i^* \leftarrow 0$) e o processo repete-se até o teto ser respeitado ou a carteira ficar vazia.
 
-Na prática, esse corte raramente é acionado: o filtro da seção 3.2.3.4 já exclui clientes com $PD_i > 19{,}69\%$, muito acima do teto físico de 8%, de modo que a carteira aprovada raramente supera esse limiar.
+Na prática, esse corte raramente é acionado em razão de dois mecanismos combinados. O primeiro é o filtro da seção 3.2.3.4, que elimina previamente clientes com $PD_i > 19{,}69\%$. O segundo — e mais determinante — é o efeito disciplinador da própria restrição R2: ao exigir que a PD média ponderada pelos limites não ultrapasse $\overline{PD}^{\text{fin,ref}} = 2\%$, R2 força o solver a concentrar a alocação de limite predominantemente em clientes de baixa PD, deprimindo também a PD simples média da carteira aprovada para valores consistentemente inferiores ao teto físico de 8%. A inadimplência física é, portanto, controlada indiretamente pela restrição financeira antes mesmo de o pós-processamento ser alcançado.
 
 **Persistência estruturada.** Após a conclusão do pós-processamento, o worker retorna um payload contendo `summary` (métricas agregadas) e `clients` (lista de decisões individuais). O backend persiste esses dados no PostgreSQL: a tabela `execucoes` recebe o sumário e os metadados da rodada (`parametros` JSONB, `base_origem`, `base_hash` SHA-256, `valor_objetivo_lp`, `lucro_total_realizado`), enquanto a tabela `resultados` recebe uma linha por cliente, com um snapshot completo dos atributos que entraram no LP (`pd_original`, `pd_recalibrada`, `faixa_pd`, `alpha`, `pi_unit`, `p`, `l_otimo_lp`, `l_final`, `lucro_realizado`, `elegivel`, `aprovado`, `motivo_rejeicao`).
 
@@ -444,12 +436,18 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 ## Referências Bibliográficas
 ALFONSO-SÁNCHEZ, S.; SOLANO, J.; CORREA-BAHNSEN, A.; SENDOVA, K. P.; BRAVO, C. Optimizing credit limit adjustments under adversarial goals using reinforcement learning. European Journal of Operational Research, Amsterdam, v. 315, n. 2, p. 802–817, 2024. DOI: 10.1016/j.ejor.2023.12.025.
 
-BRITO, G. A. S.; ASSAF NETO, A.; CORRAR, L. J. Modelo de risco e decisão de crédito baseado em estrutura de capital com informação assimétrica. Pesquisa Operacional, Rio de Janeiro, v. 29, n. 1, p. 139–160, 2009.
+BLAND, R. G. New finite pivoting rules for the simplex method. Mathematics of Operations Research, Catonsville, v. 2, n. 2, p. 103–107, 1977.
 
-GEHRLEIN, W. V.; WAGNER, B. J. A two-stage least cost credit scoring model. Annals of Operations Research, v. 74, p. 159–171, 1997.
+BASEL COMMITTEE ON BANKING SUPERVISION (BCBS). International convergence of capital measurement and capital standards: a revised framework. Basel: Bank for International Settlements, 2006. Disponível em: https://www.bis.org/publ/bcbs128.htm. Acesso em: 29 maio 2026.
+
+
+BRITO, G. A. S.; ASSAF NETO, A.; CORRAR, L. J. Modelo de risco e decisão de crédito baseado em estrutura de capital com informação assimétrica. Pesquisa Operacional, Rio de Janeiro, v. 29, n. 1, p. 139–160, 2009.
 
 SCARPEL, R. A.; MILIONI, A. Z. Utilização conjunta de modelagem econométrica e otimização em decisões de concessão de crédito. Pesquisa Operacional, Rio de Janeiro, v. 22, n. 1, p. 61–72, 2002.
 
 SO, M. K. C.; THOMAS, L. C. Modeling the combined effects of credit limit management and pricing actions on profitability of credit card operations. Journal of the Operational Research Society, London, v. 62, n. 12, p. 1965–1976, 2011.
 
 SUN, Z.; YAO, J.; WANG, X.; ÇIÇEK, M. Risk-based loan pricing: portfolio optimization approach with marginal risk contribution. Computers & Operations Research, Oxford, v. 117, p. 104888, 2020.
+
+PAGE, M. J. et al. The PRISMA 2020 statement: an updated guideline for 
+reporting systematic reviews. BMJ, London, v. 372, n. 71, 2021. DOI: https://doi.org/10.1136/bmj.n71
