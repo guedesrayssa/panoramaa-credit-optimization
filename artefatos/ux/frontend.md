@@ -23,6 +23,7 @@ O código-fonte do front-end está localizado na pasta [apps/frontend/](../../ap
 3. [Novos Fluxos Desenvolvidos](#3-novos-fluxos-desenvolvidos)
 4. [Mapa do Fluxo Atual](#4-mapa-do-fluxo-atual)
 5. [Transição das Telas Figma para o Protótipo Atual](#5-transição-das-telas-figma-para-o-protótipo-atual)
+6. [Implementação de Micro-animações com p5.js](#6-implementação-de-micro-animações-com-p5js)
 
 ---
 
@@ -284,5 +285,23 @@ Cobre os módulos auxiliares: a tela de Início com atalhos rápidos para as pri
     <img src="../../assets/novas_telas.png" alt="Novas Telas Figma" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
     <br>
     <sub>Figura: Novas Telas Figma integradas ao Protótipo</sub>
+</div>
+<br>
+
+---
+
+## 6. Implementação de Micro-animações com p5.js
+
+&emsp;Para otimizar a interatividade do usuário e ilustrar visualmente a complexidade dos cálculos do solver de otimização de crédito, o protótipo incorpora **micro-animações avançadas com a biblioteca p5.js** na tela de processamento/carregamento:
+
+* **Moeda Rotativa 3D:** No centro da tela de carregamento, um canvas p5.js desenha e rotaciona uma moeda de ouro com o símbolo `$` em um eixo horizontal, simulando rotação tridimensional por meio de transformações matemáticas trigonométricas em tempo real.
+* **Fluxo de Partículas Financeiras (Cédulas e Moedas):** Um fluxo contínuo de pequenas elipses de cores verde (cédulas) e amarelo (moedas de ouro) é gerado de forma orgânica ao fundo da moeda, flutuando verticalmente com variações horizontais (senoidais) e opacidade dinâmica, simulando o processamento em tempo real da carteira.
+
+<br>
+
+<div align="center">
+  <img src="../../assets/micro_animacoes.gif" alt="Micro Animações p5.js" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+  <br>
+  <sub>Figura: Detalhe ampliado das micro-animações p5.js</sub>
 </div>
 <br>
