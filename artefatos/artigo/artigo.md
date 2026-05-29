@@ -123,7 +123,7 @@
 | Sun et al. (2020) | Precificação de empréstimos pessoais baseada em risco | Otimização não convexa com contribuições marginais a VaR / CVaR | Aceitação do cliente, PD, LGD, risco marginal de carteira | *Pricing* integrado melhora fronteira risco-retorno em relação ao *pricing* tradicional | Foco em empréstimo (juros), não em cartão com *interchange*; não convexidade |
 | Scarpel e Milioni (2002) | Concessão de crédito a empresas | Logit somado a programação linear inteira | Política de juros; equilíbrio entre custos de oportunidade e de inadimplência | Combinação Logit + PLI elimina limitações dos modelos isolados | Decisão binária para pessoa jurídica; sem valor contínuo de limite; sem propensão |
 | Brito, Assaf Neto e Corrar (2009) | Decisão de crédito a empresas em ambiente de informação assimétrica | Análise discriminante + Logit + PLI | Política de juros; custos de oportunidade versus inadimplência | Estrutura de capital sinaliza risco; PLI fornece corte ótimo | Decisão binária PJ; sem limite contínuo; sem propensão; sem dupla restrição de inadimplência |
-| **Presente trabalho (2026)** | **Definição de limites pré-aprovados de cartão de crédito em carteira de varejo (PF)** | **Programação linear inteira mista; maximização de retorno esperado (interchange líquido de perda esperada)** | **Inadimplência física; inadimplência financeira ponderada; elegibilidade dura; *bounds* operacionais; acoplamento oferta-limite** | **A apurar após execução do modelo sobre as bases do parceiro** | ***u* e *LGD* fixos; ausência de heterogeneidade comportamental; horizonte estático** |
+| **Presente trabalho (2026)** | **Definição de limites pré-aprovados de cartão de crédito em carteira de varejo (PF)** | **Programação Linear (LP puro, variáveis contínuas); maximização do retorno esperado (interchange líquido de perda esperada) ponderado por propensão** | **Inadimplência física; inadimplência financeira ponderada; elegibilidade dura; *bounds* operacionais; acoplamento oferta-limite** | **A apurar após execução do modelo sobre as bases do parceiro** | ***u* e *LGD* fixos; ausência de heterogeneidade comportamental; horizonte estático** |
 
 
 ### 2.4. Posicionamento do Presente Trabalho
@@ -450,5 +450,4 @@ SO, M. K. C.; THOMAS, L. C. Modeling the combined effects of credit limit manage
 SUN, Z.; YAO, J.; WANG, X.; ÇIÇEK, M. Risk-based loan pricing: portfolio optimization approach with marginal risk contribution. Computers & Operations Research, Oxford, v. 117, p. 104888, 2020.
 
 PAGE, M. J. et al. The PRISMA 2020 statement: an updated guideline for 
-reporting systematic reviews. BMJ, London, v. 372, n. 71, 2021. 
-DOI: [10.1136/bmj.n71.](https://doi.org/10.1136/bmj.n71)
+reporting systematic reviews. BMJ, London, v. 372, n. 71, 2021. DOI: https://doi.org/10.1136/bmj.n71
