@@ -67,20 +67,16 @@
 &ensp; Priorizaram-se trabalhos publicados entre 2019 e 2025, recorte temporal comum em revisões sistemáticas da área. Foram admitidas exceções para trabalhos anteriores quando estes constituíam referências metodológicas fundamentais e não foram identificados estudos mais recentes de qualidade equivalente capazes de substituí-los. Esse critério foi aplicado a três dos cinco trabalhos selecionados: So e Thomas (2011), Scarpel e Milioni (2002) e Brito, Assaf Neto e Corrar (2009).
 
 #### 2.1.4 Fluxo PRISMA
-&ensp; O fluxo de seleção resultante é apresentado na tabela abaixo:
+&ensp; O fluxo de seleção resultante, estruturado conforme o protocolo PRISMA, é apresentado a seguir:
+<div align="center">
+    <img src="../../assets/prisma-flow.png" alt="Fluxo PRISMA da revisão sistemática" width="600">
+</div>
+<div align="center">
+    <br>
+    <sub>Figura 1: Fluxo PRISMA da revisão sistemática. Fonte: Autoria própria (2026).</sub>
+</div>
+<br>
 
-```mermaid
-flowchart TD
-    A[Artigos elegíveis para inclusão<br/>n = 10] --> B{Avaliação detalhada<br/>via leitura completa}
-    B -->|Incluídos| C[Artigos incluídos na revisão final<br/>n = 5]
-    B -->|Excluídos| D[Excluídos após leitura completa<br/>n = 5]
-
-    style A fill:#1A2D4F,color:#fff,stroke:#1A2D4F
-    style B fill:#fff,stroke:#1A2D4F,color:#1A2D4F
-    style C fill:#FF6B35,color:#fff,stroke:#FF6B35
-    style D fill:#e0e0e0,color:#333,stroke:#999
-
-```
 ### 2.2. Trabalhos Selecionados
 
 &ensp; A seguir, cada trabalho selecionado é descrito quanto ao seu objetivo, metodologia, principais resultados e limitações frente ao escopo deste projeto.
