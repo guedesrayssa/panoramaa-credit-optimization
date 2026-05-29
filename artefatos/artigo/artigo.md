@@ -31,7 +31,7 @@
 &ensp; Esta seção apresenta o resultado da revisão sistemática conduzida para identificar trabalhos correlatos, descrever suas abordagens e posicionar o presente trabalho em relação ao estado da arte.
 
 ### 2.1. Metodologia da Revisão
-&ensp; A revisão foi conduzida seguindo o protocolo PRISMA, com pergunta de pesquisa estruturada no formato PICO adaptado: o problema investigado é a otimização de limites de crédito em carteiras de varejo bancário; a intervenção considerada é a programação linear ou outras técnicas de otimização prescritiva; e o contexto compreende instituições financeiras, gestão de risco de crédito e concessão de cartão.
+&ensp; A revisão foi conduzida seguindo o protocolo PRISMA (PAGE et al., 2021), com pergunta de pesquisa estruturada no formato PICO adaptado: o problema investigado é a otimização de limites de crédito em carteiras de varejo bancário; a intervenção considerada é a programação linear ou outras técnicas de otimização prescritiva; e o contexto compreende instituições financeiras, gestão de risco de crédito e concessão de cartão.
 
 #### 2.1.1. Bases Bibliográficas Consultadas
 
@@ -451,3 +451,7 @@ SCARPEL, R. A.; MILIONI, A. Z. Utilização conjunta de modelagem econométrica 
 SO, M. K. C.; THOMAS, L. C. Modeling the combined effects of credit limit management and pricing actions on profitability of credit card operations. Journal of the Operational Research Society, London, v. 62, n. 12, p. 1965–1976, 2011.
 
 SUN, Z.; YAO, J.; WANG, X.; ÇIÇEK, M. Risk-based loan pricing: portfolio optimization approach with marginal risk contribution. Computers & Operations Research, Oxford, v. 117, p. 104888, 2020.
+
+PAGE, M. J. et al. The PRISMA 2020 statement: an updated guideline for 
+reporting systematic reviews. BMJ, London, v. 372, n. 71, 2021. 
+DOI: [10.1136/bmj.n71.](https://doi.org/10.1136/bmj.n71)
