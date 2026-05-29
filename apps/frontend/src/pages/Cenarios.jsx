@@ -1,103 +1,494 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import './Cenarios.css';
 
-function Cenarios() {
-  const [selected, setSelected] = useState([]);
-  
-  const savedCenarios = [
-    { id: 'cen_01', nome: 'Cenário Conservador - Meta Risco M3', data: '19/05/2026 15:30', aprovados: '42.100', inadFisica: '2,90%', rentabilidade: 'R$ 2,80M', status: 'Aprovado' },
-    { id: 'cen_02', nome: 'Cenário Moderado - Safra Principal', data: '19/05/2026 15:45', aprovados: '47.832', inadFisica: '3,42%', rentabilidade: 'R$ 3,15M', status: 'Aprovado' },
-    { id: 'cen_03', nome: 'Cenário Agressivo - Teste Alavancagem', data: '19/05/2026 16:00', aprovados: '51.900', inadFisica: '8,15%', rentabilidade: 'R$ 3,45M', status: 'Reprovado' },
-  ];
+const INITIAL_CENARIOS = [
+  {
+    id: 'base',
+    title: 'Cenário Base M3',
+    date: '02/05/2026 · 14:32',
+    status: 'success',
+    kpis: {
+      aprovados: '31.204',
+      aprovadosNum: 31204,
+      inadimplencia: '6,4%',
+      inadimplenciaNum: 6.4,
+      inadimplenciaFin: '5,8%',
+      inadimplenciaFinNum: 5.8,
+      rentabilidade: 'R$ 2,84M',
+      rentabilidadeNum: 2.84,
+      limiteMedio: 'R$ 3.420',
+      limiteMedioNum: 3420
+    }
+  },
+  {
+    id: 'conservador',
+    title: 'Cenário Conservador M3',
+    date: '02/05/2026 · 11:15',
+    status: 'success',
+    kpis: {
+      aprovados: '28.940',
+      aprovadosNum: 28940,
+      inadimplencia: '5,1%',
+      inadimplenciaNum: 5.1,
+      inadimplenciaFin: '4,7%',
+      inadimplenciaFinNum: 4.7,
+      rentabilidade: 'R$ 2,21M',
+      rentabilidadeNum: 2.21,
+      limiteMedio: 'R$ 3.120',
+      limiteMedioNum: 3120
+    }
+  },
+  {
+    id: 'agressivo',
+    title: 'Cenário Agressivo M2',
+    date: '01/05/2026 · 16:48',
+    status: 'success',
+    kpis: {
+      aprovados: '35.412',
+      aprovadosNum: 35412,
+      inadimplencia: '8,9%',
+      inadimplenciaNum: 8.9,
+      inadimplenciaFin: '7,6%',
+      inadimplenciaFinNum: 7.6,
+      rentabilidade: 'R$ 3,12M',
+      rentabilidadeNum: 3.12,
+      limiteMedio: 'R$ 3.850',
+      limiteMedioNum: 3850
+    }
+  }
+];
 
-  const handleSelect = (id) => {
-    if (selected.includes(id)) {
-      setSelected(selected.filter(item => item !== id));
+function Cenarios({ setActiveTab }) {
+  const [selectedIds, setSelectedIds] = useState(['base', 'conservador']);
+  const [view, setView] = useState('list'); // 'list' or 'compare'
+  const [detailScenario, setDetailScenario] = useState(null); // scenario selected to view details
+
+  const handleCardClick = (id) => {
+    if (selectedIds.includes(id)) {
+      if (selectedIds.length > 1) {
+        setSelectedIds(selectedIds.filter(x => x !== id));
+      }
     } else {
-      if (selected.length < 2) {
-        setSelected([...selected, id]);
+      if (selectedIds.length < 2) {
+        setSelectedIds([...selectedIds, id]);
       } else {
-        alert('Selecione no máximo 2 cenários para comparação.');
+        setSelectedIds([selectedIds[1], id]);
       }
     }
   };
 
-  return (
-    <div style={{ width: '100%', maxWidth: '900px', fontFamily: 'Inter, sans-serif' }}>
-      <h3 style={{ margin: '0 0 8px 0', color: '#0F172A' }}>Cenários Salvos</h3>
-      <p style={{ color: '#64748B', fontSize: '0.9rem', margin: '0 0 24px 0', lineHeight: '1.5' }}>
-        Selecione exatamente **2 cenários** utilizando as caixas de seleção para compará-los lado a lado.
-      </p>
+  const getSelectedScenarios = () => {
+    return INITIAL_CENARIOS.filter(s => selectedIds.includes(s.id));
+  };
 
-      {/* Scenarios Table */}
-      <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 2px 4px rgba(0,0,0,0.01)', marginBottom: '32px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
-          <thead>
-            <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-              <th style={{ padding: '16px', width: '40px' }}></th>
-              <th style={{ padding: '16px', color: '#475569', fontWeight: '600' }}>Cenário</th>
-              <th style={{ padding: '16px', color: '#475569', fontWeight: '600' }}>Data Criação</th>
-              <th style={{ padding: '16px', color: '#475569', fontWeight: '600' }}>Aprovados</th>
-              <th style={{ padding: '16px', color: '#475569', fontWeight: '600' }}>Inad. Física</th>
-              <th style={{ padding: '16px', color: '#475569', fontWeight: '600' }}>Retorno</th>
-              <th style={{ padding: '16px', color: '#475569', fontWeight: '600' }}>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {savedCenarios.map((c) => (
-              <tr key={c.id} style={{ borderBottom: '1px solid #F1F5F9', backgroundColor: selected.includes(c.id) ? '#F0F9FF' : 'transparent' }}>
-                <td style={{ padding: '16px', textAlign: 'center' }}>
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(c.id)}
-                    onChange={() => handleSelect(c.id)}
-                    style={{ accentColor: '#00A3E0', cursor: 'pointer', width: '16px', height: '16px' }}
-                  />
+  const selectedScenarios = getSelectedScenarios();
+
+  // Dynamic trade-off message generator
+  const getTradeOffText = () => {
+    if (selectedScenarios.length !== 2) return '';
+    const [s1, s2] = selectedScenarios;
+    
+    const r1 = s1.kpis.rentabilidadeNum;
+    const r2 = s2.kpis.rentabilidadeNum;
+    
+    const higherRent = r1 > r2 ? s1 : s2;
+    
+    const diffRent = Math.abs(r1 - r2);
+    // Format profit difference
+    const diffRentStr = diffRent >= 1 
+      ? `R$${diffRent.toFixed(2).replace('.', ',')}M` 
+      : `R$${Math.round(diffRent * 1000)}K`;
+      
+    const i1 = s1.kpis.inadimplenciaNum;
+    const i2 = s2.kpis.inadimplenciaNum;
+    
+    const lowerRisk = i1 < i2 ? s1 : s2;
+    
+    const diffRisk = Math.abs(i1 - i2);
+    const diffRiskStr = `${diffRisk.toFixed(1).replace('.', ',')} p.p.`;
+    
+    const name1 = higherRent.title.replace('Cenário ', '').split(' ')[0]; // e.g., "Base"
+    const name2 = lowerRisk.title.replace('Cenário ', '').split(' ')[0]; // e.g., "Conservador"
+    
+    return `${name1} rende ${diffRentStr} a mais. ${name2} reduz risco em ${diffRiskStr}. A escolha depende do apetite de risco do ciclo.`;
+  };
+
+  if (view === 'compare' && selectedScenarios.length === 2) {
+    const [s1, s2] = selectedScenarios;
+
+    return (
+      <div className="cenarios-container">
+        {/* Comparison Header */}
+        <div className="compare-header">
+          <h3 className="compare-page-title">Qual cenário adotar?</h3>
+          <p className="compare-page-subtitle">Melhor resultado por linha está em destaque</p>
+        </div>
+
+        {/* Comparison Table Container */}
+        <div className="compare-card-body">
+          <table className="compare-data-table">
+            <thead>
+              <tr>
+                <th style={{ width: '34%', textAlign: 'left', paddingLeft: '32px' }}>Métrica</th>
+                <th style={{ width: '33%', textAlign: 'center' }}>{s1.title}</th>
+                <th style={{ width: '33%', textAlign: 'center' }}>{s2.title}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {/* Row 1: Clientes Aprovados */}
+              <tr>
+                <td className="metric-name-cell">Clientes aprovados</td>
+                <td className="text-center">
+                  {s1.kpis.aprovadosNum > s2.kpis.aprovadosNum ? (
+                    <div className="compare-pill cyan-winner">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      {s1.kpis.aprovados}
+                    </div>
+                  ) : (
+                    <span className="normal-value">{s1.kpis.aprovados}</span>
+                  )}
                 </td>
-                <td style={{ padding: '16px', color: '#0F172A', fontWeight: '600' }}>{c.nome}</td>
-                <td style={{ padding: '16px', color: '#64748B' }}>{c.data}</td>
-                <td style={{ padding: '16px', color: '#334155' }}>{c.aprovados}</td>
-                <td style={{ padding: '16px', color: '#334155' }}>{c.inadFisica}</td>
-                <td style={{ padding: '16px', color: '#00A3E0', fontWeight: '700' }}>{c.rentabilidade}</td>
-                <td style={{ padding: '16px' }}>
-                  <span style={{
-                    padding: '4px 8px',
-                    borderRadius: '4px',
-                    backgroundColor: c.status === 'Aprovado' ? '#ECFDF5' : '#FEF2F2',
-                    color: c.status === 'Aprovado' ? '#059669' : '#EF4444',
-                    fontSize: '0.75rem',
-                    fontWeight: '700'
-                  }}>
-                    {c.status}
-                  </span>
+                <td className="text-center">
+                  {s2.kpis.aprovadosNum > s1.kpis.aprovadosNum ? (
+                    <div className="compare-pill cyan-winner">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      {s2.kpis.aprovados}
+                    </div>
+                  ) : (
+                    <span className="normal-value">{s2.kpis.aprovados}</span>
+                  )}
                 </td>
               </tr>
-            ))}
-          </tbody>
-        </table>
+
+              {/* Row 2: Inadimplência Física */}
+              <tr>
+                <td className="metric-name-cell">Inadimplência Física</td>
+                <td className="text-center">
+                  {s1.kpis.inadimplenciaNum < s2.kpis.inadimplenciaNum ? (
+                    <div className="compare-pill purple-winner">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      {s1.kpis.inadimplencia}
+                    </div>
+                  ) : (
+                    <span className="normal-value">{s1.kpis.inadimplencia}</span>
+                  )}
+                </td>
+                <td className="text-center">
+                  {s2.kpis.inadimplenciaNum < s1.kpis.inadimplenciaNum ? (
+                    <div className="compare-pill purple-winner">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      {s2.kpis.inadimplencia}
+                    </div>
+                  ) : (
+                    <span className="normal-value">{s2.kpis.inadimplencia}</span>
+                  )}
+                </td>
+              </tr>
+
+              {/* Row 3: Inadimplência Financeira */}
+              <tr>
+                <td className="metric-name-cell">Inadimplência Financeira</td>
+                <td className="text-center">
+                  {s1.kpis.inadimplenciaFinNum < s2.kpis.inadimplenciaFinNum ? (
+                    <div className="compare-pill purple-winner">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      {s1.kpis.inadimplenciaFin}
+                    </div>
+                  ) : (
+                    <span className="normal-value">{s1.kpis.inadimplenciaFin}</span>
+                  )}
+                </td>
+                <td className="text-center">
+                  {s2.kpis.inadimplenciaFinNum < s1.kpis.inadimplenciaFinNum ? (
+                    <div className="compare-pill purple-winner">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      {s2.kpis.inadimplenciaFin}
+                    </div>
+                  ) : (
+                    <span className="normal-value">{s2.kpis.inadimplenciaFin}</span>
+                  )}
+                </td>
+              </tr>
+
+              {/* Row 4: Rentabilidade Esperada */}
+              <tr>
+                <td className="metric-name-cell">Rentabilidade esperada</td>
+                <td className="text-center">
+                  {s1.kpis.rentabilidadeNum > s2.kpis.rentabilidadeNum ? (
+                    <div className="compare-pill cyan-winner">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      {s1.kpis.rentabilidade}
+                    </div>
+                  ) : (
+                    <span className="normal-value">{s1.kpis.rentabilidade}</span>
+                  )}
+                </td>
+                <td className="text-center">
+                  {s2.kpis.rentabilidadeNum > s1.kpis.rentabilidadeNum ? (
+                    <div className="compare-pill cyan-winner">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      {s2.kpis.rentabilidade}
+                    </div>
+                  ) : (
+                    <span className="normal-value">{s2.kpis.rentabilidade}</span>
+                  )}
+                </td>
+              </tr>
+
+              {/* Row 5: Metas de produção atingidas */}
+              <tr>
+                <td className="metric-name-cell">Metas de produção atingidas?</td>
+                <td className="text-center success-check-cell">
+                  <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                    <polyline points="2 6 5 9 12 2"/>
+                  </svg>
+                  Sim
+                </td>
+                <td className="text-center success-check-cell">
+                  <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                    <polyline points="2 6 5 9 12 2"/>
+                  </svg>
+                  Sim
+                </td>
+              </tr>
+
+              {/* Row 6: Tetos de inadimplência respeitados */}
+              <tr>
+                <td className="metric-name-cell">Tetos de inadimplência respeitados?</td>
+                <td className="text-center success-check-cell">
+                  <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                    <polyline points="2 6 5 9 12 2"/>
+                  </svg>
+                  Sim
+                </td>
+                <td className="text-center success-check-cell">
+                  <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                    <polyline points="2 6 5 9 12 2"/>
+                  </svg>
+                  Sim
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* Trade-off alert strip */}
+        <div className="trade-off-alert-strip">
+          {getTradeOffText()}
+        </div>
+
+        {/* Footer Actions */}
+        <div className="compare-view-footer">
+          <button 
+            type="button" 
+            className="btn-back-to-cenarios"
+            onClick={() => setView('list')}
+          >
+            ← Voltar aos cenários
+          </button>
+          
+          <button 
+            type="button" 
+            className="btn-export-comparison"
+            onClick={() => alert('Exportando relatório comparativo...')}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="btn-icon">
+              <path d="M12 5v14M19 12l-7 7-7-7"/>
+            </svg>
+            Exportar comparação
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="cenarios-container">
+      {/* Header Row */}
+      <div className="cenarios-header-row">
+        <h3 className="cenarios-page-title">Selecione 2 cenários para comparar</h3>
+        <button 
+          type="button" 
+          className="btn-novo-cenario"
+          onClick={() => setActiveTab('executar')}
+        >
+          + Novo cenário
+        </button>
       </div>
 
-      {/* Comparison Drawer / Summary */}
-      {selected.length === 2 && (
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #00A3E0', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 12px rgba(0, 163, 224, 0.1)', animation: 'slideUp 0.3s ease' }}>
-          <h4 style={{ margin: '0 0 16px 0', color: '#00133D', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.25rem' }}>&#x2605;</span>
-            Comparativo de Cenários
-          </h4>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-            {selected.map((id, index) => {
-              const cen = savedCenarios.find(item => item.id === id);
-              return (
-                <div key={id} style={{ border: '1px solid #E2E8F0', padding: '16px', borderRadius: '8px' }}>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#00A3E0' }}>CENÁRIO {index + 1}</span>
-                  <h5 style={{ margin: '4px 0 12px 0', fontSize: '0.95rem', color: '#0F172A' }}>{cen.nome}</h5>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#64748B' }}>Aprovados:</span><span style={{ fontWeight: '600' }}>{cen.aprovados}</span></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#64748B' }}>Inadimplência:</span><span style={{ fontWeight: '600' }}>{cen.inadFisica}</span></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#64748B' }}>Retorno Estimado:</span><span style={{ fontWeight: '600', color: '#00A3E0' }}>{cen.rentabilidade}</span></div>
+      {/* Scenarios List */}
+      <div className="cenarios-list">
+        {INITIAL_CENARIOS.map((c) => {
+          const isSelected = selectedIds.includes(c.id);
+
+          return (
+            <div 
+              key={c.id} 
+              className={`cenario-card ${isSelected ? 'selected' : ''}`}
+              onClick={() => handleCardClick(c.id)}
+            >
+              {/* Checkbox Column */}
+              <div className="cenario-card-checkbox-wrapper">
+                <div className={`cenario-checkbox ${isSelected ? 'checked' : ''}`}>
+                  {isSelected && (
+                    <svg width="14" height="10" viewBox="0 0 14 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M1 5L5 9L13 1" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  )}
+                </div>
+              </div>
+
+              {/* Content Column */}
+              <div className="cenario-card-content">
+                <div className="cenario-card-header">
+                  <div className="cenario-card-title-group">
+                    <h4 className="cenario-card-title">{c.title}</h4>
+                    <span className="cenario-card-date">{c.date}</span>
+                  </div>
+                  <span className="cenario-badge success">
+                    Sucesso
+                  </span>
+                </div>
+
+                <div className="cenario-card-kpis">
+                  <div className="cenario-kpi-col">
+                    <span className="cenario-kpi-label">Clientes aprovados</span>
+                    <span className="cenario-kpi-value">{c.kpis.aprovados}</span>
+                  </div>
+                  <div className="cenario-kpi-col">
+                    <span className="cenario-kpi-label">Prob. de Inadimplência Física</span>
+                    <span className="cenario-kpi-value">{c.kpis.inadimplencia}</span>
+                  </div>
+                  <div className="cenario-kpi-col">
+                    <span className="cenario-kpi-label">Rentabilidade</span>
+                    <span className="cenario-kpi-value highlight-green">{c.kpis.rentabilidade}</span>
                   </div>
                 </div>
-              );
-            })}
+
+                {/* Details Button Row */}
+                <div className="cenario-card-footer-details">
+                  <button
+                    type="button"
+                    className="btn-ver-detalhes-cenario"
+                    onClick={(e) => {
+                      e.stopPropagation(); // prevent card selection toggle
+                      setDetailScenario(c);
+                    }}
+                  >
+                    🔍 Ver detalhes do cenário
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Bottom Action Group */}
+      <div className="cenarios-action-footer">
+        <button 
+          type="button" 
+          className="btn-comparar-cenarios"
+          disabled={selectedIds.length !== 2}
+          onClick={() => setView('compare')}
+        >
+          Comparar {selectedIds.length} {selectedIds.length === 1 ? 'cenário selecionado' : 'cenários selecionados'} →
+        </button>
+      </div>
+
+      {/* Single Scenario Detail Modal */}
+      {detailScenario && (
+        <div className="details-modal-overlay" onClick={() => setDetailScenario(null)}>
+          <div className="details-modal-container" onClick={(e) => e.stopPropagation()}>
+            <header className="details-modal-header">
+              <div className="details-modal-title-wrapper">
+                <h3 className="details-modal-title">Detalhes do {detailScenario.title}</h3>
+                <p className="details-modal-subtitle">Execução realizada em {detailScenario.date}</p>
+              </div>
+              <button 
+                type="button" 
+                className="details-modal-close-btn" 
+                onClick={() => setDetailScenario(null)}
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </header>
+
+            <div className="details-modal-content">
+              <div className="details-grid">
+                <div className="details-section-box">
+                  <h4>Parâmetros de Entrada</h4>
+                  <ul className="details-list-bullets">
+                    <li><strong>Taxa de Interchange (r):</strong> 1,75%</li>
+                    <li><strong>LGD (Perda em Default):</strong> 80,0%</li>
+                    <li><strong>Safra de Referência:</strong> M3</li>
+                  </ul>
+                </div>
+                <div className="details-section-box">
+                  <h4>Restrições & Metas</h4>
+                  <ul className="details-list-bullets">
+                    <li><strong>Teto de Inadimplência Física:</strong> {detailScenario.id === 'conservador' ? '5,5%' : '7,0%'}</li>
+                    <li><strong>Teto de Inadimplência Financeira:</strong> {detailScenario.id === 'conservador' ? '5,0%' : '6,0%'}</li>
+                    <li><strong>Status da Execução:</strong> Aprovada</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div className="details-metrics-summary">
+                <h4>Resumo das Métricas da Carteira</h4>
+                <div className="details-kpi-grid-mini">
+                  <div className="mini-kpi">
+                    <span>Aprovados</span>
+                    <strong>{detailScenario.kpis.aprovados}</strong>
+                  </div>
+                  <div className="mini-kpi">
+                    <span>Inadimplência Física</span>
+                    <strong>{detailScenario.kpis.inadimplencia}</strong>
+                  </div>
+                  <div className="mini-kpi">
+                    <span>Inadimplência Financeira</span>
+                    <strong>{detailScenario.kpis.inadimplenciaFin}</strong>
+                  </div>
+                  <div className="mini-kpi">
+                    <span>Rentabilidade</span>
+                    <strong style={{ color: '#059669' }}>{detailScenario.kpis.rentabilidade}</strong>
+                  </div>
+                  <div className="mini-kpi">
+                    <span>Limite Médio</span>
+                    <strong>{detailScenario.kpis.limiteMedio}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer className="details-modal-footer">
+              <button 
+                type="button" 
+                className="btn-details-modal-close" 
+                onClick={() => setDetailScenario(null)}
+              >
+                Fechar Detalhes
+              </button>
+            </footer>
           </div>
         </div>
       )}

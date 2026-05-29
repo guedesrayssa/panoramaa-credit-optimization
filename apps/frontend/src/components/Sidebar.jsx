@@ -1,4 +1,3 @@
-import React from 'react';
 import './Sidebar.css';
 
 // SVG Icons defined as inline components for ease of use and high performance
@@ -45,13 +44,20 @@ const AjustesIcon = () => (
   </svg>
 );
 
-function Sidebar({ activeTab, setActiveTab }) {
+function Sidebar({ activeTab, setActiveTab, user, onLogout }) {
+  const name = user && user.name ? user.name : 'Joana Amorim';
+  const initials = name
+    .split(' ')
+    .map(n => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase();
   const menuItems = [
     { id: 'inicio', label: 'Início', icon: <HomeIcon /> },
-    { id: 'executar', label: 'Executar', icon: <ExecutarIcon /> },
+    { id: 'executar', label: 'Nova Execução', icon: <ExecutarIcon /> },
     { id: 'resultados', label: 'Resultados', icon: <ResultadosIcon /> },
     { id: 'cenarios', label: 'Cenários', icon: <CenariosIcon /> },
-    { id: 'ajustes', label: 'Ajustes no Algoritmo', icon: <AjustesIcon /> },
+    { id: 'ajustes', label: 'Visualização', icon: <AjustesIcon /> },
   ];
 
   return (
@@ -65,26 +71,45 @@ function Sidebar({ activeTab, setActiveTab }) {
       {/* Navigation Menu */}
       <nav className="sidebar-menu">
         <ul>
-          {menuItems.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className={`menu-button ${activeTab === item.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(item.id)}
-              >
-                {item.icon}
-                <span className="menu-label">{item.label}</span>
-              </button>
-            </li>
-          ))}
+          {menuItems.map((item) => {
+            const isClickable = item.id === 'inicio' || item.id === 'executar' || item.id === 'resultados' || item.id === 'cenarios' || item.id === 'ajustes';
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className={`menu-button ${activeTab === item.id ? 'active' : ''}`}
+                  onClick={() => {
+                    if (isClickable) setActiveTab(item.id);
+                  }}
+                  style={{
+                    opacity: isClickable ? 1 : 0.52,
+                    cursor: isClickable ? 'pointer' : 'default'
+                  }}
+                >
+                  {item.icon}
+                  <span className="menu-label">{item.label}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </nav>
 
       {/* Profile Footer */}
       <div className="sidebar-profile">
-        <div className="profile-avatar">JA</div>
+        <div className="profile-avatar">{initials}</div>
         <div className="profile-info">
-          <span className="profile-name">Joana Amorim</span>
+          <span className="profile-name">{name}</span>
+          {onLogout && (
+            <button 
+              type="button" 
+              className="profile-logout-btn" 
+              onClick={onLogout}
+              title="Sair da conta"
+            >
+              Sair da conta
+            </button>
+          )}
         </div>
       </div>
     </aside>
