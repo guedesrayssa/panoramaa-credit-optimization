@@ -41,7 +41,7 @@ def main():
     if not os.path.exists(output_dir):
         output_dir = r"c:\Users\Inteli\Documents\G05\g05"
         
-    output_path = os.path.join(output_dir, "fluxo5_gravado.gif")
+    output_path = os.path.join(output_dir, "fluxo6_gravado.gif")
     
     print("=" * 60)
     print(" GRAVADOR DE TELA 1920x1080 (APENAS VIEWPORT DO NAVEGADOR)")
