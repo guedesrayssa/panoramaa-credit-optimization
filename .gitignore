@@ -71,7 +71,6 @@ htmlcov/
 # =========================
 *.parquet
 *.csv
-*.json
 *.xlsx
 /data/
 apps/mock_data.py

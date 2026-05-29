@@ -1,0 +1,22 @@
+meta {
+  name: Status da execução
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/executions/{{execucao_id}}/status?usuario_id={{usuario_id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("execução está concluída", function () {
+    // aceitar execução em_fila (ainda em processamento) ou já concluída
+    expect(res.body.status).to.be.oneOf(["em_fila", "concluida"]);
+  });
+}

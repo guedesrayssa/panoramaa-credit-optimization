@@ -1,0 +1,22 @@
+meta {
+  name: Buscar usuário por e-mail
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/by-email/{{userEmail}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("guarda usuario_id", function () {
+    expect(res.body).to.have.property("usuario_id");
+    bru.setVar("usuario_id", res.body.usuario_id);
+  });
+}

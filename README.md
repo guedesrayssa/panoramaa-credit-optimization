@@ -61,15 +61,24 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
 │   └── analise_dados_csv.ipynb        # EDA + geração de mock_data.py
 ├── slides/                            # Apresentações das sprints
 └── apps/                              # Código-fonte do modelo de otimização
-    ├── main.py                        # Ponto de entrada CLI e construção do LP
-    ├── preprocess.py                  # Filtros, recalibração de PD e cálculo de α
-    ├── algoritmo_simplex.py           # Solver Simplex tabular (sem biblioteca LP)
-    ├── postprocess.py                 # Piso, arredondamento e corte por PD média
-    ├── mock_data.py                   # 20 clientes de amostra para testes locais
-    ├── gerar_csv_resultados.py        # Exporta resultados completos em CSV
-    ├── test_preprocess.py             # Testes unitários do pré-processamento
-    ├── test_simplex.py                # Validação numérica do Simplex vs. OR-Tools
-    └── requirements.txt              # Dependências do projeto
+  ├── algoritmo/                     # Solver e utilitários do LP
+  │   ├── main.py                     # Ponto de entrada CLI e construção do LP
+  │   ├── preprocess.py               # Filtros, recalibração de PD e cálculo de α
+  │   ├── algoritmo_simplex.py        # Solver Simplex tabular (sem biblioteca LP)
+  │   ├── postprocess.py              # Piso, arredondamento e corte por PD média
+  │   ├── mock_data.py                # 20 clientes de amostra para testes locais
+  │   ├── gerar_csv_resultados.py     # Exporta resultados completos em CSV
+  │   ├── test_preprocess.py          # Testes unitários do pré-processamento
+  │   ├── test_simplex.py             # Validação numérica do Simplex vs. OR-Tools
+  │   └── requirements.txt            # Dependências do solver
+  ├── backend/                        # API FastAPI
+  ├── frontend/                       # Interface web (Vite + React)
+  ├── db/                             # Schema do Postgres
+  │   └── schema.sql
+  ├── docker-compose.yml              # Orquestração local
+  ├── Dockerfile.backend              # Imagem do FastAPI
+  ├── Dockerfile.algoritmo            # Imagem do worker
+  └── .env                            # Variáveis de ambiente (não versionar)
 ```
 
 ---
@@ -91,6 +100,15 @@ dados (.parquet ou mock)
                     corta clientes de maior PD se carteira superar 8%
         ↓
   terminal (resumo + tabela por cliente) / resultados_otimizacao.csv
+
+### Fluxo assíncrono com upload (MinIO)
+
+1. Frontend solicita URL pre-assinada (`/api/v1/uploads/presign`).
+2. Backend valida tamanho e tipo, retorna a URL temporária.
+3. Frontend envia o arquivo direto ao MinIO.
+4. Frontend confirma (`/api/v1/uploads/confirm`) para validar formato real.
+5. `POST /api/v1/optimize` recebe `file_id` e enfileira a task.
+6. Worker lê o arquivo no storage usando `file_bucket`/`file_key`.
 ```
 
 ### Parâmetros globais do modelo
@@ -124,7 +142,7 @@ dados (.parquet ou mock)
 ```bash
 git clone <url-do-repositório>
 cd g05/apps
-pip install -r requirements.txt
+pip install -r algoritmo/requirements.txt
 ```
 
 ### Dados
@@ -143,7 +161,7 @@ Esses arquivos não são versionados (estão no `.gitignore`) e devem ser obtido
 
 ### Execução
 
-O ponto de entrada é `apps/main.py`. Os exemplos abaixo partem do diretório `apps/`.
+O ponto de entrada é `apps/algoritmo/main.py`. Os exemplos abaixo partem do diretório `apps/`.
 
 **Início rápido — dados simulados (sem arquivo externo):**
 
@@ -198,21 +216,145 @@ python gerar_csv_resultados.py
 
 ---
 
-## Execução de Testes
+## Docker (recomendado)
 
-Dois arquivos de teste, ambos executados a partir de `apps/`:
+Este projeto usa Docker Compose para subir todos os servicos necessarios (Postgres, Redis, MinIO, backend e worker)
+com um unico comando. Isso garante ambiente consistente, evita dependencias locais e facilita testes e validacao
+do fluxo completo (upload + fila + otimizacao).
 
-```bash
-pytest       # resumido
-pytest -v    # detalhado por teste
+Os comandos abaixo assumem que você está na pasta `apps/`.
+
+1. Crie o arquivo `.env` em `apps/` (não versionar):
+
+```env
+POSTGRES_DB=otimizador_credito
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+DATABASE_URL=postgresql://postgres:postgres@db:5432/otimizador_credito
+REDIS_URL=redis://redis:6379/0
+MINIO_ROOT_USER=minioadmin
+MINIO_ROOT_PASSWORD=minioadmin
+STORAGE_ENDPOINT_URL=http://minio:9000
+STORAGE_PUBLIC_ENDPOINT_URL=http://localhost:9000
+STORAGE_ACCESS_KEY=minioadmin
+STORAGE_SECRET_KEY=minioadmin
+STORAGE_BUCKET=uploads
+STORAGE_REGION=us-east-1
+STORAGE_USE_SSL=false
+UPLOAD_MAX_MB=200
+PRESIGN_EXPIRATION_SECONDS=900
 ```
 
-| Arquivo | O que cobre |
-| --- | --- |
-| `test_preprocess.py` | Tabela de recalibração de PD (8 casos), limiares de α (5 casos), filtro econômico e construção do LP |
-| `test_simplex.py` | Compara a solução do Simplex próprio com o GLOP (OR-Tools) — tolerância de 1e-6 no valor objetivo e 1e-5 na solução `x` |
+2. Suba o ambiente:
 
-> OR-Tools é usado **apenas para validação** nos testes. O pipeline de produção usa exclusivamente o Simplex implementado em `algoritmo_simplex.py`.
+```bash
+docker compose up -d --build
+```
+
+3. Verifique os servicos:
+
+```bash
+docker compose ps
+docker compose logs -f
+```
+
+4. Para parar os containers:
+
+```bash
+docker compose down
+```
+
+### MinIO (introducao e fluxo)
+
+MinIO e um storage de objetos compativel com S3. Ele recebe os arquivos do frontend
+sem passar pelo backend, usando URL pre-assinada. Isso evita gravacao local e
+permite arquivos grandes com menor carga no servidor.
+
+Configuracao padrao (apps/.env):
+
+```env
+MINIO_ROOT_USER=minioadmin
+MINIO_ROOT_PASSWORD=minioadmin
+STORAGE_ENDPOINT_URL=http://minio:9000
+STORAGE_PUBLIC_ENDPOINT_URL=http://localhost:9000
+STORAGE_BUCKET=uploads
+STORAGE_REGION=us-east-1
+STORAGE_USE_SSL=false
+UPLOAD_MAX_MB=200
+PRESIGN_EXPIRATION_SECONDS=900
+```
+
+Fluxo logico das acoes:
+1) `POST /api/v1/uploads/presign` -> backend valida tamanho/tipo e retorna URL temporaria.
+2) Frontend faz `PUT` direto no MinIO usando a URL.
+3) `POST /api/v1/uploads/confirm` -> backend confere tamanho e formato real.
+4) `POST /api/v1/optimize` com `file_id` -> enfileira a task.
+5) Worker le o arquivo no MinIO e executa a otimizacao.
+
+2. Suba o ambiente:
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs -f
+```
+
+3. Acesso ao banco:
+
+```bash
+docker exec -it otimizador_db psql -U postgres -d otimizador_credito
+```
+
+### Observacao sobre persistencia
+
+O volume `postgres_data` e criado na primeira execucao e nao e apagado com
+`docker compose down`. Para reset completo do banco em desenvolvimento, use:
+
+```bash
+docker compose down -v
+```
+
+---
+
+## Backend (API)
+
+Skeleton de backend em FastAPI fica em `apps/backend/`. Setup rápido (a partir da raiz do repo):
+
+```bash
+python -m venv apps/backend/.venv
+source apps/backend/.venv/bin/activate
+pip install -r apps/backend/requirements.txt
+uvicorn apps.backend.main:app --reload --port 8000
+```
+
+Healthcheck em http://localhost:8000/health e Swagger em http://localhost:8000/docs. Mais detalhes em `apps/backend/README.md`.
+
+## Testes de integração (upload + fila)
+
+Requer MinIO + backend + worker ativos via Docker:
+
+```bash
+RUN_UPLOAD_INTEGRATION=1 pytest apps/backend/tests/test_upload_integration.py -v
+```
+
+## Testes unitarios (rotas de fila)
+
+```bash
+/home/inteli/miniconda3/envs/inteliM6/bin/python -m pytest apps/backend/tests/test_optimize.py -v
+```
+
+## Testes Bruno (health + optimize)
+
+```bash
+cd apps/backend/bruno
+npx @usebruno/cli run 01-health 02-optimize --env-file environments/local.bru -r
+```
+
+## Testes Celery (integracao Redis + worker)
+
+```bash
+RUN_CELERY_INTEGRATION=1 /home/inteli/miniconda3/envs/inteliM6/bin/python -m pytest apps/algoritmo/test_queue_integration.py -v
+```
 
 ---
 

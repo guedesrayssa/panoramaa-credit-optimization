@@ -1,0 +1,21 @@
+meta {
+  name: Listar aprovados
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/executions/{{execucao_id}}/approved-results?usuario_id={{usuario_id}}&limit=20&offset=0
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("todos os resultados são aprovados", function () {
+    expect(res.body.every((item) => item.aprovado === true)).to.equal(true);
+  });
+}

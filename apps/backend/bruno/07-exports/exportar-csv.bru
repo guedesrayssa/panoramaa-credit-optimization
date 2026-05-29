@@ -1,0 +1,21 @@
+meta {
+  name: Exportar CSV
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/executions/{{execucao_id}}/export/csv?usuario_id={{usuario_id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("retorna conteúdo CSV", function () {
+    expect(String(res.body)).to.include("cliente_id");
+  });
+}

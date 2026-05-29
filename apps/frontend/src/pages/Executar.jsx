@@ -1,0 +1,394 @@
+import { useState, useEffect } from 'react';
+import './Executar.css';
+
+function Executar({ setActiveTab }) {
+  const [step, setStep] = useState(1);
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  // Form State
+  const [formData, setFormData] = useState({
+    inadFisica: '',
+    inadFinanceira: '',
+    lgd: '',
+    interchange: '1.75',
+    utilizacao: '75',
+    limMin: '200',
+    minClientes: '',
+    minVolume: '',
+  });
+
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleNext = (e) => {
+    e.preventDefault();
+    if (step === 1) {
+      setStep(2);
+    } else {
+      setIsLoading(true);
+      setProgress(0);
+    }
+  };
+
+  const handleBack = () => {
+    if (step === 2) {
+      setStep(1);
+    } else {
+      if (setActiveTab) setActiveTab('inicio');
+    }
+  };
+
+  const handleCancelLoading = () => {
+    setIsLoading(false);
+    setProgress(0);
+  };
+
+  // Progress Simulation Effect
+  useEffect(() => {
+    if (!isLoading) return;
+
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          return 100;
+        }
+        return prev + 1;
+      });
+    }, 60); // 100 * 60ms = 6 seconds total loading time
+
+    return () => clearInterval(interval);
+  }, [isLoading]);
+
+  // Handle completion
+  useEffect(() => {
+    if (progress === 100 && isLoading) {
+      const timeout = setTimeout(() => {
+        setIsLoading(false);
+        setProgress(0);
+        setStep(1);
+        if (setActiveTab) {
+          setActiveTab('resultados');
+        }
+      }, 1500);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [progress, isLoading, setActiveTab]);
+
+  // p5.js Animation Effect
+  useEffect(() => {
+    if (!isLoading || !window.p5) return;
+
+    const sketch = (p) => {
+      let angle = 0;
+      let particles = [];
+
+      p.setup = () => {
+        // Create canvas inside the circle wrapper
+        p.createCanvas(100, 100);
+        p.angleMode(p.DEGREES);
+        
+        // Initialize floating money particles
+        for (let i = 0; i < 15; i++) {
+          particles.push({
+            x: p.random(20, 80),
+            y: p.random(50, 100),
+            speed: p.random(0.5, 1.2),
+            size: p.random(3, 6),
+            isGold: Math.random() > 0.4,
+            opacity: p.random(100, 255)
+          });
+        }
+      };
+
+      p.draw = () => {
+        p.clear();
+
+        // 1. Draw floating particles
+        for (let part of particles) {
+          let col = part.isGold 
+            ? p.color(255, 215, 0, part.opacity) // Gold
+            : p.color(16, 185, 129, part.opacity); // Green (Cash)
+          
+          p.fill(col);
+          p.noStroke();
+          p.ellipse(part.x, part.y, part.size, part.size);
+          
+          // Animate particle upwards
+          part.y -= part.speed;
+          part.x += p.sin(p.frameCount * 2 + part.y * 3) * 0.4;
+          part.opacity -= 1.8;
+
+          // Recycle particle
+          if (part.y < 10 || part.opacity <= 0) {
+            part.y = p.random(80, 100);
+            part.x = p.random(20, 80);
+            part.opacity = p.random(180, 255);
+          }
+        }
+
+        // 2. Draw spinning gold coin in the center
+        p.translate(50, 50);
+        let coinWidth = 36 * p.cos(angle);
+        
+        // Gold Coin Outer Ring
+        p.fill(255, 215, 0); // Gold
+        p.stroke(218, 165, 32); // Darker Gold
+        p.strokeWeight(1.5);
+        p.ellipse(0, 0, coinWidth, 36);
+
+        // Dollar sign symbol on the face of the coin
+        if (p.abs(coinWidth) > 8) {
+          p.noStroke();
+          p.fill(139, 90, 0); // Brownish Gold
+          p.textSize(16);
+          p.textStyle(p.BOLD);
+          p.textAlign(p.CENTER, p.CENTER);
+          p.text('$', 0, -1);
+        }
+
+        angle += 3.5; // Controls spin speed
+      };
+    };
+
+    // Instantiate p5
+    const myP5 = new window.p5(sketch, 'p5-canvas-container');
+
+    return () => {
+      myP5.remove();
+    };
+  }, [isLoading]);
+
+  // Calculate items statuses
+  const item1Status = progress >= 30 ? 'completed' : 'active';
+  const item2Status = progress >= 65 ? 'completed' : (progress >= 30 ? 'active' : 'pending');
+  const item3Status = progress >= 95 ? 'completed' : (progress >= 65 ? 'active' : 'pending');
+
+  const secondsRemaining = Math.max(0, Math.ceil(6 - (progress * 6 / 100)));
+
+  if (isLoading) {
+    return (
+      <div className="executar-container" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '80vh' }}>
+        <div className="loading-card">
+          {/* Central p5.js Container */}
+          <div className="loading-icon-circle" id="p5-canvas-container">
+            {/* The p5 canvas mounts here */}
+          </div>
+
+          <h2 className="loading-title">Calculando limites ótimos...</h2>
+
+          {/* Progress Bar */}
+          <div className="loading-bar-wrapper">
+            <div className="loading-bar-header">
+              <span>{progress}%</span>
+            </div>
+            <div className="loading-bar-bg">
+              <div className="loading-bar-fill" style={{ width: `${progress}%` }}></div>
+            </div>
+            <div className="loading-bar-footer">
+              <span>Processando 47.832 clientes da safra M3...</span>
+              <span>~{secondsRemaining}s restantes</span>
+            </div>
+          </div>
+
+          {/* Steps Checklist */}
+          <div className="loading-checklist">
+            <div className={`checklist-item ${item1Status}`}>
+              <span className="checklist-circle">{item1Status === 'completed' ? '✓' : '1'}</span>
+              <span>Filtros e elegibilidade aplicados</span>
+            </div>
+            
+            <div className={`checklist-item ${item2Status}`}>
+              <span className="checklist-circle">{item2Status === 'completed' ? '✓' : '2'}</span>
+              <span>Rentabilidade calculada por cliente</span>
+            </div>
+            
+            <div className={`checklist-item ${item3Status}`}>
+              <span className="checklist-circle">{item3Status === 'completed' ? '✓' : '3'}</span>
+              <span>Aplicando restrições de inadimplência...</span>
+            </div>
+          </div>
+
+          {/* Cancel Button */}
+          <button 
+            type="button" 
+            className="loading-cancel-btn"
+            onClick={handleCancelLoading}
+          >
+            Cancelar execução
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="executar-container">
+      {/* Steps Progress Indicator */}
+      <div className="steps-indicator">
+        <div className={`step-item ${step === 1 ? 'active' : 'inactive'}`}>
+          <span className="step-circle">1</span>
+          <span>Parâmetros de Risco</span>
+        </div>
+        <div className="steps-divider"></div>
+        <div className={`step-item ${step === 2 ? 'active' : 'inactive'}`}>
+          <span className="step-circle">2</span>
+          <span>Metas de Produção</span>
+        </div>
+      </div>
+
+      <form onSubmit={handleNext}>
+        {step === 1 ? (
+          <div>
+            <h2 className="form-title">
+              Quais são os limites de risco aceitáveis para esta execução?
+            </h2>
+
+            <div className="form-group">
+              <label className="form-label">Teto de Inadimplência Física</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder=""
+                value={formData.inadFisica}
+                onChange={(e) => handleInputChange('inadFisica', e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Teto de Inadimplência Financeira</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder=""
+                value={formData.inadFinanceira}
+                onChange={(e) => handleInputChange('inadFinanceira', e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">LGD — Perda dado o default</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder=""
+                value={formData.lgd}
+                onChange={(e) => handleInputChange('lgd', e.target.value)}
+              />
+            </div>
+
+            {/* Advanced Parameters Accordion */}
+            <div className="advanced-accordion">
+              <div 
+                className="advanced-header" 
+                onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
+              >
+                <span className={`advanced-arrow ${isAdvancedOpen ? 'open' : ''}`}>▶</span>
+                <span>Parâmetros avançados (interchange, utilização, limite mínimo)</span>
+              </div>
+              
+              {isAdvancedOpen && (
+                <div className="advanced-content">
+                  <div className="form-group">
+                    <label className="form-label">Taxa de Interchange Mensal (%)</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={formData.interchange}
+                      onChange={(e) => handleInputChange('interchange', e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Taxa de Utilização Média (%)</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={formData.utilizacao}
+                      onChange={(e) => handleInputChange('utilizacao', e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Piso Operacional do Limite (R$)</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={formData.limMin}
+                      onChange={(e) => handleInputChange('limMin', e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <h2 className="form-title">
+              Quais são as metas de produção para esta execução?
+            </h2>
+
+            <div className="form-group">
+              <label className="form-label">Mínimo de Clientes Aprovados</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder=""
+                value={formData.minClientes}
+                onChange={(e) => handleInputChange('minClientes', e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Volume Financeiro Mínimo Ofertado (R$)</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder=""
+                value={formData.minVolume}
+                onChange={(e) => handleInputChange('minVolume', e.target.value)}
+              />
+            </div>
+
+            {/* Redirect Trigger to Advanced Parameters */}
+            <div 
+              className="advanced-modal-trigger" 
+              onClick={() => {
+                if (setActiveTab) setActiveTab('ajustes');
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              <span className="info-icon">💡</span>
+              <span>Deseja visualizar e simular o impacto financeiro (Balança de Retorno x Perda) e a sensibilidade dos parâmetros antes de executar? Clique aqui para acessar os Parâmetros Avançados.</span>
+            </div>
+          </div>
+        )}
+
+        {/* Buttons Panel */}
+        <div className="buttons-panel">
+          <button 
+            type="button" 
+            className="btn btn-cancelar" 
+            onClick={handleBack}
+          >
+            {step === 1 ? '← Cancelar' : '← Voltar'}
+          </button>
+          
+          <button 
+            type="submit" 
+            className="btn btn-proximo"
+          >
+            {step === 1 ? 'Próximo →' : 'Executar Solver →'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default Executar;

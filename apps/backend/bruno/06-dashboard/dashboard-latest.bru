@@ -1,0 +1,21 @@
+meta {
+  name: Dashboard mais recente
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/dashboard/latest?usuario_id={{usuario_id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("pertence ao usuário", function () {
+    expect(res.body.usuario_id).to.equal(Number(bru.getVar("usuario_id")));
+  });
+}

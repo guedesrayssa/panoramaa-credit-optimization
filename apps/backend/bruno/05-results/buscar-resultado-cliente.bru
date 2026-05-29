@@ -1,0 +1,21 @@
+meta {
+  name: Buscar resultado por cliente
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/executions/{{execucao_id}}/results/{{cliente_id}}?usuario_id={{usuario_id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("retorna status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("retorna o cliente solicitado", function () {
+    expect(res.body.cliente_id).to.equal(bru.getVar("cliente_id"));
+  });
+}
