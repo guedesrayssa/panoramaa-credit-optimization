@@ -277,8 +277,9 @@ Cobre os módulos auxiliares: a tela de Início com atalhos rápidos para as pri
 
 &emsp;No processo de refinamento e evolução contínua da ferramenta, novos fluxos de usabilidade e telas foram primeiramente idealizados e desenhados no Figma, utilizando os princípios visuais do Banco Pan, antes de serem integrados como componentes interativos no protótipo funcional atual em React:
 
-1. **Autenticação (Login e Cadastro):** Desenhados no Figma como um fluxo completo para gerenciar o acesso de múltiplos usuários. No protótipo React, foram integradas as páginas `Login.jsx` e `Signup.jsx` associadas ao estado global do `App.jsx`, permitindo o isolamento da sessão e dos cenários de otimização de cada analista e viabilizando o uso simultâneo sem conflitos de concorrência.
-2. **Upload e Importação de Base CSV:** Concebidos no Figma como um modal interativo composto por uma zona de arraste de arquivos, feedback visual de processamento e tela de confirmação de sucesso. No protótipo React, foi incorporado um atalho de upload `📤` no cabeçalho comum (`Layout.jsx`), permitindo carregar arquivos dinâmicos no estado de React, com reset automático de status a cada reload de página (F5).
+**Autenticação (Login e Cadastro):** Desenhados no Figma como um fluxo completo para gerenciar o acesso de múltiplos usuários. No protótipo React, foram integradas as páginas `Login.jsx` e `Signup.jsx` associadas ao estado global do `App.jsx`, permitindo o isolamento da sessão e dos cenários de otimização de cada analista e viabilizando o uso simultâneo sem conflitos de concorrência.
+
+**Upload e Importação de Base CSV:** Concebidos no Figma como um modal interativo composto por uma zona de arraste de arquivos, feedback visual de processamento e tela de confirmação de sucesso. No protótipo React, foi incorporado um atalho de upload no cabeçalho comum (`Layout.jsx`), permitindo carregar arquivos dinâmicos no estado de React, com reset automático de status a cada reload de página (F5).
 
 <br>
 
@@ -295,8 +296,9 @@ Cobre os módulos auxiliares: a tela de Início com atalhos rápidos para as pri
 
 &emsp;Para otimizar a interatividade do usuário e ilustrar visualmente a complexidade dos cálculos do solver de otimização de crédito, o protótipo incorpora **micro-animações avançadas com a biblioteca p5.js** na tela de processamento/carregamento:
 
-* **Moeda Rotativa 3D:** No centro da tela de carregamento, um canvas p5.js desenha e rotaciona uma moeda de ouro com o símbolo `$` em um eixo horizontal, simulando rotação tridimensional por meio de transformações matemáticas trigonométricas em tempo real.
-* **Fluxo de Partículas Financeiras (Cédulas e Moedas):** Um fluxo contínuo de pequenas elipses de cores verde (cédulas) e amarelo (moedas de ouro) é gerado de forma orgânica ao fundo da moeda, flutuando verticalmente com variações horizontais (senoidais) e opacidade dinâmica, simulando o processamento em tempo real da carteira.
+**Moeda Rotativa 3D:** No centro da tela de carregamento, um canvas p5.js desenha e rotaciona uma moeda de ouro com o símbolo `$` em um eixo horizontal, simulando rotação tridimensional por meio de transformações matemáticas trigonométricas em tempo real.
+
+**Fluxo de Partículas Financeiras (Cédulas e Moedas):** Um fluxo contínuo de pequenas elipses de cores verde (cédulas) e amarelo (moedas de ouro) é gerado de forma orgânica ao fundo da moeda, flutuando verticalmente com variações horizontais (senoidais) e opacidade dinâmica, simulando o processamento em tempo real da carteira.
 
 
 <div align="center">
@@ -360,19 +362,23 @@ angle += 3.5;
 
 ## 7. Novos Componentes e Adequação ao Feedback
 
-&emsp;Com base nas sessões de acompanhamento e feedbacks recebidos sobre usabilidade e clareza da plataforma, a interface do protótipo foi refinada e novos componentes foram implementados no front-end para otimizar os fluxos de trabalho e sanar as dúvidas apontadas:
+&emsp;Com base nas sessões de acompanhamento e feedbacks recebidos sobre usabilidade e clareza dos prototipos inicias, a interface do protótipo foi refinada e novos componentes foram implementados no front-end para otimizar os fluxos de trabalho e sanar as dúvidas apontadas:
 
-* **Esclarecimento do Fluxo de Ajuste do Algoritmo:** Para solucionar a dúvida sobre o momento e contexto em que os ajustes de calibragem ocorrem, eliminamos a exibição do modal secundário na tela de execução. O acionamento do card tracejado azul (`.advanced-modal-trigger`) agora redireciona o analista diretamente à aba de "Ajustes", deixando claro que essa configuração precede a execução. Também incorporamos um componente de acordeão explicativo (*"▶ Parâmetros avançados (calibragem do algoritmo e balança de decisão)"*) para guiar o usuário de forma intuitiva.
-* **Apresentação de Dados Detalhados na Tela de Resultados:** Para responder à necessidade de dados parciais adicionais que apoiem a análise de crédito antes da exportação, integramos um modal contendo uma tabela interativa contendo dados de clientes da carteira (exibindo ID anônimo, limite sugerido em múltiplos de R$50, probabilidade de inadimplência e rentabilidade esperada).
-* **Detalhamento de Cenários Salvos:** Ajustamos a tela de cenários para permitir a consulta aos detalhes específicos de cada cenário cadastrado. Criamos um modal de detalhes (`details-modal`) padronizado que exibe os parâmetros de entrada e os indicadores parciais de produção para que o analista tenha dados históricos de apoio antes de selecionar cenários para comparação direta.
-* **Clareza e Contexto na Tela de Ajustes:** Para dar maior clareza às variáveis de decisão na aba de Ajustes, adicionamos unidades de medida explícitas (porcentagem `%`, multiplicadores e valores em R$) ao lado de cada controle deslizante (slider) e inserimos textos de apoio que especificam o contexto de uso das métricas na otimização.
 
 <br>
 
 <div align="center">
   <!-- Insira a imagem das modificações/novos componentes no src abaixo -->
-  <img src="../../assets/novos_componentes.png" alt="Novos Componentes e Adequação ao Feedback" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+  <img src="../../assets/novosComponents.png" alt="Novos Componentes e Adequação ao Feedback" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
   <br>
   <sub>Figura: Adequação da interface do front-end com base nos feedbacks recebidos</sub>
 </div>
 <br>
+
+**Esclarecimento do Fluxo de Ajuste do Algoritmo:** Para solucionar a dúvida sobre o momento e contexto em que os ajustes de calibragem ocorrem, eliminamos a exibição do modal secundário na tela de execução. O acionamento do card tracejado azul (`.advanced-modal-trigger`) agora redireciona o analista diretamente à aba de "Ajustes", deixando claro que essa configuração precede a execução. Também incorporamos um componente de acordeão explicativo (*"▶ Parâmetros avançados (calibragem do algoritmo e balança de decisão)"*) para guiar o usuário de forma intuitiva.
+
+**Apresentação de Dados Detalhados na Tela de Resultados:** Para responder à necessidade de dados parciais adicionais que apoiem a análise de crédito antes da exportação, integramos um modal contendo uma tabela interativa contendo dados de clientes da carteira (exibindo ID anônimo, limite sugerido em múltiplos de R$50, probabilidade de inadimplência e rentabilidade esperada).
+
+ **Detalhamento de Cenários Salvos:** Ajustamos a tela de cenários para permitir a consulta aos detalhes específicos de cada cenário cadastrado. Criamos um modal de detalhes (`details-modal`) padronizado que exibe os parâmetros de entrada e os indicadores parciais de produção para que o analista tenha dados históricos de apoio antes de selecionar cenários para comparação direta.
+
+
