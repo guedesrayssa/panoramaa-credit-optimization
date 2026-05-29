@@ -297,7 +297,80 @@ Cobre os módulos auxiliares: a tela de Início com atalhos rápidos para as pri
 * **Moeda Rotativa 3D:** No centro da tela de carregamento, um canvas p5.js desenha e rotaciona uma moeda de ouro com o símbolo `$` em um eixo horizontal, simulando rotação tridimensional por meio de transformações matemáticas trigonométricas em tempo real.
 * **Fluxo de Partículas Financeiras (Cédulas e Moedas):** Um fluxo contínuo de pequenas elipses de cores verde (cédulas) e amarelo (moedas de ouro) é gerado de forma orgânica ao fundo da moeda, flutuando verticalmente com variações horizontais (senoidais) e opacidade dinâmica, simulando o processamento em tempo real da carteira.
 
-<br>
+### Estrutura do Código da Animação
+
+A lógica do canvas p5.js foi implementada usando o modo de instância (`instance mode`), permitindo a encapsulação e o controle de ciclo de vida da animação diretamente em React:
+
+```javascript
+const sketch = (p) => {
+  let angle = 0;
+  let particles = [];
+
+  p.setup = () => {
+    p.createCanvas(100, 100);
+    p.angleMode(p.DEGREES);
+    
+    // Inicialização das partículas flutuantes
+    for (let i = 0; i < 15; i++) {
+      particles.push({
+        x: p.random(20, 80),
+        y: p.random(50, 100),
+        speed: p.random(0.5, 1.2),
+        size: p.random(3, 6),
+        isGold: Math.random() > 0.4,
+        opacity: p.random(100, 255)
+      });
+    }
+  };
+
+  p.draw = () => {
+    p.clear();
+
+    // 1. Atualização e renderização das partículas (Cédulas e Moedas)
+    for (let part of particles) {
+      let col = part.isGold 
+        ? p.color(255, 215, 0, part.opacity)    // Ouro
+        : p.color(16, 185, 129, part.opacity);  // Verde
+      
+      p.fill(col);
+      p.noStroke();
+      p.ellipse(part.x, part.y, part.size, part.size);
+      
+      part.y -= part.speed; // Movimento vertical ascendente
+      part.x += p.sin(p.frameCount * 2 + part.y * 3) * 0.4; // Oscilação senoidal
+      part.opacity -= 1.8;
+
+      // Reciclagem da partícula no rodapé
+      if (part.y < 10 || part.opacity <= 0) {
+        part.y = p.random(80, 100);
+        part.x = p.random(20, 80);
+        part.opacity = p.random(180, 255);
+      }
+    }
+
+    // 2. Desenho da moeda central com efeito de rotação 3D
+    p.translate(50, 50);
+    let coinWidth = 36 * p.cos(angle); // Proporção horizontal cossinoidal simula rotação
+    
+    p.fill(255, 215, 0);
+    p.stroke(218, 165, 32);
+    p.strokeWeight(1.5);
+    p.ellipse(0, 0, coinWidth, 36);
+
+    // Texto de cifrão centralizado
+    if (p.abs(coinWidth) > 8) {
+      p.noStroke();
+      p.fill(139, 90, 0);
+      p.textSize(16);
+      p.textStyle(p.BOLD);
+      p.textAlign(p.CENTER, p.CENTER);
+      p.text('$', 0, -1);
+    }
+
+    angle += 3.5; // Velocidade de rotação
+  };
+};
+```
 
 <div align="center">
   <img src="../../assets/micro_animacoes.gif" alt="Micro Animações p5.js" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
