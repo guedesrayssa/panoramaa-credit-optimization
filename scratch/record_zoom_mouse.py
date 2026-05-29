@@ -27,14 +27,16 @@ OUTPUT_WIDTH = 1500
 OUTPUT_HEIGHT = 500
 
 def beep_start():
-    winsound.Beep(1000, 100)
-    time.sleep(0.05)
-    winsound.Beep(1200, 150)
+    try:
+        winsound.PlaySound("SystemAsterisk", winsound.SND_ALIAS | winsound.SND_ASYNC)
+    except Exception:
+        pass
 
 def beep_stop():
-    winsound.Beep(800, 150)
-    time.sleep(0.05)
-    winsound.Beep(600, 200)
+    try:
+        winsound.PlaySound("SystemExclamation", winsound.SND_ALIAS | winsound.SND_ASYNC)
+    except Exception:
+        pass
 
 def main():
     output_dir = r"c:\Users\Inteli\Documents\G05\g05\assets"
@@ -53,7 +55,10 @@ def main():
     # Countdown
     for i in range(3, 0, -1):
         print(f"Começando em {i}...")
-        winsound.Beep(600, 100)
+        try:
+            winsound.PlaySound("SystemDefault", winsound.SND_ALIAS | winsound.SND_ASYNC)
+        except Exception:
+            pass
         time.sleep(0.9)
         
     print("\n>>> GRAVANDO COM ZOOM! Siga o cursor para capturar animações. <<<")

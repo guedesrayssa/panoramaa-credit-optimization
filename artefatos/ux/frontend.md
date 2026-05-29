@@ -16,6 +16,24 @@ O código-fonte do front-end está localizado na pasta [apps/frontend/](../../ap
 
 ---
 
+## User Stories Priorizadas (Foco da Entrega)
+
+Esta entrega do front-end priorizou o atendimento das necessidades mapeadas nas seguintes User Stories:
+
+| ID | User Story | Prioridade | Implementação no Front-end |
+|---|---|---|---|
+| **US-01** | Visualizar inadimplência física/financeira otimizada vs. atual. | Alta | Telas de Resultados e Cenários. |
+| **US-02** | Receber limites sugeridos e métricas em arquivo legível (CSV/Excel). | Alta | Exportação direta na Tela de Resultados. |
+| **US-03** | Ajustar metas de produção e parâmetros de alavancagem em painel. | Média | Painel de controle na Tela de Execução. |
+| **US-04** | Salvar e comparar diferentes cenários de concessão com metas distintas. | Média | Comparação lado a lado na Tela de Cenários. |
+| **US-05** | Configurar parâmetros críticos (PD, propensão, capacidade, LGD) na interface. | Média | Sliders interativos na Tela de Visualização/Ajustes. |
+| **US-06** | Simular diferentes combinações de metas de forma autônoma (trade-offs). | Média | Gráfico e sliders na Tela de Visualização/Ajustes. |
+| **US-07** | Execução rápida e sob demanda do modelo de otimização. | Alta | Tela de processamento com feedback visual e polling. |
+| **US-08** | Autenticar usuário para isolamento de dados e execuções paralelas. | Média | Tela de Login e Cadastro (Signup). |
+| **US-09** | Carregar bases de clientes em formato CSV através da interface. | Alta | Importação de arquivos no cabeçalho comum. |
+
+---
+
 ## Sumário
 
 1. [Setup para Iniciar o Projeto](#1-setup-para-iniciar-o-projeto)
@@ -376,27 +394,35 @@ angle += 3.5;
 </div>
 <br>
 
-**Esclarecimento do Fluxo de Ajuste do Algoritmo:** Para solucionar a dúvida sobre o momento e contexto em que os ajustes de calibragem ocorrem, eliminamos a exibição do modal secundário na tela de execução. O acionamento do card tracejado azul (`.advanced-modal-trigger`) agora redireciona o analista diretamente à aba de "Ajustes", deixando claro que essa configuração precede a execução. Também incorporamos um componente de acordeão explicativo (*"▶ Parâmetros avançados (calibragem do algoritmo e balança de decisão)"*) para guiar o usuário de forma intuitiva.
+**Esclarecimento do Fluxo de Ajuste do Algoritmo:** Para solucionar a dúvida sobre o momento e contexto em que os ajustes de calibragem ocorrem, eliminamos a exibição do modal secundário na tela de execução. O acionamento do card tracejado azul (`.advanced-modal-trigger`) agora redireciona o analista diretamente à aba de "Ajustes", deixando claro que essa configuração precede a execução. Também incorporamos um componente de acordeão explicativo (*" Parâmetros avançados (calibragem do algoritmo e balança de decisão)"*) para guiar o usuário de forma intuitiva.
 
 **Apresentação de Dados Detalhados na Tela de Resultados:** Para responder à necessidade de dados parciais adicionais que apoiem a análise de crédito antes da exportação, integramos um modal contendo uma tabela interativa contendo dados de clientes da carteira (exibindo ID anônimo, limite sugerido em múltiplos de R$50, probabilidade de inadimplência e rentabilidade esperada).
 
  **Detalhamento de Cenários Salvos:** Ajustamos a tela de cenários para permitir a consulta aos detalhes específicos de cada cenário cadastrado. Criamos um modal de detalhes (`details-modal`) padronizado que exibe os parâmetros de entrada e os indicadores parciais de produção para que o analista tenha dados históricos de apoio antes de selecionar cenários para comparação direta.
 
+ **Visualização de Sensibilidade Matemática (Curva de Limite vs. Risco):** Para atender à demanda de uma visualização de dados rica e interativa condizente com o projeto, implementamos um gráfico de linha vetorial (SVG) interativo na aba "Visualização". Este gráfico mapeia a curva de decaimento do limite sugerido à medida que a probabilidade de inadimplência (PD) aumenta de 0% a 30%. O gráfico é interativo: ele destaca o ponto da seleção ativa de PD e a curva inteira se deforma dinamicamente conforme os parâmetros de LGD, Capacidade e Propensão de Contratação são ajustados nos sliders.
+
+<div align="center">
+    <img src="../../assets/CurvadeSensibilidade.png" alt="Gráfico de Sensibilidade de Limites vs Risco" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+    <br>
+    <sub>Figura: Gráfico de sensibilidade de limites propostos vs risco (PD) implementado. Fonte: Autoria própria (2026).</sub>
+</div>
+
 ---
 
 ## 8. Alinhamento Frontend com Backend
 
-Esta seção descreve o contrato de integração entre as telas do frontend e as rotas da API FastAPI, documentando quais requisições cada tela dispara, como o fluxo assíncrono de execução é gerenciado via polling e o envelope de erros padronizado.
+Esta seção descreve o contrato de integração entre as telas do frontend e as rotas da API FastAPI, documentando quais requisições cada tela foi desenhada para disparar, como o fluxo assíncrono de execução é gerenciado via polling e o envelope de erros padronizado, esta seção descreve apenas o alinhamento necessário para integração na próxima sprint.
 
 ### Mapeamento de Telas e Rotas
 
-**Dashboard:** Ao ser carregada, a tela dispara automaticamente um `GET /api/v1/execucoes` filtrando execuções com `status=concluida`, populando os cards de cenários salvos e os indicadores de histórico. Nenhuma interação do usuário é necessária — a requisição ocorre na montagem do componente.
+**Dashboard/Inicio:** Ao ser carregada, a tela disparara automaticamente um `GET /api/v1/execucoes` filtrando execuções com `status=concluida`, populando os cards de cenários salvos e os indicadores de histórico. Nenhuma interação do usuário é necessária — a requisição ocorre na montagem do componente.
 
 **Configurar Parâmetros e Executar:** Ao clicar em "Executar", o frontend serializa todos os valores dos sliders em um payload JSON e envia um `POST /api/v1/optimize`. Esse endpoint não executa o solver diretamente: registra a execução no banco e a enfileira no Redis, retornando imediatamente um `task_id` com status `202 Accepted`. O botão é desabilitado no clique para evitar envios duplicados.
 
-**Processando...:** Com o `task_id` em mãos, o frontend navega para a tela de progresso e inicia polling: a cada 2 segundos envia um `GET /api/v1/optimize/tasks/{task_id}`. Enquanto o status for `em_fila` ou `em_execucao`, o checklist animado avança. Quando o status muda para `concluida`, o polling é encerrado e o frontend navega para Resultados com os dados da última resposta. Se o status for `falhou`, um modal de erro é exibido. O botão "Cancelar" dispara `DELETE /api/v1/optimize/tasks/{task_id}`.
+**Processando...:** Com o `task_id` em mãos, o frontend ira navegar para a tela de progresso e inicia polling: a cada 2 segundos envia um `GET /api/v1/optimize/tasks/{task_id}`. Enquanto o status for `em_fila` ou `em_execucao`, o checklist animado avança. Quando o status muda para `concluida`, o polling é encerrado e o frontend navega para Resultados com os dados da última resposta. Se o status for `falhou`, um modal de erro é exibido. O botão "Cancelar" dispara `DELETE /api/v1/optimize/tasks/{task_id}`.
 
-**Resultados:** Não realiza requisições adicionais — consome diretamente o payload da última chamada de polling (`summary` e `clients`). "Exportar CSV" dispara `POST /api/v1/execucoes/{id}/export` com resposta binária baixada pelo navegador; "Salvar Cenário" dispara `POST /api/v1/execucoes/{id}/save`, marcando a execução no banco e invalidando o cache do Dashboard.
+**Resultados:** Não realiza requisições adicionais, apenas consome diretamente o payload da última chamada de polling (`summary` e `clients`). "Exportar CSV" dispara `POST /api/v1/execucoes/{id}/export` com resposta binária baixada pelo navegador; "Salvar Cenário" dispara `POST /api/v1/execucoes/{id}/save`, marcando a execução no banco e invalidando o cache do Dashboard.
 
 **Comparar Cenários:** Lista execuções salvas via `GET /api/v1/execucoes` e aplica filtros de safra no lado do cliente. A validação de exatamente dois itens selecionados também é local, habilitando "Comparar" só quando satisfeita. O clique envia `GET /api/v1/execucoes/compare?ids={id1},{id2}`, e a resposta popula o modal de comparação.
 

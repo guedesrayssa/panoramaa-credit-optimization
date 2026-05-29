@@ -254,6 +254,54 @@
   color: #00A3E0; /* Bright cyan text */
 }
 
+.ajustes-page-layout {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* ---------------------------------------------------- */
+/* SENSIBILIDADE CARD AND SVG LINE CHART STYLES          */
+/* ---------------------------------------------------- */
+
+.sensibilidade-card {
+  width: 100%;
+  margin-top: 32px;
+}
+
+.sensibilidade-graph-container-svg {
+  width: 100%;
+  background-color: #F8FAFC;
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  margin-top: 24px;
+  padding: 24px 20px;
+  box-sizing: border-box;
+}
+
+/* Pulsing highlight animation for the current selected point */
+@keyframes pulse {
+  0% {
+    r: 4;
+    opacity: 0.5;
+  }
+  50% {
+    r: 9;
+    opacity: 0.2;
+  }
+  100% {
+    r: 4;
+    opacity: 0.5;
+  }
+}
+
+.pulse-animation {
+  animation: pulse 2s infinite ease-in-out;
+  transform-origin: center;
+}
+
 @media (max-width: 900px) {
   .ajustes-container {
     flex-direction: column;
