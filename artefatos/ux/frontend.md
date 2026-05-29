@@ -17,13 +17,15 @@ O código-fonte do front-end está localizado na pasta [apps/frontend/](../../ap
 
 ## Sumário
 
-1. [Setup para Iniciar o Projeto](#setup-para-iniciar-o-projeto)
-2. [Fluxos de Usabilidade e Demonstração](#fluxos-de-usabilidade-e-demonstração)
-3. [Mapa do Fluxo Atual](#mapa-do-fluxo-atual)
+1. [Setup para Iniciar o Projeto](#1-setup-para-iniciar-o-projeto)
+2. [Fluxos de Usabilidade e Demonstração](#2-fluxos-de-usabilidade-e-demonstração)
+3. [Novos Fluxos Desenvolvidos](#3-novos-fluxos-desenvolvidos)
+4. [Transição das Telas Figma para o Protótipo Atual](#4-transição-das-telas-figma-para-o-protótipo-atual)
+5. [Mapa do Fluxo Atual](#5-mapa-do-fluxo-atual)
 
 ---
 
-## Setup para Iniciar o Projeto
+## 1. Setup para Iniciar o Projeto
 
 Siga as instruções abaixo para configurar e executar a aplicação localmente.
 
@@ -66,7 +68,7 @@ Siga os passos abaixo no terminal do seu sistema operacional ou no terminal inte
 
 ---
 
-## Fluxos de Usabilidade e Demonstração
+## 2. Fluxos de Usabilidade e Demonstração
 
 Esta seção apresenta os quatro fluxos principais desenvolvidos no protótipo do front-end, mapeando as User Stories (US) correspondentes. Cada fluxo está ilustrado lado a lado com sua respectiva gravação/demonstração de funcionamento.
 
@@ -164,7 +166,7 @@ Esta seção apresenta os quatro fluxos principais desenvolvidos no protótipo d
 
 ---
 
-## Novos Fluxos Desenvolvidos
+## 3. Novos Fluxos Desenvolvidos
 
 Esta mini seção detalha os novos fluxos adicionais implementados para otimizar a experiência de multiplos usuários e a flexibilidade operacional da ferramenta PANorama.
 
@@ -219,7 +221,16 @@ Esta mini seção detalha os novos fluxos adicionais implementados para otimizar
 
 ---
 
-## Mapa do Fluxo Atual
+## 4. Transição das Telas Figma para o Protótipo Atual
+
+&emsp;No processo de refinamento e evolução contínua da ferramenta, novos fluxos de usabilidade e telas foram primeiramente idealizados e desenhados no Figma, utilizando os princípios visuais do Banco Pan, antes de serem integrados como componentes interativos no protótipo funcional atual em React:
+
+1. **Autenticação (Login e Cadastro):** Desenhados no Figma como um fluxo completo para gerenciar o acesso de múltiplos usuários. No protótipo React, foram integradas as páginas `Login.jsx` e `Signup.jsx` associadas ao estado global do `App.jsx`, permitindo o isolamento da sessão e dos cenários de otimização de cada analista e viabilizando o uso simultâneo sem conflitos de concorrência.
+2. **Upload e Importação de Base CSV:** Concebidos no Figma como um modal interativo composto por uma zona de arraste de arquivos, feedback visual de processamento e tela de confirmação de sucesso. No protótipo React, foi incorporado um atalho de upload `📤` no cabeçalho comum (`Layout.jsx`), permitindo carregar arquivos dinâmicos no estado de React, com reset automático de status a cada reload de página (F5).
+
+---
+
+## 5. Mapa do Fluxo Atual
 
 O fluxo atual do protótipo é controlado principalmente pelo componente `App.jsx`, que mantém os estados globais de sessão, página ativa e CSV selecionado. A navegação interna acontece por abas via `activeTab`, enquanto os modais são renderizados localmente nas telas de Resultados e Cenários.
 
