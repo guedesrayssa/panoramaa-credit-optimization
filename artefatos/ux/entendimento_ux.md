@@ -44,17 +44,17 @@ possui perfil técnico de desenvolvimento. Abaixo é possível conhecer mais det
 
 
 <div align="center">
-	<img src="/assets/persona-joana-descricao.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
+	<img src="../../assets/persona-joana-descricao.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
 	<p><em>Figura 1 - Descrição da Persona 1. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
-	<img src="/assets/persona-joana-dores.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
+	<img src="../../assets/persona-joana-dores.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
 	<p><em>Figura 2 - Dores da Persona 1. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
-	<img src="/assets/persona-joana-necessidades-relacao.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
+	<img src="../../assets/persona-joana-necessidades-relacao.png" alt="Imagem da Persona 1" style="width:400px;height:200px;">
 	<p><em>Figura 3 - Necessidades e relação da Persona 1. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
@@ -79,22 +79,22 @@ possui perfil técnico de desenvolvimento. Abaixo é possível conhecer mais det
 
 
 <div align="center">
-	<img src="/assets/persona-lucas.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
+	<img src="../../assets/persona-lucas.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
 	<p><em>Figura 4 - Foto da Persona 2. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
-	<img src="/assets/persona-lucas-descricao.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
+	<img src="../../assets/persona-lucas-descricao.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
 	<p><em>Figura 5 - Descrição da Persona 2. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
-	<img src="/assets/persona-lucas-dores.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
+	<img src="../../assets/persona-lucas-dores.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
 	<p><em>Figura 6 - Dores da Persona 2. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
 <div align="center">
-	<img src="/assets/persona-lucas-necessidades.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
+	<img src="../../assets/persona-lucas-necessidades.png" alt="Imagem da Persona 2" style="width:400px;height:200px;">
 	<p><em>Figura 7 - Necessidades da Persona 2. Fonte: Autoria própria, 2026.</em></p>
 </div>
 
@@ -110,7 +110,7 @@ possui perfil técnico de desenvolvimento. Abaixo é possível conhecer mais det
 Para auxiliar no desenvolivmento da solução, desenvolvemos o mapa de jornada para representar a experiência da nossa persona de Analista de Crédito no BancoPAN. O mapa nos ajuda a visualizar o dia a dia da Joana Amorim, e compreender as necessidades e desafios ao longo de sua rotina.
 
 <div align="center">
-    <img src="/assets/ux-journeymap.jpg" alt="Mapa da Jornada do Usuárioe" style="width:400px;height:200px;">
+    <img src="../../assets/ux-journeymap.jpg" alt="Mapa da Jornada do Usuárioe" style="width:400px;height:200px;">
  <p><em>Figura 8 - Mapa da Jornada do Usuário. Fonte: Autoria própria, 2026.</em></p>
 </div>
 </div>
