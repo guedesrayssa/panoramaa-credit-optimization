@@ -55,7 +55,7 @@
 
 ### 3.1 Fluxos Mapeados
 
-&ensp; Com o wireframe concluído, os fluxos de usabilidade foram estruturados para refletir a jornada da analista de crédito ao utilizar a plataforma PANorama. Cada fluxo foi desenhado a partir das User Stories mapeadas, garantindo que as ações necessárias para atingir os objetivos de cada ciclo sejam intuitivas e eficientes, minimizando a necessidade de treinamento e maximizando a autonomia operacional do usuário em relação ao time de Data Science.
+&ensp; Com o wireframe concluído, os fluxos de usabilidade foram estruturados para refletir a jornada da analista de crédito ao utilizar a plataforma PANorama. Cada fluxo foi desenhado a partir das User Stories mapeadas, garantindo que as ações necessárias para atingir os objetivos de cada ciclo sejam intuitivas e eficientes, minimizando a necessidade de treinamento e maximizando a autonomia operacional do usuário em relação ao time de Data Science. A documentação interativa e detalhada de todos os fluxos desenhados pode ser visualizada no [Figma Board de Fluxos da Solução](https://www.figma.com/board/WUgy6s7VuNsvMd5VvNiK6R/Fluxos-da-solu%C3%A7%C3%A3o?node-id=0-1&t=jogNYz4Aavqsu44l-1).
 
 &ensp; A plataforma organiza a experiência em três fluxos principais e independentes, todos com ponto de entrada no Dashboard: o primeiro conduz a analista da configuração dos parâmetros até a geração do resultado otimizado; o segundo ocorre integralmente dentro da tela de resultado, onde a validação e a exportação acontecem sem navegação adicional; o terceiro cobre o ciclo de comparação entre cenários salvos, culminando em uma decisão estratégica fundamentada em evidência. Ao fim do estudo inicial do Wireframe e após a aula sobre experimentações de visualizações, foi adicionado um novo fluxo no prototipo final.
 
@@ -100,7 +100,7 @@
 
 ---
 
-## 4. Protótipo Interativo
+## 4. Protótipo Interativo e Diagramas de Fluxos
 
 <div align="center">
     <img src="../../assets/Thumbnail.png" alt="Miniatura do Protótipo" style="max-width:400px;height:auto;">
@@ -108,7 +108,8 @@
 
 **Ferramenta utilizada:** Figma e Figjam
 
-**Link do protótipo:** [Clique aqui para acessar o protótipo](https://www.figma.com/design/Y4MrkkukPraulPRbLkYSXc/PANamericanos---Figma?node-id=0-1&t=aa02BksrUAM5iqwd-1)
+* **Link do protótipo:** [Clique aqui para acessar o protótipo no Figma](https://www.figma.com/design/Y4MrkkukPraulPRbLkYSXc/PANamericanos---Figma?node-id=0-1&t=aa02BksrUAM5iqwd-1)
+* **Link dos fluxos da solução:** [Clique aqui para acessar a documentação dos fluxos no Figma Board](https://www.figma.com/board/WUgy6s7VuNsvMd5VvNiK6R/Fluxos-da-solu%C3%A7%C3%A3o?node-id=0-1&t=jogNYz4Aavqsu44l-1)
 
 &emsp;Os fluxos de usabilidade do sistema foram estruturados em torno das User Stories mapeadas, cada uma representando uma intenção distinta do analista de crédito dentro do ciclo de concessão. A lógica geral do produto segue uma sequência natural: o analista configura os parâmetros, executa o modelo, valida os resultados e, por fim, compara cenários para tomar a decisão de política. Esse encadeamento não é arbitrário, ele reflete a ordem em que as perguntas surgem na prática, e os fluxos foram desenhados para respeitar essa progressão.
 
@@ -312,29 +313,6 @@ Oferecer uma interface de parâmetros avançados para a calibragem fina da balan
 - [Análise de atenção visual - Attention Insight execução](https://app.attentioninsight.com/single-analysis/share/R13edglxVk7dmJQmMPzv)
 - [Design System Banco Pan](https://designsystem.bancopan.com.br/)
 
----
-
-## 10. Atualizações da Interface
-
-### Tabela Completa de Resultados (Modal)
-* **Descrição**: Adicionado um modal de visualização contendo uma tabela interativa demonstrativa com 30 clientes da carteira e suas respectivas informações detalhadas (ID, Nome do Cliente, Renda Mensal, Score, Limite Atual, Limite Sugerido e Status).
-* **Objetivo**: Auxiliar a equipe de políticas de crédito a realizar validações individuais pontuais sobre os resultados sugeridos pelo solver linear antes de exportá-los para produção.
-
-### Painel de Visualização do Algoritmo (Balança de Decisão)
-* **Descrição**: Adicionado um simulador interativo sob a aba "Visualização" onde os analistas podem mover sliders de PD, Propensão, Capacidade, Interchange e LGD.
-* **Objetivo**: Fornecer um meio visual em tempo real (gráfico de barras dinâmico de Retorno e Perda) para entender a sensibilidade do algoritmo e o impacto das regras de negócio no Retorno Unitário esperado (Pi Unitário).
-
----
-
-## 11. Melhorias com Base em Feedback de Usabilidade
-
-Com base nos testes de usabilidade e feedbacks coletados, implementamos os seguintes refinamentos detalhados para aumentar a clareza analítica do protótipo:
-- **Resultados e Dados Parciais**: Acréscimo de modais com tabelas e dados parciais das simulações, permitindo que a analista audite clientes individualmente. O modal exibe colunas detalhadas como ID, Nome Completo, Renda Mensal (BRL), Score de Crédito, Limite Atual (BRL), Limite Sugerido (BRL) e o Status.
-- **Detalhamento de Cenários**: Possibilidade de abrir um modal com os dados de modelagem específicos de cada cenário clicando em "Ver detalhes do cenário". Este modal traz a fundo os parâmetros de entrada (interchange, LGD, safra), as restrições (tetos de inadimplência física e financeira) e o resumo de métricas gerais da carteira simulada.
-- **Clareza nos Ajustes do Algoritmo**:
-  - Conversão das barras do gráfico de vertical para horizontal para facilitação do contraste de tamanho.
-  - Inclusão das unidades de medida em cada parâmetro (%, R$).
-  - Inclusão do contêiner explicativo "Contexto de Uso" sobre a aplicação da Balança de Decisão.
 
 
 

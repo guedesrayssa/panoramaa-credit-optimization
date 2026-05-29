@@ -20,6 +20,21 @@ function App() {
   const [authPage, setAuthPage] = useState('login');
   const [activeTab, setActiveTab] = useState('inicio');
   const [selectedCsv, setSelectedCsv] = useState('base_ref_M3_v2.csv');
+  const [isCsvUploaded, setIsCsvUploaded] = useState(false);
+  const [csvOptions, setCsvOptions] = useState([
+    { value: 'base_ref_M1_v2.csv', label: 'Safra M1 - CSV' },
+    { value: 'base_ref_M2_v2.csv', label: 'Safra M2 - CSV' },
+    { value: 'base_ref_M3_v2.csv', label: 'Safra M3 - CSV' },
+  ]);
+
+  const handleUploadSuccess = (fileName) => {
+    setIsCsvUploaded(true);
+    setCsvOptions((prev) => {
+      if (prev.some((opt) => opt.value === fileName)) return prev;
+      return [...prev, { value: fileName, label: `${fileName} (Custom)` }];
+    });
+    setSelectedCsv(fileName);
+  };
 
   // Se o usuário não estiver logado, renderiza as telas de autenticação
   if (!currentUser) {
@@ -79,6 +94,8 @@ function App() {
         csvOptions={csvOptions}
         selectedCsv={selectedCsv}
         onSelectedCsvChange={setSelectedCsv}
+        isCsvUploaded={isCsvUploaded}
+        onUploadSuccess={handleUploadSuccess}
       >
         {renderContent()}
       </Layout>

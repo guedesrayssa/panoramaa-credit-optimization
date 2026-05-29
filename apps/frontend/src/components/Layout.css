@@ -92,3 +92,55 @@
   flex-direction: column;
   align-items: flex-start;
 }
+
+/* Header Upload Button */
+.header-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: #64748B;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease-in-out;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.header-upload-btn:hover {
+  background-color: #E2E8F0;
+  color: #0F172A;
+  transform: scale(1.05);
+}
+
+.header-upload-btn.uploaded {
+  background-color: #E6F6FC;
+  color: #00A3E0;
+  border: 1px solid rgba(0, 163, 224, 0.22);
+}
+
+.upload-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 1.5px solid #10B981;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.check-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+

@@ -354,6 +354,18 @@ function Executar({ setActiveTab }) {
                 onChange={(e) => handleInputChange('minVolume', e.target.value)}
               />
             </div>
+
+            {/* Redirect Trigger to Advanced Parameters */}
+            <div 
+              className="advanced-modal-trigger" 
+              onClick={() => {
+                if (setActiveTab) setActiveTab('ajustes');
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              <span className="info-icon">💡</span>
+              <span>Deseja visualizar e simular o impacto financeiro (Balança de Retorno x Perda) e a sensibilidade dos parâmetros antes de executar? Clique aqui para acessar os Parâmetros Avançados.</span>
+            </div>
           </div>
         )}
 

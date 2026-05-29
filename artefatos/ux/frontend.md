@@ -17,15 +17,215 @@ O código-fonte do front-end está localizado na pasta [apps/frontend/](../../ap
 
 ## Sumário
 
-1. [Mapa do Fluxo Atual](#mapa-do-fluxo-atual)
-2. [Pré-requisitos](#pré-requisitos)
-3. [Como Executar o Projeto](#como-executar-o-projeto)
+1. [Setup para Iniciar o Projeto](#setup-para-iniciar-o-projeto)
+2. [Fluxos de Usabilidade e Demonstração](#fluxos-de-usabilidade-e-demonstração)
+3. [Mapa do Fluxo Atual](#mapa-do-fluxo-atual)
+
+---
+
+## Setup para Iniciar o Projeto
+
+Siga as instruções abaixo para configurar e executar a aplicação localmente.
+
+### Pré-requisitos
+
+Antes de iniciar o projeto, certifique-se de ter instalado em sua máquina:
+1. **Node.js**: Preferencialmente na versão 18.0.0 ou superior.
+2. **npm**: Gerenciador de pacotes nativo do Node.js.
+
+### Como Executar o Projeto
+
+Siga os passos abaixo no terminal do seu sistema operacional ou no terminal integrado do VS Code:
+
+1. **Navegar até o diretório do front-end**:
+   ```bash
+   cd apps/frontend
+   ```
+
+2. **Instalar as dependências**:
+   ```bash
+   npm install
+   ```
+
+3. **Iniciar o servidor de desenvolvimento**:
+   ```bash
+   npm run dev
+   ```
+   Por padrão, a aplicação estará disponível no endereço [http://localhost:5173](http://localhost:5173).
+
+4. **Compilar para produção**:
+   ```bash
+   npm run build
+   ```
+   Os arquivos compilados serão salvos no diretório autogerado `apps/frontend/dist/`.
+
+5. **Pré-visualizar a build de produção**:
+   ```bash
+   npm run preview
+   ```
+
+---
+
+## Fluxos de Usabilidade e Demonstração
+
+Esta seção apresenta os quatro fluxos principais desenvolvidos no protótipo do front-end, mapeando as User Stories (US) correspondentes. Cada fluxo está ilustrado lado a lado com sua respectiva gravação/demonstração de funcionamento.
+
+### Fluxo 1: Configurar e Executar
+* **User Stories Relacionadas:**
+  * **US03**: Ajustar metas de produção e parâmetros de alavancagem em um painel sem alterar código.
+  * **US07**: Rodar o modelo sob demanda e com respostas rápidas para testar configurações de forma autônoma.
+* **Demonstração do Fluxo:**
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/F1.png" alt="Fluxo 1 - Diagrama" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Diagrama do Fluxo 1 (Figma)</sub>
+    </td>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/fluxo1_gravado.gif" alt="Fluxo 1 - Demonstração" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Demonstração da Aplicação</sub>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+### Fluxo 2: Processar, Validar e Exportar
+* **User Stories Relacionadas:**
+  * **US01**: Visualizar a inadimplência e validar os resultados do modelo antes de acatar.
+  * **US02**: Receber os limites sugeridos e métricas (token, rentabilidade, PD) em formato legível como CSV/Excel.
+* **Demonstração do Fluxo:**
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/F2.png" alt="Fluxo 2 - Diagrama" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Diagrama do Fluxo 2 (Figma)</sub>
+    </td>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/fluxo2_gravado.gif" alt="Fluxo 2 - Demonstração" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Demonstração da Aplicação</sub>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+### Fluxo 3: Comparar Cenários
+* **User Stories Relacionadas:**
+  * **US04**: Salvar e comparar simultaneamente ao menos dois cenários de concessão com metas distintas.
+  * **US06**: Simular de forma autônoma diferentes combinações e comparar a rentabilidade para análises de trade-off.
+* **Demonstração do Fluxo:**
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/F3.png" alt="Fluxo 3 - Diagrama" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Diagrama do Fluxo 3 (Figma)</sub>
+    </td>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/fluxo3_gravado.gif" alt="Fluxo 3 - Demonstração" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Demonstração da Aplicação</sub>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+### Fluxo 4: Ajustes no Algoritmo (Balança de Decisão)
+* **User Stories Relacionadas:**
+  * **US05**: Configurar fora do código os parâmetros críticos do modelo (PD, propensão, capacidade, interchange) para desonerar o time de Data Science.
+* **Demonstração do Fluxo:**
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/F4.png" alt="Fluxo 4 - Diagrama" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Diagrama do Fluxo 4 (Figma)</sub>
+    </td>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/fluxo4_gravado.gif" alt="Fluxo 4 - Demonstração" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Demonstração da Aplicação</sub>
+    </td>
+  </tr>
+</table>
+
+
+<br>
+
+---
+
+## Novos Fluxos Desenvolvidos
+
+Esta mini seção detalha os novos fluxos adicionais implementados para otimizar a experiência de multiplos usuários e a flexibilidade operacional da ferramenta PANorama.
+
+### Fluxo 5: Upload e Seleção de Base Personalizada (Importação de CSV)
+* **User Story Relacionada:**
+  * **US09**: Como analista de crédito sênior, desejo realizar o upload de novas bases de clientes em formato CSV através da interface, para que eu possa rodar o modelo solver em carteiras personalizadas ou históricas sem depender do suporte de scripts ou atualizações manuais no código por parte da equipe de TI/Data Science.
+* **Justificativa e Regra de Negócio:** Este fluxo oferece maior liberdade operacional e adaptabilidade para a persona da analista de crédito (como a persona Joana). Em vez de estar limitada a bases de safras fixas integradas de forma estática no sistema, a analista pode carregar arquivos CSV contendo novos grupos de clientes recém-extraídos de produção, rodar estudos em safras históricas ou realizar testes de estresse em carteiras customizadas sob medida, dando plena autonomia para a simulação de políticas de concessão de crédito.
+
+* **Demonstração do Fluxo:**
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/F5.png" alt="Fluxo 5 - Diagrama" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Diagrama de Telas de Autenticação</sub>
+    </td>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/fluxo5_gravado.gif" alt="Fluxo 5 - Demonstração" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Demonstração da Aplicação</sub>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+
+### Fluxo 6: Autenticação de Usuário (Login e Cadastro)
+* **User Story Relacionada:**
+  * **US08**: Como analista ou gestor de crédito, desejo me registrar e autenticar na plataforma para que minhas execuções e cenários salvos fiquem isolados, garantindo que múltiplos usuários possam operar e rodar otimizações simultaneamente sem colisões ou interferência nos resultados.
+* **Justificativa** Em um ambiente corporativo no Banco PAN, diversas analistas de políticas de crédito trabalham simultaneamente no teste e ajuste de regras. Sem uma camada de autenticação, as execuções de otimização seriam de escopo global e causariam conflitos de concorrência na escrita (por exemplo, um usuário sobrescrevendo a simulação ativa de outro). A inclusão do Login e Cadastro de Contas resolve essa dor, identificando univocamente cada analista para isolar suas sessões e bases salvas.
+
+* **Demonstração do Fluxo:**
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/F.png" alt="Fluxo 6 - Diagrama" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Diagrama do Fluxo de Upload de CSV</sub>
+    </td>
+    <td width="50%" align="center" valign="middle">
+      <img src="../../assets/fluxo6_gravado.gif" alt="Fluxo 6 - Demonstração" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <br>
+      <sub>Figura: Demonstração da Aplicação</sub>
+    </td>
+  </tr>
+</table>
+
+<br>
 
 ---
 
 ## Mapa do Fluxo Atual
 
 O fluxo atual do protótipo é controlado principalmente pelo componente `App.jsx`, que mantém os estados globais de sessão, página ativa e CSV selecionado. A navegação interna acontece por abas via `activeTab`, enquanto os modais são renderizados localmente nas telas de Resultados e Cenários.
+
+
+É Possivel visualizar a documentação interativa e detalhada de todos os fluxos de tela no Figma Board oficial:
+[Fluxos da Solução - Figma Board](https://www.figma.com/board/WUgy6s7VuNsvMd5VvNiK6R/Fluxos-da-solu%C3%A7%C3%A3o?node-id=0-1&t=jogNYz4Aavqsu44l-1)
 
 A arquitetura é dividida em três camadas principais, detalhadas nos diagramas abaixo.
 
@@ -42,10 +242,8 @@ Estrutura macro do app: a aplicação verifica se o usuário já está logado e 
 </div>
 <br>
 
-
 ### Fluxo de Simulação e Análise
 Jornada central do usuário: preenchimento dos parâmetros em dois passos, tela de carregamento com animação de progresso, visualização de indicadores e exportações, e análise comparativa de cenários.
-
 
 <div align="center">
     <img src="../../assets/fluxo-de-simulacao.png" alt="Diagrama de Fluxo de Simulação e Análise">
@@ -55,7 +253,6 @@ Jornada central do usuário: preenchimento dos parâmetros em dois passos, tela 
     <sub>Figura 2: Diagrama de Fluxo de Simulação e Análise. Fonte: Autoria própria (2026).</sub>
 </div>
 <br>
-
 
 ### Início, Ajustes e Seleção de Modelo
 
@@ -69,53 +266,3 @@ Cobre os módulos auxiliares: a tela de Início com atalhos rápidos para as pri
     <sub>Figura 3: Diagrama de Início, Ajustes e Seleção de Modelo. Fonte: Autoria própria (2026).</sub>
 </div>
 <br>
-
----
-
-## Pré-requisitos
-
-Antes de iniciar o projeto, certifique-se de ter instalado em sua máquina:
-
-1. Node.js, preferencialmente na versão 18.0.0 ou superior.
-2. npm, gerenciador de pacotes nativo do Node.js.
-
----
-
-## Como Executar o Projeto
-
-Siga os passos abaixo no terminal do seu sistema operacional ou no terminal integrado do VS Code.
-
-### 1. Navegar até o diretório do front-end
-
-```bash
-cd apps/frontend
-```
-
-### 2. Instalar as dependências
-
-```bash
-npm install
-```
-
-### 3. Iniciar o servidor de desenvolvimento
-
-```bash
-npm run dev
-```
-
-Por padrão, a aplicação estará disponível no endereço [http://localhost:5173](http://localhost:5173).
-
-### 4. Compilar para produção
-
-```bash
-npm run build
-```
-
-Os arquivos compilados serão salvos no diretório autogerado `apps/frontend/dist/`.
-
-### 5. Pré-visualizar a build de produção
-
-```bash
-npm run preview
-```
-q

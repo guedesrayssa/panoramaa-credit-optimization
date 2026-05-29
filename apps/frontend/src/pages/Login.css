@@ -2,7 +2,8 @@
   width: 100vw;
   height: 100vh;
   display: flex;
-  background-color: #FFFFFF;
+  /* Soft blue/cyan radial gradient behind, fading into off-white */
+  background: radial-gradient(circle at 60% 50%, rgba(0, 168, 255, 0.12) 0%, rgba(0, 168, 255, 0.02) 45%, #FFFFFF 85%);
   box-sizing: border-box;
   overflow: hidden;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -17,12 +18,12 @@
   align-items: center;
   padding: 48px;
   box-sizing: border-box;
-  background-color: #FFFFFF;
+  background-color: transparent; /* Transparent to let the radial gradient show through */
 }
 
 .login-form-wrapper {
   width: 100%;
-  max-width: 400px;
+  max-width: 420px; /* Better horizontal proportions for inputs */
 }
 
 .login-title {
@@ -56,29 +57,33 @@
 
 .login-input {
   width: 100%;
-  padding: 14px 16px;
+  padding: 16px 18px; /* Larger vertical padding for elegant input proportions */
   font-size: 0.95rem;
-  border: 1.5px solid #00133D; /* Borda escura conforme a referência */
-  border-radius: 8px; /* Cantos arredondados condizentes */
+  border: 2px solid #0056C6; /* Distinct blue border as in reference image */
+  border-radius: 12px; /* Smooth rounded corners */
   background-color: #FFFFFF;
-  color: #1E293B;
+  color: #00133D;
   box-sizing: border-box;
   transition: all 0.2s ease;
 }
 
+.login-input::placeholder {
+  color: #94A3B8; /* Muted placeholder color */
+}
+
 .login-input:focus {
   outline: none;
-  border-color: #00A3E0;
-  box-shadow: 0 0 0 3px rgba(0, 163, 224, 0.15);
+  border-color: #00A8FF;
+  box-shadow: 0 0 0 4px rgba(0, 168, 255, 0.15);
 }
 
 .login-password-toggle {
   position: absolute;
-  right: 16px;
+  right: 18px; /* Offset adjusted to fit taller padding */
   background: none;
   border: none;
   cursor: pointer;
-  color: #64748B;
+  color: #94A3B8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -86,7 +91,7 @@
 }
 
 .login-password-toggle:hover {
-  color: #334155;
+  color: #0056C6; /* Changes to royal blue on hover */
 }
 
 .login-error-message {
@@ -106,10 +111,10 @@
 
 .login-btn {
   flex: 1;
-  padding: 14px 24px;
+  padding: 16px 24px; /* Matches input height for consistent alignment */
   font-size: 0.95rem;
   font-weight: 600;
-  border-radius: 8px; /* Cantos condizentes */
+  border-radius: 12px; /* Uniform rounded corners matching inputs */
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   text-align: center;
@@ -118,15 +123,15 @@
 }
 
 .login-btn-primary {
-  background-color: #00A3E0;
+  background-color: #00A8FF; /* Bright brand sky blue matching reference image */
   color: #FFFFFF;
   border: none;
-  box-shadow: 0 4px 12px rgba(0, 163, 224, 0.15);
+  box-shadow: 0 4px 14px rgba(0, 168, 255, 0.2);
 }
 
 .login-btn-primary:hover {
-  background-color: #0087B8;
-  box-shadow: 0 6px 16px rgba(0, 163, 224, 0.25);
+  background-color: #0096e6;
+  box-shadow: 0 6px 20px rgba(0, 168, 255, 0.35);
   transform: translateY(-1px);
 }
 
@@ -141,32 +146,29 @@
   border-color: #CBD5E1;
 }
 
-/* Right side - Illustration Card occupying full area and keeping curves */
+/* Right side - Illustration Card with rounded corners and margins matching the layout */
 .login-illustration-side {
-  flex: 0.95;
-  background-color: #00A3E0;
+  flex: 1;
+  margin: 24px; /* Margin to expose the background around the card edges */
+  border-radius: 40px; /* Highly curved rounded corners as in the reference image */
+  background-color: #00A8FF;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  overflow: hidden;
+  overflow: hidden; /* Important: clips image to the card's rounded borders */
+  box-shadow: -20px 0 60px rgba(0, 168, 255, 0.12), 
+              0 10px 30px rgba(0, 0, 0, 0.05); /* Premium soft glow and depth shadow */
 }
 
-/* Brightness gradient merging the form side with the illustration side */
+/* Hidden because the reference image has solid blue all the way to the card edge */
 .login-glow-overlay {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 140px;
-  background: linear-gradient(to right, #FFFFFF 0%, rgba(255, 255, 255, 0.8) 25%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-  z-index: 2;
+  display: none;
 }
 
 .login-illustration-image {
   width: 100%;
   height: 100%;
-  object-fit: cover; /* Mantém proporções e cobre a área com a ilustração oficial */
+  object-fit: cover; /* Keeps proportions and fills the rounded card container */
   z-index: 1;
 }
