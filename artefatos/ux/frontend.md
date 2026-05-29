@@ -24,6 +24,7 @@ O código-fonte do front-end está localizado na pasta [apps/frontend/](../../ap
 4. [Mapa do Fluxo Atual](#4-mapa-do-fluxo-atual)
 5. [Transição das Telas Figma para o Protótipo Atual](#5-transição-das-telas-figma-para-o-protótipo-atual)
 6. [Implementação de Micro-animações com p5.js](#6-implementação-de-micro-animações-com-p5js)
+7. [Novos Componentes e Adequação ao Feedback](#7-novos-componentes-e-adequação-ao-feedback)
 
 ---
 
@@ -297,84 +298,81 @@ Cobre os módulos auxiliares: a tela de Início com atalhos rápidos para as pri
 * **Moeda Rotativa 3D:** No centro da tela de carregamento, um canvas p5.js desenha e rotaciona uma moeda de ouro com o símbolo `$` em um eixo horizontal, simulando rotação tridimensional por meio de transformações matemáticas trigonométricas em tempo real.
 * **Fluxo de Partículas Financeiras (Cédulas e Moedas):** Um fluxo contínuo de pequenas elipses de cores verde (cédulas) e amarelo (moedas de ouro) é gerado de forma orgânica ao fundo da moeda, flutuando verticalmente com variações horizontais (senoidais) e opacidade dinâmica, simulando o processamento em tempo real da carteira.
 
-### Estrutura do Código da Animação
-
-A lógica do canvas p5.js foi implementada usando o modo de instância (`instance mode`), permitindo a encapsulação e o controle de ciclo de vida da animação diretamente em React:
-
-```javascript
-const sketch = (p) => {
-  let angle = 0;
-  let particles = [];
-
-  p.setup = () => {
-    p.createCanvas(100, 100);
-    p.angleMode(p.DEGREES);
-    
-    // Inicialização das partículas flutuantes
-    for (let i = 0; i < 15; i++) {
-      particles.push({
-        x: p.random(20, 80),
-        y: p.random(50, 100),
-        speed: p.random(0.5, 1.2),
-        size: p.random(3, 6),
-        isGold: Math.random() > 0.4,
-        opacity: p.random(100, 255)
-      });
-    }
-  };
-
-  p.draw = () => {
-    p.clear();
-
-    // 1. Atualização e renderização das partículas (Cédulas e Moedas)
-    for (let part of particles) {
-      let col = part.isGold 
-        ? p.color(255, 215, 0, part.opacity)    // Ouro
-        : p.color(16, 185, 129, part.opacity);  // Verde
-      
-      p.fill(col);
-      p.noStroke();
-      p.ellipse(part.x, part.y, part.size, part.size);
-      
-      part.y -= part.speed; // Movimento vertical ascendente
-      part.x += p.sin(p.frameCount * 2 + part.y * 3) * 0.4; // Oscilação senoidal
-      part.opacity -= 1.8;
-
-      // Reciclagem da partícula no rodapé
-      if (part.y < 10 || part.opacity <= 0) {
-        part.y = p.random(80, 100);
-        part.x = p.random(20, 80);
-        part.opacity = p.random(180, 255);
-      }
-    }
-
-    // 2. Desenho da moeda central com efeito de rotação 3D
-    p.translate(50, 50);
-    let coinWidth = 36 * p.cos(angle); // Proporção horizontal cossinoidal simula rotação
-    
-    p.fill(255, 215, 0);
-    p.stroke(218, 165, 32);
-    p.strokeWeight(1.5);
-    p.ellipse(0, 0, coinWidth, 36);
-
-    // Texto de cifrão centralizado
-    if (p.abs(coinWidth) > 8) {
-      p.noStroke();
-      p.fill(139, 90, 0);
-      p.textSize(16);
-      p.textStyle(p.BOLD);
-      p.textAlign(p.CENTER, p.CENTER);
-      p.text('$', 0, -1);
-    }
-
-    angle += 3.5; // Velocidade de rotação
-  };
-};
-```
 
 <div align="center">
   <img src="../../assets/micro_animacoes.gif" alt="Micro Animações p5.js" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
   <br>
   <sub>Figura: Detalhe ampliado das micro-animações p5.js</sub>
+</div>
+
+<br>
+
+### Estrutura do Código da Animação
+
+Abaixo estão os 3 trechos fundamentais da lógica do canvas p5.js no modo de instância:
+
+#### 1. Inicialização e Setup de Partículas
+```javascript
+p.setup = () => {
+  p.createCanvas(100, 100);
+  p.angleMode(p.DEGREES);
+  for (let i = 0; i < 15; i++) {
+    particles.push({
+      x: p.random(20, 80), y: p.random(50, 100),
+      speed: p.random(0.5, 1.2), size: p.random(3, 6),
+      isGold: Math.random() > 0.4, opacity: p.random(100, 255)
+    });
+  }
+};
+```
+
+#### 2. Animação e Reciclagem das Partículas
+```javascript
+for (let part of particles) {
+  let col = part.isGold ? p.color(255, 215, 0, part.opacity) : p.color(16, 185, 129, part.opacity);
+  p.fill(col); p.noStroke();
+  p.ellipse(part.x, part.y, part.size, part.size);
+  part.y -= part.speed; // Movimento vertical ascendente
+  part.x += p.sin(p.frameCount * 2 + part.y * 3) * 0.4; // Oscilação horizontal
+  part.opacity -= 1.8;
+  if (part.y < 10 || part.opacity <= 0) { // Reciclagem no topo
+    part.y = p.random(80, 100); part.x = p.random(20, 80); part.opacity = p.random(180, 255);
+  }
+}
+```
+
+#### 3. Rotação Tridimensional da Moeda
+```javascript
+p.translate(50, 50);
+let coinWidth = 36 * p.cos(angle); // Escala horizontal cossinoidal simula giro 3D
+p.fill(255, 215, 0); p.stroke(218, 165, 32); p.strokeWeight(1.5);
+p.ellipse(0, 0, coinWidth, 36);
+
+if (p.abs(coinWidth) > 8) { // Cifrão visível apenas com a moeda de frente
+  p.noStroke(); p.fill(139, 90, 0); p.textSize(16); p.textStyle(p.BOLD);
+  p.textAlign(p.CENTER, p.CENTER); p.text('$', 0, -1);
+}
+angle += 3.5;
+```
+<br>
+
+---
+
+## 7. Novos Componentes e Adequação ao Feedback
+
+&emsp;Com base nas sessões de acompanhamento e feedbacks recebidos sobre usabilidade e clareza da plataforma, a interface do protótipo foi refinada e novos componentes foram implementados no front-end para otimizar os fluxos de trabalho e sanar as dúvidas apontadas:
+
+* **Esclarecimento do Fluxo de Ajuste do Algoritmo:** Para solucionar a dúvida sobre o momento e contexto em que os ajustes de calibragem ocorrem, eliminamos a exibição do modal secundário na tela de execução. O acionamento do card tracejado azul (`.advanced-modal-trigger`) agora redireciona o analista diretamente à aba de "Ajustes", deixando claro que essa configuração precede a execução. Também incorporamos um componente de acordeão explicativo (*"▶ Parâmetros avançados (calibragem do algoritmo e balança de decisão)"*) para guiar o usuário de forma intuitiva.
+* **Apresentação de Dados Detalhados na Tela de Resultados:** Para responder à necessidade de dados parciais adicionais que apoiem a análise de crédito antes da exportação, integramos um modal contendo uma tabela interativa contendo dados de clientes da carteira (exibindo ID anônimo, limite sugerido em múltiplos de R$50, probabilidade de inadimplência e rentabilidade esperada).
+* **Detalhamento de Cenários Salvos:** Ajustamos a tela de cenários para permitir a consulta aos detalhes específicos de cada cenário cadastrado. Criamos um modal de detalhes (`details-modal`) padronizado que exibe os parâmetros de entrada e os indicadores parciais de produção para que o analista tenha dados históricos de apoio antes de selecionar cenários para comparação direta.
+* **Clareza e Contexto na Tela de Ajustes:** Para dar maior clareza às variáveis de decisão na aba de Ajustes, adicionamos unidades de medida explícitas (porcentagem `%`, multiplicadores e valores em R$) ao lado de cada controle deslizante (slider) e inserimos textos de apoio que especificam o contexto de uso das métricas na otimização.
+
+<br>
+
+<div align="center">
+  <!-- Insira a imagem das modificações/novos componentes no src abaixo -->
+  <img src="../../assets/novos_componentes.png" alt="Novos Componentes e Adequação ao Feedback" style="max-width:100%; height:auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+  <br>
+  <sub>Figura: Adequação da interface do front-end com base nos feedbacks recebidos</sub>
 </div>
 <br>
