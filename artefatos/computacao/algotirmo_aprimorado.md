@@ -170,7 +170,7 @@ algoritmo em ~3% do caminho.
 
 ### 3.2 Correção
 
-O `max_iter` é calculado em `main.py` **com base no tamanho de `df_s`** —
+O `max_iter` é calculado em `cli.py` **com base no tamanho de `df_s`** —
 o dataframe após o pré-processamento, que representa o LP real a ser resolvido.
 Usar `df_s` (e não `df` bruto) garante que o limite reflita exatamente o número
 de variáveis no tableau, desconsiderando clientes já removidos pelo preprocess.
@@ -210,7 +210,7 @@ lento por causa do buffer de I/O do Python.
 O detalhamento por cliente é exportado para CSV via argumento `--output`.
 O terminal exibe apenas os KPIs agregados.
 
-Argumento adicionado ao parser:
+Argumento adicionado ao parser em `cli.py`:
 
 ```python
 parser.add_argument(
@@ -278,7 +278,7 @@ parser.add_argument(
 Uso:
 
 ```bash
-python main.py --data caminho/para/base_ref_M2_v2.parquet --flag_enabled
+python -m algoritmo --data caminho/para/base_ref_M2_v2.parquet --flag_enabled
 ```
 
 ### 5.3 Evidencia de execucao (com e sem flag)
@@ -286,7 +286,7 @@ python main.py --data caminho/para/base_ref_M2_v2.parquet --flag_enabled
 Execucao com filtro habilitado:
 
 ```text
-$ python apps/algoritmo/main.py --data base_ref_M2_v2.parquet --limit 500000 --output resultado_500k.csv --flag_enabled
+$ python -m algoritmo --data base_ref_M2_v2.parquet --limit 500000 --output resultado_500k.csv --flag_enabled
 
 Resumo da otimizacao
 Filtro flag_filtros aplicado: True
@@ -304,7 +304,7 @@ Detalhamento por cliente exportado para: resultado_500k.csv  (88472 linhas)
 Execucao sem filtro:
 
 ```text
-$ python apps/algoritmo/main.py --data base_ref_M2_v2.parquet --limit 500000 --output resultado_500k_no_flag.csv
+$ python -m algoritmo --data base_ref_M2_v2.parquet --limit 500000 --output resultado_500k_no_flag.csv
 
 Resumo da otimizacao
 Filtro flag_filtros aplicado: False
@@ -333,15 +333,15 @@ escala e risco.
 |---|---|
 | `algoritmo_simplex.py` | Parâmetro `bounds`, `at_upper`, flip, ratio test estendido, extração |
 | `lp_builder.py` | Remove `np.eye(n)`, corrige bounds para cap por cliente (bug fix) |
-| `main.py` | `max_iter` escalado por `len(df_s)`; `--output` para CSV; passa `bounds`; `--flag_enabled` |
+| `cli.py` / `__main__.py` | Substitui `main.py` (deletado). `max_iter` escalado por `len(df_s)`; `--output` para CSV; passa `bounds`; `--flag_enabled`; `--solver` |
 | `preprocess.py` | Filtro por `flag_filtros` tornou-se opcional |
 | `postprocess.py` | Recalcula z com L_star ajustado |
 | `requirements.txt` | Sem alteração |
-| `gerar_csv_resultados.py` | Removido (funcionalidade absorvida por `main.py --output`) |
+| `gerar_csv_resultados.py` | Removido (funcionalidade absorvida por `cli.py --output`) |
 
 ---
 
-## 6. Compatibilidade retroativa
+## 6.1 Compatibilidade retroativa
 
 O parâmetro `bounds` é keyword-only com default `None`. Chamadas existentes
 `simplex(c, A, b)` mantêm comportamento idêntico ao original.
