@@ -34,20 +34,26 @@ apps/
       logging.py
     schemas/
       common.py
+      comparisons.py
       dashboard.py
       executions.py
       exports.py
       health.py
       optimize.py
       results.py
+      run.py
+      uploads.py
       users.py
     routers/
+      comparisons.py
       dashboard.py
       executions.py
       exports.py
       health.py
       optimize.py
       results.py
+      run.py
+      uploads.py
       users.py
     services/
       dashboard_service.py
@@ -57,6 +63,7 @@ apps/
       optimizer.py
       result_service.py
     repositories/
+      comparison_repository.py
       dashboard_repository.py
       execution_repository.py
       result_repository.py
@@ -569,7 +576,221 @@ Método | Endpoint | Descrição
 }
 ```
 
-### 6.8 Rotas de otimização e controle de fila
+### 6.8 Comparação entre solvers
+
+&ensp;Para comparar os resultados entre o Simplex customizado e o OR-Tools GLOP nas mesmas condições, o back-end expõe dois endpoints dedicados. Uma execução cria duas tasks (uma para cada solver) e armazena as métricas lado a lado na tabela `comparacoes`.
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `POST` | `/api/v1/comparisons` | Dispara execução pareada (solver `bounded_simplex` + `or_tools`). |
+| `GET` | `/api/v1/comparisons/{id}` | Retorna métricas de ambos solvers para uma comparação. |
+
+#### `POST /api/v1/comparisons`
+
+&ensp;Cria duas execuções simultâneas com o mesmo conjunto de parâmetros, uma para cada solver. O body aceita os mesmos campos de `POST /api/v1/executions` mais os parâmetros de otimização.
+
+- **Body**:
+
+```json
+{
+  "usuario_id": 1,
+  "dataset": "mock",
+  "limit": 500,
+  "params": {
+    "r": 0.0175, "u": 0.75, "lgd": 0.8, "T": 12,
+    "l_min": 200, "l_max": 25000,
+    "pd_fin_ref": 0.02, "pd_ref": 0.08
+  }
+}
+```
+
+- **Resposta (201)**:
+
+```json
+{
+  "comparacao_id": 1,
+  "execucao_simplex_id": 10,
+  "execucao_or_tools_id": 11,
+  "task_simplex_id": "...",
+  "task_or_tools_id": "...",
+  "status": "pendente",
+  "criado_em": "2026-06-03T10:00:00"
+}
+```
+
+#### `GET /api/v1/comparisons/{id}`
+
+&ensp;Retorna o estado consolidado de ambos os lados da comparação. Quando ambas as tasks concluem, os campos `delta_objetivo` e `delta_tempo_ms` são calculados.
+
+- **Resposta (200)**:
+
+```json
+{
+  "comparacao_id": 1,
+  "status": "concluida",
+  "solvers": [
+    {
+      "solver": "bounded_simplex",
+      "status": "concluida",
+      "z": 2366.74,
+      "num_iteracoes": 3,
+      "tempo_execucao_ms": 45.2
+    },
+    {
+      "solver": "or_tools",
+      "status": "concluida",
+      "z": 2366.74,
+      "num_iteracoes": 0,
+      "tempo_execucao_ms": 12.1
+    }
+  ],
+  "delta_objetivo": 0.0,
+  "delta_tempo_ms": 33.1,
+  "criado_em": "2026-06-03T10:00:00"
+}
+```
+
+#### Validação de identidade entre solvers
+
+&ensp;Para o dataset mock padrão, ambos os solvers produzem `postprocess z = 2366.7368` (R$ 2.366,74) e as mesmas 7 aprovações entre 36 clientes. O `delta_objetivo = 0.0` é legítimo — a diferença entre solvers ocorre apenas no tempo de execução e no número de iterações.
+
+### 6.9 Rota composta (upload + execução)
+
+&ensp;O endpoint `POST /api/v1/run` unifica o fluxo de upload e execução em um número reduzido de chamadas. Internamente ele orquestra a criação de URL pré-assinada no MinIO, o enfileiramento da task no Celery e a persistência dos registros no PostgreSQL.
+
+&ensp;Para execuções com `dataset = "mock"`, uma única chamada é suficiente: o endpoint cria a execução, enfileira no Celery e retorna `execucao_id`. Para `dataset = "file"`, são necessárias duas chamadas mais o upload direto ao MinIO.
+
+Método | Endpoint | Descrição
+-------|----------|-----------
+`POST` | `/api/v1/run` | Inicia uma execução (mock em 1 chamada; file em 2 chamadas + upload).
+`POST` | `/api/v1/run/confirm` | Confirma upload, valida arquivo e dispara execução (apenas para `dataset=file`).
+
+#### `POST /api/v1/run` (dataset = "mock")
+
+- **Descrição**: cria a execução, enfileira no Celery e retorna `execucao_id`. Equivalente a chamar `POST /api/v1/executions`, mas exposto no mesmo endpoint composto para uniformidade de integração.
+- **Body**:
+
+```json
+{
+  "usuario_id": 1,
+  "dataset": "mock",
+  "parametros": {
+    "params": {
+      "r": 0.0175, "u": 0.75, "lgd": 0.8, "T": 12,
+      "l_min": 200, "l_max": 25000,
+      "pd_fin_ref": 0.02, "pd_ref": 0.08
+    }
+  },
+  "base_origem": "minha-base",
+  "base_hash": "sha256-exemplo"
+}
+```
+
+- **Resposta (201)**:
+
+```json
+{
+  "run_id": null,
+  "execucao_id": 1,
+  "status": "em_fila",
+  "presigned_url": null,
+  "storage_bucket": null,
+  "storage_key": null,
+  "expires_in": null
+}
+```
+
+#### `POST /api/v1/run` (dataset = "file") — etapa 1
+
+- **Descrição**: valida o usuário, gera uma URL pré-assinada no MinIO e retorna o `run_id` (que é o `file_id` do upload). O cliente deve fazer upload do arquivo diretamente para a `presigned_url` usando `PUT` com o `Content-Type` informado.
+- **Body**:
+
+```json
+{
+  "usuario_id": 1,
+  "dataset": "file",
+  "file_name": "base_ref_M2_v2.csv",
+  "content_type": "text/csv",
+  "size_bytes": 52428800,
+  "parametros": {}
+}
+```
+
+- **Resposta (201)**:
+
+```json
+{
+  "run_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1",
+  "execucao_id": null,
+  "status": "awaiting_upload",
+  "presigned_url": "http://minio:9000/uploads/...",
+  "storage_bucket": "uploads",
+  "storage_key": "uploads/1/8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1.csv",
+  "expires_in": 900
+}
+```
+
+#### Upload do arquivo
+
+&ensp;O cliente deve fazer upload do arquivo diretamente para a `presigned_url` usando o método HTTP `PUT` com o mesmo `Content-Type` informado na etapa anterior. O arquivo nunca trafega pelo back-end.
+
+```bash
+curl -X PUT "<presigned_url>" \
+  -H "Content-Type: text/csv" \
+  --data-binary "@caminho/para/base.csv"
+```
+
+#### `POST /api/v1/run/confirm` — etapa 2 (dataset = "file")
+
+- **Descrição**: confirma que o upload foi concluído, valida o formato real do arquivo no storage (CSV/Parquet), cria o registro de execução em `execucoes`, enfileira a task no Celery e retorna `execucao_id` para polling.
+- **Body**:
+
+```json
+{
+  "usuario_id": 1,
+  "run_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1",
+  "parametros": {
+    "params": {
+      "r": 0.0175, "u": 0.75, "lgd": 0.8, "T": 12,
+      "l_min": 200, "l_max": 25000,
+      "pd_fin_ref": 0.02, "pd_ref": 0.08
+    }
+  },
+  "base_origem": "minha-base",
+  "base_hash": "sha256-exemplo"
+}
+```
+
+- **Resposta (200)**:
+
+```json
+{
+  "run_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1",
+  "execucao_id": 1,
+  "status": "em_fila",
+  "presigned_url": null,
+  "storage_bucket": null,
+  "storage_key": null,
+  "expires_in": null
+}
+```
+
+&ensp;Após receber o `execucao_id`, o polling é feito pelas rotas existentes:
+
+```bash
+curl "http://localhost:8000/api/v1/executions/1?usuario_id=1"
+```
+
+#### Resumo do fluxo para dataset = "file"
+
+| Passo | Ação | Quem executa |
+|-------|------|--------------|
+| 1 | `POST /api/v1/run` → obtém `presigned_url` + `run_id` | Integrador |
+| 2 | `PUT <presigned_url>` → upload do arquivo | Integrador (diretamente ao MinIO) |
+| 3 | `POST /api/v1/run/confirm` → `execucao_id` | Integrador |
+| 4 | `GET /api/v1/executions/{id}?usuario_id=X` até `concluida` | Integrador |
+
+### 6.10 Rotas de otimização e controle de fila
 
 &ensp;Essas rotas expõem o pipeline assíncrono via Celery/Redis. O endpoint `POST /api/v1/optimize` enfileira a otimização e retorna imediatamente um `task_id`. As demais rotas permitem acompanhar e controlar a task sem bloquear o back-end.
 
