@@ -156,5 +156,4 @@ def simplex(c, A, b, *, bounds=None, tol=1e-9, max_iter=10_000):
         # else: x[j] = 0              # nao-basica no lower bound
 
     z = tableau[-1, -1]
-    print_result(tableau, it, z)
-    return x, z
+    return x, z, it
