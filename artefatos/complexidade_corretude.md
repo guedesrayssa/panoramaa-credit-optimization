@@ -21,20 +21,47 @@
 
 ## 1. Descrição do Algoritmo
 
-> **[PLACEHOLDER]** Apresente em pseudocódigo ou descrição estruturada o algoritmo implementado. Organize em etapas sequenciais: pré-filtragem, construção da função objetivo, montagem das restrições, chamada ao solver e pós-processamento do output. Exemplo de estrutura esperada:
->
-> ```
-> Algoritmo OtimizaLimitesCredito(clientes, parâmetros):
->   Etapa 1 — Pré-filtragem (R1): remover clientes com flag_filtros = 1
->   Etapa 2 — Cálculo de π_i para cada cliente elegível: π_i = r·u − PD_i·LGD
->   Etapa 3 — Construção das variáveis de decisão: L_i e x_i para i = 1..N
->   Etapa 4 — Montagem das restrições R2, R3, R4, R5
->   Etapa 5 — Chamada ao solver LP (ex: PuLP / scipy.optimize)
->   Etapa 6 — Pós-processamento: discretização dos limites em múltiplos de R$50
->   Retorna: vetor de limites ótimos {L_i*} para cada cliente i
-> ```
->
-> Adapte o pseudocódigo para refletir exatamente a implementação real do grupo.
+O algoritmo está dividido em quatro módulos — `preprocess.py`, `lp_builder.py`, `algoritmo_simplex.py` e `postprocess.py` —, orquestrados por `main.py`. Um ponto importante para a leitura das seções seguintes: a construção da função objetivo e das restrições **não** é feita por um laço explícito sobre os clientes. Ela é vetorizada com `pandas`/`numpy`, aplicando as mesmas operações elemento a elemento sobre as N linhas do DataFrame — o que é semanticamente equivalente a iterar `i = 1..N`, mas sem um laço Python literal. O único laço sequencial e *stateful* de todo o pipeline está no pós-processamento (corte bottom-up por PD média), e é ele que será analisado na Seção 3.
+
+A seguir, cada etapa é descrita em prosa, na ordem em que ocorre, seguida do pseudocódigo consolidado.
+
+**Etapa 1 — Pré-filtragem de elegibilidade (R1)**, em `preprocess.py`: se a flag `flag_enabled` estiver ativa, remove do DataFrame todas as linhas em que `flag_filtros == 1`.
+
+**Etapa 2 — Recalibração de PD e cálculo de atributos derivados**, também em `preprocess.py`, aplicada de forma vetorizada às N linhas restantes:
+- `PD_i` é obtido recalibrando `pd_produto_i` por busca em uma tabela fixa de faixas (seção 5.1.2 da modelagem);
+- `p_i` é o score de propensão ao contrato, limitado ao intervalo [0, 1] (`clip`);
+- `C_i` é a capacidade de pagamento do cliente;
+- `alpha_i` é o multiplicador de alavancagem de risco, obtido a partir de faixas fixas de PD (seção 5.1.3).
+
+**Etapa 3 — Filtro de consistência e de retorno esperado positivo (R1, seção 5.1.4)**, fechando `preprocess.py`: descarta linhas com `PD`, `p` ou `C` ausentes e calcula `pi_unit_i = T·r·u − PD_i·lgd`; mantém apenas os clientes com `pi_unit_i > 0`. O resultado é `df_s`, com **N' ≤ N** clientes elegíveis.
+
+**Etapa 4 — Construção do problema LP**, em `lp_builder.py`, vetorizada sobre as N' linhas de `df_s`:
+- coeficientes da função objetivo (maximização): `c_i = p_i · pi_unit_i`;
+- limite superior de cada variável (R3/R4): `cap_i = min(alpha_i · C_i, l_max)`, usado em `bounds_i = (0, cap_i)` — o lower bound 0 corresponde a R2;
+- restrição única de acoplamento de carteira (R5): `A = [PD_1 − pd_fin_ref, …, PD_N' − pd_fin_ref]` (matriz 1 × N') e `b = [0]`.
+- Se N' = 0, a função retorna `None` e o `main` encerra sem chamar o solver.
+
+**Etapa 5 — Chamada ao solver LP**, em `algoritmo_simplex.py`: resolve `(x*, z) = simplex(c, A, b, bounds, max_iter = 3·N')`. Trata-se de um Simplex tabular com suporte a *bounded variables* — variáveis que atingiriam seu limite superior antes de qualquer variável básica sair da base são "flipadas" (substituição `x_j = u_j − y_j`), o que evita adicionar linhas à matriz `A`. A escolha de coluna/linha de pivô segue uma regra de pivoteamento anti-ciclagem, garantindo terminação finita sem ciclagem.
+
+**Etapa 6 — Pós-processamento e discretização**, em `postprocess.py`:
+1. `L_star_i = x*_i` (solução bruta do solver);
+2. zera `L_star_i` quando `0 < L_star_i < l_min` (piso de limite);
+3. limita `L_star_i` a `C_i` (nunca excede a capacidade de pagamento);
+4. arredonda `L_star_i` para o múltiplo de R$ 50 mais próximo, recuando para o múltiplo inferior caso o arredondamento ultrapasse `C_i`;
+5. reaplica o piso `l_min`;
+6. **laço de corte bottom-up**: se a PD média da carteira ofertada (`L_star ≥ l_min`) exceder `pd_ref`, os clientes ofertados são ordenados por PD decrescente **uma única vez** (`sort_values`) e o laço percorre essa ordem fixa, zerando um cliente por vez (do maior para o menor PD) e recalculando o filtro de ofertados e a PD média a cada remoção, até que a média volte a ficar ≤ `pd_ref`;
+7. recalcula `z_final = Σ Lᵢ* · pᵢ · piᵢ` sobre a carteira final.
+
+```mermaid
+flowchart TD
+    A["Etapas 1–3 — preprocess.py\nFiltra flag_filtros, recalibra PD,\nderiva p, C, alpha e pi_unit;\nmantém apenas pi_unit > 0 → df_s (N')"] --> B{"N' = 0 ?"}
+    B -- sim --> Z["Retorna 'nenhum cliente elegível'\n(sem chamar o solver)"]
+    B -- não --> C["Etapa 4 — lp_builder.py\nMonta c, cap, bounds (R2–R4)\ne restrição única A, b (R5)"]
+    C --> D["Etapa 5 — algoritmo_simplex.py\nResolve o LP: (x*, z) = simplex(c, A, b, bounds)"]
+    D --> E["Etapa 6 — postprocess.py\nAplica piso l_min, limita por C,\narredonda para múltiplo de 50"]
+    E --> F["Laço de corte bottom-up:\nremove o cliente de maior PD\nenquanto média(PD ofertada) > pd_ref"]
+    F --> G["Recalcula z_final\nRetorna {L*_i}, z_final, PD média"]
+```
 
 ---
 
