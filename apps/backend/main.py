@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from apps.backend.core.config import get_settings
 from apps.backend.core.db import close_db_pool, init_db_pool
 from apps.backend.core.logging import setup_logging
-from apps.backend.routers import dashboard, executions, exports, health, optimize, results, uploads, users
+from apps.backend.routers import comparisons, dashboard, executions, exports, health, optimize, results, run as run_router, uploads, users
 
 
 def create_app() -> FastAPI:
@@ -31,11 +31,17 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(optimize.router, prefix=settings.api_prefix)
     app.include_router(users.router, prefix=settings.api_prefix)
+    app.include_router(run_router.router, prefix=settings.api_prefix)
     app.include_router(executions.router, prefix=settings.api_prefix)
     app.include_router(results.router, prefix=settings.api_prefix)
     app.include_router(dashboard.router, prefix=settings.api_prefix)
     app.include_router(exports.router, prefix=settings.api_prefix)
     app.include_router(uploads.router, prefix=settings.api_prefix)
+    app.include_router(
+        comparisons.router,
+        prefix="/api/v1/comparisons",
+        tags=["comparisons"],
+    )
 
     return app
 

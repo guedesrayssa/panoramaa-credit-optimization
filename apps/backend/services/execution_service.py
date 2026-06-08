@@ -18,7 +18,7 @@ class ExecutionService:
         self.pool = pool
         self.optimization_service = optimization_service or OptimizationService()
 
-    async def create_and_run(self, payload: ExecutionCreate) -> dict:
+    async def create_and_run(self, payload: ExecutionCreate, solver: str = "bounded_simplex") -> dict:
         # Criar execução em estado 'em_fila' e enfileirar o trabalho no Celery.
         async with self.pool.acquire() as connection:
             async with connection.transaction():
@@ -37,6 +37,7 @@ class ExecutionService:
                         payload.parametros,
                         payload.base_origem,
                         payload.base_hash,
+                        solver,
                     )
                 except asyncpg.exceptions.UniqueViolationError as exc:
                     raise HTTPException(
@@ -48,6 +49,7 @@ class ExecutionService:
         settings = get_settings()
         task_payload = {
             "execucao_id": execution["execucao_id"],
+            "solver":      solver,
             "params": payload.parametros,
             "dataset": "mock",
             "data_path": settings.data_path,

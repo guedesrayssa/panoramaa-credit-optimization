@@ -171,6 +171,35 @@ Regras importantes:
 - `dataset="file"` exige `file_id` validado.
 - Arquivos acima de `UPLOAD_MAX_MB` sao rejeitados.
 
+## Algoritmo CLI
+
+O pipeline de otimização pode ser executado via CLI, independente da API:
+
+```bash
+# modo mock (dados sintéticos)
+python -m algoritmo --mock --solver bounded_simplex
+
+# modo arquivo
+python -m algoritmo --data caminho/base.parquet --limit 500000 --output resultados.csv
+
+# com solver alternativo (OR-Tools GLOP)
+python -m algoritmo --mock --solver or_tools
+
+# com filtro de flag
+python -m algoritmo --data base.parquet --flag_enabled
+```
+
+Flags disponíveis:
+
+| Flag | Descrição |
+|------|-----------|
+| `--mock` | Usa dados sintéticos em vez de arquivo |
+| `--data PATH` | Caminho do arquivo de entrada (.csv/.parquet) |
+| `--limit N` | Limita a N clientes |
+| `--solver {bounded_simplex,or_tools}` | Solver a utilizar (padrão: bounded_simplex) |
+| `--output PATH` | Caminho do CSV de resultados (padrão: resultados_otimizacao.csv) |
+| `--flag_enabled` | Aplica filtro de flag_filtros no pré-processamento |
+
 ## Testes automatizados
 
 Unitarios (rotas de fila):
