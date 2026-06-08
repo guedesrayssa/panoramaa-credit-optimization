@@ -67,20 +67,29 @@ flowchart TD
 
 ## 2. Análise de Complexidade
 
+Seja **N** o número de clientes na base de entrada e **N' ≤ N** o número de clientes que sobrevivem ao pré-processamento (Etapas 1–3) e chegam ao solver.
+
 ### 2.1 Identificação das Etapas Dominantes
 
-> **[PLACEHOLDER]** Liste cada etapa do algoritmo e sua contribuição de custo computacional. Para cada etapa, indique se o custo é O(1), O(N), O(N²) ou depende do solver. Exemplo de tabela esperada:
->
-> | Etapa | Operação | Custo |
-> |---|---|---|
-> | Pré-filtragem (R1) | Iteração linear sobre N clientes | O(N) |
-> | Cálculo de π_i | Iteração linear sobre clientes elegíveis | O(N) |
-> | Montagem da função objetivo | Construção do vetor de coeficientes | O(N) |
-> | Montagem das restrições R2–R5 | Construção da matriz de restrições | O(N) |
-> | Chamada ao solver LP | Depende do método (Simplex ou ponto interior) | [preencher] |
-> | Pós-processamento | Arredondamento e discretização dos L_i | O(N) |
->
-> Justifique por que a etapa do solver é dominante (ou não) em relação às demais.
+| Etapa | Operação | Custo |
+|---|---|---|
+| Pré-filtragem R1 (`flag_filtros`) | Máscara booleana sobre N linhas | O(N) |
+| Recalibração de PD | Para cada uma das ~14 faixas fixas, aplica máscara vetorizada sobre N linhas → O(14·N) | O(N) |
+| Cálculo de `p`, `C`, `alpha` | Operações elemento a elemento (`clip`, `apply`) sobre N linhas | O(N) |
+| Filtro de `pi_unit > 0` (R1) | Cálculo vetorizado + máscara sobre N linhas | O(N) |
+| Montagem da função objetivo (`c = p · pi_unit`) e de `cap` | Operações vetorizadas `numpy` sobre N' linhas | O(N') |
+| Montagem da restrição única R5 (`A`, 1 × N') | Subtração vetorizada `PD − pd_fin_ref` | O(N') |
+| Chamada ao solver Simplex (bounded variables) | m = 1 restrição, N' variáveis, total = N' + 1; tableau 2 × (N'+2); cada pivô custa O(N'); iterações limitadas a `max_iter = 3·N'` | O(N'²) (no limite configurado) |
+| Pós-processamento — piso, cap por `C`, arredondamento | Operações vetorizadas sobre N' linhas | O(N') |
+| Pós-processamento — laço de corte bottom-up por PD | Até N' iterações; cada iteração refaz o filtro `out[out["L_star"] >= l_min]` e recalcula a média (O(N') cada) | O(N'²) (pior caso) |
+
+> **Observação sobre o laço bottom-up.** A ordem de remoção é obtida com uma única ordenação por PD (`sort_values`); o custo O(N'²) vem do refiltro dos ofertados e do recálculo da média sobre toda a carteira a cada remoção (O(N') por iteração), e não de reencontrar o maior PD.
+
+A etapa do solver é, em tese, a candidata natural a dominar — mas, nesta implementação, ela é limitada explicitamente por `max_iter = len(df_s) * 3` (linha 59 de `main.py`), com cada pivô custando O(N') (apenas m+1 = 2 linhas do tableau são atualizadas). Isso a coloca em **O(N'²)**, na mesma ordem do laço de corte bottom-up do pós-processamento — que recalcula um filtro e uma média sobre toda a carteira a cada cliente removido. Assim, **as duas etapas potencialmente quadráticas (solver e corte bottom-up) co-dominam** o custo total; as demais etapas são lineares e não competem assintoticamente.
+
+Vale uma observação sobre a diferença entre as duas: o Simplex está limitado de forma artificial pelo `max_iter`, enquanto o laço bottom-up acompanha a distribuição real de PD da carteira. Por isso, ainda que ambos sejam O(N'²), entendemos o bottom-up como o dominante na prática e o que de fato se observa ao rodar o algoritmo — e é justamente esse laço, e não o solver, que escolhemos para a prova de corretude da Seção 3.
+
+Antes do laço principal, o Simplex faz uma pré-passagem O(N') (linhas 80–91 de `algoritmo_simplex.py`) que já fixa no limite superior os clientes com PD abaixo da referência financeira (`a_j = PD_j − pd_fin_ref ≤ 0`), sem pressionar a restrição R5. Com parte das variáveis já resolvida na entrada, o número de iterações efetivas costuma ficar bem abaixo do teto `max_iter = 3·N'`, o que sustenta o comportamento próximo de linear do caso médio (Seção 2.4).
 
 ---
 
