@@ -95,16 +95,15 @@ Antes do laço principal, o Simplex faz uma pré-passagem O(N') (linhas 80–91 
 
 ### 2.2 Melhor Caso
 
-> **[PLACEHOLDER]** Descreva **qual configuração de entrada** caracteriza o melhor caso para este algoritmo. Considere:
-> - Quantos clientes possuem `flag_filtros = 1` (inelegíveis)? Se a maioria for filtrada na Etapa 1, o problema entregue ao solver é trivialmente pequeno.
-> - As restrições R3 e R4 são ativas (binding) ou folga? Se há folga, o solver converge mais rapidamente.
-> - O número de clientes elegíveis que chegam ao solver é N' << N?
->
-> Em seguida, derive a complexidade formal desse cenário.
->
-> **Exemplo de argumento esperado:** "No melhor caso, todos os N clientes possuem `flag_filtros = 1`. A Etapa 1 itera sobre N clientes em O(N) e nenhuma variável de decisão é criada. O solver não é chamado. A complexidade total é **Ω(N)**."
->
-> **Complexidade do melhor caso:** $\Omega(\text{[expressão]})$
+Ao analisar o melhor caso, percebemos que existem dois cenários distintos que levam ao menor esforço computacional, e vale separá-los.
+
+**(a) Solver não é executado.** Aqui, **todos os N clientes são eliminados nas Etapas 1–3** — seja porque `flag_filtros = 1` para todos (quando `--flag_enabled` está ativo), seja porque nenhum cliente possui `pi_unit = T·r·u − PD·lgd > 0`. Esse segundo gatilho tem um significado direto no problema de crédito: a receita esperada do contrato (`T·r·u`) não chega a cobrir a perda esperada (`PD·lgd`) de nenhum cliente, ou seja, não há ninguém com retorno positivo para ofertar. Nessas condições, `df_s` fica vazio, `build_lp` retorna `None` (linhas 5–6 de `lp_builder.py`) e o `main` interrompe a execução **sem chamar o solver e sem executar o pós-processamento** (linhas 55–57 de `main.py`). Apenas as filtragens e recalibrações (Etapas 1–3), todas vetorizadas em O(N), são executadas.
+
+**(b) Solver é executado, mas de forma trivial.** Mesmo com N' > 0, ainda podemos estar no melhor caso assintótico se duas coisas acontecerem: a solução inicial viável do Simplex já for ótima (com m = 1 restrição e os limites superiores folgados, a base inicial pode já satisfazer o critério de otimalidade sem precisar de pivôs adicionais), e a PD média da carteira ofertada já nascer menor ou igual a `pd_ref`, de modo que o laço de corte bottom-up não remova nenhum cliente. Nesse cenário, todas as etapas — inclusive solver e pós-processamento — são percorridas uma única vez, de forma linear ou vetorizada.
+
+Nos dois cenários o limite inferior é o mesmo, **Ω(N)**, mas eles representam situações bem diferentes: o cenário (a) descreve uma base sem clientes lucrativos, enquanto o (b) descreve uma carteira saudável, em que a PD média já respeita o teto e o problema é resolvido sem trabalho extra.
+
+**Complexidade do melhor caso:** $\Omega(N)$
 
 ---
 
