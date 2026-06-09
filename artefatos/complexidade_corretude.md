@@ -15,7 +15,6 @@
    - 3.3 [Demonstração por Indução](#33-demonstração-por-indução)
    - 3.4 [Terminação](#34-terminação)
    - 3.5 [Conclusão da Corretude](#35-conclusão-da-corretude)
-4. [Referências](#4-referências)
 
 ---
 
@@ -125,13 +124,11 @@ A complexidade total é dominada conjuntamente pelo Simplex e pelo laço de cort
 
 ### 2.4 Resumo da Complexidade
 
-> **[PLACEHOLDER]** Consolide os resultados em uma tabela de referência rápida. Adicione Θ onde for possível afirmar que melhor e pior caso coincidem.
-
 | Caso | Cenário | Notação |
 |---|---|---|
-| Melhor caso | [descrever brevemente] | $\Omega(\text{[expressão]})$ |
-| Pior caso | [descrever brevemente] | $O(\text{[expressão]})$ |
-| Caso médio (se aplicável) | [descrever brevemente ou indicar N/A] | $\Theta(\text{[expressão]})$ |
+| Melhor caso | Dois regimes levam ao menor esforço: (a) `df_s` vazio (todos eliminados em R1/`pi_unit ≤ 0`), e solver e pós-processamento não são executados; ou (b) carteira saudável (N' > 0), em que o solver resolve sem iterações extras e a PD média já respeita `pd_ref`, de modo que o bottom-up não corta nenhum cliente | $\Omega(N)$ |
+| Pior caso | Todos os N clientes são elegíveis (N' = N), o Simplex consome toda a margem de `max_iter = 3N` e o corte bottom-up remove quase todos os clientes um a um | $O(N^2)$ |
+| Caso médio | Empiricamente próximo de **Θ(N)**. Dois motivos sustentam isso: (i) o Simplex resolve problemas práticos em um número de iterações da ordem de m a m·log N — e como aqui m = 1, isso costuma ser um número praticamente constante de pivôs, deixando o solver efetivamente linear em N; (ii) o laço bottom-up só degrada para Θ(N²) quando a PD média nasce bem acima de `pd_ref` e exige remover uma fração de Θ(N) clientes, o que é raro em bases saudáveis, onde a maioria já respeita o teto. A degradação para Θ(N²) aparece apenas nessa cauda desfavorável | Θ(N) típico, Θ(N²) na cauda |
 
 ---
 
@@ -225,14 +222,3 @@ A complexidade total é dominada conjuntamente pelo Simplex e pelo laço de cort
 >
 > **Conclusão:**
 > [Escrever aqui]
-
----
-
-## 4. Referências
-
-> **[PLACEHOLDER]** Liste as referências utilizadas na análise. Inclua ao menos:
-> - A referência de complexidade do método LP utilizado (Simplex ou ponto interior).
-> - Referências de análise de algoritmos para o método de invariante do laço.
-> - As referências já listadas na modelagem matemática do projeto que forem reutilizadas aqui.
->
-> Formato ABNT (NBR 6023):
