@@ -1,0 +1,63 @@
+import asyncpg
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from apps.backend.core.auth import create_access_token, hash_password, verify_password
+from apps.backend.core.database import get_connection
+from apps.backend.repositories.user_repository import UserRepository
+from apps.backend.schemas.users import AuthLogin, AuthTokenResponse, UserCreate, UserResponse
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.post("/register", response_model=AuthTokenResponse, status_code=status.HTTP_201_CREATED)
+async def register(
+    payload: UserCreate,
+    connection: asyncpg.Connection = Depends(get_connection),
+) -> dict:
+    repo = UserRepository(connection)
+
+    existing = await repo.get_by_email(payload.email)
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="E-mail já cadastrado.",
+        )
+
+    senha_hash = hash_password(payload.senha)
+    user = await repo.create(payload.nome, payload.email, senha_hash)
+
+    token = create_access_token({"sub": user["usuario_id"]})
+
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": user,
+    }
+
+
+@router.post("/login", response_model=AuthTokenResponse)
+async def login(
+    payload: AuthLogin,
+    connection: asyncpg.Connection = Depends(get_connection),
+) -> dict:
+    repo = UserRepository(connection)
+
+    user = await repo.get_by_email_with_password(payload.email)
+    if not user or not verify_password(payload.senha, user["senha_hash"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="E-mail ou senha inválidos.",
+        )
+
+    token = create_access_token({"sub": user["usuario_id"]})
+
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": {
+            "usuario_id": user["usuario_id"],
+            "nome": user["nome"],
+            "email": user["email"],
+            "criado_em": user["criado_em"],
+        },
+    }

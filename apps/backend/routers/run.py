@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from apps.backend.core.config import Settings, get_settings
+from apps.backend.dependencies.auth import get_current_user
 from apps.backend.repositories.uploads_repository import UploadsRepository
 from apps.backend.schemas.run import RunConfirmRequest, RunStartRequest, RunStatusResponse
 from apps.backend.services.execution_service import ExecutionService
@@ -24,22 +25,13 @@ def _get_pool(request: Request):
 async def start_run(
     payload: RunStartRequest,
     request: Request,
+    current_user: dict = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
 ):
-    """
-    Endpoint composto que unifica upload + execucao em um fluxo unico.
-
-    **dataset = "mock"** (1 chamada):
-        Cria a execucao, enfileira no Celery e retorna execucao_id.
-
-    **dataset = "file"** (2 chamadas + upload):
-        1. POST /api/v1/run → retorna presigned_url + run_id (= file_id)
-        2. Upload do arquivo para a presigned_url
-        3. POST /api/v1/run/confirm com run_id + parametros
-    """
     pool = _get_pool(request)
 
     if payload.dataset == "mock":
+        payload.usuario_id = current_user["usuario_id"]
         execucao = await _run_mock(payload, pool)
         return RunStatusResponse(
             execucao_id=execucao["execucao_id"],
@@ -47,6 +39,7 @@ async def start_run(
         )
 
     if payload.dataset == "file":
+        payload.usuario_id = current_user["usuario_id"]
         return await _start_file_run(payload, settings, pool)
 
     raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="dataset deve ser 'mock' ou 'file'.")
@@ -96,15 +89,11 @@ async def _start_file_run(payload: RunStartRequest, settings: Settings, pool) ->
 async def confirm_run(
     payload: RunConfirmRequest,
     request: Request,
+    current_user: dict = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
 ):
-    """
-    Confirma o upload, valida o arquivo e dispara a execucao.
-
-    Chamado apos o cliente fazer upload do arquivo para a presigned_url
-    obtida em POST /api/v1/run (dataset=file).
-    """
     pool = _get_pool(request)
+    payload.usuario_id = current_user["usuario_id"]
 
     async with pool.acquire() as conn:
         upload_service = UploadsService(settings, UploadsRepository(conn))
