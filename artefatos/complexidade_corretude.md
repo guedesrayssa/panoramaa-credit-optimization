@@ -109,18 +109,17 @@ Nos dois cenários o limite inferior é o mesmo, **Ω(N)**, mas eles representam
 
 ### 2.3 Pior Caso
 
-> **[PLACEHOLDER]** Descreva **qual configuração de entrada** caracteriza o pior caso. Considere:
-> - Todos os N clientes são elegíveis (nenhum filtrado em R1), maximizando o tamanho do problema LP.
-> - As restrições R3 e R4 são ativas, forçando o solver a explorar mais o espaço de soluções.
-> - O método de resolução LP utilizado (Simplex vs. ponto interior) e sua complexidade conhecida.
->
-> Para o **Simplex**, o pior caso teórico é exponencial, mas na prática é polinomial. Para **métodos de ponto interior**, o pior caso é polinomial em O(N^{3,5}) ou similar — pesquise a referência adequada para o solver utilizado.
->
-> Em seguida, derive a complexidade formal desse cenário, separando a contribuição de cada etapa.
->
-> **Exemplo de argumento esperado:** "No pior caso, todos os N clientes são elegíveis. A montagem do problema LP custa O(N). A chamada ao solver Simplex, com M restrições e N variáveis, tem complexidade de pior caso O([expressão]). A complexidade total é dominada pelo solver: **O([expressão])**."
->
-> **Complexidade do pior caso:** $O(\text{[expressão]})$
+No pior caso, **nenhum cliente é eliminado nas Etapas 1–3** (N' = N): todos passam pelo filtro de `flag_filtros`, todos têm `PD`, `p`, `C` válidos e todos têm `pi_unit > 0`. O problema entregue ao solver tem, portanto, o tamanho máximo possível (N variáveis, m = 1 restrição de acoplamento R5).
+
+- A montagem do LP (Etapa 4) custa O(N).
+- O Simplex tabular com *bounded variables* tem, neste código, m = 1 e total = N + 1 variáveis (originais + slack). Cada iteração realiza um pivô que atualiza (m+1) = 2 linhas × (total+1) colunas, custando O(N); o número de iterações é explicitamente limitado a `max_iter = 3·N`. Logo o custo do solver é **O(N · N) = O(N²)**, já que a regra de pivoteamento anti-ciclagem previne ciclos e o `max_iter` impõe um teto explícito de O(N) iterações.
+- No pós-processamento, se a PD média da carteira ofertada exceder `pd_ref`, o laço de corte bottom-up (linhas 38–43 de `postprocess.py`) pode remover, um a um, até N clientes — em cada iteração refazendo o filtro `out[out["L_star"] >= l_min]` e recalculando `pd_media` sobre toda a carteira, ambos O(N). Isso resulta em **O(N · N) = O(N²)**.
+
+Um ponto que vale detalhar é como as restrições R3/R4 influenciam o esforço do solver. Elas não aparecem como linhas da matriz `A`, e sim como o limite superior de cada variável (`cap_i = min(alpha_i · C_i, l_max)`). No Simplex com *bounded variables*, toda variável que atingiria seu teto antes de uma variável básica sair da base sofre um *flip* (a substituição `x_j = u_j − y_j`). O cenário mais custoso ocorre quando muitos desses limites `cap_i` estão saturados — ou seja, clientes com alta capacidade `C_i` e `alpha_i`, encostando em `l_max`. Cada flip é um evento adicional de pivoteamento, o que empurra o número de iterações em direção ao teto `max_iter = 3·N`. Em resumo: R3/R4 próximas do teto não mudam a ordem **O(N²)**, mas maximizam a constante dentro dela, e é exatamente essa a configuração que esgota a margem de `max_iter`.
+
+A complexidade total é dominada conjuntamente pelo Simplex e pelo laço de corte bottom-up, ambos O(N²); as demais etapas (O(N)) não alteram a ordem de grandeza.
+
+**Complexidade do pior caso:** $O(N^2)$
 
 ---
 
