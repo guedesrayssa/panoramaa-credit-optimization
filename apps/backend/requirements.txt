@@ -14,3 +14,6 @@ pyarrow
 openpyxl
 boto3
 ortools
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt

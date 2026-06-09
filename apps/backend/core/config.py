@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     # Database
     database_url: str | None = None
 
+    # JWT
+    jwt_secret: str = "super-secret-key-change-in-production"
+    jwt_algorithm: str = "HS256"
+    jwt_expiration_minutes: int = 1440  # 24h
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

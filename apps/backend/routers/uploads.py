@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 
 from apps.backend.core.config import Settings, get_settings
 from apps.backend.core.db import get_db_conn
+from apps.backend.dependencies.auth import get_current_user
 from apps.backend.repositories.uploads_repository import UploadsRepository
 from apps.backend.schemas.uploads import (
     UploadConfirmRequest,
@@ -18,9 +19,11 @@ router = APIRouter(prefix="/uploads", tags=["uploads"])
 @router.post("/presign", response_model=UploadPresignResponse, status_code=201)
 async def presign_upload(
     payload: UploadPresignRequest,
+    current_user: dict = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
     conn: asyncpg.Connection = Depends(get_db_conn),
 ) -> UploadPresignResponse:
+    payload.usuario_id = current_user["usuario_id"]
     service = UploadsService(settings, UploadsRepository(conn))
     return UploadPresignResponse(**(await service.create_presign(**payload.model_dump())))
 
@@ -28,9 +31,11 @@ async def presign_upload(
 @router.post("/confirm", response_model=UploadResponse)
 async def confirm_upload(
     payload: UploadConfirmRequest,
+    current_user: dict = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
     conn: asyncpg.Connection = Depends(get_db_conn),
 ) -> UploadResponse:
+    payload.usuario_id = current_user["usuario_id"]
     service = UploadsService(settings, UploadsRepository(conn))
     upload = await service.confirm_and_validate(payload.usuario_id, payload.file_id)
     return UploadResponse(

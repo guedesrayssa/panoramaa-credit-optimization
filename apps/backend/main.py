@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from apps.backend.core.config import get_settings
 from apps.backend.core.db import close_db_pool, init_db_pool
 from apps.backend.core.logging import setup_logging
-from apps.backend.routers import comparisons, dashboard, executions, exports, health, optimize, results, run as run_router, uploads, users
+from apps.backend.routers import auth, comparisons, dashboard, executions, exports, health, optimize, results, run as run_router, uploads, users
 
 
 def create_app() -> FastAPI:
@@ -28,9 +28,13 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    # Public routes
     app.include_router(health.router)
-    app.include_router(optimize.router, prefix=settings.api_prefix)
+    app.include_router(auth.router, prefix=settings.api_prefix)
+
+    # Protected routes (require Bearer token)
     app.include_router(users.router, prefix=settings.api_prefix)
+    app.include_router(optimize.router, prefix=settings.api_prefix)
     app.include_router(run_router.router, prefix=settings.api_prefix)
     app.include_router(executions.router, prefix=settings.api_prefix)
     app.include_router(results.router, prefix=settings.api_prefix)
