@@ -131,7 +131,7 @@
 
 &ensp; Os trabalhos brasileiros de Scarpel e Milioni (2002) e Brito, Assaf Neto e Corrar (2009) consolidam a arquitetura "modelo preditivo somado a modelo prescritivo" no contexto nacional, mas restringem-se a decisões binárias para pessoa jurídica. So e Thomas (2011) introduzem a estrutura conceitual de receita líquida de perda como função do limite, mas adotam formulação dinâmica via Processo de Decisão Markoviano em vez de programação matemática determinística. Sun et al. (2020) integram aceitação do cliente e risco marginal de carteira, mas tratam de empréstimos com receita de juros, não de cartões com receita de interchange. Alfonso-Sánchez et al. (2024) representam a fronteira metodológica atual, mas o uso de aprendizado por reforço sacrifica a explicabilidade exigida em ambientes bancários regulados, justamente o atributo que motiva a escolha por programação linear determinística no presente trabalho.
 
-&ensp; A contribuição deste projeto, portanto, situa-se na combinação inédita dessas quatro características em uma formulação linear, determinística e auditável, aplicada à realidade brasileira de carteira de cartão de crédito de varejo em parceria com instituição financeira.
+&ensp; A contribuição deste projeto, portanto, constitui em uma combinação não identificada nos trabalhos revisados que pode ser bem aproveitada se aplicada à realidade brasileira de carteira de cartão de crédito de varejo em parceria com instituição financeira.
 
 ---
 
