@@ -24,6 +24,7 @@ CREATE TABLE usuarios (
     usuario_id  BIGSERIAL    PRIMARY KEY,
     nome        VARCHAR(120) NOT NULL,
     email       VARCHAR(255) NOT NULL UNIQUE,
+    senha_hash  VARCHAR(256) NOT NULL,
     criado_em   TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
