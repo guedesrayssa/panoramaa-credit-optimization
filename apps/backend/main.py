@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from apps.backend.core.config import get_settings
 from apps.backend.core.db import close_db_pool, init_db_pool
@@ -28,7 +29,14 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # Public routes
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:5173", "http://localhost:4173"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
     app.include_router(health.router)
     app.include_router(auth.router, prefix=settings.api_prefix)
 
