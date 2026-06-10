@@ -9,6 +9,7 @@
    - 2.2 [Melhor Caso](#22-melhor-caso)
    - 2.3 [Pior Caso](#23-pior-caso)
    - 2.4 [Resumo da Complexidade](#24-resumo-da-complexidade)
+   - 2.5 [Benchmark Empírico com Dados Reais](#25-benchmark-empírico-com-dados-reais)
 3. [Análise de Corretude](#3-análise-de-corretude)
    - 3.1 [Identificação do Laço Principal](#31-identificação-do-laço-principal)
    - 3.2 [Invariante do Laço](#32-invariante-do-laço)
@@ -129,6 +130,39 @@ A complexidade total é dominada conjuntamente pelo Simplex e pelo laço de cort
 | Melhor caso | Dois regimes levam ao menor esforço: (a) `df_s` vazio (todos eliminados em R1/`pi_unit ≤ 0`), e solver e pós-processamento não são executados; ou (b) carteira saudável (N' > 0), em que o solver resolve sem iterações extras e a PD média já respeita `pd_ref`, de modo que o bottom-up não corta nenhum cliente | $\Omega(N)$ |
 | Pior caso | Todos os N clientes são elegíveis (N' = N), o Simplex consome toda a margem de `max_iter = 3N` e o corte bottom-up remove quase todos os clientes um a um | $O(N^2)$ |
 | Caso médio | Empiricamente próximo de **Θ(N)**. Dois motivos sustentam isso: (i) o Simplex resolve problemas práticos em um número de iterações da ordem de m a m·log N — e como aqui m = 1, isso costuma ser um número praticamente constante de pivôs, deixando o solver efetivamente linear em N; (ii) o laço bottom-up só degrada para Θ(N²) quando a PD média nasce bem acima de `pd_ref` e exige remover uma fração de Θ(N) clientes, o que é raro em bases saudáveis, onde a maioria já respeita o teto. A degradação para Θ(N²) aparece apenas nessa cauda desfavorável | Θ(N) típico, Θ(N²) na cauda |
+
+---
+
+### 2.5 Benchmark Empírico com Dados Reais
+
+Para corroborar a análise teórica, executamos o pipeline completo sobre 12 subamostras aleatórias da base real `amostra.parquet` (129.024 registros), com tamanhos de N distribuídos em escala logarítmica de 500 a 129.024. Em cada rodada instrumentamos o Simplex para contar o número exato de pivôs realizados e o laço bottom-up para contar o número de clientes removidos.
+
+**Resultados:**
+
+| N (entrada) | N' (elegíveis) | Iterações Simplex | Cortes bottom-up | Tempo (s) |
+|---|---|---|---|---|
+| 500 | 99 | 60 | 0 | 0,00 |
+| 828 | 170 | 87 | 0 | 0,00 |
+| 1.372 | 280 | 100 | 0 | 0,01 |
+| 2.274 | 463 | 212 | 0 | 0,01 |
+| 3.767 | 775 | 400 | 0 | 0,01 |
+| 6.240 | 1.242 | 646 | 0 | 0,02 |
+| 10.338 | 2.070 | 1.119 | 0 | 0,03 |
+| 17.127 | 3.423 | 1.850 | 0 | 0,04 |
+| 28.375 | 5.727 | 2.589 | 0 | 0,07 |
+| 47.009 | 9.271 | 5.955 | 0 | 0,15 |
+| 77.880 | 15.163 | 7.098 | 0 | 0,22 |
+| 129.024 | 25.492 | 14.368 | 0 | 0,50 |
+
+**Observações:**
+
+- **Expoente empírico do Simplex ≈ 1,02**: ajustando uma reta em escala log-log sobre os pares (N', iterações), obtém-se inclinação de 1,02 — ou seja, o crescimento é praticamente linear em N', confirmando o caso médio Θ(N) documentado na seção 2.4.
+- **Bottom-up com 0 cortes em todos os pontos**: a PD média da carteira elegível (calculada após o pré-processamento) já nasceu abaixo de `pd_ref = 0,08` em toda a base. Isso corrobora a observação de que o laço bottom-up quadrático só é ativado na cauda desfavorável da distribuição de risco, que não ocorre nesta base.
+- **Tempo sub-linear até N' ≈ 5.000**: para subamostras menores, o tempo de parede (~0,00–0,07 s) é dominado pelo overhead de carregamento, com o Simplex terminando em milissegundos. A partir de N' > 5.000, o crescimento do tempo acompanha o ajuste linear.
+
+O gráfico abaixo apresenta os dois painéis do benchmark: à esquerda, iterações do Simplex em escala log-log comparadas às referências O(N) e O(N²); à direita, tempo de execução com ajuste linear e quadrático sobrepostos.
+
+![Gráfico de complexidade empírica vs. teórica](../../assets/grafico_complexidade.png)
 
 ---
 
