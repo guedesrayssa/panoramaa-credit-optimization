@@ -217,13 +217,13 @@ O ambiente de execução é composto por uma stack containerizada gerenciada pel
 As dependências do núcleo algorítmico estão listadas em `apps/algoritmo/requirements.txt`; as do backend estão em `apps/backend/requirements.txt`. O interpretador base é Python 3.10+.
 
 O pipeline de otimização pode ser executado de duas formas:
-1. **Via API REST** (fluxo padrão): envia-se um POST para `/api/v1/optimize` com um payload JSON contendo o dataset desejado (`mock` ou `file`), limite de linhas e sobrescrição opcional dos parâmetros globais. O sistema retorna um `task_id`, que pode ser consultado assincronamente em `/api/v1/optimize/tasks/{task_id}`.
-2. **Via linha de comando** (modo desenvolvimento direto): ainda é possível executar o módulo `apps/algoritmo/main.py` diretamente com a flag `--mock`, desde que as variáveis de ambiente estejam configuradas.
+1. **Via API REST** (fluxo padrão): envia-se uma requisição POST ao endpoint de otimização com um payload JSON contendo o dataset desejado, limite de linhas e sobrescrição opcional dos parâmetros globais. O sistema retorna um identificador de tarefa, que pode ser consultado assincronamente para acompanhar o status da execução.
+2. **Via linha de comando** (modo desenvolvimento direto): é possível executar o módulo algorítmico diretamente, desde que as variáveis de ambiente estejam configuradas.
 
 O conjunto de testes é dividido em três grupos:
-- Testes unitários do algoritmo: `pytest apps/algoritmo/test_preprocess.py` e `test_simplex.py`.
-- Testes de integração da API: `pytest apps/backend/tests/test_optimize.py`.
-- Teste de integração da fila Celery: `RUN_CELERY_INTEGRATION=1 pytest apps/algoritmo/test_queue_integration.py`.
+- Testes unitários do algoritmo: verificam as etapas de pré-processamento e a corretude do método Simplex.
+- Testes de integração da API: validam os endpoints REST e o fluxo completo de submissão e consulta de tarefas.
+- Testes de integração da fila: verificam a comunicação entre a API, o broker e o worker Celery.
 
 ### 3.2 Métodos
 
