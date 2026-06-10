@@ -9,18 +9,13 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import './App.css';
 
-const csvOptions = [
-  { value: 'base_ref_M1_v2.csv', label: 'Safra M1 - CSV' },
-  { value: 'base_ref_M2_v2.csv', label: 'Safra M2 - CSV' },
-  { value: 'base_ref_M3_v2.csv', label: 'Safra M3 - CSV' },
-];
-
 function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [authPage, setAuthPage] = useState('login');
   const [activeTab, setActiveTab] = useState('inicio');
   const [selectedCsv, setSelectedCsv] = useState('base_ref_M3_v2.csv');
   const [isCsvUploaded, setIsCsvUploaded] = useState(false);
+  const [lastExecutionId, setLastExecutionId] = useState(null);
   const [csvOptions, setCsvOptions] = useState([
     { value: 'base_ref_M1_v2.csv', label: 'Safra M1 - CSV' },
     { value: 'base_ref_M2_v2.csv', label: 'Safra M2 - CSV' },
@@ -67,9 +62,14 @@ function App() {
       case 'inicio':
         return <Inicio setActiveTab={setActiveTab} user={currentUser} />;
       case 'executar':
-        return <Executar setActiveTab={setActiveTab} />;
+        return (
+          <Executar
+            setActiveTab={setActiveTab}
+            onExecutionComplete={(id) => setLastExecutionId(id)}
+          />
+        );
       case 'resultados':
-        return <Resultados setActiveTab={setActiveTab} />;
+        return <Resultados setActiveTab={setActiveTab} executionId={lastExecutionId} />;
       case 'cenarios':
         return <Cenarios setActiveTab={setActiveTab} user={currentUser} />;
       case 'ajustes':
