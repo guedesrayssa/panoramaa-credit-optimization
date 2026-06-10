@@ -1,84 +1,125 @@
-# Análise de Complexidade e Corretude do Algoritmo
+# Corretude do Algoritmo Simplex
 
 ## Índice
 
-- [1. Visão geral do algoritmo](#1-visão-geral-do-algoritmo)
-- [2. Invariante do laço principal](#2-invariante-do-laço-principal)
-- [3. Demonstração formal por indução](#3-demonstração-formal-por-indução)
-  - [3.1 Base da indução](#31-base-da-indução)
-  - [3.2 Passo indutivo](#32-passo-indutivo)
-  - [3.3 Terminação](#33-terminação)
-  - [3.4 Conclusão da corretude](#34-conclusão-da-corretude)
+- [1. O que é a invariante do laço?](#1-o-que-é-a-invariante-do-laço)
+- [2. As cinco condições que sempre devem ser verdade](#2-as-cinco-condições-que-sempre-devem-ser-verdade)
+- [3. Prova formal da invariante do laço](#3-prova-formal-da-invariante-do-laço)
 - [Referências](#referências)
 
 ---
 
-## 1. Visão geral do algoritmo
+## 1. O que é a invariante do laço?
 
-O algoritmo implementado é o **Simplex Tabular com extensão Bounded Variable**, conforme `algoritmo_simplex.py`. Resolve LPs da forma:
+Uma **invariante do laço** é uma afirmação que é verdadeira:
+- **antes** de o laço começar
+- **no início de cada iteração**
+- **depois** que o laço termina
 
-$$\max\ c^\top x \quad \text{s.a.} \quad Ax \leq b,\quad 0 \leq x_j \leq u_j \ \forall\, j$$
+Para o nosso Simplex, a invariante é:
 
-O laço principal (linhas 97–139) a cada iteração: (1) seleciona a variável entrante pela regra de Bland, (2) executa o ratio test com bounds, e (3) aplica bound flip ou pivotamento normal.
-
----
-
-## 2. Invariante do laço principal
-
-> No início de cada iteração $k$ do laço, o tableau codifica uma **solução básica viável** (SBV):
->
-> **(I1) Forma canônica:** cada variável básica tem coeficiente 1 em sua linha pivô e 0 nas demais.
->
-> **(I2) Viabilidade:** todos os valores do RHS são não-negativos: $\text{tableau}[i, -1] \geq 0$ para $i \in \{0, \ldots, m-1\}$.
->
-> **(I3) Monotonicidade:** o valor objetivo $Z_k = \text{tableau}[-1, -1]$ satisfaz $Z_k \geq Z_{k-1}$.
->
-> **(I4) Consistência com `at_upper`:** se `at_upper[j] = True`, a coluna $j$ reflete a substituição $x_j = u_j - y_j$ e o valor real é $x_j = u_j$; caso contrário, $x_j = 0$ (não-básica no lower bound).
-
-**Por que este é o invariante correto:** captura a essência do Simplex — manter viabilidade (I1, I2, I4) com objetivo não-decrescente (I3). Quando o laço termina sem custos reduzidos negativos, o teorema de otimalidade do Simplex (Bertsimas e Tsitsiklis, 1997) garante que a SBV é ótima.
+> **A cada iteração, o tableau representa uma solução válida: todos os limites de empréstimo são respeitados e o lucro nunca diminui.**
 
 ---
 
-## 3. Demonstração formal por indução
+## 2. As cinco condições que sempre devem ser verdade
 
-### 3.1 Base da indução ($k = 1$)
+O código usa uma variável chamada `at_upper` (linha 65) que diz se um cliente está "flipado" ou não. Flipar significa que em vez de guardar o valor `x` do empréstimo diretamente, o tableau guarda `u - x` (o quanto falta para o limite máximo). Isso é feito para simplificar a matemática interna.
 
-O tableau inicial (linhas 68–72) define as variáveis de folga como base:
+Com isso em mente, as cinco condições são:
 
-- **(I1):** As folgas $s_1, \ldots, s_m$ formam $I_m$ nas primeiras $m$ linhas. ✓
-- **(I2):** RHS $= b \geq 0$ (pré-condição verificada na linha 46). ✓
-- **(I3):** $Z_0 = 0$ (solução $x = 0$). ✓
-- **(I4):** `at_upper` inicializado como `False` para todas as variáveis (linha 65). ✓
+| # | Nome | O que significa na prática |
+|---|------|---------------------------|
+| **I1** | Forma canônica | O tableau está organizado corretamente: cada variável básica tem coeficiente 1 na sua linha e 0 nas outras |
+| **I2** | Viabilidade | Nenhuma linha do tableau tem valor negativo no lado direito (RHS ≥ 0) |
+| **I3** | Reconstrução correta | Saber se `at_upper[j]` é `True` ou `False` é suficiente para saber o valor real de empréstimo do cliente `j` |
+| **I4** | Bounds respeitados | Todo valor de empréstimo reconstruído está entre `l_min` e `l_max` |
+| **I5** | Lucro não diminui | O valor objetivo (`Z`) só cresce ou fica igual, nunca diminui |
 
-A inicialização esperta (linhas 80–91) preserva INV: só flipa variáveis com $A[:, j] \leq 0$ (não diminui RHS → I2 ✓), sem alterar a base (I1 ✓), com `at_upper` atualizado (I4 ✓) e objetivo melhorado (I3 ✓).
+---
 
-### 3.2 Passo indutivo ($k \to k+1$)
+## 3. Prova formal da invariante do laço
 
-**Hipótese:** INV vale no início da iteração $k$. A variável entrante $j^*$ tem $\bar{c}_{j^*} < 0$.
+A forma acadêmica de provar uma invariante de laço segue três obrigações: **inicialização**, **manutenção** e **término**. Antes de entrar nos passos, vale relembrar o que cada condição da nossa invariante significa na prática:
 
-**Caso 1 — Bound flip** (linhas 125–129): a variável entrante atinge $u_{j^*}$ antes das básicas atingirem 0.
+| Condição | O que ela diz em português direto |
+|----------|----------------------------------|
+| **I1** Forma canônica | O tableau está organizado de um jeito que o algoritmo consegue ler. Cada variável que está "na base" aparece com coeficiente 1 na sua própria linha e 0 em todas as outras. Sem isso, as contas do Simplex não funcionam. |
+| **I2** Viabilidade do tableau | Nenhuma linha do tableau tem o lado direito (RHS) negativo. O RHS representa quanto "folga" ainda existe em cada restrição: se for negativo, a restrição já foi violada. |
+| **I3** Consistência de `at_upper` | O vetor `at_upper` registra quais clientes estão emprestando o valor máximo. Essa condição diz que essa informação está sempre certa e é suficiente para reconstruir os valores reais de empréstimo. |
+| **I4** Bounds respeitados | O valor real de empréstimo de cada cliente (reconstruído via I3) está dentro do intervalo `[l_min, l_max]`. Sem isso, a solução não seria admissível para o problema de negócio. |
+| **I5** Lucro não diminui | A cada iteração, o lucro total Z nunca cai. Isso é fundamental tanto para a correção (chegamos à solução ótima) quanto para o término (o algoritmo não fica em círculos). |
 
-- **(I1):** Sem troca de base; negar coluna e ajustar RHS equivale a $x_{j^*} = u_{j^*} - y_{j^*}$. ✓
-- **(I2):** O ratio test garantiu $u_{j^*} \leq \text{RHS}[i]/\text{col}[i]$ para $\text{col}[i] > 0$, logo $\text{RHS}'[i] \geq 0$. Para $\text{col}[i] \leq 0$, $\text{RHS}'[i] \geq \text{RHS}[i] \geq 0$. ✓
-- **(I3):** $Z'_k = Z_k - u_{j^*} \cdot \bar{c}_{j^*} > Z_k$ (pois $\bar{c}_{j^*} < 0$ e $u_{j^*} > 0$). ✓
-- **(I4):** `at_upper[j*]` invertido corretamente. ✓
+Com isso em mente, os três passos da prova são:
 
-**Caso 2 — Pivotamento** (linhas 132–139): eliminação de Gauss troca a variável básica.
+---
 
-- **(I1):** Eliminação de Gauss produz nova forma canônica na coluna $j^*$. ✓
-- **(I2):** Linha pivô: $\text{RHS}'[r^*] = \text{RHS}[r^*]/\text{pivot} \geq 0$. Demais linhas: para $\text{col}[i] > 0$, $r^*$ minimiza o ratio, logo $\text{RHS}'[i] \geq 0$; para $\text{col}[i] \leq 0$, $\text{RHS}'[i] \geq \text{RHS}[i] \geq 0$. ✓
-- **(I3):** $Z'_k = Z_k - \bar{c}_{j^*} \cdot (\text{RHS}[r^*]/\text{pivot}) \geq Z_k$. ✓
-- **(I4):** `at_upper` inalterado no pivotamento. ✓
+### 3.1 Inicialização: antes de o laço começar
 
-Em ambos os casos, **INV vale na iteração $k+1$**. $\square$
+O objetivo aqui é mostrar que, **antes de executar qualquer iteração** (ou seja, em `k = 0`), todas as cinco condições já são verdadeiras. Esse passo é necessário porque, sem um ponto de partida válido, os passos seguintes não têm base para se apoiar.
 
-### 3.3 Terminação
+Na notação acadêmica, escrevemos simplesmente:
 
-A **regra de Bland** (linha 109) garante ausência de ciclagem (Bland, 1977). Como o número de configurações (base, `at_upper`) é finito, o algoritmo termina.
+> **I(0) é verdade.**
 
-### 3.4 Conclusão da corretude
+No nosso Simplex, a inicialização acontece nas linhas 67–91. O estado inicial é:
+- Todos os empréstimos valem zero → tableau em forma canônica com variáveis de folga (**I1** ✓)
+- RHS inicial é `b`, que representa os limites das restrições, todos não-negativos (**I2** ✓)
+- `at_upper` começa como `False` para todos, exceto os clientes com PD ≤ 0 que são flipados imediatamente — e o flip preserva I1 e I2 (**I3** ✓)
+- Empréstimos em zero ou no limite máximo estão dentro de `[l_min, l_max]` (**I4** ✓)
+- Lucro inicial Z ≥ 0, e o flip inicial só aumenta Z (**I5** ✓)
 
-Quando o laço termina por ausência de custos reduzidos negativos, INV garante que a solução é uma SBV (I1, I2, I4) com objetivo não-decrescente (I3). Pelo **teorema de otimalidade do Simplex**, a ausência de custos reduzidos negativos em uma SBV implica **otimalidade**. $\square$
+Portanto, **I1–I5 valem antes da primeira iteração.**
+
+---
+
+### 3.2 Manutenção: de k para k + 1
+
+Aqui supomos que no início da iteração `k` todas as cinco condições valem, e precisamos provar que elas **continuam valendo no início da iteração `k + 1`**, isto é, após o corpo do laço executar. Esse é o passo mais trabalhoso, porque o laço pode fazer duas coisas distintas: um *bound flip* ou um *pivotamento*.
+
+Na notação acadêmica:
+
+> **Se I(k) é verdade e o laço não terminou, então I(k + 1) é verdade.**
+
+A ideia é analisar cada operação separadamente:
+
+**Caso 1: Bound flip** (o cliente vai direto para o limite máximo sem entrar na base):
+
+O código nega a coluna `entering` e ajusta o RHS. Por que as condições sobrevivem?
+- Negar a coluna preserva a estrutura de identidade das demais variáveis → **I1 mantida**
+- O ratio test escolheu `bound_ratio ≤ RHS[i]/col[i]` para toda linha positiva, então o novo RHS continua ≥ 0 → **I2 mantida**
+- `at_upper[entering]` é invertido junto com a negação da coluna → o mapeamento entre tableau e valor real continua correto → **I3 mantida**
+- O valor escolhido `θ = bound_ratio = u_j`, que está no intervalo `[0, u_j]` → **I4 mantida**
+- A variável escolhida tinha custo reduzido negativo, logo aumentar o empréstimo nessa direção aumenta Z → **I5 mantida**
+
+**Caso 2: Pivotamento** (um cliente entra na base e uma variável de folga sai):
+
+O código normaliza a linha pivô e aplica eliminação de Gauss para zerar a coluna `entering` nas outras linhas. Por que as condições sobrevivem?
+- Eliminação de Gauss é exatamente a operação que mantém a forma canônica → **I1 mantida**
+- O ratio test garante `θ = min_basic ≤ RHS[i]/col[i]` → o novo RHS continua ≥ 0 → **I2 mantida**
+- `at_upper` não é alterado no pivotamento, e a variável entrante passa a ser básica com `at_upper[j] = False` → **I3 mantida**
+- `θ = min_basic < bound_ratio = u_j` → o empréstimo da variável entrante é `θ ≤ u_j`, dentro dos limites → **I4 mantida**
+- Custo reduzido negativo na coluna entrante significa que aumentar o empréstimo desse cliente melhora Z → **I5 mantida**
+
+Portanto, em ambos os casos, saímos de I(k) e chegamos a I(k + 1).
+
+---
+
+### 3.3 Término: depois que o laço termina
+
+Quando o laço para, a invariante ainda vale (ela sempre vale, por definição). Mas agora a **condição de parada** acrescenta uma informação extra que, combinada com a invariante, nos permite concluir que a solução é ótima.
+
+Na notação acadêmica:
+
+> **I(k\*) é verdade e a condição de parada implica correção.**
+
+O laço termina quando não existe nenhuma coluna com custo reduzido negativo (linha 108 do código: `if len(neg_cols) == 0: break`). Isso significa que **nenhum cliente pode ter o empréstimo aumentado de forma que melhore o lucro**. Combinando com a invariante:
+
+- **I2** garante que todas as restrições estão satisfeitas (RHS ≥ 0)
+- **I4** garante que todos os limites `[l_min, l_max]` são respeitados
+- Ausência de custo reduzido negativo garante que nenhuma direção de melhoria existe
+
+Juntos, esses três fatos provam que a solução é ao mesmo tempo **viável** (respeita todas as regras do problema) e **ótima** (nenhuma outra solução viável daria mais lucro).
 
 ---
 
@@ -86,3 +127,4 @@ Quando o laço termina por ausência de custos reduzidos negativos, INV garante 
 
 - BERTSIMAS, D.; TSITSIKLIS, J. N. *Introduction to Linear Optimization*. Athena Scientific, 1997.
 - BLAND, R. G. New finite pivoting rules for the simplex method. *Mathematics of Operations Research*, v. 2, n. 2, p. 103–107, 1977.
+- MURTY, K. G. *Linear Programming*. Wiley, 1983.
