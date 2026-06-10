@@ -14,8 +14,6 @@
 - [6. Conclusão](#6-conclusão)
 - [Referências](#referências)
 
----
-
 ## 1. O que é a invariante do laço?
 
 Uma **invariante do laço** é uma afirmação que é verdadeira:
@@ -27,11 +25,15 @@ Para o nosso Simplex, a invariante é:
 
 > **A cada iteração, o tableau representa uma solução válida: todos os limites de empréstimo são respeitados e o lucro nunca diminui.**
 
----
-
 ## 2. As cinco condições que sempre devem ser verdade
 
-O código usa uma variável chamada `at_upper` (linha 65) que diz se um cliente está "flipado" ou não. Flipar significa que em vez de guardar o valor `x` do empréstimo diretamente, o tableau guarda `u - x` (o quanto falta para o limite máximo). Isso é feito para simplificar a matemática interna.
+**O que é `at_upper` e por que "flipar"?**
+
+O código mantém uma lista chamada `at_upper` (linha 65) que marca quais clientes estão emprestando o valor máximo permitido. Quando um cliente é "flipado", o tableau para de guardar o valor absoluto do empréstimo `x` e passa a guardar `u - x`, ou seja, *quanto falta para chegar no teto*.
+
+Isso pode parecer estranho à primeira vista, mas tem uma razão prática: o algoritmo Simplex só sabe lidar com variáveis que partem de zero. Se um cliente já está no limite máximo `u`, a variável "quanto falta para o teto" começa em zero — e o Simplex consegue trabalhar com ela normalmente.
+
+**Exemplo concreto:** o Cliente C tem limite máximo `u_C = 8.000`. Antes do flip, o tableau guarda `xC = 8.000`. Depois do flip, o tableau guarda `u_C - xC = 8.000 - 8.000 = 0`. Para saber o empréstimo real de volta, basta calcular `u_C - 0 = 8.000`. A informação não se perde; só muda a forma de representá-la.
 
 Com isso em mente, as cinco condições são:
 
@@ -43,23 +45,31 @@ Com isso em mente, as cinco condições são:
 | **I4** | Bounds respeitados | Todo valor de empréstimo reconstruído está entre `l_min` e `l_max` |
 | **I5** | Lucro não diminui | O valor objetivo (`Z`) só cresce ou fica igual, nunca diminui |
 
----
+**Por que essas cinco condições são suficientes?**
+
+Esse conjunto é suficiente porque cobre exatamente as três propriedades que um algoritmo Simplex correto precisa manter a cada passo:
+
+- **Representabilidade:** I1 e I3 garantem que o tableau é uma representação fiel e legível do estado atual do problema — sem elas, as operações matriciais não teriam semântica definida.
+- **Admissibilidade:** I2 e I4 garantem que a solução representada é sempre viável — respeita as restrições lineares (I2) e os limites individuais de empréstimo (I4). Uma solução viável a cada passo implica que, quando o algoritmo para, a solução final também é viável.
+- **Progresso monótono:** I5 garante que o algoritmo não regride — o lucro nunca cai. Combinada com a finitude do espaço de bases (há no máximo $\binom{n}{m}$ bases possíveis), I5 é a propriedade que sustenta o argumento de término.
+
+Juntas, I1–I5 formam uma invariante **fechada sob as operações do algoritmo** (bound flip e pivotamento) e **suficiente para concluir corretude** no momento em que a condição de parada é atingida.
 
 ## 3. Prova formal da invariante do laço
 
-A forma acadêmica de provar uma invariante de laço segue três obrigações: **inicialização**, **manutenção** e **término**. Antes de entrar nos passos, vale relembrar o que cada condição da nossa invariante significa na prática:
+A forma acadêmica de provar uma invariante de laço segue três obrigações: **inicialização**, **manutenção** e **término**.
 
-| Condição | O que ela diz em português direto |
+Para facilitar a leitura, a tabela abaixo traduz cada condição para o português direto antes de entrar na prova:
+
+| Condição | O que ela diz em palavras simples |
 |----------|----------------------------------|
-| **I1** Forma canônica | O tableau está organizado de um jeito que o algoritmo consegue ler. Cada variável que está "na base" aparece com coeficiente 1 na sua própria linha e 0 em todas as outras. Sem isso, as contas do Simplex não funcionam. |
-| **I2** Viabilidade do tableau | Nenhuma linha do tableau tem o lado direito (RHS) negativo. O RHS representa quanto "folga" ainda existe em cada restrição: se for negativo, a restrição já foi violada. |
-| **I3** Consistência de `at_upper` | O vetor `at_upper` registra quais clientes estão emprestando o valor máximo. Essa condição diz que essa informação está sempre certa e é suficiente para reconstruir os valores reais de empréstimo. |
-| **I4** Bounds respeitados | O valor real de empréstimo de cada cliente (reconstruído via I3) está dentro do intervalo `[l_min, l_max]`. Sem isso, a solução não seria admissível para o problema de negócio. |
-| **I5** Lucro não diminui | A cada iteração, o lucro total Z nunca cai. Isso é fundamental tanto para a correção (chegamos à solução ótima) quanto para o término (o algoritmo não fica em círculos). |
+| **I1** Forma canônica | O tableau está legível para o algoritmo: a coluna de cada variável básica tem 1 na sua linha e 0 nas demais. Sem essa estrutura, as operações de pivô não funcionam corretamente. |
+| **I2** Viabilidade | Nenhum RHS (lado direito) do tableau é negativo. O RHS mede a "folga" que ainda resta em cada restrição; um RHS negativo significa que a restrição foi violada. |
+| **I3** Consistência de `at_upper` | O vetor `at_upper` sempre reflete a realidade: se `at_upper[j] = True`, o tableau guarda `u_j - x_j`; se `False`, guarda `x_j`. Em qualquer caso, o valor real de `x_j` pode ser recuperado sem ambiguidade. |
+| **I4** Limites individuais | O empréstimo real de cada cliente, reconstruído via I3, está dentro do intervalo permitido `[l_min, l_max]`. Sem isso, a solução não é admissível para o problema de negócio. |
+| **I5** Lucro não regride | O lucro total Z nunca diminui de uma iteração para a outra. Isso garante progresso: o algoritmo não volta a estados já visitados. |
 
-Com isso em mente, os três passos da prova são:
-
----
+Os três passos da prova são:
 
 ### 3.1 Inicialização: antes de o laço começar
 
@@ -78,57 +88,65 @@ No nosso Simplex, a inicialização acontece nas linhas 67–91. O estado inicia
 
 Portanto, **I1–I5 valem antes da primeira iteração.**
 
----
-
 ### 3.2 Manutenção: de k para k + 1
 
-Aqui supomos que no início da iteração `k` todas as cinco condições valem, e precisamos provar que elas **continuam valendo no início da iteração `k + 1`**, isto é, após o corpo do laço executar. Esse é o passo mais trabalhoso, porque o laço pode fazer duas coisas distintas: um *bound flip* ou um *pivotamento*.
+**Hipótese de indução:** suponha que, para algum $k \geq 0$ arbitrário, a invariante $I(k)$ é verdadeira — ou seja, I1, I2, I3, I4 e I5 valem simultaneamente no início da iteração $k$. Mostraremos que, após executar o corpo do laço, $I(k+1)$ também é verdadeira.
 
 Na notação acadêmica:
 
 > **Se I(k) é verdade e o laço não terminou, então I(k + 1) é verdade.**
 
-A ideia é analisar cada operação separadamente:
+O corpo do laço executa exatamente uma de duas operações. Analisamos cada caso:
 
-**Caso 1: Bound flip** (o cliente vai direto para o limite máximo sem entrar na base):
+**Caso 1: Bound flip** (o cliente vai direto para o limite máximo sem entrar na base)
 
-O código nega a coluna `entering` e ajusta o RHS. Por que as condições sobrevivem?
-- Negar a coluna preserva a estrutura de identidade das demais variáveis → **I1 mantida**
-- O ratio test escolheu `bound_ratio ≤ RHS[i]/col[i]` para toda linha positiva, então o novo RHS continua ≥ 0 → **I2 mantida**
-- `at_upper[entering]` é invertido junto com a negação da coluna → o mapeamento entre tableau e valor real continua correto → **I3 mantida**
-- O valor escolhido `θ = bound_ratio = u_j`, que está no intervalo `[0, u_j]` → **I4 mantida**
-- A variável escolhida tinha custo reduzido negativo, logo aumentar o empréstimo nessa direção aumenta Z → **I5 mantida**
+As duas operações realizadas são:
+- **(a)** ajuste do RHS: `tableau[:, -1] -= θ · tableau[:, entering]`, com `θ = u_j`
+- **(b)** negação da coluna: `tableau[:, entering] *= -1`
 
-**Caso 2: Pivotamento** (um cliente entra na base e uma variável de folga sai):
+Exemplo de intuição: se o Cliente B tem limite `u_B = 3.000` e seu coeficiente na restrição de PD é `0.02`, então o RHS da restrição cai de `0.08` para `0.08 - 3.000 × 0.02 = 0.02`. Como o ratio test verificou antes que `3.000 ≤ 0.08 / 0.02 = 4.0`, o RHS nunca fica negativo.
 
-O código normaliza a linha pivô e aplica eliminação de Gauss para zerar a coluna `entering` nas outras linhas. Por que as condições sobrevivem?
-- Eliminação de Gauss é exatamente a operação que mantém a forma canônica → **I1 mantida**
-- O ratio test garante `θ = min_basic ≤ RHS[i]/col[i]` → o novo RHS continua ≥ 0 → **I2 mantida**
-- `at_upper` não é alterado no pivotamento, e a variável entrante passa a ser básica com `at_upper[j] = False` → **I3 mantida**
-- `θ = min_basic < bound_ratio = u_j` → o empréstimo da variável entrante é `θ ≤ u_j`, dentro dos limites → **I4 mantida**
-- Custo reduzido negativo na coluna entrante significa que aumentar o empréstimo desse cliente melhora Z → **I5 mantida**
+- **I1 mantida:** a operação (b) nega só a coluna da variável entrante, que é não-básica. As colunas das variáveis já na base — que formam uma submatriz identidade — não são tocadas. A estrutura canônica permanece.
+- **I2 mantida:** para toda linha $i$ com $col[i] > 0$, o ratio test garantiu $\theta \leq \frac{\text{RHS}[i]}{col[i]}$, portanto $\text{RHS}[i] - \theta \cdot col[i] \geq 0$. Para linhas com $col[i] \leq 0$, o RHS só cresce. Nenhum RHS fica negativo.
+- **I3 mantida:** a negação da coluna (b) e a inversão de `at_upper[entering]` ocorrem juntas. Como o mapeamento é `x_j = u_j - \bar{x}_j` quando `at_upper[j] = True`, inverter a flag e negar a coluna simultaneamente preserva a correspondência entre o tableau e o valor real de empréstimo.
+- **I4 mantida:** após o flip, o valor real do cliente é $x_j = u_j$, que por definição pertence a $[l_{\min}, l_{\max}]$. Os demais clientes não foram alterados; I4 segue valendo.
+- **I5 mantida:** a variável foi escolhida por ter custo reduzido $\bar{c}_j < 0$. Aumentar $x_j$ de $0$ para $u_j$ produz $\Delta Z = -\bar{c}_j \cdot u_j > 0$. Logo $Z(k+1) \geq Z(k)$.
 
-Portanto, em ambos os casos, saímos de I(k) e chegamos a I(k + 1).
+**Caso 2: Pivotamento** (um cliente entra na base e uma variável de folga sai)
 
----
+As duas operações são:
+- **(a)** normalização da linha pivô $p$: `tableau[p, :] /= tableau[p, entering]`
+- **(b)** eliminação de Gauss nas demais linhas, com passo $\theta = \text{min\_basic}$
+
+Exemplo de intuição: se o Cliente A tem `min_basic = 3.200`, significa que a restrição de PD fica justa exatamente quando `xA = 3.200`. Após o pivô, o RHS dessa linha vira zero (a restrição está no limite), e todos os outros RHS se mantêm não-negativos porque 3.200 é o *mínimo* do ratio test.
+
+- **I1 mantida:** a eliminação de Gauss transforma a coluna `entering` em vetor unitário: 1 na linha $p$, 0 nas demais. As colunas das outras variáveis básicas continuam unitárias porque as operações de linha são lineares e preservam a estrutura de identidade.
+- **I2 mantida:** o ratio test escolheu $p$ tal que $\theta = \min_{i:\,col[i]>0} \frac{\text{RHS}[i]}{col[i]}$. Na linha pivô: $\text{RHS}'[p] = \text{RHS}[p]/col[p] - \theta = 0 \geq 0$. Nas demais linhas $i$: $\text{RHS}'[i] = \text{RHS}[i] - \theta \cdot col[i] \geq 0$ pela definição de mínimo. Todos os RHS ficam não-negativos.
+- **I3 mantida:** o pivotamento não altera `at_upper`. A variável entrante passa a ser básica (com `at_upper[j] = False`) e a que sai fica não-básica em zero (também `at_upper = False`). O mapeamento continua correto.
+- **I4 mantida:** como $\theta = \text{min\_basic} < u_j$ e $\theta \geq 0$ (garantido por I2 em $k$), o empréstimo real do cliente entrante é $x_j = \theta \in [0,\, u_j] \subseteq [l_{\min}, l_{\max}]$. Os demais não foram tocados.
+- **I5 mantida:** custo reduzido $\bar{c}_j < 0$ e $\theta > 0$ dão $\Delta Z = -\bar{c}_j \cdot \theta > 0$, logo $Z(k+1) > Z(k)$.
+
+Em ambos os casos, partindo de $I(k)$, chegamos a $I(k+1)$. Como $k$ foi escolhido arbitrariamente, o passo de indução está completo: **I(k) vale para todo $k \geq 0$ enquanto o laço estiver executando.**
 
 ### 3.3 Término: depois que o laço termina
 
-Quando o laço para, a invariante ainda vale (ela sempre vale, por definição). Mas agora a **condição de parada** acrescenta uma informação extra que, combinada com a invariante, nos permite concluir que a solução é ótima.
+Seja $k^*$ a iteração em que o laço para. Pela prova de manutenção, $I(k^*)$ é verdade. A **condição de parada** acrescenta uma informação extra que, combinada com a invariante, permite concluir **viabilidade** e **otimalidade** da solução.
 
 Na notação acadêmica:
 
 > **I(k\*) é verdade e a condição de parada implica correção.**
 
-O laço termina quando não existe nenhuma coluna com custo reduzido negativo (linha 108 do código: `if len(neg_cols) == 0: break`). Isso significa que **nenhum cliente pode ter o empréstimo aumentado de forma que melhore o lucro**. Combinando com a invariante:
+O laço termina quando `len(neg_cols) == 0`, ou seja, $\bar{c}_j \geq 0$ para toda variável não-básica $j$. Esse é exatamente o **critério de otimalidade do Simplex** (equivalente às condições KKT para programação linear): numa solução de base viável, a ausência de custo reduzido negativo implica que não existe nenhuma direção de melhoria.
 
-- **I2** garante que todas as restrições estão satisfeitas (RHS ≥ 0)
-- **I4** garante que todos os limites `[l_min, l_max]` são respeitados
-- Ausência de custo reduzido negativo garante que nenhuma direção de melhoria existe
+**Viabilidade** — demonstrada pelas condições da invariante:
+- **I2** garante que todas as restrições lineares estão satisfeitas: $Ax \leq b$ com $\text{RHS} \geq 0$.
+- **I4** garante que todos os limites individuais $x_j \in [l_{\min,j},\, l_{\max,j}]$ são respeitados.
 
-Juntos, esses três fatos provam que a solução é ao mesmo tempo **viável** (respeita todas as regras do problema) e **ótima** (nenhuma outra solução viável daria mais lucro).
+**Otimalidade** — demonstrada pela condição de parada:
+- Para toda variável não-básica $j$: $\bar{c}_j \geq 0$, logo nenhuma direção simplex admissível aumenta $Z$.
+- Pelo **Teorema Fundamental da Programação Linear**, uma solução de base viável sem custos reduzidos negativos é ótima global para problemas LP.
 
----
+Combinando os dois, a solução retornada em $k^*$ é simultaneamente **viável** (respeita todas as restrições do problema) e **ótima** (nenhuma outra solução viável produziria lucro maior).
 
 ## 4. Simulação passo a passo
 
@@ -168,8 +186,6 @@ Lucro atual (Z) = 0.00
 
 **I1–I5:** Todas verdadeiras. Solução viável, porém ainda não ótima.
 
----
-
 **Inicialização esperta (linhas 80–91):** antes de entrar no laço, o código olha se algum cliente pode ir direto para o limite máximo **sem prejudicar nenhuma restrição**. Clientes com coeficiente de PD ≤ 0 (ou seja, que *melhoram* a carteira) são elegíveis.
 
 No nosso exemplo, o Cliente C tem coeficiente `-0.01` na restrição de PD — significa que ele *reduz* a PD média. O código o flipa imediatamente:
@@ -188,8 +204,6 @@ Lucro atual (Z) = 0.03 × 8.000 = 240.00
 ```
 
 **I5 preservada:** o lucro aumentou de 0 → 240. ✓
-
----
 
 ### 4.2 Iteração 1: Bound flip
 
@@ -235,8 +249,6 @@ Lucro atual (Z) = 240.00 + 0.07 × 3.000 = 450.00
 - **I4:** `xB = 3.000 ∈ [l_min, l_max]` ✓
 - **I5:** Lucro foi de 240 → 450 ✓
 
----
-
 ### 4.3 Iteração 2: Pivotamento
 
 Agora só o Cliente A ainda tem custo reduzido negativo. O ratio test retorna:
@@ -267,8 +279,6 @@ Lucro atual (Z) = 450.00 + 0.10 × 3.200 = 770.00
 > O ratio test escolheu `θ = 3.200 = min_basic < bound_ratio = 5.000`
 > Logo `xA = 3.200 ≤ 5.000 = u_A` ✓ — o limite máximo não foi violado.
 
----
-
 ### 4.4 Fim do laço
 
 ```python
@@ -288,41 +298,52 @@ xC = 8.000   (no limite máximo)       ✓
 Z  = 770.00  (lucro total máximo)
 ```
 
-**Como o código reconstrói os valores (linhas 146–156):**
+**Como o código reconstrói os valores reais (linhas 146–156):**
+
+Cada cliente pode estar em um de três estados ao final. O código identifica o estado e desfaz o flip se necessário:
+
 ```python
 for j in range(n):
     col = tableau[:-1, j]
     nz  = np.where(np.abs(col) > tol)[0]
-    if len(nz) == 1 and ...:          # variável básica: lê o RHS
+    if len(nz) == 1 and ...:          # variável básica: valor está no RHS
         val  = max(0.0, tableau[nz[0], -1])
-        x[j] = (upper[j] - val) if at_upper[j] else val
+        x[j] = (upper[j] - val) if at_upper[j] else val  # desfaz o flip se necessário
     elif at_upper[j]:
-        x[j] = upper[j]              # não-básica no upper bound → x = u
-    # else: x[j] = 0                 # não-básica no lower bound → x = 0
+        x[j] = upper[j]              # não-básica flipada → emprestando o máximo
+    # else: x[j] = 0                 # não-básica normal → emprestando zero
 ```
 
-- **Cliente A** (`at_upper=False`, básica): `x = val lido do RHS = 3.200`
-- **Cliente B** (`at_upper=True`, não-básica): `x = upper[B] = 3.000`
-- **Cliente C** (`at_upper=True`, não-básica): `x = upper[C] = 8.000`
-
----
+| Cliente | Estado | `at_upper` | Cálculo | Resultado |
+|---------|--------|-----------|---------|----------|
+| A | Básico (entrou pela restrição de PD) | `False` | lê RHS diretamente | `xA = 3.200` |
+| B | Não-básico flipado (foi ao teto pelo bound flip) | `True` | `x = upper[B]` | `xB = 3.000` |
+| C | Não-básico flipado (inicialização esperta) | `True` | `x = upper[C]` | `xC = 8.000` |
 
 ## 5. Por que o laço sempre termina?
 
-Duas razões:
+> **Atenção:** O argumento de **término** é independente do argumento de **corretude**. A invariante I1–I5 (especialmente I5) contribui para o término, mas a corretude da solução final é estabelecida separadamente pela condição de parada combinada com I2, I4 e o critério de otimalidade do Simplex (seção 3.3).
 
-**1. O lucro nunca diminui (I5)**, e como há um número finito de combinações possíveis de "quem está na base" e "quem está flipado", o algoritmo não pode ficar andando em círculos indefinidamente — cada estado novo tem lucro ≥ ao anterior, então nunca repete.
+**Argumento principal: Regra de Bland elimina ciclagem**
 
-**2. Regra de Bland como desempate (linha 109):** quando há empate no ratio test, o código sempre escolhe o **menor índice** (`neg_cols[0]` e `candidate_rows[0]`). Isso impede que o algoritmo fique preso numa mesma configuração degenerada para sempre.
+O único cenário em que o Simplex poderia não terminar é a **ciclagem**: repetir indefinidamente a mesma sequência de bases sem progredir. A **Regra de Bland** (linha 109) impede isso com uma escolha determinística:
+- Na seleção da variável entrante: sempre escolhe o **menor índice** com custo reduzido negativo (`neg_cols[0]`).
+- No ratio test com empate: sempre escolhe a linha de **menor índice** (`candidate_rows[0]`).
 
-**3. Salvaguarda `max_iter` (linhas 99–102):** caso ocorra degeneração numérica severa em dados reais, o algoritmo para com erro em vez de rodar infinitamente:
+Bland (1977) provou que essa regra garante que nenhuma base se repete, logo o algoritmo sempre termina em tempo finito — há no máximo $\binom{n+m}{m}$ bases distintas possíveis.
+
+**Papel de I5 no término (caso não-degenerado)**
+
+Em instâncias sem degeneração (em que $\theta > 0$ a cada passo), a condição I5 fornece um argumento de término mais simples: como $Z$ estritamente cresce a cada iteração e o conjunto de bases viáveis é finito, nenhuma base pode se repetir. Contudo, na presença de degeneração ($\theta = 0$), I5 não estritamente cresce e esse argumento não se sustenta — daí a necessidade da Regra de Bland.
+
+**Salvaguarda numérica `max_iter` (linhas 99–102)**
+
+Caso ocorra degeneração numérica severa em dados reais (e.g., erros de ponto flutuante acumulados), o algoritmo para com erro em vez de rodar infinitamente:
 
 ```python
 if it > max_iter:
     raise RuntimeError("Numero maximo de iteracoes atingido (possivel ciclagem)")
 ```
-
----
 
 ## 6. Conclusão
 
@@ -333,8 +354,6 @@ Quando o laço para (nenhum custo reduzido negativo), as cinco condições da in
 3. **A reconstrução via `at_upper` está correta** — independentemente de quem foi flipado, o valor real de `x[j]` é calculado corretamente nas linhas 146–156.
 
 > **Resumindo com uma frase:** a invariante garante que em cada passo do Simplex a solução "faz sentido" (é viável e o lucro só cresce), e quando não há mais como melhorar, essa solução viável é também a melhor possível.
-
----
 
 ## Referências
 
