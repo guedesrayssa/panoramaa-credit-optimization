@@ -231,6 +231,8 @@ Esta seção descreve todo o processamento aplicado aos dados, o algoritmo de ot
 
 #### 3.2.1 Visão Geral do Pipeline
 
+A Figura 2 apresenta o fluxo completo do pipeline de otimização, desde o recebimento da requisição até a disponibilização do resultado para consulta.
+
 ```mermaid
 flowchart TD
     A["Requisição de otimização"]
@@ -263,6 +265,8 @@ flowchart TD
     A --> B --> C --> PRE --> LP --> POS --> H --> I
 ```
 
+**Figura 2** — Fluxo do pipeline de otimização de crédito.
+
 O princípio central de design do pipeline é a separação entre regras de negócio e solver: todas as transformações que dependem dos dados do cliente são computadas antes do solver, entregando a ele apenas constantes numéricas. Isso garante que o LP seja estritamente linear — condição necessária para a corretude e eficiência do Simplex. Além disso, a arquitetura adiciona uma separação entre orquestração (API) e computação (worker): a API nunca executa o solver diretamente; ela apenas gerencia o ciclo de vida da execução e serve como ponto único de integração para o frontend.
 
 #### 3.2.2 Execução Assíncrona via API
@@ -287,7 +291,7 @@ Clientes com valores ausentes (`NaN`) nas colunas `pd_produto`, `score_propensao
 
 A `pd_produto` bruta apresenta dois vieses sistemáticos documentados nas safras históricas: superestimação do risco na faixa baixa e subestimação na faixa alta, quando comparada à inadimplência efetivamente observada. Usar a PD bruta no modelo produziria uma função objetivo distorcida e restrições de risco inconsistentes com o risco real da carteira.
 
-Para corrigir esse viés, aplica-se uma função de recalibração determinística que mapeia cada valor de `pd_produto` para uma PD calibrada anual (Y1) por meio de uma tabela de faixas (*buckets*). A Tabela 2 apresenta o mapeamento completo.
+Para corrigir esse viés, aplica-se uma função de recalibração determinística que mapeia cada valor de `pd_produto` para uma PD calibrada anual (Y1) por meio de uma tabela de faixas (*buckets*). A tabela foi construída a partir da comparação entre os scores brutos de `pd_produto` e as taxas de inadimplência efetivamente observadas em 12 meses (Y1) nas safras históricas da carteira do parceiro. Para cada faixa do score bruto em que a divergência se mostrou sistemática, o valor calibrado foi fixado na inadimplência observada correspondente; faixas com variação monotônica foram interpoladas linearmente entre os extremos mensurados; e a faixa superior foi saturada no percentil máximo observado, evitando extrapolação para além dos dados disponíveis. A Tabela 2 apresenta o mapeamento completo.
 
 **Tabela 2 — Tabela de recalibração de PD: de pd_produto bruta para PD calibrada Y1**
 
