@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from main import build_lp
-from preprocess import calcular_alpha, preprocess, recalibrar_pd
+from algoritmo.lp_builder import build_lp
+from algoritmo.preprocess import calcular_alpha, preprocess, recalibrar_pd
 
 
 # ---------------------------------------------------------------------------

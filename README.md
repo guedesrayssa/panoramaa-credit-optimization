@@ -62,7 +62,8 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
 ├── slides/                            # Apresentações das sprints
 └── apps/                              # Código-fonte do modelo de otimização
   ├── algoritmo/                     # Solver e utilitários do LP
-  │   ├── main.py                     # Ponto de entrada CLI e construção do LP
+  │   ├── cli.py                     # Ponto de entrada CLI e construção do LP
+  │   ├── __main__.py                # python -m algoritmo → cli.py
   │   ├── preprocess.py               # Filtros, recalibração de PD e cálculo de α
   │   ├── algoritmo_simplex.py        # Solver Simplex tabular (sem biblioteca LP)
   │   ├── postprocess.py              # Piso, arredondamento e corte por PD média
@@ -91,7 +92,7 @@ dados (.parquet ou mock)
   preprocess.py     filtra inelegíveis (flag_filtros=1), recalibra PD,
                     calcula α por faixa de risco, descarta retorno negativo
         ↓
-  main.py           monta o problema LP: função objetivo p·π·L,
+  cli.py            monta o problema LP: função objetivo p·π·L,
   (build_lp)        restrição de capacidade (α·C) e de PD ponderada
         ↓
   algoritmo_simplex.py   resolve via Simplex tabular com regra de Bland
@@ -161,29 +162,35 @@ Esses arquivos não são versionados (estão no `.gitignore`) e devem ser obtido
 
 ### Execução
 
-O ponto de entrada é `apps/algoritmo/main.py`. Os exemplos abaixo partem do diretório `apps/`.
+O ponto de entrada é `apps/algoritmo/cli.py` (executado via `python -m algoritmo`). Os exemplos abaixo partem do diretório `apps/`.
 
 **Início rápido — dados simulados (sem arquivo externo):**
 
 ```bash
-python main.py --mock
+python -m algoritmo --mock
 ```
 
 **Com base de dados real (arquivo `.parquet`):**
 
 ```bash
-python main.py --data caminho/para/base_ref_M2_v2.parquet
+python -m algoritmo --data caminho/para/base_ref_M2_v2.parquet
 ```
 
 **Processando apenas os primeiros N clientes** (útil para validação rápida):
 
 ```bash
-python main.py --data caminho/para/base_ref_M2_v2.parquet --limit 500
+python -m algoritmo --data caminho/para/base_ref_M2_v2.parquet --limit 500
+```
+
+**Selecionando o solver:**
+
+```bash
+python -m algoritmo --mock --solver or_tools
 ```
 
 ### O que acontece ao executar
 
-O script percorre três etapas em sequência:
+O script (`cli.py`) percorre três etapas em sequência:
 
 1. **Pré-processamento** — remove clientes inelegíveis, recalibra a PD (probabilidade de inadimplência) e calcula o multiplicador de alavancagem (α) por faixa de risco.
 2. **Otimização** — executa o Simplex para encontrar o limite de crédito ótimo (`L*`) de cada cliente, maximizando o retorno do banco dentro das restrições de risco e capacidade de pagamento.

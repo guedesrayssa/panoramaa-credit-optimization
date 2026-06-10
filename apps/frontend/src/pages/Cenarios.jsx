@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../services/api';
 import './Cenarios.css';
 
 const INITIAL_CENARIOS = [
@@ -58,10 +59,59 @@ const INITIAL_CENARIOS = [
   }
 ];
 
+// TODO: replace with real user ID from auth context
+const HARDCODED_USER_ID = 1;
+
 function Cenarios({ setActiveTab }) {
+  const [scenarios, setScenarios] = useState(INITIAL_CENARIOS);
   const [selectedIds, setSelectedIds] = useState(['base', 'conservador']);
   const [view, setView] = useState('list'); // 'list' or 'compare'
   const [detailScenario, setDetailScenario] = useState(null); // scenario selected to view details
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(true);
+    api.get(`/executions?usuario_id=${HARDCODED_USER_ID}&limit=50`)
+      .then((executions) => {
+        const concluded = executions.filter((e) => e.status === 'concluida');
+        if (concluded.length === 0) return;
+
+        const mapped = concluded.map((e) => ({
+          id: String(e.execucao_id),
+          title: e.base_origem || `Execução #${e.execucao_id}`,
+          date: e.timestamp_inicio
+            ? new Date(e.timestamp_inicio).toLocaleString('pt-BR')
+            : '-',
+          status: 'success',
+          kpis: {
+            aprovados: (e.num_clientes_aprovados || 0).toLocaleString('pt-BR'),
+            aprovadosNum: e.num_clientes_aprovados || 0,
+            inadimplencia: '-',
+            inadimplenciaNum: 0,
+            inadimplenciaFin: '-',
+            inadimplenciaFinNum: 0,
+            rentabilidade: e.lucro_total_realizado
+              ? `R$ ${(Number(e.lucro_total_realizado) / 1_000_000).toFixed(2).replace('.', ',')}M`
+              : '-',
+            rentabilidadeNum: e.lucro_total_realizado ? Number(e.lucro_total_realizado) / 1_000_000 : 0,
+            limiteMedio: '-',
+            limiteMedioNum: 0,
+          },
+        }));
+
+        setScenarios(mapped);
+        if (mapped.length >= 2) {
+          setSelectedIds([mapped[0].id, mapped[1].id]);
+        } else if (mapped.length === 1) {
+          setSelectedIds([mapped[0].id]);
+        }
+      })
+      .catch(() => {
+        // Keep hardcoded mock data as fallback
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleCardClick = (id) => {
     if (selectedIds.includes(id)) {
@@ -78,7 +128,7 @@ function Cenarios({ setActiveTab }) {
   };
 
   const getSelectedScenarios = () => {
-    return INITIAL_CENARIOS.filter(s => selectedIds.includes(s.id));
+    return scenarios.filter(s => selectedIds.includes(s.id));
   };
 
   const selectedScenarios = getSelectedScenarios();
@@ -332,9 +382,14 @@ function Cenarios({ setActiveTab }) {
         </button>
       </div>
 
+      {loading && <p style={{ color: '#64748B' }}>Carregando cenários...</p>}
+
       {/* Scenarios List */}
       <div className="cenarios-list">
-        {INITIAL_CENARIOS.map((c) => {
+        {!loading && scenarios.length === 0 && (
+          <p style={{ color: '#64748B' }}>Nenhum cenário concluído encontrado.</p>
+        )}
+        {scenarios.map((c) => {
           const isSelected = selectedIds.includes(c.id);
 
           return (

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api } from '../services/api';
 import Sidebar from './Sidebar';
 import './Layout.css';
 
@@ -20,6 +21,9 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [uploadStep, setUploadStep] = useState(1);
   const [fileName, setFileName] = useState('');
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   // Map internal tab keys to clean user-facing titles
   const pageTitles = {
@@ -61,6 +65,9 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
               className={`header-upload-btn ${isCsvUploaded ? 'uploaded' : ''}`}
               onClick={() => {
                 setUploadStep(1);
+                setFileName('');
+                setSelectedFile(null);
+                setUploadError('');
                 setIsModalOpen(true);
               }}
               title="Subir nova base CSV"
@@ -117,39 +124,79 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
                   <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
                     Arraste ou clique para selecionar o arquivo
                   </span>
-                  <input 
-                    type="file" 
-                    id="csv-file-input" 
-                    accept=".csv" 
-                    style={{ display: 'none' }} 
+                  <input
+                    type="file"
+                    id="csv-file-input"
+                    accept=".csv,.parquet"
+                    style={{ display: 'none' }}
                     onChange={(e) => {
                       if (e.target.files && e.target.files[0]) {
                         setFileName(e.target.files[0].name);
+                        setSelectedFile(e.target.files[0]);
+                        setUploadError('');
                       }
                     }}
                   />
                 </div>
                 
+                {uploadError && (
+                  <div style={{ color: '#EF4444', marginTop: '16px', fontSize: '0.9rem' }}>
+                    {uploadError}
+                  </div>
+                )}
+
                 <div style={{ marginTop: '24px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="modal-btn modal-btn-secondary"
                     onClick={() => setIsModalOpen(false)}
                   >
                     Voltar
                   </button>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="modal-btn modal-btn-primary"
-                    disabled={!fileName}
-                    onClick={() => {
-                      setUploadStep(2);
-                      if (onUploadSuccess) {
-                        onUploadSuccess(fileName);
+                    disabled={!fileName || isUploading}
+                    onClick={async () => {
+                      if (!selectedFile) return;
+                      setIsUploading(true);
+                      setUploadError('');
+
+                      try {
+                        const presign = await api.post('/uploads/presign', {
+                          file_name: selectedFile.name,
+                          content_type: selectedFile.type || 'text/csv',
+                          size_bytes: selectedFile.size,
+                        });
+
+                        const uploadRes = await fetch(presign.upload_url, {
+                          method: 'PUT',
+                          body: selectedFile,
+                          headers: {
+                            'Content-Type': selectedFile.type || 'text/csv',
+                          },
+                        });
+
+                        if (!uploadRes.ok) {
+                          throw new Error('Falha ao enviar arquivo para o storage.');
+                        }
+
+                        await api.post('/uploads/confirm', {
+                          file_id: presign.file_id,
+                        });
+
+                        setUploadStep(2);
+                        if (onUploadSuccess) {
+                          onUploadSuccess(selectedFile.name, presign.file_id);
+                        }
+                      } catch (err) {
+                        setUploadError(err.message || 'Erro no upload.');
+                      } finally {
+                        setIsUploading(false);
                       }
                     }}
                   >
-                    Subir CSV
+                    {isUploading ? 'Enviando...' : 'Subir CSV'}
                   </button>
                 </div>
               </div>

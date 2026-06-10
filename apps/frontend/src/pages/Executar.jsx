@@ -1,11 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { api } from '../services/api';
 import './Executar.css';
 
-function Executar({ setActiveTab }) {
+// TODO: replace with real user ID from auth context
+const HARDCODED_USER_ID = 1;
+
+function Executar({ setActiveTab, onExecutionComplete }) {
   const [step, setStep] = useState(1);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [executionId, setExecutionId] = useState(null);
+  const [error, setError] = useState('');
+  const pollTimeoutRef = useRef(null);
+  const taskIdRef = useRef(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -19,6 +27,24 @@ function Executar({ setActiveTab }) {
     minVolume: '',
   });
 
+  useEffect(() => {
+    api.get('/optimize/defaults')
+      .then((defaults) => {
+        setFormData((prev) => ({
+          ...prev,
+          inadFisica: (defaults.pd_ref * 100).toFixed(2),
+          inadFinanceira: (defaults.pd_fin_ref * 100).toFixed(2),
+          lgd: (defaults.lgd * 100).toFixed(2),
+          interchange: (defaults.r * 100).toFixed(3),
+          utilizacao: (defaults.u * 100).toFixed(2),
+          limMin: defaults.l_min.toString(),
+        }));
+      })
+      .catch(() => {
+        // Keep placeholders if backend is unreachable
+      });
+  }, []);
+
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({
       ...prev,
@@ -26,13 +52,42 @@ function Executar({ setActiveTab }) {
     }));
   };
 
-  const handleNext = (e) => {
+  const handleNext = async (e) => {
     e.preventDefault();
     if (step === 1) {
       setStep(2);
-    } else {
-      setIsLoading(true);
-      setProgress(0);
+      return;
+    }
+
+    setIsLoading(true);
+    setProgress(0);
+    setError('');
+    setExecutionId(null);
+    taskIdRef.current = null;
+
+    try {
+      const params = {
+        pd_ref: Number(formData.inadFisica) / 100,
+        pd_fin_ref: Number(formData.inadFinanceira) / 100,
+        lgd: Number(formData.lgd) / 100,
+        r: Number(formData.interchange) / 100,
+        u: Number(formData.utilizacao) / 100,
+        l_min: Number(formData.limMin),
+        min_clientes: formData.minClientes ? Number(formData.minClientes) : undefined,
+        min_volume: formData.minVolume ? Number(formData.minVolume) : undefined,
+      };
+
+      const run = await api.post('/run', {
+        usuario_id: HARDCODED_USER_ID,
+        dataset: 'mock',
+        parametros: { params },
+        base_origem: 'mock',
+      });
+
+      setExecutionId(run.execucao_id);
+    } catch (err) {
+      setError(err.message || 'Erro ao iniciar execução.');
+      setIsLoading(false);
     }
   };
 
@@ -44,43 +99,66 @@ function Executar({ setActiveTab }) {
     }
   };
 
-  const handleCancelLoading = () => {
+  const handleCancelLoading = async () => {
+    if (taskIdRef.current) {
+      try {
+        await api.delete(`/optimize/tasks/${taskIdRef.current}?terminate=true`);
+      } catch {
+        // Ignore errors; task may have already finished.
+      }
+    }
+    if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
     setIsLoading(false);
     setProgress(0);
+    setExecutionId(null);
+    taskIdRef.current = null;
   };
 
-  // Progress Simulation Effect
+  // Poll execution status
   useEffect(() => {
-    if (!isLoading) return;
+    if (!isLoading || !executionId) return;
 
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          return 100;
+    const poll = async () => {
+      try {
+        const exec = await api.get(`/executions/${executionId}?usuario_id=${HARDCODED_USER_ID}`);
+
+        if (exec.task_id) {
+          taskIdRef.current = exec.task_id;
         }
-        return prev + 1;
-      });
-    }, 60); // 100 * 60ms = 6 seconds total loading time
 
-    return () => clearInterval(interval);
-  }, [isLoading]);
-
-  // Handle completion
-  useEffect(() => {
-    if (progress === 100 && isLoading) {
-      const timeout = setTimeout(() => {
+        if (exec.status === 'em_fila') setProgress(15);
+        else if (exec.status === 'em_execucao') setProgress(60);
+        else if (exec.status === 'concluida') {
+          setProgress(100);
+          if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
+          setTimeout(() => {
+            setIsLoading(false);
+            setProgress(0);
+            setStep(1);
+            if (onExecutionComplete) onExecutionComplete(executionId);
+            if (setActiveTab) setActiveTab('resultados');
+          }, 800);
+          return;
+        } else if (exec.status === 'falhou' || exec.status === 'revogada') {
+          setError(exec.mensagem_erro || `Execução ${exec.status}.`);
+          setIsLoading(false);
+          return;
+        }
+      } catch (err) {
+        setError(err.message || 'Erro ao consultar status da execução.');
         setIsLoading(false);
-        setProgress(0);
-        setStep(1);
-        if (setActiveTab) {
-          setActiveTab('resultados');
-        }
-      }, 1500);
+        return;
+      }
 
-      return () => clearTimeout(timeout);
-    }
-  }, [progress, isLoading, setActiveTab]);
+      pollTimeoutRef.current = setTimeout(poll, 2000);
+    };
+
+    poll();
+
+    return () => {
+      if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
+    };
+  }, [isLoading, executionId, setActiveTab, onExecutionComplete]);
 
   // p5.js Animation Effect
   useEffect(() => {
@@ -231,6 +309,12 @@ function Executar({ setActiveTab }) {
 
   return (
     <div className="executar-container">
+      {error && (
+        <div style={{ color: '#EF4444', marginBottom: '16px', padding: '12px 16px', background: '#FEF2F2', borderRadius: '8px' }}>
+          {error}
+        </div>
+      )}
+
       {/* Steps Progress Indicator */}
       <div className="steps-indicator">
         <div className={`step-item ${step === 1 ? 'active' : 'inactive'}`}>

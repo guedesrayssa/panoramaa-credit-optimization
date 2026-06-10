@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../services/api';
 import './Ajustes.css';
 
 function Ajustes() {
@@ -8,6 +9,18 @@ function Ajustes() {
   const [capacidade, setCapacidade] = useState(5000); // in BRL (Capacidade de Pagamento)
   const [interchange, setInterchange] = useState(1.75); // in % (Taxa de interchange)
   const [lgd, setLgd] = useState(80); // in % (Perda dado o Default)
+
+  useEffect(() => {
+    api.get('/optimize/defaults')
+      .then((defaults) => {
+        setPd(defaults.pd_ref * 100);
+        setInterchange(defaults.r * 100);
+        setLgd(defaults.lgd * 100);
+      })
+      .catch(() => {
+        // Keep existing hardcoded defaults if backend is unreachable
+      });
+  }, []);
 
   // Calculations based on the algorithm logic
   const pdVal = pd / 100;

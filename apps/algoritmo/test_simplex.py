@@ -6,14 +6,13 @@ import numpy as np
 import pytest
 from ortools.linear_solver import pywraplp
 
-from algoritmo_simplex import simplex
-from main import build_lp
-from mock_data import load_mock_data
-from preprocess import preprocess
+from algoritmo.algoritmo_simplex import simplex
+from algoritmo.lp_builder import build_lp
+from algoritmo.mock_data import load_mock_data
+from algoritmo.preprocess import preprocess
 
 
-def ortools(c, A, b):
-    # Cria o solver linear com o backend GLOP.
+def ortools(c, A, b, bounds=None):
     solver = pywraplp.Solver.CreateSolver("GLOP")
     if not solver:
         raise RuntimeError("Nao foi possivel criar o solver GLOP")
@@ -21,16 +20,16 @@ def ortools(c, A, b):
     m, n = A.shape
     infinity = solver.infinity()
 
-    # Cria as variaveis x_i >= 0.
-    x = [solver.NumVar(0.0, infinity, f"x_{i}") for i in range(n)]
+    x = [
+        solver.NumVar(0.0, float(bounds[j][1]) if bounds else infinity, f"x_{j}")
+        for j in range(n)
+    ]
 
-    # Cria as restricoes A x <= b.
     for j in range(m):
         ct = solver.Constraint(-infinity, float(b[j]), f"c_{j}")
         for i in range(n):
             ct.SetCoefficient(x[i], float(A[j, i]))
 
-    # Cria a funcao objetivo c . x, maximizando.
     objective = solver.Objective()
     for i in range(n):
         objective.SetCoefficient(x[i], float(c[i]))
@@ -38,7 +37,7 @@ def ortools(c, A, b):
 
     result_status = solver.Solve()
     if result_status != pywraplp.Solver.OPTIMAL:
-        raise RuntimeError(f"Sem solução ótimaq (status={result_status})")
+        raise RuntimeError(f"Sem solucao otima (status={result_status})")
 
     return np.array([v.solution_value() for v in x]), objective.Value()
 
@@ -56,12 +55,12 @@ def test_simplex_vs_ortools():
     assert lp is not None
 
     print("\nSimplex:")
-    x_s, z_s = simplex(lp["c"], lp["A"], lp["b"])
-    print(f"z = {z_s:.6f}")
+    x_s, z_s, n_iter = simplex(lp["c"], lp["A"], lp["b"], bounds=lp["bounds"])
+    print(f"z = {z_s:.6f}, iteracoes = {n_iter}")
     print(f"x = {x_s}")
 
     print("\nOR-Tools (GLOP)")
-    x_o, z_o = ortools(lp["c"], lp["A"], lp["b"])
+    x_o, z_o = ortools(lp["c"], lp["A"], lp["b"], bounds=lp["bounds"])
     print(f"z = {z_o:.6f}")
     print(f"x = {x_o}")
 
