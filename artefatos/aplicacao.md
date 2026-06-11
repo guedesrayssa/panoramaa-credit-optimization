@@ -24,35 +24,35 @@ O sistema PANorama é construído com arquitetura de microsserviços, composta p
 
 - **Frontend (React + Vite)**: Interface do usuário para configuração, execução, visualização e exportação.
 - **Backend (FastAPI + Python)**: API REST que orquestra o ciclo de vida das execuções e persiste dados.
-- **Serviço de Algoritmo (Python + Celery)**: Worker assíncrono que executa o pipeline de otimização (preprocess → LP → solver → postprocess).
+- **Serviço de Algoritmo (Python + Celery)**: Worker assíncrono que executa o pipeline de otimização (preprocess -> LP -> solver -> postprocess).
 - **Banco de Dados (PostgreSQL/Supabase)**: Persistência de execuções, resultados por cliente e usuários.
 - **Broker de Fila (Redis)**: Comunicação assíncrona entre backend e worker Celery.
 - **Storage de Arquivos (MinIO)**: Armazenamento de bases de clientes enviadas via upload.
 
-O fluxo principal é: o frontend envia parâmetros → o backend enfileira uma task no Redis → o worker Celery executa o solver → os resultados são persistidos no PostgreSQL → o frontend faz polling e exibe os resultados.
+O fluxo principal é: o frontend envia parâmetros -> o backend enfileira uma task no Redis -> o worker Celery executa o solver -> os resultados são persistidos no PostgreSQL -> o frontend faz polling e exibe os resultados.
 
 ### 2.2 Estrutura de Pastas
 
 ```
 apps/
-├── 📂 frontend/                        # Interface React
-│   ├── 📂 src/
-│   │   ├── 📂 components/              # Componentes reutilizáveis (sliders, tabelas, modais)
-│   │   ├── 📂 pages/                   # Telas: Login, Dashboard, Execução, Resultados, Cenários, Ajustes
-│   │   ├── 📂 hooks/                   # Custom hooks (polling, auth, execuções)
-│   │   ├── 📂 services/                # Camada HTTP (axios/fetch para a API FastAPI)
-│   │   ├── 📂 assets/                  # Imagens, ícones e recursos estáticos
-│   │   └── 📂 utils/                   # Funções auxiliares (formatação, cálculo de π_i local)
-│   ├── 📄 package.json
-│   └── 📄 vite.config.js
+├── frontend/                        # Interface React
+│   ├── src/
+│   │   ├── components/              # Componentes reutilizáveis (sliders, tabelas, modais)
+│   │   ├── pages/                   # Telas: Login, Dashboard, Execução, Resultados, Cenários, Ajustes
+│   │   ├── hooks/                   # Custom hooks (polling, auth, execuções)
+│   │   ├── services/                # Camada HTTP (axios/fetch para a API FastAPI)
+│   │   ├── assets/                  # Imagens, ícones e recursos estáticos
+│   │   └── utils/                   # Funções auxiliares (formatação, cálculo de π_i local)
+│   ├── package.json
+│   └── vite.config.js
 │
-├── 📂 backend/                         # API FastAPI
-│   ├── 📄 main.py                      # Ponto de entrada, lifecycle e registro de routers
-│   ├── 📂 core/
+├── backend/                         # API FastAPI
+│   ├── main.py                      # Ponto de entrada, lifecycle e registro de routers
+│   ├── core/
 │   │   ├── config.py                   # Variáveis de ambiente (DATABASE_URL, REDIS_URL, etc.)
 │   │   ├── database.py                 # Pool asyncpg e dependência get_connection
 │   │   └── logging.py                  # Configuração de logs
-│   ├── 📂 schemas/                     # Modelos Pydantic (request/response)
+│   ├── schemas/                     # Modelos Pydantic (request/response)
 │   │   ├── executions.py
 │   │   ├── optimize.py
 │   │   ├── results.py
@@ -60,7 +60,7 @@ apps/
 │   │   ├── exports.py
 │   │   ├── users.py
 │   │   └── health.py
-│   ├── 📂 routers/                     # Endpoints HTTP
+│   ├── routers/                     # Endpoints HTTP
 │   │   ├── executions.py               # CRUD de execuções
 │   │   ├── optimize.py                 # Enfileiramento e consulta de tasks
 │   │   ├── results.py                  # Resultados por cliente
@@ -68,23 +68,23 @@ apps/
 │   │   ├── exports.py                  # Geração e download de CSV
 │   │   ├── users.py                    # Autenticação e cadastro
 │   │   └── health.py                   # Health check
-│   ├── 📂 services/                    # Regras de negócio e orquestração
+│   ├── services/                    # Regras de negócio e orquestração
 │   │   ├── execution_service.py
 │   │   ├── optimization_service.py
 │   │   ├── result_service.py
 │   │   ├── dashboard_service.py
 │   │   └── export_service.py
-│   ├── 📂 repositories/                # Acesso ao PostgreSQL (queries SQL)
+│   ├── repositories/                # Acesso ao PostgreSQL (queries SQL)
 │   │   ├── execution_repository.py
 │   │   ├── result_repository.py
 │   │   ├── dashboard_repository.py
 │   │   └── user_repository.py
-│   └── 📂 tests/
+│   └── tests/
 │       ├── test_health.py
 │       ├── test_optimize.py
 │       └── test_upload_integration.py
 │
-├── 📂 algoritmo/                       # Serviço de otimização (Celery worker)
+├── algoritmo/                       # Serviço de otimização (Celery worker)
 │   ├── algoritmo_simplex.py            # Simplex implementado do zero (Sprint 3) — Bounded Variable Simplex
 │   ├── lp_builder.py                   # Constrói vetores c, A, b e bounds para o problema
 │   ├── preprocess.py                   # Filtragem, recalibração de PD, cálculo de α e π_i
@@ -96,17 +96,17 @@ apps/
 │   └── tests/
 │       ├── test_preprocess.py          # Casos de recalibração de PD e α
 │       ├── test_simplex.py             # Validação numérica: Simplex próprio vs. OR-Tools (GLOP)
-│       └── test_queue_integration.py   # Integração Redis → Celery → worker (RUN_CELERY_INTEGRATION=1)
+│       └── test_queue_integration.py   # Integração Redis -> Celery -> worker (RUN_CELERY_INTEGRATION=1)
 │
-├── 📂 db/
+├── db/
 │   ├── schema.sql                      # DDL completo (tabelas, views, materialized view)
-│   └── 📂 migrations/
+│   └── migrations/
 │       └── 0001_add_execucao_taskid_timestamp.sql
 │
-├── 📄 apps/docker-compose.yml         # Orquestração: backend, worker, postgres, redis, minio
-├── 📄 Dockerfile.backend
-├── 📄 Dockerfile.algoritmo
-└── 📄 .env                             # Variáveis de ambiente (não versionado)
+├── apps/docker-compose.yml         # Orquestração: backend, worker, postgres, redis, minio
+├── Dockerfile.backend
+├── Dockerfile.algoritmo
+└── .env                             # Variáveis de ambiente (não versionado)
 ```
 
 ### 2.3 Banco de Dados
@@ -187,8 +187,8 @@ A task Celery em `tasks.py` executa ambos os solvers sequencialmente sobre o mes
 
 ```
 1. Usuário acessa /executar e ajusta parâmetros (r, u, LGD, T, L_min, L_max, PD_fin_ref, PD_ref)
-2. Frontend envia POST /api/v1/optimize → backend cria registro em execucoes (status=em_fila)
-   e enfileira task no Redis → retorna 202 com task_id
+2. Frontend envia POST /api/v1/optimize -> backend cria registro em execucoes (status=em_fila)
+   e enfileira task no Redis -> retorna 202 com task_id
 3. Worker Celery recebe a task:
    a. apps/algoritmo/preprocess.py  — filtra flag_filtros, recalibra PD, calcula α, filtra π_i ≤ 0
    b. apps/algoritmo/lp_builder.py  — constrói c, A, b, bounds
@@ -197,7 +197,7 @@ A task Celery em `tasks.py` executa ambos os solvers sequencialmente sobre o mes
    e. apps/algoritmo/postprocess.py  — piso L_min, arredondamento R$50, corte bottom-up por PD
    f. Persiste resultados no PostgreSQL (tabelas execucoes + resultados)
 4. Frontend faz polling GET /api/v1/optimize/tasks/{task_id} a cada 2s
-5. Ao receber status=concluida → navega para /resultados
+5. Ao receber status=concluida -> navega para /resultados
 6. Usuário visualiza KPIs, tabela de clientes e comparação dos dois solvers
 7. Usuário exporta CSV via POST /api/v1/execucoes/{id}/export
 8. Usuário salva cenário via POST /api/v1/execucoes/{id}/save (aparece em /cenarios)
@@ -438,7 +438,7 @@ PD media (pos-processamento):            0.019600
 Valor objetivo:                          R$ 2.797,40
 ```
 
-**Interpretação (par 2 ↔ 3):** O par de execuções 2 e 3 isola com precisão a sensibilidade da solução ao parâmetro PD_fin_ref: variando apenas esse teto de 0,005 para 0,05, a carteira passa de 0 para 5 aprovações, evidenciando que a restrição R2 é a única ativa no problema. O valor objetivo de R$2.797,40 corresponde ao teto de cada R1 individual.
+**Interpretação (par 2 <-> 3):** O par de execuções 2 e 3 isola com precisão a sensibilidade da solução ao parâmetro PD_fin_ref: variando apenas esse teto de 0,005 para 0,05, a carteira passa de 0 para 5 aprovações, evidenciando que a restrição R2 é a única ativa no problema. O valor objetivo de R$2.797,40 corresponde ao teto de cada R1 individual.
 
 ---
 
@@ -492,7 +492,7 @@ Clientes recusados:                      0
 Valor objetivo:                          R$ 959,66
 ```
 
-**Interpretação (par 4 ↔ 5):** Mesma decisão qualitativa (3 aprovados), mas o valor objetivo quase dobra (R$500,64 → R$959,66) porque os limites passam a ser regidos por α_i·C_i em vez de L_max. O par demonstra a sensibilidade do z\* ao parâmetro L_max quando R1 é a restrição dominante.
+**Interpretação (par 4 <-> 5):** Mesma decisão qualitativa (3 aprovados), mas o valor objetivo quase dobra (R$500,64 -> R$959,66) porque os limites passam a ser regidos por α_i·C_i em vez de L_max. O par demonstra a sensibilidade do z\* ao parâmetro L_max quando R1 é a restrição dominante.
 
 ---
 
@@ -628,7 +628,7 @@ test_preprocess_alpha               PASSED  (5/5 fronteiras corretas)
 
 _z_ reflete o ótimo do LP antes do pós-processamento (limitação conhecida e documentada).
 
-Os pares 2↔3 isolam a sensibilidade ao teto de R2; os pares 4↔5 isolam a sensibilidade a L_max. As execuções 7 e 8 validam a escalabilidade do Bounded Variable Simplex. A execução 9 demonstra equivalência numérica entre os dois solvers.
+Os pares 2 <-> 3 isolam a sensibilidade ao teto de R2; os pares 4 <-> 5 isolam a sensibilidade a L_max. As execuções 7 e 8 validam a escalabilidade do Bounded Variable Simplex. A execução 9 demonstra equivalência numérica entre os dois solvers.
 
 ---
 
