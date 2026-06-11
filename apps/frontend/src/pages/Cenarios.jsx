@@ -340,9 +340,8 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
         </button>
       </div>
 
-      {loading && <p style={{ color: '#64748B' }}>Carregando cenários...</p>}
-
       <div className="cenarios-list">
+        {loading && <p style={{ color: '#64748B' }}>Carregando cenários...</p>}
         {!loading && scenarios.length === 0 && (
           <p style={{ color: '#64748B' }}>Nenhuma execução concluída encontrada.</p>
         )}

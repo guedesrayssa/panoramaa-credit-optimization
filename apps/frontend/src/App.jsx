@@ -15,7 +15,7 @@ function App() {
   const [authSession, setAuthSession] = useState(() => restoreAuthSession());
   const [authPage, setAuthPage] = useState('login');
   const [activeTab, setActiveTab] = useState('inicio');
-  const [selectedCsv, setSelectedCsv] = useState('base_ref_M3_v2.csv');
+  const [selectedCsv, setSelectedCsv] = useState('mock');
   const [isCsvUploaded, setIsCsvUploaded] = useState(false);
   const [lastExecutionId, setLastExecutionId] = useState(null);
   const [lastFile, setLastFile] = useState(null);
@@ -25,9 +25,7 @@ function App() {
   });
   const currentUser = authSession?.user ?? null;
   const [csvOptions, setCsvOptions] = useState([
-    { value: 'base_ref_M1_v2.csv', label: 'Safra M1 - CSV' },
-    { value: 'base_ref_M2_v2.csv', label: 'Safra M2 - CSV' },
-    { value: 'base_ref_M3_v2.csv', label: 'Safra M3 - CSV' },
+    { value: 'mock', label: 'Base simulada (padrão)' },
   ]);
 
   const [sharedParams, setSharedParams] = useState({

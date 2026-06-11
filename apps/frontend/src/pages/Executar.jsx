@@ -315,7 +315,7 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
               <div className="loading-bar-fill" style={{ width: `${progress}%` }}></div>
             </div>
             <div className="loading-bar-footer">
-              <span>Processando 47.832 clientes da safra M3...</span>
+              <span>Processando os clientes, isso pode levar alguns minutos</span>
               <span>~{secondsRemaining}s restantes</span>
             </div>
           </div>
