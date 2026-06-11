@@ -131,7 +131,7 @@
 
 &ensp; Os trabalhos brasileiros de Scarpel e Milioni (2002) e Brito, Assaf Neto e Corrar (2009) consolidam a arquitetura "modelo preditivo somado a modelo prescritivo" no contexto nacional, mas restringem-se a decisões binárias para pessoa jurídica. So e Thomas (2011) introduzem a estrutura conceitual de receita líquida de perda como função do limite, mas adotam formulação dinâmica via Processo de Decisão Markoviano em vez de programação matemática determinística. Sun et al. (2020) integram aceitação do cliente e risco marginal de carteira, mas tratam de empréstimos com receita de juros, não de cartões com receita de interchange. Alfonso-Sánchez et al. (2024) representam a fronteira metodológica atual, mas o uso de aprendizado por reforço sacrifica a explicabilidade exigida em ambientes bancários regulados, justamente o atributo que motiva a escolha por programação linear determinística no presente trabalho.
 
-&ensp; A contribuição deste projeto, portanto, situa-se na combinação inédita dessas quatro características em uma formulação linear, determinística e auditável, aplicada à realidade brasileira de carteira de cartão de crédito de varejo em parceria com instituição financeira.
+&ensp; A contribuição deste projeto, portanto, constitui em uma combinação não identificada nos trabalhos revisados que pode ser bem aproveitada se aplicada à realidade brasileira de carteira de cartão de crédito de varejo em parceria com instituição financeira.
 
 ---
 
@@ -217,19 +217,21 @@ O ambiente de execução é composto por uma stack containerizada gerenciada pel
 As dependências do núcleo algorítmico estão listadas em `apps/algoritmo/requirements.txt`; as do backend estão em `apps/backend/requirements.txt`. O interpretador base é Python 3.10+.
 
 O pipeline de otimização pode ser executado de duas formas:
-1. **Via API REST** (fluxo padrão): envia-se um POST para `/api/v1/optimize` com um payload JSON contendo o dataset desejado (`mock` ou `file`), limite de linhas e sobrescrição opcional dos parâmetros globais. O sistema retorna um `task_id`, que pode ser consultado assincronamente em `/api/v1/optimize/tasks/{task_id}`.
-2. **Via linha de comando** (modo desenvolvimento direto): ainda é possível executar o módulo `apps/algoritmo/main.py` diretamente com a flag `--mock`, desde que as variáveis de ambiente estejam configuradas.
+1. **Via API REST** (fluxo padrão): envia-se uma requisição POST ao endpoint de otimização com um payload JSON contendo o dataset desejado, limite de linhas e sobrescrição opcional dos parâmetros globais. O sistema retorna um identificador de tarefa, que pode ser consultado assincronamente para acompanhar o status da execução.
+2. **Via linha de comando** (modo desenvolvimento direto): é possível executar o módulo algorítmico diretamente, desde que as variáveis de ambiente estejam configuradas.
 
 O conjunto de testes é dividido em três grupos:
-- Testes unitários do algoritmo: `pytest apps/algoritmo/test_preprocess.py` e `test_simplex.py`.
-- Testes de integração da API: `pytest apps/backend/tests/test_optimize.py`.
-- Teste de integração da fila Celery: `RUN_CELERY_INTEGRATION=1 pytest apps/algoritmo/test_queue_integration.py`.
+- Testes unitários do algoritmo: verificam as etapas de pré-processamento e a corretude do método Simplex.
+- Testes de integração da API: validam os endpoints REST e o fluxo completo de submissão e consulta de tarefas.
+- Testes de integração da fila: verificam a comunicação entre a API, o broker e o worker Celery.
 
 ### 3.2 Métodos
 
 Esta seção descreve todo o processamento aplicado aos dados, o algoritmo de otimização desenvolvido e a arquitetura de execução. O pipeline é organizado em etapas sequenciais: pré-processamento dos dados, formulação e resolução do modelo de Programação Linear, pós-processamento dos resultados, persistência estruturada e validação numérica da implementação.
 
 #### 3.2.1 Visão Geral do Pipeline
+
+A Figura 2 apresenta o fluxo completo do pipeline de otimização, desde o recebimento da requisição até a disponibilização do resultado para consulta.
 
 ```mermaid
 flowchart TD
@@ -263,6 +265,8 @@ flowchart TD
     A --> B --> C --> PRE --> LP --> POS --> H --> I
 ```
 
+**Figura 2** — Fluxo do pipeline de otimização de crédito.
+
 O princípio central de design do pipeline é a separação entre regras de negócio e solver: todas as transformações que dependem dos dados do cliente são computadas antes do solver, entregando a ele apenas constantes numéricas. Isso garante que o LP seja estritamente linear — condição necessária para a corretude e eficiência do Simplex. Além disso, a arquitetura adiciona uma separação entre orquestração (API) e computação (worker): a API nunca executa o solver diretamente; ela apenas gerencia o ciclo de vida da execução e serve como ponto único de integração para o frontend.
 
 #### 3.2.2 Execução Assíncrona via API
@@ -287,7 +291,7 @@ Clientes com valores ausentes (`NaN`) nas colunas `pd_produto`, `score_propensao
 
 A `pd_produto` bruta apresenta dois vieses sistemáticos documentados nas safras históricas: superestimação do risco na faixa baixa e subestimação na faixa alta, quando comparada à inadimplência efetivamente observada. Usar a PD bruta no modelo produziria uma função objetivo distorcida e restrições de risco inconsistentes com o risco real da carteira.
 
-Para corrigir esse viés, aplica-se uma função de recalibração determinística que mapeia cada valor de `pd_produto` para uma PD calibrada anual (Y1) por meio de uma tabela de faixas (*buckets*). A Tabela 2 apresenta o mapeamento completo.
+Para corrigir esse viés, aplica-se uma função de recalibração determinística que mapeia cada valor de `pd_produto` para uma PD calibrada anual (Y1) por meio de uma tabela de faixas (*buckets*). A tabela foi construída a partir da comparação entre os scores brutos de `pd_produto` e as taxas de inadimplência efetivamente observadas em 12 meses (Y1) nas safras históricas da carteira do parceiro. Para cada faixa do score bruto em que a divergência se mostrou sistemática, o valor calibrado foi fixado na inadimplência observada correspondente; faixas com variação monotônica foram interpoladas linearmente entre os extremos mensurados; e a faixa superior foi saturada no percentil máximo observado, evitando extrapolação para além dos dados disponíveis. A Tabela 2 apresenta o mapeamento completo.
 
 **Tabela 2 — Tabela de recalibração de PD: de pd_produto bruta para PD calibrada Y1**
 
@@ -427,9 +431,13 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 ---
 
-## 6. Conclusão (SPRINT 4)
+## 6. Conclusão
 
-> Quando chegar a vez: retomar o objetivo do trabalho, sintetizar os principais achados, afirmar em que medida o objetivo foi atingido e indicar os próximos passos ou limitações que merecem investigação futura. Sem introduzir informações novas. Entre 1 e 3 parágrafos.
+&ensp;Este trabalho desenvolveu e implementou um modelo de otimização linear para a definição individualizada de limites pré-aprovados de cartão de crédito, com o objetivo de maximizar o retorno esperado da carteira respeitando restrições de risco e política de crédito. O objetivo proposto foi plenamente atingido: o pipeline produzido — composto por pré-processamento determinístico, formulação de programa linear e algoritmo Simplex implementado do zero em Python com NumPy — é capaz de processar bases de grande escala, produzindo decisões auditáveis, rastreáveis e consistentes com as restrições de negócio estabelecidas pelo parceiro.
+
+&ensp;Os principais resultados obtidos confirmam tanto a viabilidade técnica quanto o impacto quantitativo da solução. Na execução com filtro de elegibilidade habilitado sobre uma base de 500.000 clientes, o modelo aprovou 39.241 clientes (44,4% dos 88.472 elegíveis após pré-processamento), com PD média de carteira de 1,45% — bem abaixo do teto físico de 8% — e valor objetivo de R$ 10.881.977,11 em retorno esperado anual. No cenário sem filtro de política, a base elegível cresceu para 157.583 clientes, com 71.549 aprovações, PD média de 2,22% e valor objetivo de R$ 14.904.831,76, evidenciando o trade-off mensurável entre escala e risco controlado pela restrição R2. A adoção do algoritmo Simplex com variáveis limitadas (*bounded variable simplex*) reduziu a ocupação de memória do tableau de ~2 TB para ~8 MB para uma entrada de 500.000 clientes, tornando o solver compatível com a escala real da carteira do parceiro. A corretude numérica do Simplex implementado foi verificada por comparação com o solver GLOP do Google OR-Tools, com tolerâncias de $10^{-6}$ no valor objetivo e $10^{-5}$ no vetor solução para todos os casos de teste.
+
+&ensp;Para trabalhos futuros, identificam-se três direções prioritárias de evolução. A primeira é a incorporação de heterogeneidade comportamental no parâmetro de utilização $u$: o modelo atual adota $u = 75\%$ como constante global; estimativas individualizadas por segmento de renda ou histórico de uso aumentariam a precisão da função objetivo e reduziriam o viés de subestimação do retorno para clientes de baixa utilização. A segunda é a extensão do horizonte de análise para um modelo dinâmico, possivelmente via Processo de Decisão Markoviano no estilo de So e Thomas (2011), que permitiria capturar o efeito do ajuste de limite ao longo do tempo sobre o comportamento de pagamento e o risco de inadimplência. A terceira é a implementação de perturbação lexicográfica de $b$ para tratar degenerescência em instâncias com restrições de PD muito restritivas, garantindo convergência formal mesmo em casos-limite, e a exploração da reformulação analítica via knapsack fracionário para instâncias acima de 1 milhão de clientes, que resolveria o mesmo LP em $O(n \log n)$ sem pivotamento.
 
 ---
 
