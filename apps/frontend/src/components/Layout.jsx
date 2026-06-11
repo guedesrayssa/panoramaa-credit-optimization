@@ -139,13 +139,27 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
                   />
                 </div>
                 
+                <div style={{
+                  marginTop: '16px',
+                  padding: '10px 14px',
+                  background: '#FFFBEB',
+                  border: '1px solid #FCD34D',
+                  borderRadius: '8px',
+                  fontSize: '0.78rem',
+                  color: '#92400E',
+                  lineHeight: '1.5',
+                  textAlign: 'left',
+                }}>
+                  <strong>⚠ Atenção:</strong> safras muito grandes podem levar <strong>mais de 20 minutos</strong> para serem processadas. O limite de upload é de <strong>300 MB</strong> — use o formato Parquet para arquivos maiores.
+                </div>
+
                 {uploadError && (
-                  <div style={{ color: '#EF4444', marginTop: '16px', fontSize: '0.9rem' }}>
+                  <div style={{ color: '#EF4444', marginTop: '12px', fontSize: '0.9rem' }}>
                     {uploadError}
                   </div>
                 )}
 
-                <div style={{ marginTop: '24px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                <div style={{ marginTop: '16px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
                   <button
                     type="button"
                     className="modal-btn modal-btn-secondary"
