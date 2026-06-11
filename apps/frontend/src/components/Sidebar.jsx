@@ -45,7 +45,7 @@ const AjustesIcon = () => (
 );
 
 function Sidebar({ activeTab, setActiveTab, user, onLogout }) {
-  const name = user && user.name ? user.name : 'Joana Amorim';
+  const name = user?.nome || user?.name || 'Joana Amorim';
   const initials = name
     .split(' ')
     .map(n => n[0])

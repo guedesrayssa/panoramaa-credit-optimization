@@ -2,10 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import './Executar.css';
 
-// TODO: replace with real user ID from auth context
-const HARDCODED_USER_ID = 1;
-
-function Executar({ setActiveTab, onExecutionComplete }) {
+function Executar({ setActiveTab, onExecutionComplete, user }) {
+  const userId = user?.usuario_id;
   const [step, setStep] = useState(1);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -78,7 +76,7 @@ function Executar({ setActiveTab, onExecutionComplete }) {
       };
 
       const run = await api.post('/run', {
-        usuario_id: HARDCODED_USER_ID,
+        usuario_id: userId,
         dataset: 'mock',
         parametros: { params },
         base_origem: 'mock',
@@ -120,7 +118,7 @@ function Executar({ setActiveTab, onExecutionComplete }) {
 
     const poll = async () => {
       try {
-        const exec = await api.get(`/executions/${executionId}?usuario_id=${HARDCODED_USER_ID}`);
+        const exec = await api.get(`/executions/${executionId}?usuario_id=${userId}`);
 
         if (exec.task_id) {
           taskIdRef.current = exec.task_id;
@@ -158,7 +156,7 @@ function Executar({ setActiveTab, onExecutionComplete }) {
     return () => {
       if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
     };
-  }, [isLoading, executionId, setActiveTab, onExecutionComplete]);
+  }, [isLoading, executionId, userId, setActiveTab, onExecutionComplete]);
 
   // p5.js Animation Effect
   useEffect(() => {

@@ -2,11 +2,8 @@ import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import './Resultados.css';
 
-// TODO: replace with real user ID from auth context
-const HARDCODED_USER_ID = 1;
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-
-function Resultados({ setActiveTab, executionId }) {
+function Resultados({ setActiveTab, executionId, user }) {
+  const userId = user?.usuario_id;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [clients, setClients] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -23,8 +20,8 @@ function Resultados({ setActiveTab, executionId }) {
     setError('');
 
     Promise.all([
-      api.get(`/executions/${executionId}?usuario_id=${HARDCODED_USER_ID}`),
-      api.get(`/executions/${executionId}/approved-results?usuario_id=${HARDCODED_USER_ID}&limit=100&offset=0`),
+      api.get(`/executions/${executionId}?usuario_id=${userId}`),
+      api.get(`/executions/${executionId}/approved-results?usuario_id=${userId}&limit=100&offset=0`),
     ])
       .then(([exec, approved]) => {
         setSummary(exec);
@@ -34,7 +31,7 @@ function Resultados({ setActiveTab, executionId }) {
         setError(err.message || 'Erro ao carregar resultados.');
       })
       .finally(() => setLoading(false));
-  }, [executionId]);
+  }, [executionId, userId]);
 
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
@@ -42,12 +39,34 @@ function Resultados({ setActiveTab, executionId }) {
 
   const handleExportCsv = () => {
     if (!executionId) return;
-    window.open(`${API_BASE_URL}/executions/${executionId}/export/csv?usuario_id=${HARDCODED_USER_ID}`, '_blank');
+    api.download(`/executions/${executionId}/export/csv?usuario_id=${userId}`)
+      .then((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `execucao-${executionId}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+      })
+      .catch((err) => setError(err.message || 'Erro ao exportar CSV.'));
   };
 
   const handleExportExcel = () => {
     if (!executionId) return;
-    window.open(`${API_BASE_URL}/executions/${executionId}/export/xlsx?usuario_id=${HARDCODED_USER_ID}`, '_blank');
+    api.download(`/executions/${executionId}/export/xlsx?usuario_id=${userId}`)
+      .then((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `execucao-${executionId}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+      })
+      .catch((err) => setError(err.message || 'Erro ao exportar Excel.'));
   };
 
   const aprovados = summary?.num_clientes_aprovados ?? 0;

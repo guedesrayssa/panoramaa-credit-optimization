@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { loginUser } from '../services/auth';
 import './Login.css';
 
 // Inline Eye Icons for password visibility toggle
@@ -17,42 +18,28 @@ const EyeOffIcon = () => (
 );
 
 function Login({ onLogin, onNavigateToSignup }) {
-  const [email, setEmail] = useState('Contato@gmail.com');
-  const [password, setPassword] = useState('Senha@1234123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
       setError('Por favor, preencha todos os campos.');
       return;
     }
 
-    // Obter lista de usuários cadastrados
-    const storedUsers = JSON.parse(localStorage.getItem('panorama_users') || '[]');
-    
-    // Verificar se existe o usuário correspondente
-    let user = storedUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
-
-    // Usuários padrão criados por convenção caso não existam no localStorage
-    if (!user) {
-      if (email.toLowerCase() === 'contato@gmail.com') {
-        user = { name: 'Lucas Silveira', email: 'Contato@gmail.com', password: 'Senha@1234123' };
-      } else if (email.toLowerCase() === 'joana@gmail.com') {
-        user = { name: 'Joana Amorim', email: 'joana@gmail.com', password: 'Senha@1234123' };
-      }
-    }
-
-    if (user && user.password === password) {
+    setIsSubmitting(true);
+    try {
+      const session = await loginUser({ email, senha: password });
       setError('');
-      // Autenticar usuário
-      onLogin({
-        name: user.name,
-        email: user.email
-      });
-    } else {
-      setError('Credenciais inválidas. Use o e-mail cadastrado ou clique em Criar Conta.');
+      onLogin(session);
+    } catch (err) {
+      setError(err.message || 'Credenciais inválidas.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -111,8 +98,9 @@ function Login({ onLogin, onNavigateToSignup }) {
               <button
                 type="submit"
                 className="login-btn login-btn-primary"
+                disabled={isSubmitting}
               >
-                Entrar
+                {isSubmitting ? 'Entrando...' : 'Entrar'}
               </button>
             </div>
           </form>

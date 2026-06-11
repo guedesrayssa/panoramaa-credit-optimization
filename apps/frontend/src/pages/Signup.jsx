@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { registerUser } from '../services/auth';
 import './Signup.css';
 
 // Inline Eye Icons for password visibility toggle
@@ -24,6 +25,7 @@ function Signup({ onLogin, onNavigateToLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Helper to extract a friendly name from email (e.g. joana.amorim@gmail.com -> Joana Amorim)
   const deriveNameFromEmail = (emailStr) => {
@@ -39,7 +41,7 @@ function Signup({ onLogin, onNavigateToLogin }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password || !confirmPassword) {
       setError('Por favor, preencha todos os campos.');
@@ -56,34 +58,24 @@ function Signup({ onLogin, onNavigateToLogin }) {
       return;
     }
 
-    const storedUsers = JSON.parse(localStorage.getItem('panorama_users') || '[]');
-    
-    // Check if email already registered
-    const exists = storedUsers.some(u => u.email.toLowerCase() === email.toLowerCase());
-    if (exists || email.toLowerCase() === 'contato@gmail.com' || email.toLowerCase() === 'joana@gmail.com') {
-      setError('Este e-mail já está cadastrado.');
-      return;
-    }
-
     // Derive name from email
     const derivedName = deriveNameFromEmail(email);
 
-    // Register user
-    const newUser = {
-      name: derivedName,
-      email: email,
-      password: password
-    };
+    setIsSubmitting(true);
+    try {
+      const session = await registerUser({
+        nome: derivedName,
+        email,
+        senha: password,
+      });
 
-    storedUsers.push(newUser);
-    localStorage.setItem('panorama_users', JSON.stringify(storedUsers));
-    
-    setError('');
-    // Automatically log in and go to app
-    onLogin({
-      name: newUser.name,
-      email: newUser.email
-    });
+      setError('');
+      onLogin(session);
+    } catch (err) {
+      setError(err.message || 'Não foi possível criar a conta.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -171,8 +163,9 @@ function Signup({ onLogin, onNavigateToLogin }) {
               <button
                 type="submit"
                 className="signup-btn signup-btn-primary"
+                disabled={isSubmitting}
               >
-                Criar Conta
+                {isSubmitting ? 'Criando...' : 'Criar Conta'}
               </button>
             </div>
           </form>
