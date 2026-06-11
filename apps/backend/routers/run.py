@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+import json
+import tempfile
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 
 from apps.backend.core.config import Settings, get_settings
 from apps.backend.dependencies.auth import get_current_user
@@ -82,6 +85,47 @@ async def _start_file_run(payload: RunStartRequest, settings: Settings, pool) ->
         storage_bucket=result["storage_bucket"],
         storage_key=result["storage_key"],
         expires_in=result["expires_in"],
+    )
+
+
+@router.post("/upload", response_model=RunStatusResponse, status_code=status.HTTP_201_CREATED)
+async def upload_and_run(
+    request: Request,
+    file: UploadFile = File(...),
+    parametros: str = Form(default="{}"),
+    base_origem: str = Form(default=""),
+    current_user: dict = Depends(get_current_user),
+):
+    pool = _get_pool(request)
+
+    try:
+        params = json.loads(parametros)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="parametros deve ser JSON válido.")
+
+    import os as _os
+    suffix = ".csv" if (file.filename or "").lower().endswith(".csv") else ".parquet"
+    upload_dir = "/uploads"
+    _os.makedirs(upload_dir, exist_ok=True)
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False, dir=upload_dir) as tmp:
+        tmp_path = tmp.name
+        content = await file.read()
+        tmp.write(content)
+
+    from apps.backend.schemas.executions import ExecutionCreate
+
+    exec_payload = ExecutionCreate(
+        usuario_id=current_user["usuario_id"],
+        parametros=params,
+        base_origem=base_origem or file.filename or "upload",
+        base_hash=None,
+    )
+    service = ExecutionService(pool)
+    result = await service.create_and_run(exec_payload, data_path=tmp_path)
+
+    return RunStatusResponse(
+        execucao_id=result["execucao_id"],
+        status=result["status"],
     )
 
 

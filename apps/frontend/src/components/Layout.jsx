@@ -156,47 +156,16 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
                   <button
                     type="button"
                     className="modal-btn modal-btn-primary"
-                    disabled={!fileName || isUploading}
-                    onClick={async () => {
+                    disabled={!fileName}
+                    onClick={() => {
                       if (!selectedFile) return;
-                      setIsUploading(true);
-                      setUploadError('');
-
-                      try {
-                        const presign = await api.post('/uploads/presign', {
-                          file_name: selectedFile.name,
-                          content_type: selectedFile.type || 'text/csv',
-                          size_bytes: selectedFile.size,
-                        });
-
-                        const uploadRes = await fetch(presign.upload_url, {
-                          method: 'PUT',
-                          body: selectedFile,
-                          headers: {
-                            'Content-Type': selectedFile.type || 'text/csv',
-                          },
-                        });
-
-                        if (!uploadRes.ok) {
-                          throw new Error('Falha ao enviar arquivo para o storage.');
-                        }
-
-                        await api.post('/uploads/confirm', {
-                          file_id: presign.file_id,
-                        });
-
-                        setUploadStep(2);
-                        if (onUploadSuccess) {
-                          onUploadSuccess(selectedFile.name, presign.file_id);
-                        }
-                      } catch (err) {
-                        setUploadError(err.message || 'Erro no upload.');
-                      } finally {
-                        setIsUploading(false);
+                      if (onUploadSuccess) {
+                        onUploadSuccess(selectedFile.name, selectedFile);
                       }
+                      setUploadStep(2);
                     }}
                   >
-                    {isUploading ? 'Enviando...' : 'Subir CSV'}
+                    Confirmar
                   </button>
                 </div>
               </div>

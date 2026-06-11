@@ -61,11 +61,31 @@ async function download(path) {
   return response.blob();
 }
 
+async function upload(path, formData) {
+  const url = `${API_BASE_URL}${path}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    const error = new Error(errorBody.detail || `HTTP ${response.status}`);
+    error.status = response.status;
+    error.body = errorBody;
+    throw error;
+  }
+
+  return response.json();
+}
+
 export const api = {
   get: (path) => request(path, { method: 'GET' }),
   post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
   delete: (path) => request(path, { method: 'DELETE' }),
   download,
+  upload,
 };
 
 export { API_BASE_URL };
