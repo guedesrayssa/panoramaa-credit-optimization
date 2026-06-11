@@ -4,11 +4,12 @@ from pydantic import BaseModel
 
 
 class ComparacaoCreate(BaseModel):
-    usuario_id:  int
-    parametros:  dict = {}
-    base_origem: Optional[str] = None
-    base_hash:   Optional[str] = None
-    file_id:     Optional[str] = None
+    usuario_id:           int
+    parametros:           dict = {}
+    base_origem:          Optional[str] = None
+    base_hash:            Optional[str] = None
+    file_id:              Optional[str] = None
+    primary_execucao_id:  Optional[int] = None
 
 
 class SolverInfo(BaseModel):

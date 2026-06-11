@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import './Cenarios.css';
 
-function Cenarios({ setActiveTab, user }) {
+function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
   const userId = user?.usuario_id;
   const [scenarios, setScenarios] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -10,8 +10,7 @@ function Cenarios({ setActiveTab, user }) {
   const [detailScenario, setDetailScenario] = useState(null);
   const [detailExec, setDetailExec] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [benchmark, setBenchmark] = useState({ status: 'idle', comparacaoId: null, result: null });
-  const benchmarkPollRef = useRef(null);
+  const [benchmark, setBenchmark] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -67,54 +66,65 @@ function Cenarios({ setActiveTab, user }) {
   useEffect(() => {
     if (!detailScenario) {
       setDetailExec(null);
-      setBenchmark({ status: 'idle', comparacaoId: null, result: null });
-      if (benchmarkPollRef.current) clearTimeout(benchmarkPollRef.current);
+      setBenchmark(null);
       return;
     }
     const idNum = parseInt(detailScenario.id, 10);
     if (isNaN(idNum)) return;
+
     api.get(`/executions/${idNum}`)
       .then(setDetailExec)
       .catch(() => setDetailExec(null));
-  }, [detailScenario]);
 
-  // Cleanup benchmark poll on unmount
-  useEffect(() => {
-    return () => { if (benchmarkPollRef.current) clearTimeout(benchmarkPollRef.current); };
-  }, []);
-
-  const handleRunBenchmark = async () => {
-    if (!detailExec) return;
-    setBenchmark({ status: 'loading', comparacaoId: null, result: null });
-    try {
-      const resp = await api.post('/comparisons', {
-        usuario_id: userId,
-        parametros: detailExec.parametros || {},
-        base_origem: detailExec.base_origem || 'mock',
-        base_hash: detailExec.base_hash || null,
-      });
-      const comparacaoId = resp.comparacao_id;
-      setBenchmark((s) => ({ ...s, comparacaoId }));
-
-      const poll = async () => {
-        try {
-          const cmp = await api.get(`/comparisons/${comparacaoId}`);
+    const pollById = (cmpId) => {
+      api.get(`/comparisons/${cmpId}`)
+        .then((cmp) => {
           if (cmp.status === 'concluida') {
-            setBenchmark({ status: 'done', comparacaoId, result: cmp });
-          } else if (cmp.status === 'falhou' || cmp.status === 'erro') {
-            setBenchmark({ status: 'error', comparacaoId, result: null });
-          } else {
-            benchmarkPollRef.current = setTimeout(poll, 2500);
+            setBenchmark(cmp);
+          } else if (cmp.status !== 'falhou' && cmp.status !== 'erro') {
+            setTimeout(() => pollById(cmpId), 2500);
           }
-        } catch {
-          setBenchmark({ status: 'error', comparacaoId, result: null });
-        }
-      };
-      benchmarkPollRef.current = setTimeout(poll, 2500);
-    } catch (err) {
-      const msg = err?.body?.detail || err.message || 'Erro ao iniciar benchmark.';
-      setBenchmark({ status: 'error', comparacaoId: null, result: null, errorMsg: msg });
+        })
+        .catch(() => {});
+    };
+
+    // Fast path: cmpId already known from this session
+    const cmpId = executionComparisons[detailScenario.id];
+    if (cmpId) {
+      pollById(cmpId);
+      return;
     }
+
+    // Fallback: query the API by primary execution ID (works across page reloads)
+    api.get(`/comparisons/by-execucao/${idNum}`)
+      .then((cmp) => {
+        if (cmp.status === 'concluida') {
+          setBenchmark(cmp);
+        } else if (cmp.status !== 'falhou' && cmp.status !== 'erro') {
+          setTimeout(() => pollById(cmp.comparacao_id), 2500);
+        }
+      })
+      .catch(() => {});
+  }, [detailScenario, executionComparisons]);
+
+  const PARAM_LABELS = {
+    pd_ref:     'Teto de inadimplência física',
+    pd_fin_ref: 'Teto de inadimplência financeira',
+    lgd:        'LGD (perda dado o default)',
+    r:          'Taxa de interchange',
+    u:          'Utilização média',
+    l_min:      'Limite mínimo (R$)',
+    l_max:      'Limite máximo (R$)',
+    T:          'Horizonte (meses)',
+  };
+
+  const formatParamValue = (key, val) => {
+    if (val == null) return '—';
+    if (['pd_ref', 'pd_fin_ref', 'lgd', 'r', 'u'].includes(key))
+      return `${(Number(val) * 100).toFixed(2).replace('.', ',')}%`;
+    if (['l_min', 'l_max'].includes(key))
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+    return String(val);
   };
 
   const handleCardClick = (id) => {
@@ -228,34 +238,6 @@ function Cenarios({ setActiveTab, user }) {
               </tr>
 
               <tr>
-                <td className="metric-name-cell">Inadimplência Financeira</td>
-                <td className="text-center">
-                  {s1.kpis.inadimplenciaFinNum < s2.kpis.inadimplenciaFinNum ? (
-                    <div className="compare-pill purple-winner">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                      </svg>
-                      {s1.kpis.inadimplenciaFin}
-                    </div>
-                  ) : (
-                    <span className="normal-value">{s1.kpis.inadimplenciaFin}</span>
-                  )}
-                </td>
-                <td className="text-center">
-                  {s2.kpis.inadimplenciaFinNum < s1.kpis.inadimplenciaFinNum ? (
-                    <div className="compare-pill purple-winner">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                      </svg>
-                      {s2.kpis.inadimplenciaFin}
-                    </div>
-                  ) : (
-                    <span className="normal-value">{s2.kpis.inadimplenciaFin}</span>
-                  )}
-                </td>
-              </tr>
-
-              <tr>
                 <td className="metric-name-cell">Rentabilidade esperada</td>
                 <td className="text-center">
                   {s1.kpis.rentabilidadeNum > s2.kpis.rentabilidadeNum ? (
@@ -311,21 +293,6 @@ function Cenarios({ setActiveTab, user }) {
                 </td>
               </tr>
 
-              <tr>
-                <td className="metric-name-cell">Tetos de inadimplência respeitados?</td>
-                <td className="text-center success-check-cell">
-                  <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
-                    <polyline points="2 6 5 9 12 2"/>
-                  </svg>
-                  Sim
-                </td>
-                <td className="text-center success-check-cell">
-                  <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
-                    <polyline points="2 6 5 9 12 2"/>
-                  </svg>
-                  Sim
-                </td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -479,7 +446,9 @@ function Cenarios({ setActiveTab, user }) {
                   {detailExec?.parametros ? (
                     <ul className="details-list-bullets">
                       {Object.entries(detailExec.parametros).map(([k, v]) => (
-                        <li key={k}><strong>{k}:</strong> {typeof v === 'object' ? JSON.stringify(v) : String(v)}</li>
+                        <li key={k}>
+                          <strong>{PARAM_LABELS[k] || k}:</strong> {formatParamValue(k, v)}
+                        </li>
                       ))}
                     </ul>
                   ) : (
@@ -509,62 +478,32 @@ function Cenarios({ setActiveTab, user }) {
                 </div>
               </div>
 
-              {/* Benchmark Section — POST /comparisons + GET /comparisons/{id} */}
+              {/* Benchmark Section — read-only visualization */}
               <div className="details-section-box" style={{ marginTop: '16px' }}>
                 <h4>Benchmark: Simplex vs OR-Tools</h4>
-                <p style={{ color: '#64748B', fontSize: '13px', marginBottom: '12px' }}>
-                  Executa os dois solvers com os mesmos parâmetros e compara desempenho.
-                </p>
 
-                {benchmark.status === 'idle' && (
-                  <button
-                    type="button"
-                    className="btn-benchmark"
-                    onClick={handleRunBenchmark}
-                    disabled={!detailExec}
-                    style={{
-                      padding: '8px 16px',
-                      background: '#0F172A',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '6px',
-                      cursor: detailExec ? 'pointer' : 'not-allowed',
-                      fontSize: '13px',
-                      fontWeight: 600,
-                    }}
-                  >
-                    ▶ Executar benchmark
-                  </button>
-                )}
-
-                {benchmark.status === 'loading' && (
-                  <p style={{ color: '#64748B', fontSize: '13px' }}>Executando benchmark com os dois solvers...</p>
-                )}
-
-                {benchmark.status === 'done' && benchmark.result && (
+                {benchmark ? (
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '8px' }}>
                     <div style={{ padding: '12px', background: '#F0FDF4', borderRadius: '8px', fontSize: '13px' }}>
                       <strong style={{ display: 'block', marginBottom: '6px', color: '#059669' }}>Bounded Simplex</strong>
-                      <div>Objetivo: {benchmark.result.bounded_simplex?.valor_objetivo?.toFixed(4) ?? '—'}</div>
-                      <div>Tempo: {benchmark.result.bounded_simplex?.tempo_execucao_ms ?? '—'} ms</div>
-                      <div>Iterações: {benchmark.result.bounded_simplex?.num_iteracoes ?? '—'}</div>
+                      <div>Objetivo: {benchmark.bounded_simplex?.valor_objetivo?.toFixed(4) ?? '—'}</div>
+                      <div>Tempo: {benchmark.bounded_simplex?.tempo_execucao_ms ?? '—'} ms</div>
+                      <div>Iterações: {benchmark.bounded_simplex?.num_iteracoes ?? '—'}</div>
                     </div>
                     <div style={{ padding: '12px', background: '#EFF6FF', borderRadius: '8px', fontSize: '13px' }}>
                       <strong style={{ display: 'block', marginBottom: '6px', color: '#2563EB' }}>OR-Tools (GLOP)</strong>
-                      <div>Objetivo: {benchmark.result.or_tools?.valor_objetivo?.toFixed(4) ?? '—'}</div>
-                      <div>Tempo: {benchmark.result.or_tools?.tempo_execucao_ms ?? '—'} ms</div>
-                      <div>Iterações: {benchmark.result.or_tools?.num_iteracoes ?? '—'}</div>
+                      <div>Objetivo: {benchmark.or_tools?.valor_objetivo?.toFixed(4) ?? '—'}</div>
+                      <div>Tempo: {benchmark.or_tools?.tempo_execucao_ms ?? '—'} ms</div>
+                      <div>Iterações: {benchmark.or_tools?.num_iteracoes ?? '—'}</div>
                     </div>
                     <div style={{ gridColumn: '1/-1', padding: '10px 14px', background: '#F8FAFC', borderRadius: '8px', fontSize: '13px', display: 'flex', gap: '24px' }}>
-                      <span>Δ Objetivo: <strong>{benchmark.result.delta_objetivo?.toFixed(4) ?? '—'}</strong></span>
-                      <span>Δ Tempo: <strong>{benchmark.result.delta_tempo_ms ?? '—'} ms</strong></span>
+                      <span>Δ Objetivo: <strong>{benchmark.delta_objetivo?.toFixed(4) ?? '—'}</strong></span>
+                      <span>Δ Tempo: <strong>{benchmark.delta_tempo_ms ?? '—'} ms</strong></span>
                     </div>
                   </div>
-                )}
-
-                {benchmark.status === 'error' && (
-                  <p style={{ color: '#EF4444', fontSize: '13px' }}>
-                    {benchmark.errorMsg || 'Erro ao executar benchmark. Tente novamente.'}
+                ) : (
+                  <p style={{ color: '#64748B', fontSize: '13px' }}>
+                    Nenhum benchmark disponível para esta execução.
                   </p>
                 )}
               </div>
