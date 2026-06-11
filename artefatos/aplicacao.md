@@ -1,24 +1,10 @@
-# Documentação do Sistema PANORAMA
+# Documentação do Sistema PANorama
 
 ## 1. Introdução
 
-Esta documentação descreve o sistema **PANORAMA** (Plataforma de Análise e Otimização de Risco para Alocação de crédito), desenvolvido para o Banco Pan como solução de otimização matemática de limites pré-aprovados de cartão de crédito. O sistema determina, para cada cliente elegível de uma carteira, o limite de crédito que **maximiza o retorno esperado total**, respeitando restrições de risco de inadimplência, capacidade de pagamento individual e políticas internas de concessão.
+Esta documentação descreve o sistema **PANorama**, desenvolvido como solução de otimização matemática de limites pré-aprovados de cartão de crédito. O sistema determina, para cada cliente elegível de uma carteira, o limite de crédito que **maximiza o retorno esperado total**, respeitando restrições de risco de inadimplência, capacidade de pagamento individual e políticas internas de concessão.
 
-### 1.1 Problema Resolvido
-
-Dado um conjunto de N clientes com atributos individuais (probabilidade de inadimplência PD_i, score de propensão p_i, capacidade de pagamento C_i), o sistema resolve o seguinte Programa Linear:
-
-```
-max  Σ p_i · π_i · L_i
-s.a. L_i ≤ α_i · C_i                          (R1 — capacidade individual)
-     Σ (PD_i − PD_fin_ref) · L_i ≤ 0          (R2 — inadimplência financeira ponderada)
-     L_min ≤ L_i ≤ L_max                       (R3/R4 — limites mínimo e máximo)
-     L_i ≥ 0
-
-onde π_i = T·r·u − PD_i·LGD  (retorno unitário esperado do cliente i)
-```
-
-### 1.2 Principais Funcionalidades
+### 1.1 Principais Funcionalidades
 
 - **Otimização de limites de crédito**: Execução do modelo LP via dois solvers com possibilidade de comparação direta entre resultados.
 - **Comparação de soluções**: Interface lado a lado entre o Simplex implementado do zero (Sprint 3) e o solver OR-Tools GLOP (biblioteca pronta).
@@ -34,7 +20,7 @@ onde π_i = T·r·u − PD_i·LGD  (retorno unitário esperado do cliente i)
 
 ### 2.1 Visão Geral da Arquitetura
 
-O sistema PANORAMA é construído com arquitetura de microsserviços, composta por:
+O sistema PANorama é construído com arquitetura de microsserviços, composta por:
 
 - **Frontend (React + Vite)**: Interface do usuário para configuração, execução, visualização e exportação.
 - **Backend (FastAPI + Python)**: API REST que orquestra o ciclo de vida das execuções e persiste dados.
@@ -676,7 +662,7 @@ O filtro de elegibilidade por `flag_filtros` tornou-se opcional via argumento `-
 
 ## 8. Considerações Finais
 
-O sistema PANORAMA entrega uma solução completa de otimização linear para definição de limites pré-aprovados de cartão de crédito, integrando:
+O sistema PANorama entrega uma solução completa de otimização linear para definição de limites pré-aprovados de cartão de crédito, integrando:
 
 - **Front-end** React com interface intuitiva para configuração, execução e visualização;
 - **Back-end** FastAPI com arquitetura assíncrona via Celery e Redis, persistência no PostgreSQL e storage no MinIO;
