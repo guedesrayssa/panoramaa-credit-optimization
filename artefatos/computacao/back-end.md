@@ -28,10 +28,16 @@
 apps/
   backend/
     main.py
+    README.md
+    requirements.txt
+    fluxo_upload_otimizacao.md
     core/
       config.py
       database.py
+      db.py
       logging.py
+      auth.py
+      storage.py
     schemas/
       common.py
       comparisons.py
@@ -62,25 +68,303 @@ apps/
       optimization_service.py
       optimizer.py
       result_service.py
+      uploads_service.py
     repositories/
       comparison_repository.py
       dashboard_repository.py
       execution_repository.py
       result_repository.py
+      uploads_repository.py
       user_repository.py
+    dependencies/
+      __init__.py
+      auth.py
     tests/
+      conftest.py
       test_health.py
       test_optimize.py
       test_upload_integration.py
+    bruno/
+      bruno.json
+      (testes HTTP via Bruno CLI)
 ```
 
 &ensp;A separação em camadas foi feita para reduzir acoplamento e facilitar manutenção:
 
-- `routers`: definem os endpoints HTTP.
+- `routers`: definem os endpoints HTTP e delegam para services.
 - `schemas`: validam entradas e saídas com Pydantic.
 - `services`: concentram regras de negócio e orquestração.
 - `repositories`: concentram consultas SQL e acesso ao PostgreSQL.
-- `core`: contém configurações, conexão com banco e logging.
+- `core`: contém configurações, conexão com banco, logging, autenticação e storage.
+- `dependencies`: injeta dependências FastAPI (conexão, autenticação, etc.).
+- `tests`: testes unitários e de integração.
+- `bruno/`: testes de contrato HTTP com Bruno CLI.
+
+### 2.1 Detalhes dos módulos de configuração e infra
+
+#### `core/config.py`
+
+&ensp;Centraliza todas as variáveis de ambiente e definições de configuração da aplicação (banco de dados, Redis, MinIO, limite de upload, etc.).
+
+#### `core/database.py`
+
+&ensp;Gerencia a conexão assíncrona com PostgreSQL via `asyncpg`, inicializa o pool de conexões e fornece funções de setup e cleanup do ciclo de vida da aplicação.
+
+#### `core/db.py`
+
+&ensp;Utilitários adicionais para manipulação de banco de dados (query builders, helpers de transações, etc.).
+
+#### `core/logging.py`
+
+&ensp;Configura o sistema de logging da aplicação com níveis apropriados para desenvolvimento e produção.
+
+#### `core/auth.py`
+
+&ensp;Funções de autenticação e autorização (validação de tokens, extração de `usuario_id` de headers/query params). Nesta versão, o isolamento é baseado em `usuario_id` fornecido pelo cliente.
+
+#### `core/storage.py`
+
+&ensp;Inicializa e gerencia a conexão com MinIO/S3 (cliente boto3), fornecendo funções para:
+
+- Geração de URLs pré-assinadas
+- Upload e download de arquivos
+- Validação de existência de objetos
+- Deleção de objetos
+
+#### `dependencies/auth.py`
+
+&ensp;Dependências FastAPI reutilizáveis para:
+
+- Extração e validação de `usuario_id` de query params ou headers
+- Autenticação em endpoints protegidos
+
+&ensp;Pode ser injetada em routers via:
+
+```python
+from fastapi import Depends
+from dependencies.auth import get_user_id
+
+@router.get("/api/v1/executions")
+async def list_executions(usuario_id: int = Depends(get_user_id)):
+    ...
+```
+
+#### `tests/conftest.py`
+
+&ensp;Fixtures e configuração comum para testes (client FastAPI, banco de teste, mock de Redis, etc.).
+
+#### `bruno/`
+
+&ensp;Coleção de testes de contrato HTTP usando o runner Bruno CLI. Inclui casos de teste para todos os endpoints agrupados em diretórios por feature (health, usuarios, execuções, resultados, dashboard, exportações, etc.).
+
+#### `README.md` e `fluxo_upload_otimizacao.md`
+
+&ensp;Documentação adicional do módulo backend e fluxos específicos de upload.
+
+### 2.2 Detalhes dos services (camada de negócio)
+
+&ensp;Os services centralizam a lógica de negócio e orquestração, sendo consumidos pelos routers. Cada um é responsável por um domínio específico:
+
+#### `execution_service.py`
+
+&ensp;Orquestra o ciclo de vida das execuções:
+
+- Criação e validação de execuções
+- Verificação de concorrência (uma execução ativa por usuário)
+- Enfileiramento no Celery
+- Atualização de status (em_fila → em_execução → concluída/falhou)
+- Persistência de timestamps e métricas
+
+#### `optimization_service.py`
+
+&ensp;Interface para o pipeline de otimização:
+
+- Implementação mock para testes locais (sem worker)
+- Chamada ao Celery para execução assíncrona
+- Integração com `algoritmo.tasks.run_optimization`
+
+#### `result_service.py`
+
+&ensp;Gerencia os resultados das execuções:
+
+- Recuperação de resultados por execução
+- Filtragem de resultados (aprovados, rejeitados)
+- Cálculos de estatísticas por cliente
+
+#### `dashboard_service.py`
+
+&ensp;Fornece métricas agregadas para o dashboard:
+
+- Consulta da materialized view `dashboard_execucao`
+- Cálculo de KPIs (taxa de aprovação, exposição total, PD média)
+- Histórico e tendências de execuções
+
+#### `export_service.py`
+
+&ensp;Gera exportações dos resultados:
+
+- Exportação em CSV (tabular)
+- Exportação em XLSX (planilha com formatação)
+- Filtros por status de aprovação
+
+#### `uploads_service.py`
+
+&ensp;Gerencia o ciclo de vida de uploads de arquivo:
+
+- Geração de URLs pré-assinadas no MinIO
+- Confirmação e validação de formato (CSV/Parquet)
+- Atualização de status (pending → uploaded → validated/rejected)
+- Integração com `uploads_repository`
+
+#### `optimizer.py`
+
+&ensp;Wrapper/factory para diferentes solvers (Simplex, OR-Tools). Centraliza seleção de algoritmo e execução do pipeline preprocess → solve → postprocess.
+
+### 2.3 Detalhes dos repositories (camada de acesso a dados)
+
+&ensp;Os repositories encapsulam todas as operações SQL, facilitando testes e manutenção. Cada um é responsável por uma entidade ou domínio:
+
+#### `user_repository.py`
+
+&ensp;Operações CRUD para usuários:
+
+- Criação de usuário
+- Busca por ID ou email
+- Validação de unicidade de email
+
+#### `execution_repository.py`
+
+&ensp;Operações para o ciclo de vida das execuções:
+
+- Criação de execução com `status = em_fila`
+- Busca por ID com validação de propriedade (`usuario_id`)
+- Listagem paginada de execuções por usuário
+- Atualização de status, timestamps e métricas
+- Verificação de execução ativa por usuário
+
+#### `result_repository.py`
+
+&ensp;Operações para os resultados:
+
+- Inserção em lote (bulk insert) de resultados processados
+- Busca de resultados por execução
+- Filtro de aprovados vs. rejeitados
+- Consulta da view `resultados_ultima_execucao`
+
+#### `uploads_repository.py`
+
+&ensp;Operações para gerenciamento de uploads:
+
+- Criação de registro de upload (`status = pending`)
+- Atualização de status (pending → uploaded → validated/rejected)
+- Busca por `file_id` e validação de propriedade (`usuario_id`)
+- Gravação de `file_format` e `validation_error`
+
+#### `dashboard_repository.py`
+
+&ensp;Consultas especializadas para o dashboard:
+
+- Busca na materialized view `dashboard_execucao`
+- Filtro por usuário e intervalo de datas
+- Cálculos agregados de KPIs
+
+#### `comparison_repository.py`
+
+&ensp;Operações para comparações entre solvers:
+
+- Criação de par de execuções (uma por solver)
+- Busca de comparação por ID
+- Atualização com resultados de ambos os lados
+- Cálculo de deltas (objetivo, tempo)
+
+### 2.4 Detalhes dos routers (camada HTTP)
+
+&ensp;Os routers definem os endpoints HTTP e delegam a lógica para services. Cada um agrupa endpoints relacionados a um domínio:
+
+#### `health.py`
+
+&ensp;Healthcheck simples:
+
+- `GET /health` — verifica se a API responde
+
+#### `users.py`
+
+&ensp;Gerenciamento de usuários:
+
+- `POST /api/v1/users` — cria novo usuário
+- `GET /api/v1/users/{user_id}` — busca por ID
+- `GET /api/v1/users/by-email/{email}` — busca por email
+- `GET /api/v1/users/{user_id}/latest-execution` — última execução concluída
+- `GET /api/v1/users/{user_id}/latest-results` — resultados da última execução
+
+#### `executions.py`
+
+&ensp;Ciclo de vida das execuções:
+
+- `POST /api/v1/executions` — cria e enfileira execução
+- `GET /api/v1/executions` — lista execuções do usuário
+- `GET /api/v1/executions/{execution_id}` — detalhe de uma execução
+- `GET /api/v1/executions/{execution_id}/status` — consulta status
+- `POST /api/v1/executions/{execution_id}/complete` — marca como concluída
+- `POST /api/v1/executions/{execution_id}/fail` — marca como falha
+- `DELETE /api/v1/executions/{execution_id}` — remove execução
+
+#### `results.py`
+
+&ensp;Consulta de resultados:
+
+- `GET /api/v1/executions/{execution_id}/results` — lista resultados (paginado)
+- `GET /api/v1/executions/{execution_id}/results/{client_id}` — resultado de um cliente
+- `GET /api/v1/executions/{execution_id}/approved-results` — apenas aprovados
+- `GET /api/v1/executions/{execution_id}/rejected-results` — apenas rejeitados
+
+#### `dashboard.py`
+
+&ensp;Métricas agregadas:
+
+- `GET /api/v1/dashboard` — dashboard paginado
+- `GET /api/v1/dashboard/latest` — última execução do usuário
+- `GET /api/v1/dashboard/executions/{execution_id}` — dashboard de uma execução
+
+#### `exports.py`
+
+&ensp;Exportação de resultados:
+
+- `GET /api/v1/executions/{execution_id}/export/csv` — exporta em CSV
+- `GET /api/v1/executions/{execution_id}/export/xlsx` — exporta em XLSX
+- `GET /api/v1/executions/{execution_id}/export/approved/csv` — exporta aprovados em CSV
+
+#### `uploads.py`
+
+&ensp;Gerenciamento de uploads:
+
+- `POST /api/v1/uploads/presign` — gera URL pré-assinada
+- `POST /api/v1/uploads/confirm` — confirma upload e valida formato
+
+#### `optimize.py`
+
+&ensp;Interface direta da fila de otimização:
+
+- `GET /api/v1/optimize/defaults` — parâmetros padrão
+- `POST /api/v1/optimize` — enfileira otimização
+- `GET /api/v1/optimize/tasks/{task_id}` — consulta status/resultado de task
+- `DELETE /api/v1/optimize/tasks/{task_id}` — revoga task
+- `POST /api/v1/optimize/queue/pause` — pausa fila
+- `POST /api/v1/optimize/queue/resume` — retoma fila
+
+#### `run.py`
+
+&ensp;Rota composta que unifica upload + execução:
+
+- `POST /api/v1/run` — inicia execução (mock em 1 chamada; file em 2 + upload)
+- `POST /api/v1/run/confirm` — confirma upload e dispara execução
+
+#### `comparisons.py`
+
+&ensp;Comparação entre solvers:
+
+- `POST /api/v1/comparisons` — cria par de execuções (uma por solver)
+- `GET /api/v1/comparisons/{id}` — retorna métricas consolidadas
 
 ## 3. Banco de dados e persistência
 
@@ -151,13 +435,13 @@ Campos principais:
 
 &ensp;Os status suportados e suas transições são:
 
-| Status | Significado |
-|---|---|
-| `em_fila` | Task publicada no Redis, aguardando worker. |
-| `em_execucao` | Worker iniciou o pipeline do solver. |
-| `concluida` | Solver concluiu com sucesso; `resultados` populados. |
-| `falhou` | Erro no pipeline; `mensagem_erro` preenchida. |
-| `revogada` | Task cancelada via `DELETE /api/v1/optimize/tasks/{task_id}`. |
+| Status        | Significado                                                   |
+| ------------- | ------------------------------------------------------------- |
+| `em_fila`     | Task publicada no Redis, aguardando worker.                   |
+| `em_execucao` | Worker iniciou o pipeline do solver.                          |
+| `concluida`   | Solver concluiu com sucesso; `resultados` populados.          |
+| `falhou`      | Erro no pipeline; `mensagem_erro` preenchida.                 |
+| `revogada`    | Task cancelada via `DELETE /api/v1/optimize/tasks/{task_id}`. |
 
 &ensp;Regras de integridade aplicadas pelo schema:
 
@@ -313,6 +597,7 @@ Fluxo (resumido):
 8. Opcionalmente, o worker (ou um processo de pós-processamento) dispara `REFRESH MATERIALIZED VIEW CONCURRENTLY dashboard_execucao` para refletir métricas no dashboard.
 
 Observações operacionais:
+
 - A persistência do worker foi implementada usando `psycopg2` para manter a task síncrona e simples no ambiente Celery; o código faz `ON CONFLICT DO NOTHING` para evitar duplicidade em retries e atualiza `execucoes` ao final.
 - Há uma migration SQL adicionada em `apps/db/migrations/0001_add_execucao_taskid_timestamp.sql` para garantir que as colunas `task_id` e `timestamp_enfileirado` existam e que exista índice em `task_id`.
 - O backend mantém `POST /api/v1/optimize` como rota explícita para produtores diretos; ambos os caminhos (optimize e executions) adotam o mesmo padrão assíncrono para garantir previsibilidade.
@@ -333,9 +618,9 @@ http://localhost:8000/health
 
 ### 6.1 Health
 
-Método | Endpoint | Descrição | Requer `usuario_id`
--------|----------|-----------|-------------------
-`GET` | `/health` | Verifica se a API está respondendo. | Não
+| Método | Endpoint  | Descrição                           | Requer `usuario_id` |
+| ------ | --------- | ----------------------------------- | ------------------- |
+| `GET`  | `/health` | Verifica se a API está respondendo. | Não                 |
 
 #### `GET /health`
 
@@ -356,13 +641,13 @@ curl http://localhost:8000/health
 
 ### 6.2 Usuários
 
-Método | Endpoint | Descrição | Requer `usuario_id`
--------|----------|-----------|-------------------
-`POST` | `/api/v1/users` | Cria um usuário. | Não
-`GET` | `/api/v1/users/{user_id}` | Busca usuário por ID. | Não
-`GET` | `/api/v1/users/by-email/{email}` | Busca usuário por e-mail. | Não
-`GET` | `/api/v1/users/{user_id}/latest-execution` | Busca a última execução concluída do usuário. | Pela URL
-`GET` | `/api/v1/users/{user_id}/latest-results` | Lista resultados da última execução concluída do usuário. | Pela URL
+| Método | Endpoint                                   | Descrição                                                 | Requer `usuario_id` |
+| ------ | ------------------------------------------ | --------------------------------------------------------- | ------------------- |
+| `POST` | `/api/v1/users`                            | Cria um usuário.                                          | Não                 |
+| `GET`  | `/api/v1/users/{user_id}`                  | Busca usuário por ID.                                     | Não                 |
+| `GET`  | `/api/v1/users/by-email/{email}`           | Busca usuário por e-mail.                                 | Não                 |
+| `GET`  | `/api/v1/users/{user_id}/latest-execution` | Busca a última execução concluída do usuário.             | Pela URL            |
+| `GET`  | `/api/v1/users/{user_id}/latest-results`   | Lista resultados da última execução concluída do usuário. | Pela URL            |
 
 #### `POST /api/v1/users`
 
@@ -392,22 +677,22 @@ Método | Endpoint | Descrição | Requer `usuario_id`
 - **Descrição**: retorna os resultados da última execução concluída do usuário, usando a view `resultados_ultima_execucao` filtrada pela execução pertencente ao usuário.
 - **Query params**:
 
-Parâmetro | Tipo | Obrigatório | Descrição
-----------|------|-------------|----------
-`limit` | inteiro | Não | Limite de resultados. Padrão: `100`.
-`offset` | inteiro | Não | Deslocamento para paginação. Padrão: `0`.
+| Parâmetro | Tipo    | Obrigatório | Descrição                                 |
+| --------- | ------- | ----------- | ----------------------------------------- |
+| `limit`   | inteiro | Não         | Limite de resultados. Padrão: `100`.      |
+| `offset`  | inteiro | Não         | Deslocamento para paginação. Padrão: `0`. |
 
 ### 6.3 Execuções
 
-Método | Endpoint | Descrição | Requer `usuario_id`
--------|----------|-----------|-------------------
-`POST` | `/api/v1/executions` | Enfileira uma otimização assíncrona. | No body
-`GET` | `/api/v1/executions` | Lista execuções de um usuário. | Query param
-`GET` | `/api/v1/executions/{execution_id}` | Busca execução específica. | Query param
-`GET` | `/api/v1/executions/{execution_id}/status` | Consulta status de execução. | Query param
-`POST` | `/api/v1/executions/{execution_id}/complete` | Marca execução como concluída. | No body
-`POST` | `/api/v1/executions/{execution_id}/fail` | Marca execução como falha. | No body
-`DELETE` | `/api/v1/executions/{execution_id}` | Remove uma execução. | Query param
+| Método   | Endpoint                                     | Descrição                            | Requer `usuario_id` |
+| -------- | -------------------------------------------- | ------------------------------------ | ------------------- |
+| `POST`   | `/api/v1/executions`                         | Enfileira uma otimização assíncrona. | No body             |
+| `GET`    | `/api/v1/executions`                         | Lista execuções de um usuário.       | Query param         |
+| `GET`    | `/api/v1/executions/{execution_id}`          | Busca execução específica.           | Query param         |
+| `GET`    | `/api/v1/executions/{execution_id}/status`   | Consulta status de execução.         | Query param         |
+| `POST`   | `/api/v1/executions/{execution_id}/complete` | Marca execução como concluída.       | No body             |
+| `POST`   | `/api/v1/executions/{execution_id}/fail`     | Marca execução como falha.           | No body             |
+| `DELETE` | `/api/v1/executions/{execution_id}`          | Remove uma execução.                 | Query param         |
 
 #### `POST /api/v1/executions`
 
@@ -467,23 +752,23 @@ curl "http://localhost:8000/api/v1/executions?usuario_id=1&limit=20&offset=0"
 
 ### 6.4 Resultados
 
-Método | Endpoint | Descrição | Requer `usuario_id`
--------|----------|-----------|-------------------
-`GET` | `/api/v1/executions/{execution_id}/results` | Lista resultados da execução. | Query param
-`GET` | `/api/v1/executions/{execution_id}/results/{client_id}` | Busca resultado de um cliente. | Query param
-`GET` | `/api/v1/executions/{execution_id}/approved-results` | Lista resultados aprovados. | Query param
-`GET` | `/api/v1/executions/{execution_id}/rejected-results` | Lista resultados rejeitados. | Query param
+| Método | Endpoint                                                | Descrição                      | Requer `usuario_id` |
+| ------ | ------------------------------------------------------- | ------------------------------ | ------------------- |
+| `GET`  | `/api/v1/executions/{execution_id}/results`             | Lista resultados da execução.  | Query param         |
+| `GET`  | `/api/v1/executions/{execution_id}/results/{client_id}` | Busca resultado de um cliente. | Query param         |
+| `GET`  | `/api/v1/executions/{execution_id}/approved-results`    | Lista resultados aprovados.    | Query param         |
+| `GET`  | `/api/v1/executions/{execution_id}/rejected-results`    | Lista resultados rejeitados.   | Query param         |
 
 #### `GET /api/v1/executions/{execution_id}/results`
 
 - **Descrição**: retorna os resultados de uma execução, com paginação.
 - **Query params**:
 
-Parâmetro | Tipo | Obrigatório | Descrição
-----------|------|-------------|----------
-`usuario_id` | inteiro | Sim | Usuário dono da execução.
-`limit` | inteiro | Não | Limite de resultados. Padrão: `100`.
-`offset` | inteiro | Não | Deslocamento para paginação. Padrão: `0`.
+| Parâmetro    | Tipo    | Obrigatório | Descrição                                 |
+| ------------ | ------- | ----------- | ----------------------------------------- |
+| `usuario_id` | inteiro | Sim         | Usuário dono da execução.                 |
+| `limit`      | inteiro | Não         | Limite de resultados. Padrão: `100`.      |
+| `offset`     | inteiro | Não         | Deslocamento para paginação. Padrão: `0`. |
 
 - **Exemplo**:
 
@@ -493,11 +778,11 @@ curl "http://localhost:8000/api/v1/executions/10/results?usuario_id=1&limit=100&
 
 ### 6.5 Dashboard
 
-Método | Endpoint | Descrição | Requer `usuario_id`
--------|----------|-----------|-------------------
-`GET` | `/api/v1/dashboard` | Lista métricas agregadas de execuções. | Query param
-`GET` | `/api/v1/dashboard/latest` | Retorna o dashboard da execução mais recente. | Query param
-`GET` | `/api/v1/dashboard/executions/{execution_id}` | Retorna o dashboard de uma execução. | Query param
+| Método | Endpoint                                      | Descrição                                     | Requer `usuario_id` |
+| ------ | --------------------------------------------- | --------------------------------------------- | ------------------- |
+| `GET`  | `/api/v1/dashboard`                           | Lista métricas agregadas de execuções.        | Query param         |
+| `GET`  | `/api/v1/dashboard/latest`                    | Retorna o dashboard da execução mais recente. | Query param         |
+| `GET`  | `/api/v1/dashboard/executions/{execution_id}` | Retorna o dashboard de uma execução.          | Query param         |
 
 #### `GET /api/v1/dashboard/latest`
 
@@ -510,11 +795,11 @@ curl "http://localhost:8000/api/v1/dashboard/latest?usuario_id=1"
 
 ### 6.6 Exportações
 
-Método | Endpoint | Descrição | Requer `usuario_id`
--------|----------|-----------|-------------------
-`GET` | `/api/v1/executions/{execution_id}/export/csv` | Exporta resultados em CSV. | Query param
-`GET` | `/api/v1/executions/{execution_id}/export/xlsx` | Exporta resultados em XLSX. | Query param
-`GET` | `/api/v1/executions/{execution_id}/export/approved/csv` | Exporta aprovados em CSV. | Query param
+| Método | Endpoint                                                | Descrição                   | Requer `usuario_id` |
+| ------ | ------------------------------------------------------- | --------------------------- | ------------------- |
+| `GET`  | `/api/v1/executions/{execution_id}/export/csv`          | Exporta resultados em CSV.  | Query param         |
+| `GET`  | `/api/v1/executions/{execution_id}/export/xlsx`         | Exporta resultados em XLSX. | Query param         |
+| `GET`  | `/api/v1/executions/{execution_id}/export/approved/csv` | Exporta aprovados em CSV.   | Query param         |
 
 #### `GET /api/v1/executions/{execution_id}/export/csv`
 
@@ -536,10 +821,10 @@ curl -o resultados.xlsx "http://localhost:8000/api/v1/executions/10/export/xlsx?
 
 ### 6.7 Uploads
 
-Método | Endpoint | Descrição
--------|----------|-----------
-`POST` | `/api/v1/uploads/presign` | Gera URL pré-assinada para upload direto ao MinIO.
-`POST` | `/api/v1/uploads/confirm` | Confirma o upload e valida formato e tamanho.
+| Método | Endpoint                  | Descrição                                          |
+| ------ | ------------------------- | -------------------------------------------------- |
+| `POST` | `/api/v1/uploads/presign` | Gera URL pré-assinada para upload direto ao MinIO. |
+| `POST` | `/api/v1/uploads/confirm` | Confirma o upload e valida formato e tamanho.      |
 
 #### `POST /api/v1/uploads/presign`
 
@@ -580,10 +865,10 @@ Método | Endpoint | Descrição
 
 &ensp;Para comparar os resultados entre o Simplex customizado e o OR-Tools GLOP nas mesmas condições, o back-end expõe dois endpoints dedicados. Uma execução cria duas tasks (uma para cada solver) e armazena as métricas lado a lado na tabela `comparacoes`.
 
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| `POST` | `/api/v1/comparisons` | Dispara execução pareada (solver `bounded_simplex` + `or_tools`). |
-| `GET` | `/api/v1/comparisons/{id}` | Retorna métricas de ambos solvers para uma comparação. |
+| Método | Endpoint                   | Descrição                                                         |
+| ------ | -------------------------- | ----------------------------------------------------------------- |
+| `POST` | `/api/v1/comparisons`      | Dispara execução pareada (solver `bounded_simplex` + `or_tools`). |
+| `GET`  | `/api/v1/comparisons/{id}` | Retorna métricas de ambos solvers para uma comparação.            |
 
 #### `POST /api/v1/comparisons`
 
@@ -597,9 +882,14 @@ Método | Endpoint | Descrição
   "dataset": "mock",
   "limit": 500,
   "params": {
-    "r": 0.0175, "u": 0.75, "lgd": 0.8, "T": 12,
-    "l_min": 200, "l_max": 25000,
-    "pd_fin_ref": 0.02, "pd_ref": 0.08
+    "r": 0.0175,
+    "u": 0.75,
+    "lgd": 0.8,
+    "T": 12,
+    "l_min": 200,
+    "l_max": 25000,
+    "pd_fin_ref": 0.02,
+    "pd_ref": 0.08
   }
 }
 ```
@@ -660,10 +950,10 @@ Método | Endpoint | Descrição
 
 &ensp;Para execuções com `dataset = "mock"`, uma única chamada é suficiente: o endpoint cria a execução, enfileira no Celery e retorna `execucao_id`. Para `dataset = "file"`, são necessárias duas chamadas mais o upload direto ao MinIO.
 
-Método | Endpoint | Descrição
--------|----------|-----------
-`POST` | `/api/v1/run` | Inicia uma execução (mock em 1 chamada; file em 2 chamadas + upload).
-`POST` | `/api/v1/run/confirm` | Confirma upload, valida arquivo e dispara execução (apenas para `dataset=file`).
+| Método | Endpoint              | Descrição                                                                        |
+| ------ | --------------------- | -------------------------------------------------------------------------------- |
+| `POST` | `/api/v1/run`         | Inicia uma execução (mock em 1 chamada; file em 2 chamadas + upload).            |
+| `POST` | `/api/v1/run/confirm` | Confirma upload, valida arquivo e dispara execução (apenas para `dataset=file`). |
 
 #### `POST /api/v1/run` (dataset = "mock")
 
@@ -676,9 +966,14 @@ Método | Endpoint | Descrição
   "dataset": "mock",
   "parametros": {
     "params": {
-      "r": 0.0175, "u": 0.75, "lgd": 0.8, "T": 12,
-      "l_min": 200, "l_max": 25000,
-      "pd_fin_ref": 0.02, "pd_ref": 0.08
+      "r": 0.0175,
+      "u": 0.75,
+      "lgd": 0.8,
+      "T": 12,
+      "l_min": 200,
+      "l_max": 25000,
+      "pd_fin_ref": 0.02,
+      "pd_ref": 0.08
     }
   },
   "base_origem": "minha-base",
@@ -751,9 +1046,14 @@ curl -X PUT "<presigned_url>" \
   "run_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1",
   "parametros": {
     "params": {
-      "r": 0.0175, "u": 0.75, "lgd": 0.8, "T": 12,
-      "l_min": 200, "l_max": 25000,
-      "pd_fin_ref": 0.02, "pd_ref": 0.08
+      "r": 0.0175,
+      "u": 0.75,
+      "lgd": 0.8,
+      "T": 12,
+      "l_min": 200,
+      "l_max": 25000,
+      "pd_fin_ref": 0.02,
+      "pd_ref": 0.08
     }
   },
   "base_origem": "minha-base",
@@ -783,25 +1083,25 @@ curl "http://localhost:8000/api/v1/executions/1?usuario_id=1"
 
 #### Resumo do fluxo para dataset = "file"
 
-| Passo | Ação | Quem executa |
-|-------|------|--------------|
-| 1 | `POST /api/v1/run` → obtém `presigned_url` + `run_id` | Integrador |
-| 2 | `PUT <presigned_url>` → upload do arquivo | Integrador (diretamente ao MinIO) |
-| 3 | `POST /api/v1/run/confirm` → `execucao_id` | Integrador |
-| 4 | `GET /api/v1/executions/{id}?usuario_id=X` até `concluida` | Integrador |
+| Passo | Ação                                                       | Quem executa                      |
+| ----- | ---------------------------------------------------------- | --------------------------------- |
+| 1     | `POST /api/v1/run` → obtém `presigned_url` + `run_id`      | Integrador                        |
+| 2     | `PUT <presigned_url>` → upload do arquivo                  | Integrador (diretamente ao MinIO) |
+| 3     | `POST /api/v1/run/confirm` → `execucao_id`                 | Integrador                        |
+| 4     | `GET /api/v1/executions/{id}?usuario_id=X` até `concluida` | Integrador                        |
 
 ### 6.10 Rotas de otimização e controle de fila
 
 &ensp;Essas rotas expõem o pipeline assíncrono via Celery/Redis. O endpoint `POST /api/v1/optimize` enfileira a otimização e retorna imediatamente um `task_id`. As demais rotas permitem acompanhar e controlar a task sem bloquear o back-end.
 
-Método | Endpoint | Descrição
--------|----------|-----------
-`GET` | `/api/v1/optimize/defaults` | Retorna parâmetros padrão do otimizador.
-`POST` | `/api/v1/optimize` | Enfileira a otimização (retorna `task_id`).
-`GET` | `/api/v1/optimize/tasks/{task_id}` | Consulta status e resultado da task.
-`DELETE` | `/api/v1/optimize/tasks/{task_id}` | Revoga a task (`terminate=true` opcional).
-`POST` | `/api/v1/optimize/queue/pause` | Pausa o consumo da fila `otimizacao`.
-`POST` | `/api/v1/optimize/queue/resume` | Retoma o consumo da fila `otimizacao`.
+| Método   | Endpoint                           | Descrição                                   |
+| -------- | ---------------------------------- | ------------------------------------------- |
+| `GET`    | `/api/v1/optimize/defaults`        | Retorna parâmetros padrão do otimizador.    |
+| `POST`   | `/api/v1/optimize`                 | Enfileira a otimização (retorna `task_id`). |
+| `GET`    | `/api/v1/optimize/tasks/{task_id}` | Consulta status e resultado da task.        |
+| `DELETE` | `/api/v1/optimize/tasks/{task_id}` | Revoga a task (`terminate=true` opcional).  |
+| `POST`   | `/api/v1/optimize/queue/pause`     | Pausa o consumo da fila `otimizacao`.       |
+| `POST`   | `/api/v1/optimize/queue/resume`    | Retoma o consumo da fila `otimizacao`.      |
 
 #### `POST /api/v1/optimize`
 
@@ -946,17 +1246,17 @@ pytest apps/backend/tests -v
 pytest apps/backend/tests/test_optimize.py -v
 ```
 
-| Teste | Endpoint | Cenário | Resultado esperado |
-|---|---|---|---|
-| `test_optimize_mock_enqueues_task` | `POST /api/v1/optimize` | enqueue com mock | 202 + `task_id` |
-| `test_optimize_file_without_data_path_returns_400` | `POST /api/v1/optimize` | file sem `data_path` | 400 |
-| `test_optimize_missing_fields_returns_422` | `POST /api/v1/optimize` | payload incompleto | 422 |
-| `test_task_status_returns_payload` | `GET /api/v1/optimize/tasks/{task_id}` | task `SUCCESS` | 200 + `result` |
-| `test_task_status_failed_returns_error` | `GET /api/v1/optimize/tasks/{task_id}` | task `FAILURE` | 200 + `error` |
-| `test_task_revoke_returns_ack` | `DELETE /api/v1/optimize/tasks/{task_id}` | revoke simples | 200 + `revoked` |
-| `test_task_revoke_with_terminate_flag` | `DELETE /api/v1/optimize/tasks/{task_id}` | revoke com `terminate=true` | 200 + `revoked` |
-| `test_queue_pause_resume` | `POST /api/v1/optimize/queue/pause\|resume` | fila padrão | 200 + `action` |
-| `test_queue_pause_resume_with_custom_queue` | `POST /api/v1/optimize/queue/pause\|resume` | fila customizada | 200 + `action` |
+| Teste                                              | Endpoint                                    | Cenário                     | Resultado esperado |
+| -------------------------------------------------- | ------------------------------------------- | --------------------------- | ------------------ |
+| `test_optimize_mock_enqueues_task`                 | `POST /api/v1/optimize`                     | enqueue com mock            | 202 + `task_id`    |
+| `test_optimize_file_without_data_path_returns_400` | `POST /api/v1/optimize`                     | file sem `data_path`        | 400                |
+| `test_optimize_missing_fields_returns_422`         | `POST /api/v1/optimize`                     | payload incompleto          | 422                |
+| `test_task_status_returns_payload`                 | `GET /api/v1/optimize/tasks/{task_id}`      | task `SUCCESS`              | 200 + `result`     |
+| `test_task_status_failed_returns_error`            | `GET /api/v1/optimize/tasks/{task_id}`      | task `FAILURE`              | 200 + `error`      |
+| `test_task_revoke_returns_ack`                     | `DELETE /api/v1/optimize/tasks/{task_id}`   | revoke simples              | 200 + `revoked`    |
+| `test_task_revoke_with_terminate_flag`             | `DELETE /api/v1/optimize/tasks/{task_id}`   | revoke com `terminate=true` | 200 + `revoked`    |
+| `test_queue_pause_resume`                          | `POST /api/v1/optimize/queue/pause\|resume` | fila padrão                 | 200 + `action`     |
+| `test_queue_pause_resume_with_custom_queue`        | `POST /api/v1/optimize/queue/pause\|resume` | fila customizada            | 200 + `action`     |
 
 &ensp;Última execução registrada: **11 passed, 1 skipped** (executados localmente com `conda run -n inteliM6 python -m pytest`).
 
@@ -1033,6 +1333,19 @@ npx @usebruno/cli run --env-file environments/local.bru -r
 - A materialized view `dashboard_execucao` é atualizada após conclusão ou remoção de execução, mas não após revogação via fila.
 - O serviço de otimização mockado deve ser substituído pelo algoritmo definitivo e roteado pelo mecanismo assíncrono já operacional em `/api/v1/optimize`.
 - `task_time_limit` e `acks_late` não estão configurados: tasks sem limite de tempo podem travar indefinidamente, e tasks iniciadas por um worker que reinicia não são reenfileiradas automaticamente.
+
+### 10.1 Estado da documentação
+
+&ensp;A documentação foi revisada na entrega atual para refletir a estrutura completa do projeto. Todas as camadas estão documentadas:
+
+- ✅ **Estrutura de pastas**: inclui todos os módulos de `core/`, `services/`, `repositories/`, `routers/`, `dependencies/`, `schemas/` e `tests/`.
+- ✅ **Configuração e infra**: 6 módulos em `core/` completamente documentados.
+- ✅ **Services**: 7 services descritos (execution, optimization, result, dashboard, export, uploads, optimizer).
+- ✅ **Repositories**: 6 repositories descritos (user, execution, result, uploads, dashboard, comparison).
+- ✅ **Routers**: 10 routers mapeados com todos os endpoints por domínio.
+- ✅ **Testes**: estrutura de testes com conftest, unitários, integração e Bruno CLI.
+
+&ensp;Qualquer discrepância entre documentação e implementação pode ser reportada para atualização contínua.
 
 ## 11. Otimizador
 
@@ -1187,15 +1500,15 @@ PRESIGN_EXPIRATION_SECONDS=300
 
 &ensp;A tabela abaixo mapeia cada tipo de mudança ao arquivo correto do pipeline:
 
-| Mudança | Arquivo |
-|---|---|
-| Regras de elegibilidade, recalibração e cálculo de `alpha` | `apps/algoritmo/preprocess.py` |
-| Restrições do LP e função objetivo | `apps/algoritmo/lp_builder.py` |
-| Regras de pós-processamento (piso, arredondamento, corte por PD) | `apps/algoritmo/postprocess.py` |
-| Parâmetros globais default (r, u, lgd, T, l_min, l_max, pd_fin_ref, pd_ref) | `apps/algoritmo/tasks.py` — função `_get_params` |
-| Configuração de fila, broker e rotas Celery | `apps/algoritmo/worker.py` |
-| Persistência de resultados no banco ao final da task | `apps/algoritmo/tasks.py` — início/fim de `_run_optimization` |
-| Múltiplas filas ou prioridades | `apps/algoritmo/worker.py` — campo `task_default_queue` e `task_routes` |
+| Mudança                                                                     | Arquivo                                                                 |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Regras de elegibilidade, recalibração e cálculo de `alpha`                  | `apps/algoritmo/preprocess.py`                                          |
+| Restrições do LP e função objetivo                                          | `apps/algoritmo/lp_builder.py`                                          |
+| Regras de pós-processamento (piso, arredondamento, corte por PD)            | `apps/algoritmo/postprocess.py`                                         |
+| Parâmetros globais default (r, u, lgd, T, l_min, l_max, pd_fin_ref, pd_ref) | `apps/algoritmo/tasks.py` — função `_get_params`                        |
+| Configuração de fila, broker e rotas Celery                                 | `apps/algoritmo/worker.py`                                              |
+| Persistência de resultados no banco ao final da task                        | `apps/algoritmo/tasks.py` — início/fim de `_run_optimization`           |
+| Múltiplas filas ou prioridades                                              | `apps/algoritmo/worker.py` — campo `task_default_queue` e `task_routes` |
 
 ### 11.8 Configuração do worker
 
@@ -1203,13 +1516,13 @@ PRESIGN_EXPIRATION_SECONDS=300
 
 #### Parâmetros principais
 
-| Parâmetro | Valor atual | Descrição |
-|---|---|---|
-| `--concurrency` | 2 | Número de processos paralelos. Limita execuções simultâneas por worker. |
-| `task_time_limit` | não configurado | Sem limite de tempo. Tasks que travarem precisam ser revogadas manualmente. |
-| `task_soft_time_limit` | não configurado | Sem sinal de aviso antes do encerramento. |
-| `acks_late` | False | Task confirmada ao Redis no recebimento. Em caso de crash do worker, a task não é reenfileirada. |
-| `result_expires` | 86400s (padrão) | Tempo de retenção do resultado no Redis (24 horas). |
+| Parâmetro              | Valor atual     | Descrição                                                                                        |
+| ---------------------- | --------------- | ------------------------------------------------------------------------------------------------ |
+| `--concurrency`        | 2               | Número de processos paralelos. Limita execuções simultâneas por worker.                          |
+| `task_time_limit`      | não configurado | Sem limite de tempo. Tasks que travarem precisam ser revogadas manualmente.                      |
+| `task_soft_time_limit` | não configurado | Sem sinal de aviso antes do encerramento.                                                        |
+| `acks_late`            | False           | Task confirmada ao Redis no recebimento. Em caso de crash do worker, a task não é reenfileirada. |
+| `result_expires`       | 86400s (padrão) | Tempo de retenção do resultado no Redis (24 horas).                                              |
 
 #### Ajustando a concorrência
 
@@ -1279,5 +1592,15 @@ docker exec -it otimizador_db psql -U postgres -d otimizador_credito -c \
 ## 12. Conclusão
 
 &ensp;A migração para execução assíncrona via Celery e Redis foi concluída nesta entrega: o endpoint `POST /api/v1/executions` enfileira a task e retorna imediatamente; o worker executa o pipeline e persiste os resultados de forma independente. A arquitetura modular e o fluxo de upload via MinIO, com rastreabilidade completa por `file_id` e controle de concorrência por usuário, consolidam a infraestrutura necessária para a operação do sistema em escala.
+
+&ensp;A documentação foi revisada e atualizada para refletir completamente a estrutura do projeto, incluindo:
+
+- Detalhamento de todos os módulos em `core/` (config, database, db, logging, auth, storage)
+- Documentação de `dependencies/` para injeção de dependências FastAPI
+- Descrição completa dos **7 services** (execution, optimization, result, dashboard, export, uploads, optimizer)
+- Descrição completa dos **6 repositories** (user, execution, result, uploads, dashboard, comparison)
+- Especificação de todos os **7 routers** com seus endpoints agrupados por domínio (health, users, executions, results, dashboard, exports, uploads, optimize, run, comparisons)
+- Estrutura de testes (conftest, testes unitários e de integração)
+- Testes de contrato HTTP com Bruno CLI
 
 &ensp;As próximas evoluções naturais são a cobertura de testes para os endpoints administrativos (DELETE, complete, fail) e a substituição da implementação mock em testes locais pelo pipeline definitivo, que já opera em produção via worker.
