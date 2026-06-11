@@ -58,6 +58,22 @@ services:
       minio:
         condition: service_started
 
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    env_file: .env
+    environment:
+      VITE_API_URL: http://localhost:8001/api/v1
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      backend:
+        condition: service_started
+
   worker:
     build:
       context: .
