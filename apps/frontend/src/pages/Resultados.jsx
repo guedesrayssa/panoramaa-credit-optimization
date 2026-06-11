@@ -176,14 +176,6 @@ function Resultados({ setActiveTab, executionId, user }) {
 
           <button
             type="button"
-            className="btn-export outline"
-            onClick={() => alert('Cenário salvo nos registros do banco.')}
-          >
-            Salvar como cenário
-          </button>
-
-          <button
-            type="button"
             className="btn-export navy"
             onClick={() => setActiveTab('cenarios')}
           >
