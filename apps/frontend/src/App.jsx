@@ -7,15 +7,17 @@ import Cenarios from './pages/Cenarios';
 import Ajustes from './pages/Ajustes';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import { clearAuthSession, restoreAuthSession } from './services/auth';
 import './App.css';
 
 function App() {
-  const [currentUser, setCurrentUser] = useState(null);
+  const [authSession, setAuthSession] = useState(() => restoreAuthSession());
   const [authPage, setAuthPage] = useState('login');
   const [activeTab, setActiveTab] = useState('inicio');
   const [selectedCsv, setSelectedCsv] = useState('base_ref_M3_v2.csv');
   const [isCsvUploaded, setIsCsvUploaded] = useState(false);
   const [lastExecutionId, setLastExecutionId] = useState(null);
+  const currentUser = authSession?.user ?? null;
   const [csvOptions, setCsvOptions] = useState([
     { value: 'base_ref_M1_v2.csv', label: 'Safra M1 - CSV' },
     { value: 'base_ref_M2_v2.csv', label: 'Safra M2 - CSV' },
@@ -36,9 +38,10 @@ function App() {
     if (authPage === 'login') {
       return (
         <Login 
-          onLogin={(user) => {
-            setCurrentUser(user);
+          onLogin={(session) => {
+            setAuthSession(session);
             setActiveTab('inicio');
+            setAuthPage('login');
           }} 
           onNavigateToSignup={() => setAuthPage('signup')} 
         />
@@ -46,9 +49,10 @@ function App() {
     } else {
       return (
         <Signup 
-          onLogin={(user) => {
-            setCurrentUser(user);
+          onLogin={(session) => {
+            setAuthSession(session);
             setActiveTab('inicio');
+            setAuthPage('login');
           }} 
           onNavigateToLogin={() => setAuthPage('login')} 
         />
@@ -65,11 +69,12 @@ function App() {
         return (
           <Executar
             setActiveTab={setActiveTab}
+            user={currentUser}
             onExecutionComplete={(id) => setLastExecutionId(id)}
           />
         );
       case 'resultados':
-        return <Resultados setActiveTab={setActiveTab} executionId={lastExecutionId} />;
+        return <Resultados setActiveTab={setActiveTab} executionId={lastExecutionId} user={currentUser} />;
       case 'cenarios':
         return <Cenarios setActiveTab={setActiveTab} user={currentUser} />;
       case 'ajustes':
@@ -80,7 +85,8 @@ function App() {
   };
 
   const handleLogout = () => {
-    setCurrentUser(null);
+    clearAuthSession();
+    setAuthSession(null);
     setAuthPage('login');
   };
 

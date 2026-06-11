@@ -59,10 +59,8 @@ const INITIAL_CENARIOS = [
   }
 ];
 
-// TODO: replace with real user ID from auth context
-const HARDCODED_USER_ID = 1;
-
-function Cenarios({ setActiveTab }) {
+function Cenarios({ setActiveTab, user }) {
+  const userId = user?.usuario_id;
   const [scenarios, setScenarios] = useState(INITIAL_CENARIOS);
   const [selectedIds, setSelectedIds] = useState(['base', 'conservador']);
   const [view, setView] = useState('list'); // 'list' or 'compare'
@@ -72,7 +70,7 @@ function Cenarios({ setActiveTab }) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
-    api.get(`/executions?usuario_id=${HARDCODED_USER_ID}&limit=50`)
+    api.get(`/executions?usuario_id=${userId}&limit=50`)
       .then((executions) => {
         const concluded = executions.filter((e) => e.status === 'concluida');
         if (concluded.length === 0) return;
@@ -111,7 +109,7 @@ function Cenarios({ setActiveTab }) {
         // Keep hardcoded mock data as fallback
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [userId]);
 
   const handleCardClick = (id) => {
     if (selectedIds.includes(id)) {

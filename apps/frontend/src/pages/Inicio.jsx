@@ -2,7 +2,8 @@ import Divider from '../components/Divider';
 import './Inicio.css';
 
 function Inicio({ setActiveTab, user }) {
-  const firstName = user && user.name ? user.name.split(' ')[0] : 'Joana';
+  const displayName = user?.nome || user?.name || 'Joana Amorim';
+  const firstName = displayName.split(' ')[0];
   // Mock data for the last run KPIs
   const kpis = [
     {
