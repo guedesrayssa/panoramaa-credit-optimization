@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Layout from './components/Layout';
 import Inicio from './pages/Inicio';
 import Executar from './pages/Executar';
@@ -8,6 +8,7 @@ import Ajustes from './pages/Ajustes';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import { clearAuthSession, restoreAuthSession } from './services/auth';
+import { api } from './services/api';
 import './App.css';
 
 function App() {
@@ -18,12 +19,43 @@ function App() {
   const [isCsvUploaded, setIsCsvUploaded] = useState(false);
   const [lastExecutionId, setLastExecutionId] = useState(null);
   const [lastFile, setLastFile] = useState(null);
+  const [executionComparisons, setExecutionComparisons] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('executionComparisons') || '{}'); }
+    catch { return {}; }
+  });
   const currentUser = authSession?.user ?? null;
   const [csvOptions, setCsvOptions] = useState([
     { value: 'base_ref_M1_v2.csv', label: 'Safra M1 - CSV' },
     { value: 'base_ref_M2_v2.csv', label: 'Safra M2 - CSV' },
     { value: 'base_ref_M3_v2.csv', label: 'Safra M3 - CSV' },
   ]);
+
+  const [sharedParams, setSharedParams] = useState({
+    inadFisica: '',
+    inadFinanceira: '',
+    lgd: '',
+    interchange: '1.75',
+    utilizacao: '75',
+    limMin: '200',
+    minClientes: '',
+    minVolume: '',
+  });
+
+  useEffect(() => {
+    if (!currentUser) return;
+    api.get('/optimize/defaults')
+      .then((defaults) => {
+        setSharedParams({
+          inadFisica: (defaults.pd_ref * 100).toFixed(2),
+          inadFinanceira: (defaults.pd_fin_ref * 100).toFixed(2),
+          lgd: (defaults.lgd * 100).toFixed(2),
+          interchange: (defaults.r * 100).toFixed(3),
+          utilizacao: (defaults.u * 100).toFixed(2),
+          limMin: defaults.l_min.toString(),
+        });
+      })
+      .catch(() => {});
+  }, [currentUser]);
 
   const handleUploadSuccess = (fileName, file) => {
     setIsCsvUploaded(true);
@@ -73,16 +105,25 @@ function App() {
             setActiveTab={setActiveTab}
             user={currentUser}
             onExecutionComplete={(id) => setLastExecutionId(id)}
+            onComparisonCreated={(execId, cmpId) => {
+              setExecutionComparisons((prev) => {
+                const next = { ...prev, [String(execId)]: cmpId };
+                localStorage.setItem('executionComparisons', JSON.stringify(next));
+                return next;
+              });
+            }}
             uploadedFile={lastFile}
             selectedCsv={selectedCsv}
+            sharedParams={sharedParams}
+            onSharedParamsChange={setSharedParams}
           />
         );
       case 'resultados':
         return <Resultados setActiveTab={setActiveTab} executionId={lastExecutionId} user={currentUser} />;
       case 'cenarios':
-        return <Cenarios setActiveTab={setActiveTab} user={currentUser} />;
+        return <Cenarios setActiveTab={setActiveTab} user={currentUser} executionComparisons={executionComparisons} />;
       case 'ajustes':
-        return <Ajustes />;
+        return <Ajustes params={sharedParams} onParamsChange={setSharedParams} />;
       default:
         return <Inicio setActiveTab={setActiveTab} user={currentUser} />;
     }
