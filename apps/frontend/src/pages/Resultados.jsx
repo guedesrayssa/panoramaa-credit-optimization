@@ -3,43 +3,41 @@ import { api } from '../services/api';
 import './Resultados.css';
 
 function Resultados({ setActiveTab, executionId, user }) {
-  const userId = user?.usuario_id;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [clients, setClients] = useState([]);
   const [summary, setSummary] = useState(null);
+  const [dashKpis, setDashKpis] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!executionId) {
-      return;
-    }
+    if (!executionId) return;
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     setError('');
 
     Promise.all([
-      api.get(`/executions/${executionId}?usuario_id=${userId}`),
-      api.get(`/executions/${executionId}/approved-results?usuario_id=${userId}&limit=100&offset=0`),
+      api.get(`/executions/${executionId}`),
+      api.get(`/executions/${executionId}/approved-results?limit=100&offset=0`),
+      api.get(`/dashboard/executions/${executionId}`).catch(() => null),
     ])
-      .then(([exec, approved]) => {
+      .then(([exec, approved, dash]) => {
         setSummary(exec);
         setClients(approved);
+        setDashKpis(dash);
       })
       .catch((err) => {
         setError(err.message || 'Erro ao carregar resultados.');
       })
       .finally(() => setLoading(false));
-  }, [executionId, userId]);
+  }, [executionId]);
 
-  const formatCurrency = (val) => {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
-  };
+  const formatCurrency = (val) =>
+    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
 
   const handleExportCsv = () => {
     if (!executionId) return;
-    api.download(`/executions/${executionId}/export/csv?usuario_id=${userId}`)
+    api.download(`/executions/${executionId}/export/csv`)
       .then((blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -55,7 +53,7 @@ function Resultados({ setActiveTab, executionId, user }) {
 
   const handleExportExcel = () => {
     if (!executionId) return;
-    api.download(`/executions/${executionId}/export/xlsx?usuario_id=${userId}`)
+    api.download(`/executions/${executionId}/export/xlsx`)
       .then((blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -70,9 +68,10 @@ function Resultados({ setActiveTab, executionId, user }) {
   };
 
   const aprovados = summary?.num_clientes_aprovados ?? 0;
-  const lucroTotal = summary?.lucro_total_realizado
-    ? Number(summary.lucro_total_realizado)
-    : 0;
+  const lucroTotal = summary?.lucro_total_realizado ? Number(summary.lucro_total_realizado) : 0;
+  const limiteMedio = dashKpis?.limite_medio ? Number(dashKpis.limite_medio) : null;
+  const pdMedia = dashKpis?.pd_media_carteira ? Number(dashKpis.pd_media_carteira) * 100 : null;
+  const taxaAprovacao = dashKpis?.taxa_aprovacao_pct ? Number(dashKpis.taxa_aprovacao_pct) : null;
 
   if (loading) {
     return (
@@ -118,20 +117,18 @@ function Resultados({ setActiveTab, executionId, user }) {
         </div>
       )}
 
-      {/* KPI Section */}
+      {/* KPI Section — 4 cards (2 de executions + 2 de dashboard) */}
       <div className="results-kpi-grid">
-        {/* KPI 1: Clientes Aprovados */}
         <div className="results-kpi-card blue-accent">
           <span className="results-kpi-label">Clientes aprovados</span>
           <p className="results-kpi-value">{aprovados.toLocaleString('pt-BR')}</p>
           <span className="results-kpi-subtext">
             {summary?.num_clientes_elegiveis
               ? `de ${summary.num_clientes_elegiveis.toLocaleString('pt-BR')} elegíveis`
-              : ''}
+              : taxaAprovacao != null ? `${taxaAprovacao.toFixed(1)}% de aprovação` : ''}
           </span>
         </div>
 
-        {/* KPI 2: Rentabilidade Esperada */}
         <div className="results-kpi-card cyan-accent">
           <span className="results-kpi-label">Rentabilidade esperada</span>
           <p className="results-kpi-value">
@@ -139,7 +136,23 @@ function Resultados({ setActiveTab, executionId, user }) {
               ? `R$ ${(lucroTotal / 1_000_000).toFixed(2).replace('.', ',')}M`
               : formatCurrency(lucroTotal)}
           </p>
-          <span className="results-kpi-subtext">Limite médio por cliente</span>
+          <span className="results-kpi-subtext">Lucro total realizado</span>
+        </div>
+
+        <div className="results-kpi-card" style={{ borderTop: '3px solid #10B981' }}>
+          <span className="results-kpi-label">Limite médio ofertado</span>
+          <p className="results-kpi-value">
+            {limiteMedio != null ? formatCurrency(limiteMedio) : '—'}
+          </p>
+          <span className="results-kpi-subtext">Piso: R$ 200,00</span>
+        </div>
+
+        <div className="results-kpi-card" style={{ borderTop: '3px solid #8B5CF6' }}>
+          <span className="results-kpi-label">PD média da carteira</span>
+          <p className="results-kpi-value">
+            {pdMedia != null ? `${pdMedia.toFixed(2).replace('.', ',')}%` : '—'}
+          </p>
+          <span className="results-kpi-subtext">Teto de referência: 8,00%</span>
         </div>
       </div>
 
@@ -147,22 +160,14 @@ function Resultados({ setActiveTab, executionId, user }) {
       <div className="export-card">
         <h4 className="export-card-title">Exportar resultados</h4>
         <div className="export-buttons-group">
-          <button
-            type="button"
-            className="btn-export cyan"
-            onClick={handleExportCsv}
-          >
+          <button type="button" className="btn-export cyan" onClick={handleExportCsv}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="btn-icon">
               <path d="M12 5v14M19 12l-7 7-7-7"/>
             </svg>
             Baixar CSV
           </button>
 
-          <button
-            type="button"
-            className="btn-export outline"
-            onClick={handleExportExcel}
-          >
+          <button type="button" className="btn-export outline" onClick={handleExportExcel}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="btn-icon">
               <path d="M12 5v14M19 12l-7 7-7-7"/>
             </svg>
@@ -245,9 +250,7 @@ function Resultados({ setActiveTab, executionId, user }) {
                         <td className="text-right" style={{ fontWeight: 600, color: '#00A3E0' }}>{formatCurrency(client.l_final)}</td>
                         <td className="text-right">{formatCurrency(client.lucro_realizado)}</td>
                         <td>
-                          <span className="badge badge-success">
-                            Aprovado
-                          </span>
+                          <span className="badge badge-success">Aprovado</span>
                         </td>
                       </tr>
                     ))}

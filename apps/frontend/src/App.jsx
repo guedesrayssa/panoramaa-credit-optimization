@@ -17,6 +17,7 @@ function App() {
   const [selectedCsv, setSelectedCsv] = useState('base_ref_M3_v2.csv');
   const [isCsvUploaded, setIsCsvUploaded] = useState(false);
   const [lastExecutionId, setLastExecutionId] = useState(null);
+  const [lastFile, setLastFile] = useState(null);
   const currentUser = authSession?.user ?? null;
   const [csvOptions, setCsvOptions] = useState([
     { value: 'base_ref_M1_v2.csv', label: 'Safra M1 - CSV' },
@@ -24,8 +25,9 @@ function App() {
     { value: 'base_ref_M3_v2.csv', label: 'Safra M3 - CSV' },
   ]);
 
-  const handleUploadSuccess = (fileName) => {
+  const handleUploadSuccess = (fileName, file) => {
     setIsCsvUploaded(true);
+    setLastFile(file instanceof File ? file : null);
     setCsvOptions((prev) => {
       if (prev.some((opt) => opt.value === fileName)) return prev;
       return [...prev, { value: fileName, label: `${fileName} (Custom)` }];
@@ -71,6 +73,8 @@ function App() {
             setActiveTab={setActiveTab}
             user={currentUser}
             onExecutionComplete={(id) => setLastExecutionId(id)}
+            uploadedFile={lastFile}
+            selectedCsv={selectedCsv}
           />
         );
       case 'resultados':

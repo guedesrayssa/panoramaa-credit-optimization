@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import './Executar.css';
 
-function Executar({ setActiveTab, onExecutionComplete, user }) {
+function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selectedCsv }) {
   const userId = user?.usuario_id;
   const [step, setStep] = useState(1);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -75,12 +75,21 @@ function Executar({ setActiveTab, onExecutionComplete, user }) {
         min_volume: formData.minVolume ? Number(formData.minVolume) : undefined,
       };
 
-      const run = await api.post('/run', {
-        usuario_id: userId,
-        dataset: 'mock',
-        parametros: { params },
-        base_origem: 'mock',
-      });
+      let run;
+      if (uploadedFile instanceof File) {
+        const formData = new FormData();
+        formData.append('file', uploadedFile);
+        formData.append('parametros', JSON.stringify(params));
+        formData.append('base_origem', selectedCsv || uploadedFile.name);
+        run = await api.upload('/run/upload', formData);
+      } else {
+        run = await api.post('/run', {
+          usuario_id: userId,
+          dataset: 'mock',
+          parametros: params,
+          base_origem: 'mock',
+        });
+      }
 
       setExecutionId(run.execucao_id);
     } catch (err) {
@@ -118,7 +127,7 @@ function Executar({ setActiveTab, onExecutionComplete, user }) {
 
     const poll = async () => {
       try {
-        const exec = await api.get(`/executions/${executionId}?usuario_id=${userId}`);
+        const exec = await api.get(`/executions/${executionId}`);
 
         if (exec.task_id) {
           taskIdRef.current = exec.task_id;

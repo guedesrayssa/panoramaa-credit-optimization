@@ -50,6 +50,8 @@ services:
     env_file: .env
     ports:
       - "8001:8000"
+    volumes:
+      - uploads_tmp:/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -79,6 +81,8 @@ services:
       context: .
       dockerfile: Dockerfile.algoritmo
     env_file: .env
+    volumes:
+      - uploads_tmp:/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -90,3 +94,4 @@ services:
 volumes:
   postgres_data:
   minio_data:
+  uploads_tmp:

@@ -18,7 +18,7 @@ class ExecutionService:
         self.pool = pool
         self.optimization_service = optimization_service or OptimizationService()
 
-    async def create_and_run(self, payload: ExecutionCreate, solver: str = "bounded_simplex") -> dict:
+    async def create_and_run(self, payload: ExecutionCreate, solver: str = "bounded_simplex", data_path: str | None = None) -> dict:
         # Criar execução em estado 'em_fila' e enfileirar o trabalho no Celery.
         async with self.pool.acquire() as connection:
             async with connection.transaction():
@@ -51,8 +51,8 @@ class ExecutionService:
             "execucao_id": execution["execucao_id"],
             "solver":      solver,
             "params": payload.parametros,
-            "dataset": "mock",
-            "data_path": settings.data_path,
+            "dataset": "file" if data_path else "mock",
+            "data_path": data_path or settings.data_path,
             "base_origem": payload.base_origem,
             "base_hash": payload.base_hash,
         }
