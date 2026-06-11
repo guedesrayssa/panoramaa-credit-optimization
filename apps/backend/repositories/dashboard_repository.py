@@ -19,6 +19,11 @@ class DashboardRepository:
             SELECT {DASHBOARD_COLUMNS}
             FROM dashboard_execucao
             WHERE usuario_id = $1
+              AND execucao_id NOT IN (
+                SELECT execucao_bounded_id FROM comparacoes
+                UNION
+                SELECT execucao_ortools_id FROM comparacoes
+              )
             ORDER BY timestamp_inicio DESC NULLS LAST
             LIMIT $2 OFFSET $3
             """,
@@ -34,6 +39,11 @@ class DashboardRepository:
             SELECT {DASHBOARD_COLUMNS}
             FROM dashboard_execucao
             WHERE usuario_id = $1
+              AND execucao_id NOT IN (
+                SELECT execucao_bounded_id FROM comparacoes
+                UNION
+                SELECT execucao_ortools_id FROM comparacoes
+              )
             ORDER BY timestamp_inicio DESC NULLS LAST
             LIMIT 1
             """,
