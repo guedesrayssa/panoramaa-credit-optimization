@@ -1,46 +1,53 @@
-<<<<<<< artefatos/matematica/complexidade_corretude.md
 # Corretude do Algoritmo Simplex
 
 ## Índice
 
-- [1. O que é a invariante do laço?](#1-o-que-é-a-invariante-do-laço)
-- [2. As cinco condições que sempre devem ser verdade](#2-as-cinco-condições-que-sempre-devem-ser-verdade)
-- [3. Prova formal da invariante do laço](#3-prova-formal-da-invariante-do-laço)
-- [4. Simulação passo a passo](#4-simulação-passo-a-passo)
-  - [4.1 Estado inicial](#41-estado-inicial)
-  - [4.2 Iteração 1: Bound flip](#42-iteração-1-bound-flip)
-  - [4.3 Iteração 2: Pivotamento](#43-iteração-2-pivotamento)
-  - [4.4 Fim do laço](#44-fim-do-laço)
-- [5. Por que o laço sempre termina?](#5-por-que-o-laço-sempre-termina)
-- [6. Conclusão](#6-conclusão)
+- [1. Descrição do Algoritmo](#1-descrição-do-algoritmo)
+- [2. Análise de Complexidade](#2-análise-de-complexidade)
+  - [2.1 Identificação das Etapas Dominantes](#21-identificação-das-etapas-dominantes)
+  - [2.2 Melhor Caso](#22-melhor-caso)
+  - [2.3 Pior Caso](#23-pior-caso)
+  - [2.4 Resumo da Complexidade](#24-resumo-da-complexidade)
+  - [2.5 Benchmark Empírico com Dados Reais](#25-benchmark-empírico-com-dados-reais)
+- [3. Invariante do Laço](#3-invariante-do-laço)
+- [4. As cinco condições que sempre devem ser verdade](#4-as-cinco-condições-que-sempre-devem-ser-verdade)
+- [5. Prova Formal da Invariante do Laço](#5-prova-formal-da-invariante-do-laço)
+  - [5.1 Inicialização: antes de o laço começar](#51-inicialização-antes-de-o-laço-começar)
+  - [5.2 Manutenção: de k para k + 1](#52-manutenção-de-k-para-k--1)
+  - [5.3 Término: depois que o laço termina](#53-término-depois-que-o-laço-termina)
+- [6. Simulação Passo a Passo](#6-simulação-passo-a-passo)
+  - [6.1 Estado inicial](#61-estado-inicial)
+  - [6.2 Iteração 1: Bound flip](#62-iteração-1-bound-flip)
+  - [6.3 Iteração 2: Pivotamento](#63-iteração-2-pivotamento)
+  - [6.4 Fim do laço](#64-fim-do-laço)
+- [7. Por que o laço sempre termina?](#7-por-que-o-laço-sempre-termina)
+- [8. Conclusão](#8-conclusão)
 - [Referências](#referências)
 
 
 ## 1. Descrição do Algoritmo
 
-O algoritmo está dividido em quatro módulos — `preprocess.py`, `lp_builder.py`, `algoritmo_simplex.py` e `postprocess.py` —, orquestrados por `main.py`. Um ponto importante para a leitura das seções seguintes: a construção da função objetivo e das restrições **não** é feita por um laço explícito sobre os clientes. Ela é vetorizada com `pandas`/`numpy`, aplicando as mesmas operações elemento a elemento sobre as N linhas do DataFrame — o que é semanticamente equivalente a iterar `i = 1..N`, mas sem um laço Python literal. O único laço sequencial e *stateful* de todo o pipeline está no pós-processamento (corte bottom-up por PD média), e é ele que será analisado na Seção 3.
+O algoritmo está dividido em quatro módulos (`preprocess.py`, `lp_builder.py`, `algoritmo_simplex.py` e `postprocess.py`), orquestrados por `main.py`. Um ponto importante para a leitura das seções seguintes: a construção da função objetivo e das restrições **não** é feita por um laço explícito sobre os clientes. Ela é vetorizada com `pandas`/`numpy`, aplicando as mesmas operações elemento a elemento sobre as N linhas do DataFrame, o que é semanticamente equivalente a iterar `i = 1..N`, mas sem um laço Python literal. O único laço sequencial e *stateful* de todo o pipeline está no Simplex (Etapa 5), e é esse laço interno, responsável pelas iterações de pivotamento, que será analisado na Seção 5.
 
-A seguir, cada etapa é descrita em prosa, na ordem em que ocorre, seguida do pseudocódigo consolidado.
+**Etapa 1: Pré-filtragem de elegibilidade (R1)**, em `preprocess.py`: se a flag `flag_enabled` estiver ativa, remove do DataFrame todas as linhas em que `flag_filtros == 1`.
 
-**Etapa 1 — Pré-filtragem de elegibilidade (R1)**, em `preprocess.py`: se a flag `flag_enabled` estiver ativa, remove do DataFrame todas as linhas em que `flag_filtros == 1`.
-
-**Etapa 2 — Recalibração de PD e cálculo de atributos derivados**, também em `preprocess.py`, aplicada de forma vetorizada às N linhas restantes:
+**Etapa 2: Recalibração de PD e cálculo de atributos derivados**, também em `preprocess.py`, aplicada de forma vetorizada às N linhas restantes:
 - `PD_i` é obtido recalibrando `pd_produto_i` por busca em uma tabela fixa de faixas (seção 5.1.2 da modelagem);
 - `p_i` é o score de propensão ao contrato, limitado ao intervalo [0, 1] (`clip`);
 - `C_i` é a capacidade de pagamento do cliente;
 - `alpha_i` é o multiplicador de alavancagem de risco, obtido a partir de faixas fixas de PD (seção 5.1.3).
 
-**Etapa 3 — Filtro de consistência e de retorno esperado positivo (R1, seção 5.1.4)**, fechando `preprocess.py`: descarta linhas com `PD`, `p` ou `C` ausentes e calcula `pi_unit_i = T·r·u − PD_i·lgd`; mantém apenas os clientes com `pi_unit_i > 0`. O resultado é `df_s`, com **N' ≤ N** clientes elegíveis.
+**Etapa 3: Filtro de consistência e de retorno esperado positivo (R1, seção 5.1.4)**, fechando `preprocess.py`: descarta linhas com `PD`, `p` ou `C` ausentes e calcula `pi_unit_i = T·r·u − PD_i·lgd`; mantém apenas os clientes com `pi_unit_i > 0`. O resultado é `df_s`, com **N' ≤ N** clientes elegíveis.
 
-**Etapa 4 — Construção do problema LP**, em `lp_builder.py`, vetorizada sobre as N' linhas de `df_s`:
+**Etapa 4: Construção do problema LP**, em `lp_builder.py`, vetorizada sobre as N' linhas de `df_s`:
 - coeficientes da função objetivo (maximização): `c_i = p_i · pi_unit_i`;
-- limite superior de cada variável (R3/R4): `cap_i = min(alpha_i · C_i, l_max)`, usado em `bounds_i = (0, cap_i)` — o lower bound 0 corresponde a R2;
+- limite superior de cada variável (R3/R4): `cap_i = min(alpha_i · C_i, l_max)`, usado em `bounds_i = (0, cap_i)` (o lower bound 0 corresponde a R2);
 - restrição única de acoplamento de carteira (R5): `A = [PD_1 − pd_fin_ref, …, PD_N' − pd_fin_ref]` (matriz 1 × N') e `b = [0]`.
 - Se N' = 0, a função retorna `None` e o `main` encerra sem chamar o solver.
 
-**Etapa 5 — Chamada ao solver LP**, em `algoritmo_simplex.py`: resolve `(x*, z) = simplex(c, A, b, bounds, max_iter = 3·N')`. Trata-se de um Simplex tabular com suporte a *bounded variables* — variáveis que atingiriam seu limite superior antes de qualquer variável básica sair da base são "flipadas" (substituição `x_j = u_j − y_j`), o que evita adicionar linhas à matriz `A`. A escolha de coluna/linha de pivô segue uma regra de pivoteamento anti-ciclagem, garantindo terminação finita sem ciclagem.
+**Etapa 5: Chamada ao solver LP**, em `algoritmo_simplex.py`: resolve `(x*, z) = simplex(c, A, b, bounds, max_iter = 3·N')`. Trata-se de um Simplex tabular com suporte a *bounded variables*. Variáveis que atingiriam seu limite superior antes de qualquer variável básica sair da base são "flipadas" (substituição `x_j = u_j − y_j`), o que evita adicionar linhas à matriz `A`. A escolha de coluna/linha de pivô segue uma regra de pivoteamento anti-ciclagem, garantindo terminação finita sem ciclagem.
 
-**Etapa 6 — Pós-processamento e discretização**, em `postprocess.py`:
+**Etapa 6: Pós-processamento e discretização**, em `postprocess.py`:
 1. `L_star_i = x*_i` (solução bruta do solver);
 2. zera `L_star_i` quando `0 < L_star_i < l_min` (piso de limite);
 3. limita `L_star_i` a `C_i` (nunca excede a capacidade de pagamento);
@@ -51,20 +58,21 @@ A seguir, cada etapa é descrita em prosa, na ordem em que ocorre, seguida do ps
 
 ```mermaid
 flowchart TD
-    A["Etapas 1–3 — preprocess.py\nFiltra flag_filtros, recalibra PD,\nderiva p, C, alpha e pi_unit;\nmantém apenas pi_unit > 0 → df_s (N')"] --> B{"N' = 0 ?"}
+    A["Etapas 1 a 3: preprocess.py\nFiltra flag_filtros, recalibra PD,\nderiva p, C, alpha e pi_unit;\nmantém apenas pi_unit > 0 → df_s (N')"]
+    A --> B{"N' = 0?"}
     B -- sim --> Z["Retorna 'nenhum cliente elegível'\n(sem chamar o solver)"]
-    B -- não --> C["Etapa 4 — lp_builder.py\nMonta c, cap, bounds (R2–R4)\ne restrição única A, b (R5)"]
-    C --> D["Etapa 5 — algoritmo_simplex.py\nResolve o LP: (x*, z) = simplex(c, A, b, bounds)"]
-    D --> E["Etapa 6 — postprocess.py\nAplica piso l_min, limita por C,\narredonda para múltiplo de 50"]
-    E --> F["Laço de corte bottom-up:\nremove o cliente de maior PD\nenquanto média(PD ofertada) > pd_ref"]
-    F --> G["Recalcula z_final\nRetorna {L*_i}, z_final, PD média"]
+    B -- não --> C["Etapa 4: lp_builder.py\nMonta c, cap, bounds (R2 a R4)\ne restrição única A, b (R5)"]
+    C --> D["Etapa 5: algoritmo_simplex.py\nResolve o LP com simplex(c, A, b, bounds)"]
+    D --> E["Etapa 6: postprocess.py\nAplica piso l_min, limita por C,\narredonda para múltiplo de 50"]
+    E --> F["Laço de corte bottom-up:\nremove o cliente de maior PD\nenquanto média PD ofertada > pd_ref"]
+    F --> G["Recalcula z_final\nRetorna L*_i, z_final, PD média"]
 ```
 
 ---
 
 ## 2. Análise de Complexidade
 
-Seja **N** o número de clientes na base de entrada e **N' ≤ N** o número de clientes que sobrevivem ao pré-processamento (Etapas 1–3) e chegam ao solver.
+Seja **N** o número de clientes na base de entrada e **N' ≤ N** o número de clientes que sobrevivem ao pré-processamento (Etapas 1 a 3) e chegam ao solver.
 
 ### 2.1 Identificação das Etapas Dominantes
 
@@ -77,16 +85,16 @@ Seja **N** o número de clientes na base de entrada e **N' ≤ N** o número de 
 | Montagem da função objetivo (`c = p · pi_unit`) e de `cap` | Operações vetorizadas `numpy` sobre N' linhas | O(N') |
 | Montagem da restrição única R5 (`A`, 1 × N') | Subtração vetorizada `PD − pd_fin_ref` | O(N') |
 | Chamada ao solver Simplex (bounded variables) | m = 1 restrição, N' variáveis, total = N' + 1; tableau 2 × (N'+2); cada pivô custa O(N'); iterações limitadas a `max_iter = 3·N'` | O(N'²) (no limite configurado) |
-| Pós-processamento — piso, cap por `C`, arredondamento | Operações vetorizadas sobre N' linhas | O(N') |
-| Pós-processamento — laço de corte bottom-up por PD | Até N' iterações; cada iteração refaz o filtro `out[out["L_star"] >= l_min]` e recalcula a média (O(N') cada) | O(N'²) (pior caso) |
+| Pós-processamento: piso, cap por `C`, arredondamento | Operações vetorizadas sobre N' linhas | O(N') |
+| Pós-processamento: laço de corte bottom-up por PD | Até N' iterações; cada iteração refaz o filtro `out[out["L_star"] >= l_min]` e recalcula a média (O(N') cada) | O(N'²) (pior caso) |
 
 > **Observação sobre o laço bottom-up.** A ordem de remoção é obtida com uma única ordenação por PD (`sort_values`); o custo O(N'²) vem do refiltro dos ofertados e do recálculo da média sobre toda a carteira a cada remoção (O(N') por iteração), e não de reencontrar o maior PD.
 
-A etapa do solver é, em tese, a candidata natural a dominar — mas, nesta implementação, ela é limitada explicitamente por `max_iter = len(df_s) * 3` (linha 59 de `main.py`), com cada pivô custando O(N') (apenas m+1 = 2 linhas do tableau são atualizadas). Isso a coloca em **O(N'²)**, na mesma ordem do laço de corte bottom-up do pós-processamento — que recalcula um filtro e uma média sobre toda a carteira a cada cliente removido. Assim, **as duas etapas potencialmente quadráticas (solver e corte bottom-up) co-dominam** o custo total; as demais etapas são lineares e não competem assintoticamente.
+A etapa do solver é, em tese, a candidata natural a dominar, mas, nesta implementação, ela é limitada explicitamente por `max_iter = len(df_s) * 3` (linha 59 de `main.py`), com cada pivô custando O(N') (apenas m+1 = 2 linhas do tableau são atualizadas). Isso a coloca em **O(N'²)**, na mesma ordem do laço de corte bottom-up do pós-processamento, que recalcula um filtro e uma média sobre toda a carteira a cada cliente removido. Assim, **as duas etapas potencialmente quadráticas (solver e corte bottom-up) co-dominam** o custo total; as demais etapas são lineares e não competem assintoticamente.
 
-Vale uma observação sobre a diferença entre as duas: o Simplex está limitado de forma artificial pelo `max_iter`, enquanto o laço bottom-up acompanha a distribuição real de PD da carteira. Por isso, ainda que ambos sejam O(N'²), entendemos o bottom-up como o dominante na prática e o que de fato se observa ao rodar o algoritmo — e é justamente esse laço, e não o solver, que escolhemos para a prova de corretude da Seção 3.
+Vale uma observação sobre a diferença entre as duas: o Simplex está limitado de forma artificial pelo `max_iter`, enquanto o laço bottom-up acompanha a distribuição real de PD da carteira. Por isso, ainda que ambos sejam O(N'²), entendemos o bottom-up como o dominante na prática e o que de fato se observa ao rodar o algoritmo.
 
-Antes do laço principal, o Simplex faz uma pré-passagem O(N') (linhas 80–91 de `algoritmo_simplex.py`) que já fixa no limite superior os clientes com PD abaixo da referência financeira (`a_j = PD_j − pd_fin_ref ≤ 0`), sem pressionar a restrição R5. Com parte das variáveis já resolvida na entrada, o número de iterações efetivas costuma ficar bem abaixo do teto `max_iter = 3·N'`, o que sustenta o comportamento próximo de linear do caso médio (Seção 2.4).
+Antes do laço principal, o Simplex faz uma pré-passagem O(N') (linhas 80 a 91 de `algoritmo_simplex.py`) que já fixa no limite superior os clientes com PD abaixo da referência financeira (`a_j = PD_j − pd_fin_ref ≤ 0`), sem pressionar a restrição R5. Com parte das variáveis já resolvida na entrada, o número de iterações efetivas costuma ficar bem abaixo do teto `max_iter = 3·N'`, o que sustenta o comportamento próximo de linear do caso médio (Seção 2.4).
 
 ---
 
@@ -94,9 +102,9 @@ Antes do laço principal, o Simplex faz uma pré-passagem O(N') (linhas 80–91 
 
 Ao analisar o melhor caso, percebemos que existem dois cenários distintos que levam ao menor esforço computacional, e vale separá-los.
 
-**(a) Solver não é executado.** Aqui, **todos os N clientes são eliminados nas Etapas 1–3** — seja porque `flag_filtros = 1` para todos (quando `--flag_enabled` está ativo), seja porque nenhum cliente possui `pi_unit = T·r·u − PD·lgd > 0`. Esse segundo gatilho tem um significado direto no problema de crédito: a receita esperada do contrato (`T·r·u`) não chega a cobrir a perda esperada (`PD·lgd`) de nenhum cliente, ou seja, não há ninguém com retorno positivo para ofertar. Nessas condições, `df_s` fica vazio, `build_lp` retorna `None` (linhas 5–6 de `lp_builder.py`) e o `main` interrompe a execução **sem chamar o solver e sem executar o pós-processamento** (linhas 55–57 de `main.py`). Apenas as filtragens e recalibrações (Etapas 1–3), todas vetorizadas em O(N), são executadas.
+**(a) Solver não é executado.** Aqui, **todos os N clientes são eliminados nas Etapas 1 a 3**, seja porque `flag_filtros = 1` para todos (quando `--flag_enabled` está ativo), seja porque nenhum cliente possui `pi_unit = T·r·u − PD·lgd > 0`. Esse segundo gatilho tem um significado direto no problema de crédito: a receita esperada do contrato (`T·r·u`) não chega a cobrir a perda esperada (`PD·lgd`) de nenhum cliente, ou seja, não há ninguém com retorno positivo para ofertar. Nessas condições, `df_s` fica vazio, `build_lp` retorna `None` (linhas 5 a 6 de `lp_builder.py`) e o `main` interrompe a execução **sem chamar o solver e sem executar o pós-processamento** (linhas 55 a 57 de `main.py`). Apenas as filtragens e recalibrações (Etapas 1 a 3), todas vetorizadas em O(N), são executadas.
 
-**(b) Solver é executado, mas de forma trivial.** Mesmo com N' > 0, ainda podemos estar no melhor caso assintótico se duas coisas acontecerem: a solução inicial viável do Simplex já for ótima (com m = 1 restrição e os limites superiores folgados, a base inicial pode já satisfazer o critério de otimalidade sem precisar de pivôs adicionais), e a PD média da carteira ofertada já nascer menor ou igual a `pd_ref`, de modo que o laço de corte bottom-up não remova nenhum cliente. Nesse cenário, todas as etapas — inclusive solver e pós-processamento — são percorridas uma única vez, de forma linear ou vetorizada.
+**(b) Solver é executado, mas de forma trivial.** Mesmo com N' > 0, ainda podemos estar no melhor caso assintótico se duas coisas acontecerem: a solução inicial viável do Simplex já for ótima (com m = 1 restrição e os limites superiores folgados, a base inicial pode já satisfazer o critério de otimalidade sem precisar de pivôs adicionais), e a PD média da carteira ofertada já nascer menor ou igual a `pd_ref`, de modo que o laço de corte bottom-up não remova nenhum cliente. Nesse cenário, todas as etapas, inclusive solver e pós-processamento, são percorridas uma única vez, de forma linear ou vetorizada.
 
 Nos dois cenários o limite inferior é o mesmo, **Ω(N)**, mas eles representam situações bem diferentes: o cenário (a) descreve uma base sem clientes lucrativos, enquanto o (b) descreve uma carteira saudável, em que a PD média já respeita o teto e o problema é resolvido sem trabalho extra.
 
@@ -106,13 +114,13 @@ Nos dois cenários o limite inferior é o mesmo, **Ω(N)**, mas eles representam
 
 ### 2.3 Pior Caso
 
-No pior caso, **nenhum cliente é eliminado nas Etapas 1–3** (N' = N): todos passam pelo filtro de `flag_filtros`, todos têm `PD`, `p`, `C` válidos e todos têm `pi_unit > 0`. O problema entregue ao solver tem, portanto, o tamanho máximo possível (N variáveis, m = 1 restrição de acoplamento R5).
+No pior caso, **nenhum cliente é eliminado nas Etapas 1 a 3** (N' = N): todos passam pelo filtro de `flag_filtros`, todos têm `PD`, `p`, `C` válidos e todos têm `pi_unit > 0`. O problema entregue ao solver tem, portanto, o tamanho máximo possível (N variáveis, m = 1 restrição de acoplamento R5).
 
 - A montagem do LP (Etapa 4) custa O(N).
 - O Simplex tabular com *bounded variables* tem, neste código, m = 1 e total = N + 1 variáveis (originais + slack). Cada iteração realiza um pivô que atualiza (m+1) = 2 linhas × (total+1) colunas, custando O(N); o número de iterações é explicitamente limitado a `max_iter = 3·N`. Logo o custo do solver é **O(N · N) = O(N²)**, já que a regra de pivoteamento anti-ciclagem previne ciclos e o `max_iter` impõe um teto explícito de O(N) iterações.
-- No pós-processamento, se a PD média da carteira ofertada exceder `pd_ref`, o laço de corte bottom-up (linhas 38–43 de `postprocess.py`) pode remover, um a um, até N clientes — em cada iteração refazendo o filtro `out[out["L_star"] >= l_min]` e recalculando `pd_media` sobre toda a carteira, ambos O(N). Isso resulta em **O(N · N) = O(N²)**.
+- No pós-processamento, se a PD média da carteira ofertada exceder `pd_ref`, o laço de corte bottom-up (linhas 38 a 43 de `postprocess.py`) pode remover, um a um, até N clientes. Em cada iteração refaz o filtro `out[out["L_star"] >= l_min]` e recalcula `pd_media` sobre toda a carteira, ambos O(N). Isso resulta em **O(N · N) = O(N²)**.
 
-Um ponto que vale detalhar é como as restrições R3/R4 influenciam o esforço do solver. Elas não aparecem como linhas da matriz `A`, e sim como o limite superior de cada variável (`cap_i = min(alpha_i · C_i, l_max)`). No Simplex com *bounded variables*, toda variável que atingiria seu teto antes de uma variável básica sair da base sofre um *flip* (a substituição `x_j = u_j − y_j`). O cenário mais custoso ocorre quando muitos desses limites `cap_i` estão saturados — ou seja, clientes com alta capacidade `C_i` e `alpha_i`, encostando em `l_max`. Cada flip é um evento adicional de pivoteamento, o que empurra o número de iterações em direção ao teto `max_iter = 3·N`. Em resumo: R3/R4 próximas do teto não mudam a ordem **O(N²)**, mas maximizam a constante dentro dela, e é exatamente essa a configuração que esgota a margem de `max_iter`.
+Um ponto que vale detalhar é como as restrições R3/R4 influenciam o esforço do solver. Elas não aparecem como linhas da matriz `A`, e sim como o limite superior de cada variável (`cap_i = min(alpha_i · C_i, l_max)`). No Simplex com *bounded variables*, toda variável que atingiria seu teto antes de uma variável básica sair da base sofre um *flip* (a substituição `x_j = u_j − y_j`). O cenário mais custoso ocorre quando muitos desses limites `cap_i` estão saturados, ou seja, clientes com alta capacidade `C_i` e `alpha_i` encostando em `l_max`. Cada flip é um evento adicional de pivoteamento, o que empurra o número de iterações em direção ao teto `max_iter = 3·N`. Em resumo: R3/R4 próximas do teto não mudam a ordem **O(N²)**, mas maximizam a constante dentro dela, e é exatamente essa a configuração que esgota a margem de `max_iter`.
 
 A complexidade total é dominada conjuntamente pelo Simplex e pelo laço de corte bottom-up, ambos O(N²); as demais etapas (O(N)) não alteram a ordem de grandeza.
 
@@ -126,7 +134,7 @@ A complexidade total é dominada conjuntamente pelo Simplex e pelo laço de cort
 |---|---|---|
 | Melhor caso | Dois regimes levam ao menor esforço: (a) `df_s` vazio (todos eliminados em R1/`pi_unit ≤ 0`), e solver e pós-processamento não são executados; ou (b) carteira saudável (N' > 0), em que o solver resolve sem iterações extras e a PD média já respeita `pd_ref`, de modo que o bottom-up não corta nenhum cliente | $\Omega(N)$ |
 | Pior caso | Todos os N clientes são elegíveis (N' = N), o Simplex consome toda a margem de `max_iter = 3N` e o corte bottom-up remove quase todos os clientes um a um | $O(N^2)$ |
-| Caso médio | Empiricamente próximo de **Θ(N)**. Dois motivos sustentam isso: (i) o Simplex resolve problemas práticos em um número de iterações da ordem de m a m·log N — e como aqui m = 1, isso costuma ser um número praticamente constante de pivôs, deixando o solver efetivamente linear em N; (ii) o laço bottom-up só degrada para Θ(N²) quando a PD média nasce bem acima de `pd_ref` e exige remover uma fração de Θ(N) clientes, o que é raro em bases saudáveis, onde a maioria já respeita o teto. A degradação para Θ(N²) aparece apenas nessa cauda desfavorável | Θ(N) típico, Θ(N²) na cauda |
+| Caso médio | Empiricamente próximo de **Θ(N)**. Dois motivos sustentam isso: (i) o Simplex resolve problemas práticos em um número de iterações da ordem de m a m·log N e, como aqui m = 1, isso costuma ser um número praticamente constante de pivôs, deixando o solver efetivamente linear em N; (ii) o laço bottom-up só degrada para Θ(N²) quando a PD média nasce bem acima de `pd_ref` e exige remover uma fração de Θ(N) clientes, o que é raro em bases saudáveis, onde a maioria já respeita o teto. A degradação para Θ(N²) aparece apenas nessa cauda desfavorável | Θ(N) típico, Θ(N²) na cauda |
 
 ---
 
@@ -153,34 +161,33 @@ Para corroborar a análise teórica, executamos o pipeline completo sobre 12 sub
 
 **Observações:**
 
-- **Expoente empírico do Simplex ≈ 1,02**: ajustando uma reta em escala log-log sobre os pares (N', iterações), obtém-se inclinação de 1,02 — ou seja, o crescimento é praticamente linear em N', confirmando o caso médio Θ(N) documentado na seção 2.4.
+- **Expoente empírico do Simplex ≈ 1,02**: ajustando uma reta em escala log-log sobre os pares (N', iterações), obtém-se inclinação de 1,02, ou seja, o crescimento é praticamente linear em N', confirmando o caso médio Θ(N) documentado na seção 2.4.
 - **Bottom-up com 0 cortes em todos os pontos**: a PD média da carteira elegível (calculada após o pré-processamento) já nasceu abaixo de `pd_ref = 0,08` em toda a base. Isso corrobora a observação de que o laço bottom-up quadrático só é ativado na cauda desfavorável da distribuição de risco, que não ocorre nesta base.
-- **Tempo sub-linear até N' ≈ 5.000**: para subamostras menores, o tempo de parede (~0,00–0,07 s) é dominado pelo overhead de carregamento, com o Simplex terminando em milissegundos. A partir de N' > 5.000, o crescimento do tempo acompanha o ajuste linear.
+- **Tempo sub-linear até N' ≈ 5.000**: para subamostras menores, o tempo de parede (de 0,00 a 0,07 s) é dominado pelo overhead de carregamento, com o Simplex terminando em milissegundos. A partir de N' > 5.000, o crescimento do tempo acompanha o ajuste linear.
 
 O gráfico abaixo apresenta os dois painéis do benchmark: à esquerda, iterações do Simplex em escala log-log comparadas às referências O(N) e O(N²); à direita, tempo de execução com ajuste linear e quadrático sobrepostos.
 
 ![Gráfico de complexidade empírica vs. teórica](../../assets/grafico_complexidade.png)
 
 
-
-## 3. O que é a invariante do laço?
+## 3. Invariante do Laço
 
 Uma **invariante do laço** é uma afirmação que é verdadeira:
 - **antes** de o laço começar
 - **no início de cada iteração**
 - **depois** que o laço termina
 
-Para o nosso Simplex, a invariante é:
+O laço principal analisado é o laço de iterações do Simplex (Etapa 5), responsável por sucessivos pivoteamentos até atingir a otimalidade. Para esse laço, a invariante é:
 
 > **A cada iteração, o tableau representa uma solução válida: todos os limites de empréstimo são respeitados e o lucro nunca diminui.**
 
-## 2. As cinco condições que sempre devem ser verdade
+## 4. As cinco condições que sempre devem ser verdade
 
 **O que é `at_upper` e por que "flipar"?**
 
 O código mantém uma lista chamada `at_upper` (linha 65) que marca quais clientes estão emprestando o valor máximo permitido. Quando um cliente é "flipado", o tableau para de guardar o valor absoluto do empréstimo `x` e passa a guardar `u - x`, ou seja, *quanto falta para chegar no teto*.
 
-Isso pode parecer estranho à primeira vista, mas tem uma razão prática: o algoritmo Simplex só sabe lidar com variáveis que partem de zero. Se um cliente já está no limite máximo `u`, a variável "quanto falta para o teto" começa em zero — e o Simplex consegue trabalhar com ela normalmente.
+Isso pode parecer estranho à primeira vista, mas tem uma razão prática: o algoritmo Simplex só sabe lidar com variáveis que partem de zero. Se um cliente já está no limite máximo `u`, a variável "quanto falta para o teto" começa em zero, e o Simplex consegue trabalhar com ela normalmente.
 
 **Exemplo concreto:** o Cliente C tem limite máximo `u_C = 8.000`. Antes do flip, o tableau guarda `xC = 8.000`. Depois do flip, o tableau guarda `u_C - xC = 8.000 - 8.000 = 0`. Para saber o empréstimo real de volta, basta calcular `u_C - 0 = 8.000`. A informação não se perde; só muda a forma de representá-la.
 
@@ -198,13 +205,13 @@ Com isso em mente, as cinco condições são:
 
 Esse conjunto é suficiente porque cobre exatamente as três propriedades que um algoritmo Simplex correto precisa manter a cada passo:
 
-- **Representabilidade:** I1 e I3 garantem que o tableau é uma representação fiel e legível do estado atual do problema — sem elas, as operações matriciais não teriam semântica definida.
-- **Admissibilidade:** I2 e I4 garantem que a solução representada é sempre viável — respeita as restrições lineares (I2) e os limites individuais de empréstimo (I4). Uma solução viável a cada passo implica que, quando o algoritmo para, a solução final também é viável.
-- **Progresso monótono:** I5 garante que o algoritmo não regride — o lucro nunca cai. Combinada com a finitude do espaço de bases (há no máximo $\binom{n}{m}$ bases possíveis), I5 é a propriedade que sustenta o argumento de término.
+- **Representabilidade:** I1 e I3 garantem que o tableau é uma representação fiel e legível do estado atual do problema. Sem elas, as operações matriciais não teriam semântica definida.
+- **Admissibilidade:** I2 e I4 garantem que a solução representada é sempre viável, respeitando as restrições lineares (I2) e os limites individuais de empréstimo (I4). Uma solução viável a cada passo implica que, quando o algoritmo para, a solução final também é viável.
+- **Progresso monótono:** I5 garante que o algoritmo não regride, ou seja, o lucro nunca cai. Combinada com a finitude do espaço de bases (há no máximo $\binom{n}{m}$ bases possíveis), I5 é a propriedade que sustenta o argumento de término.
 
 Juntas, I1–I5 formam uma invariante **fechada sob as operações do algoritmo** (bound flip e pivotamento) e **suficiente para concluir corretude** no momento em que a condição de parada é atingida.
 
-## 3. Prova formal da invariante do laço
+## 5. Prova Formal da Invariante do Laço
 
 A forma acadêmica de provar uma invariante de laço segue três obrigações: **inicialização**, **manutenção** e **término**.
 
@@ -220,7 +227,7 @@ Para facilitar a leitura, a tabela abaixo traduz cada condição para o portugu�
 
 Os três passos da prova são:
 
-### 3.1 Inicialização: antes de o laço começar
+### 5.1 Inicialização: antes de o laço começar
 
 O objetivo aqui é mostrar que, **antes de executar qualquer iteração** (ou seja, em `k = 0`), todas as cinco condições já são verdadeiras. Esse passo é necessário porque, sem um ponto de partida válido, os passos seguintes não têm base para se apoiar.
 
@@ -228,18 +235,18 @@ Na notação acadêmica, escrevemos simplesmente:
 
 > **I(0) é verdade.**
 
-No nosso Simplex, a inicialização acontece nas linhas 67–91. O estado inicial é:
+No nosso Simplex, a inicialização acontece nas linhas 67 a 91. O estado inicial é:
 - Todos os empréstimos valem zero → tableau em forma canônica com variáveis de folga (**I1** ✓)
 - RHS inicial é `b`, que representa os limites das restrições, todos não-negativos (**I2** ✓)
-- `at_upper` começa como `False` para todos, exceto os clientes com PD ≤ 0 que são flipados imediatamente — e o flip preserva I1 e I2 (**I3** ✓)
+- `at_upper` começa como `False` para todos, exceto os clientes com PD ≤ 0 que são flipados imediatamente, e o flip preserva I1 e I2 (**I3** ✓)
 - Empréstimos em zero ou no limite máximo estão dentro de `[l_min, l_max]` (**I4** ✓)
 - Lucro inicial Z ≥ 0, e o flip inicial só aumenta Z (**I5** ✓)
 
 Portanto, **I1–I5 valem antes da primeira iteração.**
 
-### 3.2 Manutenção: de k para k + 1
+### 5.2 Manutenção: de k para k + 1
 
-**Hipótese de indução:** suponha que, para algum $k \geq 0$ arbitrário, a invariante $I(k)$ é verdadeira — ou seja, I1, I2, I3, I4 e I5 valem simultaneamente no início da iteração $k$. Mostraremos que, após executar o corpo do laço, $I(k+1)$ também é verdadeira.
+**Hipótese de indução:** suponha que, para algum $k \geq 0$ arbitrário, a invariante $I(k)$ é verdadeira, ou seja, I1, I2, I3, I4 e I5 valem simultaneamente no início da iteração $k$. Mostraremos que, após executar o corpo do laço, $I(k+1)$ também é verdadeira.
 
 Na notação acadêmica:
 
@@ -255,9 +262,9 @@ As duas operações realizadas são:
 
 Exemplo de intuição: se o Cliente B tem limite `u_B = 3.000` e seu coeficiente na restrição de PD é `0.02`, então o RHS da restrição cai de `0.08` para `0.08 - 3.000 × 0.02 = 0.02`. Como o ratio test verificou antes que `3.000 ≤ 0.08 / 0.02 = 4.0`, o RHS nunca fica negativo.
 
-- **I1 mantida:** a operação (b) nega só a coluna da variável entrante, que é não-básica. As colunas das variáveis já na base — que formam uma submatriz identidade — não são tocadas. A estrutura canônica permanece.
+- **I1 mantida:** a operação (b) nega só a coluna da variável entrante, que é não-básica. As colunas das variáveis já na base, que formam uma submatriz identidade, não são tocadas. A estrutura canônica permanece.
 - **I2 mantida:** para toda linha $i$ com $col[i] > 0$, o ratio test garantiu $\theta \leq \frac{\text{RHS}[i]}{col[i]}$, portanto $\text{RHS}[i] - \theta \cdot col[i] \geq 0$. Para linhas com $col[i] \leq 0$, o RHS só cresce. Nenhum RHS fica negativo.
-- **I3 mantida:** a negação da coluna (b) e a inversão de `at_upper[entering]` ocorrem juntas. Como o mapeamento é `x_j = u_j - \bar{x}_j` quando `at_upper[j] = True`, inverter a flag e negar a coluna simultaneamente preserva a correspondência entre o tableau e o valor real de empréstimo.
+- **I3 mantida:** a negação da coluna (b) e a inversão de `at_upper[entering]` ocorrem juntas. Como o mapeamento é $x_j = u_j - \bar{x}_j$ quando `at_upper[j] = True`, inverter a flag e negar a coluna simultaneamente preserva a correspondência entre o tableau e o valor real de empréstimo.
 - **I4 mantida:** após o flip, o valor real do cliente é $x_j = u_j$, que por definição pertence a $[l_{\min}, l_{\max}]$. Os demais clientes não foram alterados; I4 segue valendo.
 - **I5 mantida:** a variável foi escolhida por ter custo reduzido $\bar{c}_j < 0$. Aumentar $x_j$ de $0$ para $u_j$ produz $\Delta Z = -\bar{c}_j \cdot u_j > 0$. Logo $Z(k+1) \geq Z(k)$.
 
@@ -277,7 +284,7 @@ Exemplo de intuição: se o Cliente A tem `min_basic = 3.200`, significa que a r
 
 Em ambos os casos, partindo de $I(k)$, chegamos a $I(k+1)$. Como $k$ foi escolhido arbitrariamente, o passo de indução está completo: **I(k) vale para todo $k \geq 0$ enquanto o laço estiver executando.**
 
-### 3.3 Término: depois que o laço termina
+### 5.3 Término: depois que o laço termina
 
 Seja $k^*$ a iteração em que o laço para. Pela prova de manutenção, $I(k^*)$ é verdade. A **condição de parada** acrescenta uma informação extra que, combinada com a invariante, permite concluir **viabilidade** e **otimalidade** da solução.
 
@@ -297,11 +304,11 @@ O laço termina quando `len(neg_cols) == 0`, ou seja, $\bar{c}_j \geq 0$ para to
 
 Combinando os dois, a solução retornada em $k^*$ é simultaneamente **viável** (respeita todas as restrições do problema) e **ótima** (nenhuma outra solução viável produziria lucro maior).
 
-## 4. Simulação passo a passo
+## 6. Simulação Passo a Passo
 
 Vamos usar **3 clientes fictícios** para ilustrar. Cada cliente tem:
-- `c[j]` — lucro unitário (coeficiente na função objetivo)
-- `u[j]` — limite máximo de empréstimo (`l_max`)
+- `c[j]`: lucro unitário (coeficiente na função objetivo)
+- `u[j]`: limite máximo de empréstimo (`l_max`)
 - Uma restrição de PD (probabilidade de inadimplência)
 
 ```
@@ -310,9 +317,9 @@ Cliente B: lucro = 0.07, limite = 3.000
 Cliente C: lucro = 0.03, limite = 8.000
 ```
 
-### 4.1 Estado inicial
+### 6.1 Estado inicial
 
-**Código correspondente: linhas 67–72**
+**Código correspondente: linhas 67 a 72**
 
 ```python
 tableau[:m, :n]      = A        # coeficientes de restrição
@@ -335,9 +342,9 @@ Lucro atual (Z) = 0.00
 
 **I1–I5:** Todas verdadeiras. Solução viável, porém ainda não ótima.
 
-**Inicialização esperta (linhas 80–91):** antes de entrar no laço, o código olha se algum cliente pode ir direto para o limite máximo **sem prejudicar nenhuma restrição**. Clientes com coeficiente de PD ≤ 0 (ou seja, que *melhoram* a carteira) são elegíveis.
+**Inicialização esperta (linhas 80 a 91):** antes de entrar no laço, o código olha se algum cliente pode ir direto para o limite máximo **sem prejudicar nenhuma restrição**. Clientes com coeficiente de PD ≤ 0 (ou seja, que *melhoram* a carteira) são elegíveis.
 
-No nosso exemplo, o Cliente C tem coeficiente `-0.01` na restrição de PD — significa que ele *reduz* a PD média. O código o flipa imediatamente:
+No nosso exemplo, o Cliente C tem coeficiente `-0.01` na restrição de PD, o que significa que ele *reduz* a PD média. O código o flipa imediatamente:
 
 ```python
 # linha 89-91 — para o Cliente C (j=2):
@@ -354,9 +361,9 @@ Lucro atual (Z) = 0.03 × 8.000 = 240.00
 
 **I5 preservada:** o lucro aumentou de 0 → 240. ✓
 
-### 4.2 Iteração 1: Bound flip
+### 6.2 Iteração 1: Bound flip
 
-**Código correspondente: linhas 104–129**
+**Código correspondente: linhas 104 a 129**
 
 O código verifica qual cliente pode entrar para melhorar o lucro:
 
@@ -398,7 +405,7 @@ Lucro atual (Z) = 240.00 + 0.07 × 3.000 = 450.00
 - **I4:** `xB = 3.000 ∈ [l_min, l_max]` ✓
 - **I5:** Lucro foi de 240 → 450 ✓
 
-### 4.3 Iteração 2: Pivotamento
+### 6.3 Iteração 2: Pivotamento
 
 Agora só o Cliente A ainda tem custo reduzido negativo. O ratio test retorna:
 - `min_basic = 3.200` (a restrição de PD quebra quando `xA = 3.200`)
@@ -428,7 +435,7 @@ Lucro atual (Z) = 450.00 + 0.10 × 3.200 = 770.00
 > O ratio test escolheu `θ = 3.200 = min_basic < bound_ratio = 5.000`
 > Logo `xA = 3.200 ≤ 5.000 = u_A` ✓ — o limite máximo não foi violado.
 
-### 4.4 Fim do laço
+### 6.4 Fim do laço
 
 ```python
 # linhas 106-108
@@ -437,7 +444,7 @@ if len(neg_cols) == 0:
     break  # nenhum custo reduzido negativo → solução ótima
 ```
 
-Nenhum cliente tem mais custo reduzido negativo — aumentar qualquer empréstimo agora só piora ou não muda o lucro. O algoritmo para.
+Nenhum cliente tem mais custo reduzido negativo. Aumentar qualquer empréstimo agora só piora ou não muda o lucro. O algoritmo para.
 
 **Solução final:**
 ```
@@ -447,7 +454,7 @@ xC = 8.000   (no limite máximo)       ✓
 Z  = 770.00  (lucro total máximo)
 ```
 
-**Como o código reconstrói os valores reais (linhas 146–156):**
+**Como o código reconstrói os valores reais (linhas 146 a 156):**
 
 Cada cliente pode estar em um de três estados ao final. O código identifica o estado e desfaz o flip se necessário:
 
@@ -469,9 +476,9 @@ for j in range(n):
 | B | Não-básico flipado (foi ao teto pelo bound flip) | `True` | `x = upper[B]` | `xB = 3.000` |
 | C | Não-básico flipado (inicialização esperta) | `True` | `x = upper[C]` | `xC = 8.000` |
 
-## 5. Por que o laço sempre termina?
+## 7. Por que o laço sempre termina?
 
-> **Atenção:** O argumento de **término** é independente do argumento de **corretude**. A invariante I1–I5 (especialmente I5) contribui para o término, mas a corretude da solução final é estabelecida separadamente pela condição de parada combinada com I2, I4 e o critério de otimalidade do Simplex (seção 3.3).
+> **Atenção:** O argumento de **término** é independente do argumento de **corretude**. A invariante I1–I5 (especialmente I5) contribui para o término, mas a corretude da solução final é estabelecida separadamente pela condição de parada combinada com I2, I4 e o critério de otimalidade do Simplex (seção 5.3).
 
 **Argumento principal: Regra de Bland elimina ciclagem**
 
@@ -479,28 +486,28 @@ O único cenário em que o Simplex poderia não terminar é a **ciclagem**: repe
 - Na seleção da variável entrante: sempre escolhe o **menor índice** com custo reduzido negativo (`neg_cols[0]`).
 - No ratio test com empate: sempre escolhe a linha de **menor índice** (`candidate_rows[0]`).
 
-Bland (1977) provou que essa regra garante que nenhuma base se repete, logo o algoritmo sempre termina em tempo finito — há no máximo $\binom{n+m}{m}$ bases distintas possíveis.
+Bland (1977) provou que essa regra garante que nenhuma base se repete, logo o algoritmo sempre termina em tempo finito, pois há no máximo $\binom{n+m}{m}$ bases distintas possíveis.
 
 **Papel de I5 no término (caso não-degenerado)**
 
-Em instâncias sem degeneração (em que $\theta > 0$ a cada passo), a condição I5 fornece um argumento de término mais simples: como $Z$ estritamente cresce a cada iteração e o conjunto de bases viáveis é finito, nenhuma base pode se repetir. Contudo, na presença de degeneração ($\theta = 0$), I5 não estritamente cresce e esse argumento não se sustenta — daí a necessidade da Regra de Bland.
+Em instâncias sem degeneração (em que $\theta > 0$ a cada passo), a condição I5 fornece um argumento de término mais simples: como $Z$ estritamente cresce a cada iteração e o conjunto de bases viáveis é finito, nenhuma base pode se repetir. Contudo, na presença de degeneração ($\theta = 0$), I5 não estritamente cresce e esse argumento não se sustenta, daí a necessidade da Regra de Bland.
 
-**Salvaguarda numérica `max_iter` (linhas 99–102)**
+**Salvaguarda numérica `max_iter` (linhas 99 a 102)**
 
-Caso ocorra degeneração numérica severa em dados reais (e.g., erros de ponto flutuante acumulados), o algoritmo para com erro em vez de rodar infinitamente:
+Caso ocorra degeneração numérica severa em dados reais (por exemplo, erros de ponto flutuante acumulados), o algoritmo para com erro em vez de rodar infinitamente:
 
 ```python
 if it > max_iter:
     raise RuntimeError("Numero maximo de iteracoes atingido (possivel ciclagem)")
 ```
 
-## 6. Conclusão
+## 8. Conclusão
 
 Quando o laço para (nenhum custo reduzido negativo), as cinco condições da invariante garantem que:
 
 1. **A solução é viável** — todos os empréstimos respeitam os limites e as restrições de PD.
 2. **A solução é ótima** — nenhuma outra combinação de valores produziria mais lucro.
-3. **A reconstrução via `at_upper` está correta** — independentemente de quem foi flipado, o valor real de `x[j]` é calculado corretamente nas linhas 146–156.
+3. **A reconstrução via `at_upper` está correta** — independentemente de quem foi flipado, o valor real de `x[j]` é calculado corretamente nas linhas 146 a 156.
 
 > **Resumindo com uma frase:** a invariante garante que em cada passo do Simplex a solução "faz sentido" (é viável e o lucro só cresce), e quando não há mais como melhorar, essa solução viável é também a melhor possível.
 
@@ -509,4 +516,3 @@ Quando o laço para (nenhum custo reduzido negativo), as cinco condições da in
 - BERTSIMAS, D.; TSITSIKLIS, J. N. *Introduction to Linear Optimization*. Athena Scientific, 1997.
 - BLAND, R. G. New finite pivoting rules for the simplex method. *Mathematics of Operations Research*, v. 2, n. 2, p. 103–107, 1977.
 - MURTY, K. G. *Linear Programming*. Wiley, 1983.
-
