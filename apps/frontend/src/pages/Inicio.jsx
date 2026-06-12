@@ -1,30 +1,62 @@
+import { useEffect, useState } from 'react';
+import { api } from '../services/api';
 import Divider from '../components/Divider';
 import './Inicio.css';
 
 function Inicio({ setActiveTab, user }) {
-  const firstName = user && user.name ? user.name.split(' ')[0] : 'Joana';
-  // Mock data for the last run KPIs
-  const kpis = [
+  const displayName = user?.nome || user?.name || 'Usuário';
+  const firstName = displayName.split(' ')[0];
+  const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.get('/dashboard/latest')
+      .then(setDashboard)
+      .catch(() => setDashboard(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const fmt = (val, decimals = 2) =>
+    val != null ? Number(val).toFixed(decimals).replace('.', ',') : '—';
+
+  const fmtBRL = (val) => {
+    if (val == null) return '—';
+    const n = Number(val);
+    if (n >= 1_000_000) return `R$ ${(n / 1_000_000).toFixed(2).replace('.', ',')} M`;
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
+  };
+
+  const pdPct = dashboard?.pd_media_carteira != null
+    ? Number(dashboard.pd_media_carteira) * 100
+    : null;
+
+  const roi = dashboard?.exposicao_total && dashboard?.lucro_total_realizado
+    ? (Number(dashboard.lucro_total_realizado) / Number(dashboard.exposicao_total)) * 100
+    : null;
+
+  const kpis = dashboard ? [
     {
       id: 1,
       title: 'Inadimplência Física',
-      value: '3,42%',
+      value: pdPct != null ? `${fmt(pdPct)}%` : '—',
       teto: 'Teto: 8,00%',
-      status: 'success', // below teto
-      statusText: 'Dentro do limite',
+      status: pdPct != null && pdPct < 8 ? 'success' : 'neutral',
+      statusText: pdPct != null && pdPct < 8 ? 'Dentro do limite' : '—',
     },
     {
       id: 2,
       title: 'Clientes Aprovados',
-      value: '47.832',
-      teto: 'Total elegíveis: 52.000',
+      value: (dashboard.total_aprovados ?? 0).toLocaleString('pt-BR'),
+      teto: `Total elegíveis: ${(dashboard.total_clientes ?? 0).toLocaleString('pt-BR')}`,
       status: 'info',
-      statusText: '91,9% de aprovação',
+      statusText: dashboard.taxa_aprovacao_pct != null
+        ? `${fmt(Number(dashboard.taxa_aprovacao_pct))}% de aprovação`
+        : '—',
     },
     {
       id: 3,
       title: 'Limite Médio Ofertado',
-      value: 'R$ 3.420,00',
+      value: fmtBRL(dashboard.limite_medio),
       teto: 'Piso: R$ 200,00',
       status: 'neutral',
       statusText: 'Alinhado à política',
@@ -32,12 +64,12 @@ function Inicio({ setActiveTab, user }) {
     {
       id: 4,
       title: 'Total Limite Ofertado',
-      value: 'R$ 163,58 M',
-      teto: 'Retorno esperado: R$ 3,15 M',
+      value: fmtBRL(dashboard.exposicao_total),
+      teto: `Retorno esperado: ${fmtBRL(dashboard.lucro_total_realizado)}`,
       status: 'highlight',
-      statusText: 'ROI estimado 188%',
+      statusText: roi != null ? `ROI estimado ${fmt(roi)}%` : '—',
     },
-  ];
+  ] : [];
 
   return (
     <div className="dashboard-view">
@@ -51,7 +83,17 @@ function Inicio({ setActiveTab, user }) {
 
       {/* KPI Section */}
       <section className="kpi-grid">
-        {kpis.map((kpi) => (
+        {loading && (
+          <div style={{ gridColumn: '1/-1', color: '#64748B', padding: '16px 0' }}>
+            Carregando dados...
+          </div>
+        )}
+        {!loading && !dashboard && (
+          <div style={{ gridColumn: '1/-1', color: '#64748B', padding: '16px 0' }}>
+            Nenhuma execução encontrada. Execute o solver para ver os KPIs aqui.
+          </div>
+        )}
+        {!loading && kpis.map((kpi) => (
           <div key={kpi.id} className="kpi-card">
             <span className="kpi-title">{kpi.title}</span>
             <div className="kpi-value-wrapper">
@@ -82,7 +124,6 @@ function Inicio({ setActiveTab, user }) {
       {/* Action Section */}
       <h4 className="section-title">Acesso Rápido</h4>
       <section className="promo-cards-grid">
-        {/* Nova Execução Card */}
         <div className="promo-card">
           <div className="promo-card-content">
             <h5 className="promo-card-title">Nova Execução</h5>
@@ -100,7 +141,6 @@ function Inicio({ setActiveTab, user }) {
           </div>
         </div>
 
-        {/* Comparar Cenários Card */}
         <div className="promo-card">
           <div className="promo-card-content">
             <h5 className="promo-card-title">Comparar Cenários</h5>
@@ -118,7 +158,6 @@ function Inicio({ setActiveTab, user }) {
           </div>
         </div>
 
-        {/* Resultados Card */}
         <div className="promo-card">
           <div className="promo-card-content">
             <h5 className="promo-card-title">Resultados</h5>

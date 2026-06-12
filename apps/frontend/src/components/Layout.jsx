@@ -139,13 +139,27 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
                   />
                 </div>
                 
+                <div style={{
+                  marginTop: '16px',
+                  padding: '10px 14px',
+                  background: '#FFFBEB',
+                  border: '1px solid #FCD34D',
+                  borderRadius: '8px',
+                  fontSize: '0.78rem',
+                  color: '#92400E',
+                  lineHeight: '1.5',
+                  textAlign: 'left',
+                }}>
+                  <strong>⚠ Atenção:</strong> safras muito grandes podem levar <strong>mais de 20 minutos</strong> para serem processadas. O limite de upload é de <strong>300 MB</strong> — use o formato Parquet para arquivos maiores.
+                </div>
+
                 {uploadError && (
-                  <div style={{ color: '#EF4444', marginTop: '16px', fontSize: '0.9rem' }}>
+                  <div style={{ color: '#EF4444', marginTop: '12px', fontSize: '0.9rem' }}>
                     {uploadError}
                   </div>
                 )}
 
-                <div style={{ marginTop: '24px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                <div style={{ marginTop: '16px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
                   <button
                     type="button"
                     className="modal-btn modal-btn-secondary"
@@ -156,47 +170,16 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
                   <button
                     type="button"
                     className="modal-btn modal-btn-primary"
-                    disabled={!fileName || isUploading}
-                    onClick={async () => {
+                    disabled={!fileName}
+                    onClick={() => {
                       if (!selectedFile) return;
-                      setIsUploading(true);
-                      setUploadError('');
-
-                      try {
-                        const presign = await api.post('/uploads/presign', {
-                          file_name: selectedFile.name,
-                          content_type: selectedFile.type || 'text/csv',
-                          size_bytes: selectedFile.size,
-                        });
-
-                        const uploadRes = await fetch(presign.upload_url, {
-                          method: 'PUT',
-                          body: selectedFile,
-                          headers: {
-                            'Content-Type': selectedFile.type || 'text/csv',
-                          },
-                        });
-
-                        if (!uploadRes.ok) {
-                          throw new Error('Falha ao enviar arquivo para o storage.');
-                        }
-
-                        await api.post('/uploads/confirm', {
-                          file_id: presign.file_id,
-                        });
-
-                        setUploadStep(2);
-                        if (onUploadSuccess) {
-                          onUploadSuccess(selectedFile.name, presign.file_id);
-                        }
-                      } catch (err) {
-                        setUploadError(err.message || 'Erro no upload.');
-                      } finally {
-                        setIsUploading(false);
+                      if (onUploadSuccess) {
+                        onUploadSuccess(selectedFile.name, selectedFile);
                       }
+                      setUploadStep(2);
                     }}
                   >
-                    {isUploading ? 'Enviando...' : 'Subir CSV'}
+                    Confirmar
                   </button>
                 </div>
               </div>
