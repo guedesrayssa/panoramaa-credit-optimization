@@ -4,9 +4,9 @@
 
 ---
 
-## Resumo (SPRINT 4)
+## Resumo
 
-> Quando chegar a vez: escrever entre 150 e 250 palavras cobrindo (1) o problema abordado, (2) a metodologia adotada, (3) os principais resultados obtidos e (4) a conclusão central. Sem citações. Sem subseções. Um único parágrafo denso.
+&ensp;A definição de limites pré-aprovados de cartão de crédito é uma decisão de alta complexidade para instituições financeiras, pois exige equilibrar rentabilidade e controle de inadimplência para milhões de clientes simultaneamente. Este trabalho propõe e implementa um modelo de Programação Linear (PL) para apoiar essa decisão de forma individualizada e auditável, maximizando o retorno esperado da carteira ponderado pela propensão à contratação de cada cliente, sujeito a restrições de inadimplência financeira ponderada e de capacidade de pagamento ajustada por risco. O pipeline foi desenvolvido integralmente em Python com NumPy, incluindo implementação do algoritmo Simplex do zero com suporte a variáveis limitadas e regra de Bland para garantia de terminação. Os dados de entrada consistem em três safras mensais de registros de clientes correntistas de uma instituição financeira parceira, contendo scores de probabilidade de inadimplência, propensão à contratação e capacidade de pagamento. Na execução consolidada sobre uma base de 1.826.035 clientes, o modelo aprovou 621.361 clientes (34,0%), com PD média da carteira aprovada de 1,52% — redução de 66,3% em relação à PD média da base total de 4,51% — e soma de limites aprovados de R$ 1,246 bilhão. Os resultados demonstram que a abordagem de PL determinístico produz decisões consistentes com as políticas de risco da instituição, com rastreabilidade individual de cada aprovação e rejeição, viabilizando auditoria regulatória e substituindo o processo heurístico anterior por uma metodologia quantitativa e escalável.
 
 ---
 
