@@ -66,7 +66,7 @@
 **Recorte Temporal**
 &ensp; Priorizaram-se trabalhos publicados entre 2019 e 2025, recorte temporal comum em revisões sistemáticas da área. Foram admitidas exceções para trabalhos anteriores quando estes constituíam referências metodológicas fundamentais e não foram identificados estudos mais recentes de qualidade equivalente capazes de substituí-los. Esse critério foi aplicado a três dos cinco trabalhos selecionados: So e Thomas (2011), Scarpel e Milioni (2002) e Brito, Assaf Neto e Corrar (2009).
 
-#### 2.1.4 Fluxo PRISMA
+#### 2.1.4. Fluxo PRISMA
 &ensp; O fluxo de seleção resultante, estruturado conforme o protocolo PRISMA, é apresentado a seguir:
 <div align="center">
     <img src="../../assets/prisma-flow.png" alt="Fluxo PRISMA da revisão sistemática" width="600">
@@ -137,11 +137,11 @@
 
 ## 3. Materiais e Métodos
 
-### 3.1 Materiais
+### 3.1. Materiais
 
 Esta seção descreve os dados utilizados, as ferramentas e bibliotecas que compõem o pipeline, o ambiente de desenvolvimento e a arquitetura do sistema adotados no projeto.
 
-#### 3.1.1 Base de Dados
+#### 3.1.1. Base de Dados
 
 Os dados foram fornecidos diretamente pela instituição financeira parceira e contêm registros de clientes correntistas pré-selecionados como elegíveis ao cartão de crédito, organizados em três safras mensais de referência: M1, M2 e M3. Cada safra é disponibilizada em um arquivo no formato Apache Parquet — formato colunar binário eficiente para grandes volumes de dados tabulares — e não é versionada no repositório por conter informações confidenciais de clientes anonimizados.
 
@@ -180,7 +180,7 @@ Os parâmetros $r$, $u$ e $LGD$ foram confirmados junto à instituição finance
 
 O horizonte $T = 12$ merece justificativa especial: $r \cdot u$ representa receita mensal de interchange por unidade de limite, enquanto a `pd_produto` é treinada como probabilidade de inadimplência anual (Y1), padrão regulatório de Basileia II (BCBS, 2006). Sem o fator $T$, o modelo compararia magnitudes em horizontes temporais distintos, subestimando sistematicamente o retorno. A calibração com $T = 12$ foi verificada empiricamente pela aderência da razão receita/perda ao observado na base histórica.
 
-#### 3.1.2 Ferramentas e Bibliotecas
+#### 3.1.2. Ferramentas e Bibliotecas
 
 O núcleo algorítmico é implementado integralmente em **Python 3.10+**, escolha justificada pelo ecossistema científico maduro, pela facilidade de integração com os sistemas internos do banco e pela exigência explícita do parceiro de entrega do motor de decisão em Python.
 
@@ -210,7 +210,7 @@ O núcleo algorítmico é implementado integralmente em **Python 3.10+**, escolh
 
 **React 18** com **Vite** é o framework utilizado para o desenvolvimento do frontend. A interface compreende cinco telas funcionais que consomem a API REST do backend, permitindo que analistas de crédito configurem parâmetros, acompanhem execuções e visualizem resultados sem acesso à linha de comando.
 
-#### 3.1.3 Ambiente de Desenvolvimento
+#### 3.1.3. Ambiente de Desenvolvimento
 
 O ambiente de execução é composto por uma stack containerizada gerenciada pelo Docker Compose a partir do diretório `apps/`. O comando `docker compose up` sobe, em conjunto, o banco PostgreSQL, o broker Redis, a API FastAPI (porta 8001) e o worker Celery.
 
@@ -225,11 +225,11 @@ O conjunto de testes é dividido em três grupos:
 - Testes de integração da API: validam os endpoints REST e o fluxo completo de submissão e consulta de tarefas.
 - Testes de integração da fila: verificam a comunicação entre a API, o broker e o worker Celery.
 
-### 3.2 Métodos
+### 3.2. Métodos
 
 Esta seção descreve todo o processamento aplicado aos dados, o algoritmo de otimização desenvolvido e a arquitetura de execução. O pipeline é organizado em etapas sequenciais: pré-processamento dos dados, formulação e resolução do modelo de Programação Linear, pós-processamento dos resultados, persistência estruturada e validação numérica da implementação.
 
-#### 3.2.1 Visão Geral do Pipeline
+#### 3.2.1. Visão Geral do Pipeline
 
 A Figura 2 apresenta o fluxo completo do pipeline de otimização, desde o recebimento da requisição até a disponibilização do resultado para consulta.
 
@@ -265,11 +265,11 @@ flowchart TD
     A --> B --> C --> PRE --> LP --> POS --> H --> I
 ```
 
-**Figura 2** — Fluxo do pipeline de otimização de crédito.
+*Figura 2: Fluxo do pipeline de otimização de crédito. Fonte: Autoria própria (2026).*
 
 O princípio central de design do pipeline é a separação entre regras de negócio e solver: todas as transformações que dependem dos dados do cliente são computadas antes do solver, entregando a ele apenas constantes numéricas. Isso garante que o LP seja estritamente linear — condição necessária para a corretude e eficiência do Simplex. Além disso, a arquitetura adiciona uma separação entre orquestração (API) e computação (worker): a API nunca executa o solver diretamente; ela apenas gerencia o ciclo de vida da execução e serve como ponto único de integração para o frontend.
 
-#### 3.2.2 Execução Assíncrona via API
+#### 3.2.2. Execução Assíncrona via API
 
 O endpoint `POST /api/v1/optimize` é o ponto de entrada do fluxo produtivo. Ele aceita um payload JSON com os campos: `dataset` (`"mock"` ou `"file"`), `data_path` (caminho do Parquet quando aplicável), `limit` (número máximo de linhas) e `params` (dicionário com sobrescrição opcional de qualquer parâmetro global da Tabela 1). Essa flexibilidade permite que analistas de crédito rodem cenários de sensibilidade (ex.: variação de `pd_fin_ref` ou `LGD`) sem reiniciar o sistema.
 
@@ -277,17 +277,17 @@ O backend valida o payload, cria um registro na tabela `execucoes` (status inici
 
 Os endpoints auxiliares são: `GET /api/v1/optimize/tasks/{task_id}` (consulta de status e resultado), `DELETE /api/v1/optimize/tasks/{task_id}` (revogação, com `terminate=true` opcional) e `POST /api/v1/optimize/queue/pause|resume` (controle operacional do consumo da fila).
 
-#### 3.2.3 Pré-processamento
+#### 3.2.3. Pré-processamento
 
 O pré-processamento transforma a base bruta no conjunto $S$ de clientes elegíveis com todos os parâmetros individuais prontos para a otimização. Quatro etapas são aplicadas em sequência.
 
-##### 3.2.3.1 Filtro de Elegibilidade
+##### 3.2.3.1. Filtro de Elegibilidade
 
 A primeira etapa remove todos os clientes com `flag_filtros = 1`. Esse campo sinaliza perfis que violam políticas inegociáveis do banco — histórico de fraude, negativação ativa, restrições cadastrais — e cuja exclusão antes da otimização é obrigatória. A remoção pré-solver evita a necessidade de variáveis binárias de inclusão/exclusão, o que preserva o caráter de LP puro do modelo e o torna tratável em escala real.
 
 Clientes com valores ausentes (`NaN`) nas colunas `pd_produto`, `score_propensao_contrato` e `capacidade_pagamento` / `delta_capacidade_pagamento` também são descartados nesta etapa, por impossibilidade de construção dos coeficientes do modelo.
 
-##### 3.2.3.2 Recalibração da PD
+##### 3.2.3.2. Recalibração da PD
 
 A `pd_produto` bruta apresenta dois vieses sistemáticos documentados nas safras históricas: superestimação do risco na faixa baixa e subestimação na faixa alta, quando comparada à inadimplência efetivamente observada. Usar a PD bruta no modelo produziria uma função objetivo distorcida e restrições de risco inconsistentes com o risco real da carteira.
 
@@ -317,7 +317,7 @@ Clientes com `pd_produto` abaixo de 0,02 recebem $PD_i = 0$ (ausência de risco 
 
 A recalibração é implementada em `preprocess.py` como uma varredura vetorizada das faixas sobre o array de PDs brutas. Como o resultado é um valor numérico fixo por cliente — calculado inteiramente antes do solver — a linearidade do LP é preservada: $PD_i$ chega ao solver como uma constante, não como uma variável ou função de $L_i$.
 
-##### 3.2.3.3 Multiplicador de Alavancagem de Risco $\alpha_{f(i)}$
+##### 3.2.3.3. Multiplicador de Alavancagem de Risco $\alpha_{f(i)}$
 
 Com a PD calibrada estabelecida, cada cliente é classificado em uma de cinco faixas de risco e recebe um multiplicador de alavancagem $\alpha_{f(i)}$ que modula a fração de sua capacidade de pagamento que pode ser convertida em limite de crédito.
 
@@ -335,7 +335,7 @@ A lógica econômica do multiplicador reflete a natureza do produto cartão de c
 
 Como $\alpha_{f(i)}$ é determinado exclusivamente pela $PD_i$ calibrada — uma constante no momento do solver — o produto $\alpha_{f(i)} \cdot C_i$ que compõe o lado direito da restrição de capacidade individual é igualmente uma constante. Não há produto entre variáveis de decisão nem entre variáveis e parâmetros desconhecidos: a linearidade do LP é integralmente preservada.
 
-##### 3.2.3.4 Filtro de Retorno Esperado Negativo
+##### 3.2.3.4. Filtro de Retorno Esperado Negativo
 
 A rentabilidade líquida esperada por unidade de limite concedido ao longo de um ano é:
 
@@ -349,7 +349,7 @@ O ponto crítico de corte é $PD^* = T \cdot r \cdot u / LGD = 0{,}1575 / 0{,}80
 
 Ao final das quatro etapas de pré-processamento, cada cliente $i \in S$ possui os seguintes atributos computados e prontos para a formulação do LP: $PD_i$ (PD calibrada Y1), $p_i$ (propensão normalizada), $C_i$ (capacidade de pagamento), $\alpha_{f(i)}$ (multiplicador de risco) e $\pi_i$ (rentabilidade unitária).
 
-#### 3.2.4 Formulação do Modelo de Programação Linear
+#### 3.2.4. Formulação do Modelo de Programação Linear
 
 O problema de definição de limites é formulado como um programa linear sobre o conjunto $S$ de clientes pré-aprovados. A variável de decisão é $L_i \in \mathbb{R}_+$ para cada $i \in S$, representando o limite de crédito contínuo a ser ofertado.
 
@@ -375,7 +375,7 @@ Esta é a restrição de maior impacto na composição da carteira: clientes com
 
 O problema completo tem $n = |S|$ variáveis de decisão e $n + 1$ restrições funcionais. A construção das matrizes $c$, $A$ e $b$ é responsabilidade da função `build_lp` (módulo `lp_builder.py`), que recebe o DataFrame pré-processado e retorna os arrays NumPy prontos para o solver. A função `build_lp` é invocada dentro da task Celery (`apps/algoritmo/tasks.py`), não mais por uma chamada direta de linha de comando. Os parâmetros globais são injetados via objeto `Settings` do FastAPI, podendo ser sobrescritos por requisição no campo `params` do payload JSON.
 
-#### 3.2.5 Algoritmo Simplex
+#### 3.2.5. Algoritmo Simplex
 
 O Simplex primal tabular foi implementado em Python com NumPy, sem nenhuma biblioteca de programação linear. A implementação segue a formulação padrão de maximização com variáveis de folga.
 
@@ -395,7 +395,7 @@ A base inicial é composta pelas $m$ variáveis de folga, que fornecem uma solu�
 
 O limite máximo de iterações é 10.000, com exceção de `RuntimeError` em caso de atingimento (indicativo de instância patológica).
 
-#### 3.2.6 Pós-processamento e Persistência
+#### 3.2.6. Pós-processamento e Persistência
 
 A solução ótima contínua $L^* = (L_1^*, \ldots, L_n^*)$ retornada pelo solver é ajustada por duas regras operacionais do negócio que não são expressáveis como restrições lineares sem o uso de variáveis inteiras.
 
@@ -409,7 +409,7 @@ Na prática, esse corte raramente é acionado em razão de dois mecanismos combi
 
 Essa modelagem garante **rastreabilidade completa**: qualquer decisão individual pode ser reconstruída a partir do registro histórico, independentemente de evoluções no algoritmo. A materialized view `dashboard_execucao` pré-computa métricas agregadas (exposição total, limite médio, taxa de aprovação, custo do pós-processamento) para consumo eficiente do frontend.
 
-#### 3.2.7 Validação Numérica
+#### 3.2.7. Validação Numérica
 
 A corretude da implementação do Simplex é verificada por comparação com o solver GLOP do Google OR-Tools. O procedimento é automatizado via pytest: (i) os dados da amostra de 20 clientes passam pelo pré-processamento completo; (ii) `build_lp` constrói os vetores $c$, $A$ e $b$; (iii) o mesmo problema é enviado ao Simplex implementado e ao GLOP; (iv) os resultados são comparados com tolerâncias de $10^{-6}$ no valor objetivo e $10^{-5}$ no vetor solução.
 
@@ -423,7 +423,7 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 &ensp;Esta seção apresenta os resultados da execução consolidada registrada em [resultado_base_completa.csv](../../resultado_base_completa.csv), que reúne 1.826.035 clientes processados pelo pipeline de otimização. Os dados permitem avaliar o comportamento agregado do modelo em termos de volume aprovado, distribuição dos limites e relação entre risco e decisão.
 
-### 4.1 Resultado agregado da execução
+### 4.1. Resultado Agregado da Execução
 
 &ensp;A Tabela 4 resume os principais indicadores extraídos da base completa.
 
@@ -443,9 +443,9 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 ![Resultado da otimização por status](../../assets/resultado_base_completa_status.png)
 
-*Figura 3 — Distribuição do status final na base completa. Fonte: elaboração própria a partir de resultado_base_completa.csv.*
+*Figura 3: Distribuição do status final na base completa. Fonte: Autoria própria (2026), com dados de resultado_base_completa.csv.*
 
-### 4.2 Distribuição dos limites sugeridos
+### 4.2. Distribuição dos Limites Sugeridos
 
 &ensp;A distribuição dos limites aprovados é assimétrica e concentrada nos valores mais baixos, o que é compatível com o piso operacional, com o arredondamento para múltiplos de R$ 50 e com a própria estrutura de capacidade de pagamento dos clientes. A mediana de R$ 1.350,00 e a média de R$ 2.005,41 indicam cauda à direita, isto é, poucos clientes recebem limites elevados enquanto a massa principal permanece em faixas intermediárias.
 
@@ -453,9 +453,9 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 ![Distribuição dos limites aprovados](../../assets/resultado_base_completa_limites.png)
 
-*Figura 4 — Histograma dos limites aprovados. Fonte: elaboração própria a partir de resultado_base_completa.csv.*
+*Figura 4: Histograma dos limites aprovados. Fonte: Autoria própria (2026), com dados de resultado_base_completa.csv.*
 
-### 4.3 Relação entre risco e decisão
+### 4.3. Relação entre Risco e Decisão
 
 &ensp;A taxa de aprovação por faixa de PD calibrada revela o mecanismo central de seleção do modelo: conforme o risco aumenta, a probabilidade de aprovação diminui até se anular nas faixas mais altas. Na prática, o solver deixa de alocar limite quando o ganho esperado marginal não compensa a perda associada ao default sob os parâmetros vigentes.
 
@@ -463,15 +463,15 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 ![Taxa de aprovação por faixa de risco](../../assets/resultado_base_completa_pd_taxa_aprovacao.png)
 
-*Figura 5 — Taxa de aprovação por faixa de PD calibrada. Fonte: elaboração própria a partir de resultado_base_completa.csv.*
+*Figura 5: Taxa de aprovação por faixa de PD calibrada. Fonte: Autoria própria (2026), com dados de resultado_base_completa.csv.*
 
-### 4.4 Interpretação operacional
+### 4.4. Interpretação Operacional
 
 &ensp;Em termos de negócio, os resultados indicam que a política ótima não é homogênea: o modelo seleciona com intensidade os clientes de menor risco e limita a exposição nos perfis intermediários e altos. A consequência é uma carteira aprovada com PD média de 1,52%, o que reforça a aderência do modelo ao apetite de risco definido para o problema.
 
 &ensp;A concentração de limites nas primeiras faixas também sugere uma solução operacionalmente prudente, pois reduz o volume de concessões elevadas sem necessidade de regras manuais adicionais. Assim, a solução obtida é compatível com uma estratégia de escalonamento automático de ofertas, mantendo rastreabilidade e controle sobre o risco agregado.
 
-### 4.5 Síntese dos resultados
+### 4.5. Síntese dos Resultados
 
 &ensp;Em síntese, a execução consolidada mostra que o modelo é capaz de processar uma base em larga escala, filtrar clientes de maior risco e concentrar o crédito em perfis com melhor relação entre retorno esperado e inadimplência. Os três gráficos desta seção resumem esse comportamento: volume aprovado, distribuição dos limites e seletividade por faixa de PD.
 
@@ -481,7 +481,7 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 &ensp;Os resultados apresentados na Seção 4 permitem examinar, em conjunto, três dimensões complementares do desempenho da solução: a aderência ao objetivo de negócio, o papel disciplinador das restrições ativas na composição da carteira ótima e as fronteiras teóricas impostas pelas hipóteses do modelo.
 
-### 5.1 Impacto das Restrições Ativas na Solução Ótima
+### 5.1. Impacto das Restrições Ativas na Solução Ótima
 
 &ensp;A restrição de inadimplência financeira ponderada (R2) é a restrição estruturante da solução. Com teto $\overline{PD}^{\text{fin,ref}} = 2\%$ e uma base em que a PD média total é de 4,51%, R2 força o solver a compor a carteira de forma deliberadamente assimétrica: clientes de baixo risco ($PD_i < 2\%$) funcionam como folga que viabiliza a inclusão controlada de clientes de risco mais elevado. Ao otimizar a função objetivo ponderada por propensão, o solver não maximiza simplesmente o volume de aprovações — ele aloca os maiores limites onde o produto $p_i \cdot \pi_i$ é mais alto, observando a restrição de risco agregado.
 
@@ -491,7 +491,7 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 &ensp;As restrições individuais de capacidade ajustada por risco (R1) determinam o teto de cada variável $L_i$. Sua ativação depende do perfil do cliente: clientes de risco muito baixo ($\alpha_{f(i)} = 1{,}50$) tendem a ter R1 inativa, pois o limite ótimo fica abaixo do teto individual; clientes de risco alto ($\alpha_{f(i)} \in \{0{,}30;\ 0{,}60\}$) tendem a ter R1 ativa, pois a propensão e o retorno unitário elevados levariam o solver a conceder mais do que a capacidade ajustada permite. Esse comportamento é coerente com o objetivo do multiplicador $\alpha_{f(i)}$: proteger a exposição individual nos segmentos de maior volatilidade. O limite médio de R$ 2.005,41 com mediana de R$ 1.350,00 reflete essa dinâmica: a cauda à direita é composta principalmente por clientes de baixo risco com alta capacidade de pagamento, enquanto a massa principal permanece em faixas conservadoras.
 
-### 5.2 Comparação com o Benchmark da Política Atual
+### 5.2. Comparação com o Benchmark da Política Atual
 
 &ensp;A política vigente do parceiro utiliza como referência de inadimplência física um teto de 8%. A carteira otimizada apresentou PD física média de 1,52%, representando redução de 81,0% em relação ao teto de referência. Embora essa folga confirme o controle rigoroso de risco, ela levanta uma questão estratégica relevante: o modelo está sendo conservador em excesso, deixando de aprovar clientes que seriam viáveis sob a política atual?
 
@@ -499,7 +499,7 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 &ensp;A comparação de retorno esperado com um baseline empírico da política atual não é possível diretamente, pois a política anterior não produzia um valor objetivo monetário auditável. O que os resultados demonstram é que, dada a base de 1.826.035 clientes e os parâmetros confirmados pelo parceiro, o modelo seleciona 621.361 clientes para oferta, com soma total de limites aprovados de R$ 1.246.086.000,00, respeitando simultaneamente as restrições de risco estabelecidas. A rastreabilidade e a auditabilidade do processo decisório — cada aprovação ou rejeição documentada com os atributos que determinaram a decisão — constituem, por si sós, avanços relevantes em relação ao processo heurístico anterior, independentemente da quantificação do ganho incremental.
 
-### 5.3 Comparação com Resultados da Literatura
+### 5.3. Comparação com Resultados da Literatura
 
 &ensp;A execução do modelo sobre 1.826.035 clientes reais permite posicionar os resultados obtidos em relação aos trabalhos revisados na Seção 2, ainda que comparações diretas de magnitude sejam limitadas pela heterogeneidade dos contextos e métricas empregadas.
 
@@ -511,7 +511,7 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 &ensp;Os trabalhos nacionais de Scarpel e Milioni (2002) e Brito, Assaf Neto e Corrar (2009) validaram a arquitetura preditivo-prescritiva para decisões binárias de concessão a pessoas jurídicas. Os resultados obtidos aqui estendem essa arquitetura para decisões contínuas de limite a pessoas físicas em escala de varejo bancário, confirmando que a combinação de modelos preditivos (scores de PD e propensão fornecidos pelo banco) com modelo prescritivo (LP) produz decisões consistentes com as políticas de risco da instituição, mesmo quando a dimensão do problema supera em ordens de grandeza os casos estudados na literatura nacional.
 
-### 5.4 Limitações do Modelo e Implicações Práticas
+### 5.4. Limitações do Modelo e Implicações Práticas
 
 &ensp;O modelo, tal como implementado, repousa sobre três hipóteses simplificadoras cujas implicações merecem atenção antes de qualquer generalização dos resultados.
 
@@ -523,7 +523,7 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 &ensp;Uma limitação adicional, de natureza operacional, é o tratamento binário do campo `flag_filtros`. A exclusão dura de clientes flagados preserva a linearidade do modelo e evita a introdução de variáveis binárias, mas descarta sem análise um grupo potencialmente heterogêneo. Clientes com restrições reversíveis — como inadimplências sanadas recentemente — poderiam ser tratados com limites penalizados em vez de exclusão completa, o que exigiria uma extensão do modelo para programação linear inteira mista (MILP) e implicaria custo computacional substancialmente maior.
 
-### 5.5 Possíveis Aplicações da Solução
+### 5.5. Possíveis Aplicações da Solução
 
 &ensp;A arquitetura desenvolvida não é restrita ao contexto específico de uma campanha pontual de pré-aprovação: ela pode ser reaproveitada em diferentes momentos do ciclo de vida do crédito e em distintos contextos operacionais de uma instituição financeira de varejo.
 
@@ -537,7 +537,7 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 &ensp;**Derivação de políticas de crédito a partir da otimização.** A análise da solução ótima pode ser usada inversamente: em vez de impor regras heurísticas e verificar seu impacto, a instituição pode executar o LP e inferir, a partir do comportamento das restrições ativas, qual política de risco está implicitamente sendo praticada. Esse uso diagnóstico permite alinhar as diretrizes formais de política com a lógica de alocação que o modelo revela como ótima dado o apetite de risco declarado.
 
-### 5.6 Direções Futuras de Evolução
+### 5.6. Direções Futuras de Evolução
 
 &ensp;Com base nas limitações identificadas, três direções prioritárias se apresentam para o desenvolvimento da solução. A primeira é a **individualização de $u$ e $LGD$**: a estimação desses parâmetros por segmento de renda, histórico de uso do produto ou modelo preditivo dedicado refinaria os coeficientes da função objetivo e reduziria o viés sistemático de precificação, aproximando o retorno modelado do retorno efetivamente observado na carteira. A segunda é a **extensão para horizonte dinâmico via MDP**: estados definidos pelo score de PD corrente e histórico de pagamento permitiriam capturar o valor de longo prazo da relação cliente-banco, indo além da otimização estática de um único ciclo de concessão — caminho análogo ao proposto por So e Thomas (2011) para a decisão integrada de limite e taxa. A terceira é a **reformulação analítica via knapsack fracionário** para instâncias com restrição única: quando R2 é a única restrição de acoplamento, o LP admite solução em $O(n \log n)$ por ordenação dos clientes pela razão benefício-custo $(p_i \cdot \pi_i) / (PD_i - \overline{PD}^{\text{fin,ref}})$ e preenchimento guloso do teto de PD, eliminando o pivotamento iterativo e tornando o solver escalável para bases acima de 1 milhão de clientes sem degradação de desempenho.
 
@@ -553,7 +553,7 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 ---
 
-## Referências Bibliográficas
+## 7. Referências Bibliográficas
 ALFONSO-SÁNCHEZ, S.; SOLANO, J.; CORREA-BAHNSEN, A.; SENDOVA, K. P.; BRAVO, C. Optimizing credit limit adjustments under adversarial goals using reinforcement learning. European Journal of Operational Research, Amsterdam, v. 315, n. 2, p. 802–817, 2024. DOI: 10.1016/j.ejor.2023.12.025.
 
 BLAND, R. G. New finite pivoting rules for the simplex method. Mathematics of Operations Research, Catonsville, v. 2, n. 2, p. 103–107, 1977.
