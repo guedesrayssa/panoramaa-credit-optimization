@@ -419,9 +419,61 @@ Além da validação algorítmica, o projeto inclui testes de integração que g
 
 ---
 
-## 4. Resultados (SPRINT 4)
+## 4. Resultados
 
-> Quando chegar a vez: apresentar os resultados da execução do modelo sobre a base real. Incluir: distribuição dos limites sugeridos, comparação entre inadimplência física e financeira da carteira otimizada versus carteira atual, rentabilidade agregada esperada, volume aprovado e análise de sensibilidade dos parâmetros principais. Usar tabelas e gráficos onde aplicável.
+&ensp;Esta seção apresenta os resultados da execução consolidada registrada em [resultado_base_completa.csv](../../resultado_base_completa.csv), que reúne 1.826.035 clientes processados pelo pipeline de otimização. Os dados permitem avaliar o comportamento agregado do modelo em termos de volume aprovado, distribuição dos limites e relação entre risco e decisão.
+
+### 4.1 Resultado agregado da execução
+
+&ensp;A Tabela 4 resume os principais indicadores extraídos da base completa.
+
+| Métrica | Valor |
+|---|---:|
+| Clientes processados | 1.826.035 |
+| Clientes aprovados | 621.361 |
+| Clientes recusados | 1.204.674 |
+| Taxa de aprovação | 34,0% |
+| PD média da base total | 4,51% |
+| PD média da carteira aprovada | 1,52% |
+| Limite médio aprovado | R$ 2.005,41 |
+| Limite mediano aprovado | R$ 1.350,00 |
+| Soma dos limites aprovados | R$ 1.246.086.000,00 |
+
+&ensp;O resultado mostra uma seleção restritiva, com pouco mais de um terço da base recebendo oferta final. A diferença entre a PD média total (4,51%) e a PD média da carteira aprovada (1,52%) confirma que o modelo concentra limite nos perfis de menor risco, sem abandonar a escala operacional.
+
+![Resultado da otimização por status](../../assets/resultado_base_completa_status.png)
+
+*Figura 3 — Distribuição do status final na base completa. Fonte: elaboração própria a partir de resultado_base_completa.csv.*
+
+### 4.2 Distribuição dos limites sugeridos
+
+&ensp;A distribuição dos limites aprovados é assimétrica e concentrada nos valores mais baixos, o que é compatível com o piso operacional, com o arredondamento para múltiplos de R$ 50 e com a própria estrutura de capacidade de pagamento dos clientes. A mediana de R$ 1.350,00 e a média de R$ 2.005,41 indicam cauda à direita, isto é, poucos clientes recebem limites elevados enquanto a massa principal permanece em faixas intermediárias.
+
+&ensp;Os valores mais frequentes aparecem logo acima do piso mínimo, com forte concentração nos primeiros degraus de concessão. Esse comportamento é consistente com uma função objetivo que maximiza retorno esperado por unidade de limite e, ao mesmo tempo, obedece a restrições de capacidade individual e risco agregado.
+
+![Distribuição dos limites aprovados](../../assets/resultado_base_completa_limites.png)
+
+*Figura 4 — Histograma dos limites aprovados. Fonte: elaboração própria a partir de resultado_base_completa.csv.*
+
+### 4.3 Relação entre risco e decisão
+
+&ensp;A taxa de aprovação por faixa de PD calibrada revela o mecanismo central de seleção do modelo: conforme o risco aumenta, a probabilidade de aprovação diminui até se anular nas faixas mais altas. Na prática, o solver deixa de alocar limite quando o ganho esperado marginal não compensa a perda associada ao default sob os parâmetros vigentes.
+
+&ensp;Esse comportamento confirma que a combinação entre PD calibrada, retorno unitário e restrição de risco financeiro produz uma fronteira de decisão coerente com o objetivo do projeto. Em especial, o modelo praticamente não concede limite acima de aproximadamente 5,6% de PD calibrada, o que preserva a carteira em um patamar de risco médio bastante inferior ao da base total.
+
+![Taxa de aprovação por faixa de risco](../../assets/resultado_base_completa_pd_taxa_aprovacao.png)
+
+*Figura 5 — Taxa de aprovação por faixa de PD calibrada. Fonte: elaboração própria a partir de resultado_base_completa.csv.*
+
+### 4.4 Interpretação operacional
+
+&ensp;Em termos de negócio, os resultados indicam que a política ótima não é homogênea: o modelo seleciona com intensidade os clientes de menor risco e limita a exposição nos perfis intermediários e altos. A consequência é uma carteira aprovada com PD média de 1,52%, o que reforça a aderência do modelo ao apetite de risco definido para o problema.
+
+&ensp;A concentração de limites nas primeiras faixas também sugere uma solução operacionalmente prudente, pois reduz o volume de concessões elevadas sem necessidade de regras manuais adicionais. Assim, a solução obtida é compatível com uma estratégia de escalonamento automático de ofertas, mantendo rastreabilidade e controle sobre o risco agregado.
+
+### 4.5 Síntese dos resultados
+
+&ensp;Em síntese, a execução consolidada mostra que o modelo é capaz de processar uma base em larga escala, filtrar clientes de maior risco e concentrar o crédito em perfis com melhor relação entre retorno esperado e inadimplência. Os três gráficos desta seção resumem esse comportamento: volume aprovado, distribuição dos limites e seletividade por faixa de PD.
 
 ---
 
