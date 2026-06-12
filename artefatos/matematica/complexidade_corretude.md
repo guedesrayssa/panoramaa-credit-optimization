@@ -92,9 +92,9 @@ Seja **N** o número de clientes na base de entrada e **N' ≤ N** o número de 
 
 A etapa do solver é, em tese, a candidata natural a dominar, mas, nesta implementação, ela é limitada explicitamente por `max_iter = len(df_s) * 3` (linha 59 de `main.py`), com cada pivô custando O(N') (apenas m+1 = 2 linhas do tableau são atualizadas). Isso a coloca em **O(N'²)**, na mesma ordem do laço de corte bottom-up do pós-processamento, que recalcula um filtro e uma média sobre toda a carteira a cada cliente removido. Assim, **as duas etapas potencialmente quadráticas (solver e corte bottom-up) co-dominam** o custo total; as demais etapas são lineares e não competem assintoticamente.
 
-Vale uma observação sobre a diferença entre as duas: o Simplex está limitado de forma artificial pelo `max_iter`, enquanto o laço bottom-up acompanha a distribuição real de PD da carteira. Por isso, ainda que ambos sejam O(N'²), entendemos o bottom-up como o dominante na prática e o que de fato se observa ao rodar o algoritmo.
+Vale uma observação sobre a diferença entre as duas: o Simplex tipicamente executa Θ(N') iterações de custo O(N') cada, enquanto o laço bottom-up só é acionado quando a PD média da carteira excede `pd_ref`. Por isso, ainda que ambos sejam O(N'²) no pior caso, na prática o **solver é quem domina** o tempo — na base real ele respondeu por praticamente toda a execução (~32 min), com o bottom-up sem nenhum corte (Seção 2.5).
 
-Antes do laço principal, o Simplex faz uma pré-passagem O(N') (linhas 80 a 91 de `algoritmo_simplex.py`) que já fixa no limite superior os clientes com PD abaixo da referência financeira (`a_j = PD_j − pd_fin_ref ≤ 0`), sem pressionar a restrição R5. Com parte das variáveis já resolvida na entrada, o número de iterações efetivas costuma ficar bem abaixo do teto `max_iter = 3·N'`, o que sustenta o comportamento próximo de linear do caso médio (Seção 2.4).
+Antes do laço principal, o Simplex faz uma pré-passagem O(N') (linhas 80 a 91 de `algoritmo_simplex.py`) que já fixa no limite superior os clientes com PD abaixo da referência financeira (`a_j = PD_j − pd_fin_ref ≤ 0`), sem pressionar a restrição R5. Com parte das variáveis já resolvida na entrada, o número de iterações efetivas costuma ficar bem abaixo do teto `max_iter = 3·N'`, o que mantém o **número de iterações** próximo de linear no caso médio — embora o **tempo** permaneça Θ(N²), pois cada iteração custa O(N') (Seção 2.4).
 
 ---
 
@@ -134,15 +134,15 @@ A complexidade total é dominada conjuntamente pelo Simplex e pelo laço de cort
 |---|---|---|
 | Melhor caso | Dois regimes levam ao menor esforço: (a) `df_s` vazio (todos eliminados em R1/`pi_unit ≤ 0`), e solver e pós-processamento não são executados; ou (b) carteira saudável (N' > 0), em que o solver resolve sem iterações extras e a PD média já respeita `pd_ref`, de modo que o bottom-up não corta nenhum cliente | $\Omega(N)$ |
 | Pior caso | Todos os N clientes são elegíveis (N' = N), o Simplex consome toda a margem de `max_iter = 3N` e o corte bottom-up remove quase todos os clientes um a um | $O(N^2)$ |
-| Caso médio | Empiricamente próximo de **Θ(N)**. Dois motivos sustentam isso: (i) o Simplex resolve problemas práticos em um número de iterações da ordem de m a m·log N e, como aqui m = 1, isso costuma ser um número praticamente constante de pivôs, deixando o solver efetivamente linear em N; (ii) o laço bottom-up só degrada para Θ(N²) quando a PD média nasce bem acima de `pd_ref` e exige remover uma fração de Θ(N) clientes, o que é raro em bases saudáveis, onde a maioria já respeita o teto. A degradação para Θ(N²) aparece apenas nessa cauda desfavorável | Θ(N) típico, Θ(N²) na cauda |
+| Caso médio | O **número de iterações** do Simplex cresce de forma praticamente linear em N (expoente empírico ≈ 1,02; ver Seção 2.5) — com m = 1, cada variável sofre no máximo poucos flips. Como, porém, **cada iteração custa O(N)** (a regra de Bland varre toda a linha objetivo e o pivô atualiza a linha inteira — Seção 2.1), o **tempo do solver é Θ(N²)** já no caso médio. O laço bottom-up só acrescenta um segundo termo Θ(N²) quando a PD média nasce acima de `pd_ref` e força remover uma fração de Θ(N) clientes — raro em bases saudáveis (na base real, 0 cortes). O solver, portanto, domina o caso médio | Θ(N²) (iterações Θ(N), cada uma O(N)) |
 
 ---
 
 ### 2.5 Benchmark Empírico com Dados Reais
 
-Para corroborar a análise teórica, executamos o pipeline completo sobre 12 subamostras aleatórias da base real `amostra.parquet` (129.024 registros), com tamanhos de N distribuídos em escala logarítmica de 500 a 129.024. Em cada rodada instrumentamos o Simplex para contar o número exato de pivôs realizados e o laço bottom-up para contar o número de clientes removidos.
+Para corroborar a análise teórica, conduzimos dois experimentos complementares sobre a base real fornecida pela instituição financeira (aproximadamente 14 milhões de registros): **(A)** uma **varredura de escala**, executando o pipeline completo sobre 12 subamostras aleatórias com N distribuído em escala logarítmica de 500 a 129.024, para medir o crescimento empírico de iterações e tempo; e **(B)** uma **execução única sobre a base completa**, para observar o comportamento em produção. Em ambos instrumentamos o Simplex para contar o número exato de pivôs realizados e o laço bottom-up para contar os clientes removidos.
 
-**Resultados:**
+**(A) Varredura de escala — 12 subamostras:**
 
 | N (entrada) | N' (elegíveis) | Iterações Simplex | Cortes bottom-up | Tempo (s) |
 |---|---|---|---|---|
@@ -159,13 +159,26 @@ Para corroborar a análise teórica, executamos o pipeline completo sobre 12 sub
 | 77.880 | 15.163 | 7.098 | 0 | 0,22 |
 | 129.024 | 25.492 | 14.368 | 0 | 0,50 |
 
+**(B) Execução sobre a base completa:**
+
+- Solver utilizado: `bounded_simplex`
+- Base total (N): 13.808.309 clientes (1.826.035 elegíveis + 11.982.274 removidos no pré-processamento)
+- Clientes elegíveis que chegaram ao solver (N'): 1.826.035
+- Iterações do Simplex: 979.921
+- Clientes ajustados no pós-processamento (piso): 0
+- Clientes aprovados: 621.361 — Clientes recusados: 1.204.674
+- PD média (pós-processamento): 0,015221 (≤ `pd_ref` = 0,08)
+- Valor objetivo: R$ 91.905.840,76
+- Filtro de flag (`flag_enabled`): desativado
+- Tempo de execução: 1.915.033 ms (≈ 31,9 min)
+
 **Observações:**
 
-- **Expoente empírico do Simplex ≈ 1,02**: ajustando uma reta em escala log-log sobre os pares (N', iterações), obtém-se inclinação de 1,02, ou seja, o crescimento é praticamente linear em N', confirmando o caso médio Θ(N) documentado na seção 2.4.
-- **Bottom-up com 0 cortes em todos os pontos**: a PD média da carteira elegível (calculada após o pré-processamento) já nasceu abaixo de `pd_ref = 0,08` em toda a base. Isso corrobora a observação de que o laço bottom-up quadrático só é ativado na cauda desfavorável da distribuição de risco, que não ocorre nesta base.
-- **Tempo sub-linear até N' ≈ 5.000**: para subamostras menores, o tempo de parede (de 0,00 a 0,07 s) é dominado pelo overhead de carregamento, com o Simplex terminando em milissegundos. A partir de N' > 5.000, o crescimento do tempo acompanha o ajuste linear.
+- **Iterações crescem linearmente (expoente empírico ≈ 1,02):** ajustando uma reta em escala log-log sobre os pares (N', iterações) da varredura (A), obtém-se inclinação de 1,02. A execução completa (B) é coerente com essa reta: 979.921 ≈ 0,54 · 1.826.035. As iterações são, portanto, **Θ(N')**, e não constantes — com m = 1, o número de pivôs acompanha de perto o número de variáveis que sofrem flip ou entram na base.
+- **O tempo de parede cresce de forma ~quadrática:** nas subamostras pequenas (A) o tempo (0–0,5 s) é dominado pelo overhead de carregamento e parece linear, mas a execução completa (B) revela o termo **O(N'²)**: cada um dos ~Θ(N') pivôs custa O(N') (Seção 2.1), e a extrapolação quadrática da tabela (A) prevê algo da ordem de 2 a 3 mil segundos para N' ≈ 1,83 milhão — na mesma ordem dos 1.915 s medidos. Ou seja, **as iterações são lineares, mas o tempo do solver é O(N'²)**, exatamente como a Seção 2.1 antecipa.
+- **Bottom-up sem cortes:** a PD média da carteira elegível já nasce abaixo de `pd_ref = 0,08` em todas as 12 subamostras (coluna "Cortes bottom-up" da tabela A, toda zerada); na base completa, a PD média pós-processamento permanece em 0,015221, bem abaixo do teto, indicando que o laço de corte também não foi acionado. Isso corrobora que o bottom-up quadrático só dispara na cauda desfavorável da distribuição de risco, que não ocorre nesta base.
 
-O gráfico abaixo apresenta os dois painéis do benchmark: à esquerda, iterações do Simplex em escala log-log comparadas às referências O(N) e O(N²); à direita, tempo de execução com ajuste linear e quadrático sobrepostos.
+O gráfico abaixo refere-se à varredura (A): à esquerda, iterações do Simplex em escala log-log comparadas às referências O(N) e O(N²) (as iterações acompanham a reta O(N)); à direita, tempo de execução no intervalo medido (até N' ≈ 25 mil), ainda na faixa dominada por overhead. A execução completa (B) estende a curva de tempo para o regime O(N'²) descrito acima.
 
 ![Gráfico de complexidade empírica vs. teórica](../../assets/grafico_complexidade.png)
 
