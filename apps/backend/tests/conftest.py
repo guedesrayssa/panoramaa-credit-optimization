@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from apps.backend.core.auth import create_access_token
 from apps.backend.main import create_app
 
 
@@ -36,8 +37,19 @@ def client(monkeypatch) -> TestClient:
 
     monkeypatch.setenv("DATABASE_URL", "postgresql://test")
     monkeypatch.setattr("apps.backend.core.db.create_pool", _create_pool)
+    async def _get_user(self, usuario_id):
+        return {
+            "usuario_id": usuario_id,
+            "nome": "Usuário de teste",
+            "email": "teste@example.com",
+            "criado_em": "2026-06-09T00:00:00Z",
+        }
+
+    monkeypatch.setattr("apps.backend.repositories.user_repository.UserRepository.get", _get_user)
 
     app = create_app()
     app.state.db_pool = _DummyPool()
 
-    return TestClient(app)
+    test_client = TestClient(app)
+    test_client.headers.update({"Authorization": f"Bearer {create_access_token({'sub': 1})}"})
+    return test_client

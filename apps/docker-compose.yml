@@ -12,6 +12,21 @@ services:
       interval: 5s
       retries: 10
 
+  db-migrate:
+    image: postgres:17-alpine
+    env_file: .env
+    volumes:
+      - ./db/migrations:/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "for f in /migrations/*.sql; do
+               echo \"Applying $$f...\";
+               psql \"$$DATABASE_URL\" -f \"$$f\";
+             done && echo 'Migrations done.'"
+    restart: "no"
+
   redis:
     image: redis:7-alpine
     ports:
@@ -50,12 +65,30 @@ services:
     env_file: .env
     ports:
       - "8001:8000"
+    volumes:
+      - uploads_tmp:/uploads
     depends_on:
-      db:
-        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       minio:
+        condition: service_started
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    env_file: .env
+    environment:
+      VITE_API_URL: http://localhost:8001/api/v1
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      backend:
         condition: service_started
 
   worker:
@@ -63,9 +96,11 @@ services:
       context: .
       dockerfile: Dockerfile.algoritmo
     env_file: .env
+    volumes:
+      - uploads_tmp:/uploads
     depends_on:
-      db:
-        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       minio:
@@ -74,3 +109,4 @@ services:
 volumes:
   postgres_data:
   minio_data:
+  uploads_tmp:

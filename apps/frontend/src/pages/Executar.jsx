@@ -1,38 +1,106 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { api } from '../services/api';
 import './Executar.css';
 
-function Executar({ setActiveTab }) {
+const SHARED_FIELDS = ['inadFisica', 'inadFinanceira', 'lgd', 'interchange', 'utilizacao', 'limMin', 'minClientes', 'minVolume'];
+
+function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user, uploadedFile, selectedCsv, sharedParams, onSharedParamsChange }) {
+  const userId = user?.usuario_id;
   const [step, setStep] = useState(1);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [executionId, setExecutionId] = useState(null);
+  const [error, setError] = useState('');
+  const pollTimeoutRef = useRef(null);
+  const taskIdRef = useRef(null);
+  const paramsRef = useRef(null);
+  const completionFiredRef = useRef(false);
+  const isActiveRef = useRef(false);
+  const onComparisonCreatedRef = useRef(onComparisonCreated);
+  useEffect(() => { onComparisonCreatedRef.current = onComparisonCreated; }, [onComparisonCreated]);
+  const onExecutionCompleteRef = useRef(onExecutionComplete);
+  useEffect(() => { onExecutionCompleteRef.current = onExecutionComplete; }, [onExecutionComplete]);
+  const setActiveTabRef = useRef(setActiveTab);
+  useEffect(() => { setActiveTabRef.current = setActiveTab; }, [setActiveTab]);
 
-  // Form State
-  const [formData, setFormData] = useState({
-    inadFisica: '',
-    inadFinanceira: '',
-    lgd: '',
-    interchange: '1.75',
-    utilizacao: '75',
-    limMin: '200',
-    minClientes: '',
-    minVolume: '',
-  });
+  const [formData, setFormData] = useState(() => ({
+    inadFisica: sharedParams?.inadFisica || '',
+    inadFinanceira: sharedParams?.inadFinanceira || '',
+    lgd: sharedParams?.lgd || '',
+    interchange: sharedParams?.interchange || '1.75',
+    utilizacao: sharedParams?.utilizacao || '75',
+    limMin: sharedParams?.limMin || '200',
+    minClientes: sharedParams?.minClientes || '',
+    minVolume: sharedParams?.minVolume || '',
+  }));
+
+  // Sync shared params into formData whenever they change externally (e.g. from Ajustes)
+  useEffect(() => {
+    if (!sharedParams) return;
+    setFormData((prev) => {
+      const next = { ...prev };
+      SHARED_FIELDS.forEach((f) => {
+        if (sharedParams[f] !== undefined && sharedParams[f] !== '') next[f] = sharedParams[f];
+      });
+      return next;
+    });
+  }, [sharedParams]);
 
   const handleInputChange = (field, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (SHARED_FIELDS.includes(field) && onSharedParamsChange) {
+      onSharedParamsChange((prev) => ({ ...prev, [field]: value }));
+    }
   };
 
-  const handleNext = (e) => {
+  const handleNext = async (e) => {
     e.preventDefault();
     if (step === 1) {
       setStep(2);
-    } else {
-      setIsLoading(true);
-      setProgress(0);
+      return;
+    }
+
+    setIsLoading(true);
+    setProgress(0);
+    setError('');
+    setExecutionId(null);
+    taskIdRef.current = null;
+    completionFiredRef.current = false;
+
+    try {
+      const params = {
+        pd_ref: Number(formData.inadFisica) / 100,
+        pd_fin_ref: Number(formData.inadFinanceira) / 100,
+        lgd: Number(formData.lgd) / 100,
+        r: Number(formData.interchange) / 100,
+        u: Number(formData.utilizacao) / 100,
+        l_min: Number(formData.limMin),
+        min_clientes: formData.minClientes ? Number(formData.minClientes) : undefined,
+        min_volume: formData.minVolume ? Number(formData.minVolume) : undefined,
+      };
+
+      let run;
+      if (uploadedFile instanceof File) {
+        const formData = new FormData();
+        formData.append('file', uploadedFile);
+        formData.append('parametros', JSON.stringify(params));
+        formData.append('base_origem', selectedCsv || uploadedFile.name);
+        run = await api.upload('/run/upload', formData);
+      } else {
+        run = await api.post('/run', {
+          usuario_id: userId,
+          dataset: 'mock',
+          parametros: params,
+          base_origem: 'mock',
+        });
+      }
+
+      paramsRef.current = params;
+      setExecutionId(run.execucao_id);
+    } catch (err) {
+      setError(err.message || 'Erro ao iniciar execução.');
+      setIsLoading(false);
     }
   };
 
@@ -44,43 +112,97 @@ function Executar({ setActiveTab }) {
     }
   };
 
-  const handleCancelLoading = () => {
+  const handleCancelLoading = async () => {
+    if (taskIdRef.current) {
+      try {
+        await api.delete(`/optimize/tasks/${taskIdRef.current}?terminate=true`);
+      } catch {
+        // Ignore errors; task may have already finished.
+      }
+    }
+    if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
     setIsLoading(false);
     setProgress(0);
+    setExecutionId(null);
+    taskIdRef.current = null;
   };
 
-  // Progress Simulation Effect
+  // Poll execution status
   useEffect(() => {
-    if (!isLoading) return;
+    if (!isLoading || !executionId) return;
 
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          return 100;
+    // Mark this effect instance as the active poller. Any stale poll from a
+    // previous effect run checks isActiveRef.current before proceeding and
+    // stops immediately when it finds false.
+    isActiveRef.current = true;
+
+    const poll = async () => {
+      if (!isActiveRef.current) return;
+      try {
+        const exec = await api.get(`/executions/${executionId}`);
+        if (!isActiveRef.current) return;
+
+        if (exec.task_id) taskIdRef.current = exec.task_id;
+
+        if (exec.status === 'em_fila') setProgress(15);
+        else if (exec.status === 'em_execucao') setProgress(60);
+        else if (exec.status === 'concluida') {
+          if (completionFiredRef.current) return;
+          completionFiredRef.current = true;
+          setProgress(100);
+          if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
+
+          // Primary done — fire comparison with idempotency key so the
+          // backend rejects any duplicate that might slip through.
+          if (paramsRef.current) {
+            const capturedExecId = executionId;
+            api.post('/comparisons', {
+              usuario_id: userId,
+              parametros: paramsRef.current,
+              base_origem: 'mock',
+              base_hash: null,
+              primary_execucao_id: capturedExecId,
+            }).then((cmp) => {
+              onComparisonCreatedRef.current?.(capturedExecId, cmp.comparacao_id);
+            }).catch((err) => {
+              // 409 with existing comparacao_id means it was already created — still propagate
+              if (err?.status === 409 && err?.body?.comparacao_id) {
+                onComparisonCreatedRef.current?.(capturedExecId, err.body.comparacao_id);
+              }
+            });
+          }
+
+          setTimeout(() => {
+            setIsLoading(false);
+            setProgress(0);
+            setStep(1);
+            onExecutionCompleteRef.current?.(executionId);
+            setActiveTabRef.current?.('resultados');
+          }, 800);
+          return;
+        } else if (exec.status === 'falhou' || exec.status === 'revogada') {
+          setError(exec.mensagem_erro || `Execução ${exec.status}.`);
+          setIsLoading(false);
+          return;
         }
-        return prev + 1;
-      });
-    }, 60); // 100 * 60ms = 6 seconds total loading time
-
-    return () => clearInterval(interval);
-  }, [isLoading]);
-
-  // Handle completion
-  useEffect(() => {
-    if (progress === 100 && isLoading) {
-      const timeout = setTimeout(() => {
+      } catch (err) {
+        if (!isActiveRef.current) return;
+        setError(err.message || 'Erro ao consultar status da execução.');
         setIsLoading(false);
-        setProgress(0);
-        setStep(1);
-        if (setActiveTab) {
-          setActiveTab('resultados');
-        }
-      }, 1500);
+        return;
+      }
 
-      return () => clearTimeout(timeout);
-    }
-  }, [progress, isLoading, setActiveTab]);
+      if (!isActiveRef.current) return;
+      pollTimeoutRef.current = setTimeout(poll, 2000);
+    };
+
+    poll();
+
+    return () => {
+      isActiveRef.current = false;
+      if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
+    };
+  }, [isLoading, executionId, userId]);
 
   // p5.js Animation Effect
   useEffect(() => {
@@ -193,7 +315,7 @@ function Executar({ setActiveTab }) {
               <div className="loading-bar-fill" style={{ width: `${progress}%` }}></div>
             </div>
             <div className="loading-bar-footer">
-              <span>Processando 47.832 clientes da safra M3...</span>
+              <span>Processando os clientes, isso pode levar alguns minutos</span>
               <span>~{secondsRemaining}s restantes</span>
             </div>
           </div>
@@ -231,6 +353,12 @@ function Executar({ setActiveTab }) {
 
   return (
     <div className="executar-container">
+      {error && (
+        <div style={{ color: '#EF4444', marginBottom: '16px', padding: '12px 16px', background: '#FEF2F2', borderRadius: '8px' }}>
+          {error}
+        </div>
+      )}
+
       {/* Steps Progress Indicator */}
       <div className="steps-indicator">
         <div className={`step-item ${step === 1 ? 'active' : 'inactive'}`}>

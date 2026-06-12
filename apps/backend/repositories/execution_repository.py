@@ -7,7 +7,8 @@ EXECUTION_COLUMNS = """
     execucao_id, usuario_id, file_id, timestamp_inicio, timestamp_fim, status,
     parametros, base_origem, base_hash, num_clientes_entrada,
     num_clientes_elegiveis, num_clientes_aprovados, tempo_execucao_seg,
-    valor_objetivo_lp, lucro_total_realizado, mensagem_erro
+    valor_objetivo_lp, lucro_total_realizado, mensagem_erro,
+    solver, tempo_execucao_ms, num_iteracoes
 """
 
 
@@ -47,7 +48,7 @@ class ExecutionRepository:
         )
         return dict(row)
 
-    async def create_enqueued(self, usuario_id: int, parametros: dict, base_origem: str | None, base_hash: str | None) -> dict:
+    async def create_enqueued(self, usuario_id: int, parametros: dict, base_origem: str | None, base_hash: str | None, solver: str = "bounded_simplex") -> dict:
         row = await self.connection.fetchrow(
             f"""
             INSERT INTO execucoes (
@@ -56,15 +57,17 @@ class ExecutionRepository:
                 timestamp_enfileirado,
                 parametros,
                 base_origem,
-                base_hash
+                base_hash,
+                solver
             )
-            VALUES ($1, 'em_fila', NOW(), $2::jsonb, $3, $4)
+            VALUES ($1, 'em_fila', NOW(), $2::jsonb, $3, $4, $5)
             RETURNING {EXECUTION_COLUMNS}
             """,
             usuario_id,
             parametros,
             base_origem,
             base_hash,
+            solver,
         )
         return dict(row)
 

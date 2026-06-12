@@ -1,47 +1,43 @@
-import { useState } from 'react';
 import './Ajustes.css';
 
-function Ajustes() {
-  // Sliders state representing credit parameters
-  const [pd, setPd] = useState(13.3); // in % (Probabilidade de Inadimplência)
-  const [propensao, setPropensao] = useState(70); // in % (Propensão de contratação)
-  const [capacidade, setCapacidade] = useState(5000); // in BRL (Capacidade de Pagamento)
-  const [interchange, setInterchange] = useState(1.75); // in % (Taxa de interchange)
-  const [lgd, setLgd] = useState(80); // in % (Perda dado o Default)
+// Valores de referência fixos para a curva — representam um cliente típico
+// e são usados apenas na visualização, não afetam o solver
+const REF_PROPENSAO = 75;  // % de utilização média (mesmo valor padrão de `u`)
+const REF_CAPACIDADE = 5000; // BRL — capacidade de pagamento de referência
 
-  // Calculations based on the algorithm logic
-  const pdVal = pd / 100;
+function Ajustes({ params, onParamsChange }) {
+  const interchange = parseFloat(params?.interchange) || 1.75;
+  const lgd = parseFloat(params?.lgd) || 80;
+  // pd_ref é o teto de aprovação definido em Executar — exibido como linha de corte na curva
+  const pdRef = parseFloat(params?.inadFisica) || 8.0;
+
+  const setInterchange = (val) => onParamsChange({ ...params, interchange: val.toFixed(3) });
+  const setLgd = (val) => onParamsChange({ ...params, lgd: val.toFixed(2) });
+
   const lgdVal = lgd / 100;
   const rVal = interchange / 100;
 
-  // Monthly model calculation:
-  // Retorno = interchange rate (r)
-  // Perda = PD * LGD
-  // Pi unitário = Retorno - Perda
+  // Balança: usando pd_ref como referência para a perda esperada
   const retorno = rVal;
-  const perda = pdVal * lgdVal;
+  const perda = (pdRef / 100) * lgdVal;
   const piUnit = retorno - perda;
 
-  // Threshold where pi_unit is 0:
-  // PD_threshold = r / LGD
+  // Teto de PD onde pi_unit = 0: PD_max = r / LGD
   const pdThreshold = lgdVal > 0 ? (rVal / lgdVal) * 100 : 0;
 
-  // Bar widths scaling for horizontal layout (max 100%)
-  const maxVal = Math.max(retorno, perda, 0.05); // ensure min value to avoid zero scaling
+  const maxVal = Math.max(retorno, perda, 0.05);
   const retornoWidth = (retorno / maxVal) * 100;
   const perdaWidth = (perda / maxVal) * 100;
 
-  // Formatting function for BRL Currency
-  const formatCurrencyValue = (val) => {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(val);
-  };
+  const formatCurrencyValue = (val) =>
+    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(val);
 
-  // Generate 7 points for the Line Chart representing PD from 0% to 30%
+  // Curva de sensibilidade: PD de 0% a 30%, usando valores de referência fixos
   const points = [];
   for (let i = 0; i <= 6; i++) {
     const tempPd = i * 5;
     const decay = (tempPd * lgd) / 100;
-    const tempLimit = Math.max(200, capacidade * 1.5 * (1 - decay / 50) * (propensao / 100));
+    const tempLimit = Math.max(200, REF_CAPACIDADE * 1.5 * (1 - decay / 50) * (REF_PROPENSAO / 100));
     points.push({ pd: tempPd, limit: tempLimit });
   }
 
@@ -52,11 +48,8 @@ function Ajustes() {
   const pathD = points.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${getX(p.pd)} ${getY(p.limit)}`).join(' ');
   const areaD = `M ${getX(0)} 140 ${points.map(p => `L ${getX(p.pd)} ${getY(p.limit)}`).join(' ')} L ${getX(30)} 140 Z`;
 
-  // Calculate coordinates for current selected PD point on the curve
-  const currentDecay = (pd * lgd) / 100;
-  const currentLimit = Math.max(200, capacidade * 1.5 * (1 - currentDecay / 50) * (propensao / 100));
-  const currentX = getX(pd);
-  const currentY = getY(currentLimit);
+  // Linha de corte: posição do teto pd_ref na curva
+  const cutoffX = Math.min(getX(pdRef), getX(30));
 
   return (
     <div className="ajustes-page-layout" style={{ width: '100%' }}>
@@ -64,94 +57,51 @@ function Ajustes() {
         {/* Parameters Panel */}
         <div className="ajustes-card parametros-card">
           <h3 className="ajustes-card-title">Parâmetros do Modelo</h3>
-          
+
+          <p style={{ fontSize: '0.8rem', color: '#64748B', marginBottom: '16px', lineHeight: 1.5 }}>
+            Parâmetros globais do solver — aplicados uniformemente a toda a carteira.
+            Atributos individuais de cada cliente (PD, propensão, capacidade de pagamento)
+            são lidos diretamente da base CSV enviada.
+          </p>
+
           <div className="sliders-list">
-            {/* Slider 1: PD */}
+            {/* Slider: Interchange */}
             <div className="slider-group">
               <div className="slider-header">
-                <span className="slider-label">PD (Probabilidade de Inadimplência)</span>
-                <span className="slider-value-display">{pd.toFixed(1).replace('.', ',')}%</span>
-              </div>
-              <input 
-                type="range" 
-                min="0" 
-                max="30" 
-                step="0.1"
-                value={pd} 
-                onChange={(e) => setPd(parseFloat(e.target.value))}
-                className="ajustes-range-input"
-              />
-            </div>
-
-            {/* Slider 2: Propensão */}
-            <div className="slider-group">
-              <div className="slider-header">
-                <span className="slider-label">Propensão de Contratação</span>
-                <span className="slider-value-display">{propensao}%</span>
-              </div>
-              <input 
-                type="range" 
-                min="0" 
-                max="100" 
-                step="1"
-                value={propensao} 
-                onChange={(e) => setPropensao(parseInt(e.target.value))}
-                className="ajustes-range-input"
-              />
-            </div>
-
-            {/* Slider 3: Capacidade */}
-            <div className="slider-group">
-              <div className="slider-header">
-                <span className="slider-label">Capacidade de Pagamento Mensal</span>
-                <span className="slider-value-display">
-                  {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(capacidade)}
-                </span>
-              </div>
-              <input 
-                type="range" 
-                min="1000" 
-                max="20000" 
-                step="500"
-                value={capacidade} 
-                onChange={(e) => setCapacidade(parseInt(e.target.value))}
-                className="ajustes-range-input"
-              />
-            </div>
-
-            {/* Slider 4: Interchange */}
-            <div className="slider-group">
-              <div className="slider-header">
-                <span className="slider-label">Taxa de Interchange (r)</span>
+                <span className="slider-label">Taxa de Interchange Mensal (r)</span>
                 <span className="slider-value-display">{interchange.toFixed(2).replace('.', ',')}%</span>
               </div>
-              <input 
-                type="range" 
-                min="0.5" 
-                max="5.0" 
+              <input
+                type="range"
+                min="0.5"
+                max="5.0"
                 step="0.05"
-                value={interchange} 
+                value={interchange}
                 onChange={(e) => setInterchange(parseFloat(e.target.value))}
                 className="ajustes-range-input"
               />
             </div>
 
-            {/* Slider 5: LGD */}
+            {/* Slider: LGD */}
             <div className="slider-group">
               <div className="slider-header">
-                <span className="slider-label">LGD (Perda dado o Default)</span>
-                <span className="slider-value-display">{lgd}%</span>
+                <span className="slider-label">LGD — Perda dado o Default</span>
+                <span className="slider-value-display">{lgd.toFixed(0)}%</span>
               </div>
-              <input 
-                type="range" 
-                min="10" 
-                max="100" 
+              <input
+                type="range"
+                min="10"
+                max="100"
                 step="1"
-                value={lgd} 
-                onChange={(e) => setLgd(parseInt(e.target.value))}
+                value={lgd}
+                onChange={(e) => setLgd(parseFloat(e.target.value))}
                 className="ajustes-range-input"
               />
             </div>
+          </div>
+
+          <div style={{ marginTop: '16px', padding: '10px 14px', background: '#F1F5F9', borderRadius: '8px', fontSize: '0.8rem', color: '#475569' }}>
+            <strong>Teto de PD (pd_ref):</strong> {pdRef.toFixed(2).replace('.', ',')}% — configurado em Nova Execução
           </div>
         </div>
 
@@ -222,8 +172,9 @@ function Ajustes() {
         <div className="contexto-uso-card">
           <span className="contexto-uso-badge">Visualização de Sensibilidade Matemática</span>
           <p className="contexto-uso-text">
-            Este gráfico de linha interativo mapeia o limite sugerido ótimo em relação à probabilidade de inadimplência (PD) de 0% a 30%. 
-            O ponto destacado indica a configuração atual do slider, e a curva se ajusta dinamicamente ao mover LGD, Capacidade e Propensão.
+            Curva teórica do limite sugerido em função da PD do cliente (0%–30%), para os parâmetros de interchange e LGD configurados.
+            A linha vermelha indica o teto de PD definido em Nova Execução — clientes acima desse limiar são reprovados pelo solver.
+            Valores de referência usados na curva: propensão {REF_PROPENSAO}%, capacidade {formatCurrencyValue(REF_CAPACIDADE)}/mês.
           </p>
         </div>
 
@@ -274,18 +225,14 @@ function Ajustes() {
               <circle key={idx} cx={getX(p.pd)} cy={getY(p.limit)} r="4" fill="#FFFFFF" stroke="#00A3E0" strokeWidth="2" />
             ))}
             
-            {/* Current point highlight */}
-            {pd <= 30 && (
+            {/* Linha de corte: teto de PD (pd_ref) configurado em Nova Execução */}
+            {pdRef <= 30 && (
               <g>
-                <line x1={currentX} y1="140" x2={currentX} y2={currentY} stroke="#00A3E0" strokeDasharray="3 3" strokeWidth="1.5" />
-                <circle cx={currentX} cy={currentY} r="7" fill="#00A3E0" opacity="0.3" className="pulse-animation" />
-                <circle cx={currentX} cy={currentY} r="5" fill="#00A3E0" stroke="#FFFFFF" strokeWidth="1.5" />
-                
-                {/* Floating tooltip label */}
-                <g transform={`translate(${currentX - 50}, ${currentY - 32})`}>
-                  <rect x="0" y="0" width="100" height="20" rx="4" fill="#0F172A" />
-                  <text x="50" y="13" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="700">
-                    {formatCurrencyValue(currentLimit)}
+                <line x1={cutoffX} y1="40" x2={cutoffX} y2="140" stroke="#EF4444" strokeDasharray="5 3" strokeWidth="1.5" />
+                <g transform={`translate(${cutoffX - 42}, 28)`}>
+                  <rect x="0" y="0" width="84" height="18" rx="4" fill="#FEF2F2" stroke="#EF4444" strokeWidth="1" />
+                  <text x="42" y="12" textAnchor="middle" fill="#EF4444" fontSize="9" fontWeight="700">
+                    Teto PD: {pdRef.toFixed(1).replace('.', ',')}%
                   </text>
                 </g>
               </g>

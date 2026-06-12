@@ -3,14 +3,13 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import algoritmo_simplex as s
 from .lp_builder import build_lp
 from .mock_data import load_mock_data
 from .storage import read_dataframe_from_storage
 from .postprocess import postprocess
 from .preprocess import preprocess
+from .solvers.factory import get_solver
 from .worker import celery_app
-import os
 from decimal import Decimal
 
 
@@ -38,7 +37,10 @@ def _load_dataframe(payload: dict) -> pd.DataFrame:
     if not data_path:
         raise ValueError("data_path nao informado para dataset='file'.")
 
-    df = pd.read_parquet(data_path)
+    if data_path.endswith(".csv"):
+        df = pd.read_csv(data_path)
+    else:
+        df = pd.read_parquet(data_path)
     limit = payload.get("limit")
     if limit:
         df = df.head(int(limit))
@@ -69,6 +71,8 @@ def _to_token(row: pd.Series) -> str:
 
 def _run_optimization(payload: dict) -> dict:
     params = _get_params(payload)
+    solver_nome = payload.get("solver", "bounded_simplex")
+    solver      = get_solver(solver_nome)
 
     df = _load_dataframe(payload)
     df_s = preprocess(df, params["r"], params["u"], params["lgd"], params["T"])
@@ -95,7 +99,10 @@ def _run_optimization(payload: dict) -> dict:
             "clients": [],
         }
 
-    x, z = s.simplex(lp["c"], lp["A"], lp["b"])
+    max_iter = max(10_000, len(df_s) * 3)
+    result   = solver.solve(lp["c"], lp["A"], lp["b"], lp["bounds"],
+                            max_iter=max_iter)
+    x, z     = result.x, result.z
     out, z, pd_media = postprocess(df_s, (x, z), params["l_min"], params["pd_ref"])
 
     accepted = out["L_star"] >= params["l_min"]
@@ -127,7 +134,10 @@ def _run_optimization(payload: dict) -> dict:
         "aprovados": aprovados,
         "recusados": int(len(out) - aprovados),
         "pd_media": float(pd_media),
-        "valor_objetivo": float(z),
+        "valor_objetivo": float(result.z),
+        "solver":         solver_nome,
+        "tempo_ms":       result.tempo_ms,
+        "n_iteracoes":    result.n_iteracoes,
     }
 
     return {
@@ -192,28 +202,26 @@ def run_optimization_task(payload: dict | None = None) -> dict:
             "clients": clients,
         }
 
-    # Prefer reusing backend optimization implementation (produces rows
-    # compatíveis com a tabela `resultados`). The backend service is async,
-    # so run it in a short-lived event loop.
-    try:
-        from apps.backend.services.optimization_service import OptimizationService
-        import asyncio
+    _ALLOWED_MOTIVOS = {"flag_filtro", "retorno_negativo", "pd_alta_pos_processamento"}
 
-        results_rows = asyncio.run(OptimizationService().run_optimization(execucao_id, payload.get("params", {})))
-    except Exception:
-        # Fallback to local implementation if backend service is not importable.
-        # If the local solver still fails for the mock dataset, return a safe
-        # synthetic payload so queue/integration tests can validate the worker.
-        try:
-            results = _run_optimization(payload)
-        except Exception:
-            results = _fallback_result()
+    def _map_motivo(c):
+        if c.get("status") == "ACEITO":
+            return None
+        motivo = c.get("motivo") or ""
+        if motivo in _ALLOWED_MOTIVOS:
+            return motivo
+        pi = c.get("pi_unit")
+        if pi is not None and float(pi) <= 0:
+            return "retorno_negativo"
+        l_star = c.get("L_star")
+        if l_star is not None and float(l_star) <= 0:
+            return "retorno_negativo"
+        return "pd_alta_pos_processamento"
 
-        # transform simplified clients -> minimal rows if possible
-        # NOTE: prefer backend service; this fallback will try to map fields conservatively
-        results_rows = []
-        for idx, c in enumerate(results.get("clients", [])):
-            results_rows.append(
+    def _transform_clients(raw_clients):
+        rows = []
+        for idx, c in enumerate(raw_clients):
+            rows.append(
                 {
                     "execucao_id": execucao_id,
                     "cliente_id": c.get("token") or f"CLI-{idx+1:05d}",
@@ -231,18 +239,50 @@ def run_optimization_task(payload: dict | None = None) -> dict:
                     "lucro_realizado": (_as_decimal(c.get("pi_unit")) * _as_decimal(c.get("p")) * _as_decimal(c.get("L_star"))) if c.get("status") == "ACEITO" else Decimal("0.0000"),
                     "elegivel": True,
                     "aprovado": c.get("status") == "ACEITO",
-                    "motivo_rejeicao": c.get("motivo"),
+                    "motivo_rejeicao": _map_motivo(c),
                 }
             )
+        return rows
 
-        if not execucao_id:
-            if results_rows:
-                return {"summary": results.get("summary", {}), "clients": results_rows}
-            return results
+    # When a real file path is provided, always use the local solver which
+    # reads data_path directly. Only use OptimizationService for mock runs.
+    if payload.get("dataset") == "file" or payload.get("data_path"):
+        try:
+            results = _run_optimization(payload)
+        except Exception:
+            results = _fallback_result()
+        result_summary = results.get("summary", {})
+        results_rows = _transform_clients(results.get("clients", []))
+    else:
+        # For mock runs, prefer the backend OptimizationService (returns full DB rows).
+        try:
+            from apps.backend.services.optimization_service import OptimizationService
+            import asyncio
+
+            results_rows = asyncio.run(OptimizationService().run_optimization(execucao_id, payload.get("params", {})))
+            result_summary = {}
+        except Exception:
+            # Fallback to local implementation if backend service is not importable.
+            try:
+                results = _run_optimization(payload)
+            except Exception:
+                results = _fallback_result()
+            result_summary = results.get("summary", {})
+            results_rows = _transform_clients(results.get("clients", []))
 
     # If no execucao_id provided, just return the computed summary/result
     if not execucao_id:
-        return {"summary": results.get("summary", {}) if isinstance(results, dict) else {}, "clients": results_rows}
+        summary = result_summary if result_summary else results.get("summary", {})
+        if not summary and results_rows:
+            aprovados = sum(1 for r in results_rows if r.get("aprovado"))
+            summary = {
+                "total_clientes": len(results_rows),
+                "aprovados": aprovados,
+                "recusados": len(results_rows) - aprovados,
+            }
+        return {"summary": summary, "clients": results_rows}
+
+    result_summary = locals().get("result_summary", {})
 
     # Persist results into the database via psycopg2 to keep worker sync and simple.
     try:
@@ -294,19 +334,40 @@ def run_optimization_task(payload: dict | None = None) -> dict:
                     valor_objetivo = sum([r[12] or 0 for r in values])
                     lucro_total = sum([r[13] or 0 for r in values if r[15]])
 
-                    # Update execucoes status
+                    # r[14] = elegivel, r[15] = aprovado
+                    n_entrada   = len(values)
+                    n_elegiveis = sum(1 for r in values if r[14])
+                    n_aprovados = sum(1 for r in values if r[15])
+
+                    # Update execucoes status with solver metrics
                     cur.execute(
                         """
                         UPDATE execucoes
                         SET status = 'concluida',
                             timestamp_inicio = COALESCE(timestamp_inicio, NOW()),
                             timestamp_fim = NOW(),
+                            solver = %s,
+                            tempo_execucao_ms = %s,
+                            num_iteracoes = %s,
                             valor_objetivo_lp = %s,
                             lucro_total_realizado = %s,
+                            num_clientes_entrada = %s,
+                            num_clientes_elegiveis = %s,
+                            num_clientes_aprovados = %s,
                             mensagem_erro = NULL
                         WHERE execucao_id = %s
                         """,
-                        (valor_objetivo, lucro_total, execucao_id),
+                        (
+                            payload.get("solver", "bounded_simplex"),
+                            int(result_summary.get("tempo_ms", 0)),
+                            result_summary.get("n_iteracoes", 0),
+                            valor_objetivo,
+                            lucro_total,
+                            n_entrada,
+                            n_elegiveis,
+                            n_aprovados,
+                            execucao_id,
+                        ),
                     )
         finally:
             conn.close()
@@ -344,6 +405,17 @@ def run_optimization_task(payload: dict | None = None) -> dict:
         except Exception:
             pass
         raise
+    finally:
+        # Remove temp upload file created by /run/upload endpoint
+        tmp_path = payload.get("data_path")
+        if tmp_path and os.path.isfile(tmp_path):
+            import tempfile
+            abs_path = os.path.abspath(tmp_path)
+            if abs_path.startswith(tempfile.gettempdir()) or abs_path.startswith("/uploads"):
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
 
     # Return the original summary/result to callers (used by status/result endpoints)
     return {"summary": {}, "clients": results_rows}

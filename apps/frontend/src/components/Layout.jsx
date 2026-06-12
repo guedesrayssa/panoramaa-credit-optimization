@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api } from '../services/api';
 import Sidebar from './Sidebar';
 import './Layout.css';
 
@@ -20,6 +21,9 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [uploadStep, setUploadStep] = useState(1);
   const [fileName, setFileName] = useState('');
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   // Map internal tab keys to clean user-facing titles
   const pageTitles = {
@@ -61,6 +65,9 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
               className={`header-upload-btn ${isCsvUploaded ? 'uploaded' : ''}`}
               onClick={() => {
                 setUploadStep(1);
+                setFileName('');
+                setSelectedFile(null);
+                setUploadError('');
                 setIsModalOpen(true);
               }}
               title="Subir nova base CSV"
@@ -117,39 +124,62 @@ function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedC
                   <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
                     Arraste ou clique para selecionar o arquivo
                   </span>
-                  <input 
-                    type="file" 
-                    id="csv-file-input" 
-                    accept=".csv" 
-                    style={{ display: 'none' }} 
+                  <input
+                    type="file"
+                    id="csv-file-input"
+                    accept=".csv,.parquet"
+                    style={{ display: 'none' }}
                     onChange={(e) => {
                       if (e.target.files && e.target.files[0]) {
                         setFileName(e.target.files[0].name);
+                        setSelectedFile(e.target.files[0]);
+                        setUploadError('');
                       }
                     }}
                   />
                 </div>
                 
-                <div style={{ marginTop: '24px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
-                  <button 
-                    type="button" 
+                <div style={{
+                  marginTop: '16px',
+                  padding: '10px 14px',
+                  background: '#FFFBEB',
+                  border: '1px solid #FCD34D',
+                  borderRadius: '8px',
+                  fontSize: '0.78rem',
+                  color: '#92400E',
+                  lineHeight: '1.5',
+                  textAlign: 'left',
+                }}>
+                  <strong>⚠ Atenção:</strong> safras muito grandes podem levar <strong>mais de 20 minutos</strong> para serem processadas. O limite de upload é de <strong>300 MB</strong> — use o formato Parquet para arquivos maiores.
+                </div>
+
+                {uploadError && (
+                  <div style={{ color: '#EF4444', marginTop: '12px', fontSize: '0.9rem' }}>
+                    {uploadError}
+                  </div>
+                )}
+
+                <div style={{ marginTop: '16px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                  <button
+                    type="button"
                     className="modal-btn modal-btn-secondary"
                     onClick={() => setIsModalOpen(false)}
                   >
                     Voltar
                   </button>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="modal-btn modal-btn-primary"
                     disabled={!fileName}
                     onClick={() => {
-                      setUploadStep(2);
+                      if (!selectedFile) return;
                       if (onUploadSuccess) {
-                        onUploadSuccess(fileName);
+                        onUploadSuccess(selectedFile.name, selectedFile);
                       }
+                      setUploadStep(2);
                     }}
                   >
-                    Subir CSV
+                    Confirmar
                   </button>
                 </div>
               </div>

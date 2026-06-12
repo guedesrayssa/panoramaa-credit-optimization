@@ -49,32 +49,50 @@ PRESIGN_EXPIRATION_SECONDS=900
 
 ## Rodar
 
-A partir da raiz do repositório:
+Via Docker (recomendado — sobe banco, Redis, MinIO e worker juntos):
 
 ```bash
-uvicorn apps.backend.main:app --reload
+cd apps
+docker compose up -d --build
 ```
 
-Observacao:
-- No Docker, a API publica em `http://localhost:8001` (porta externa).
+A API fica disponível em `http://localhost:8001`.
+
+Localmente (sem Docker, apenas a API):
+
+```bash
+uvicorn apps.backend.main:app --reload --port 8001
+```
 
 Endpoints úteis:
 
-- Healthcheck: `GET http://localhost:8000/health`
-- Swagger UI: `http://localhost:8000/docs`
+- Healthcheck: `GET http://localhost:8001/health`
+- Swagger UI: `http://localhost:8001/docs`
 
-Rotas de fila (Celery):
+### Rotas principais
 
-- `POST /api/v1/optimize` -> enfileira e retorna `task_id`.
-- `GET /api/v1/optimize/tasks/{task_id}` -> status e resultado da task.
-- `DELETE /api/v1/optimize/tasks/{task_id}` -> revoga task (`terminate=true` opcional).
-- `POST /api/v1/optimize/queue/pause` -> pausa consumo da fila.
-- `POST /api/v1/optimize/queue/resume` -> retoma consumo da fila.
+**Execução:**
 
-Rotas de upload:
+- `POST /api/v1/run` → enfileira execução, retorna `{ execucao_id }`.
+- `GET /api/v1/executions/{execucao_id}` → status e resultado (`em_fila | concluida | falhou`).
+- `GET /api/v1/executions` → lista execuções do usuário autenticado.
+- `DELETE /api/v1/executions/{execucao_id}` → remove execução e comparações vinculadas (CASCADE).
 
-- `POST /api/v1/uploads/presign` -> gera URL pre-assinada.
-- `POST /api/v1/uploads/confirm` -> confirma upload e valida formato/tamanho.
+**Comparação entre solvers:**
+
+- `POST /api/v1/comparisons` → dispara comparação `bounded_simplex` vs `or_tools`; idempotente via `primary_execucao_id`.
+- `GET /api/v1/comparisons/{comparacao_id}` → resultado da comparação.
+- `GET /api/v1/comparisons/by-execucao/{execucao_id}` → busca comparação pelo ID da execução primária.
+
+**Controle de fila (Celery):**
+
+- `POST /api/v1/optimize/queue/pause` → pausa consumo da fila.
+- `POST /api/v1/optimize/queue/resume` → retoma consumo da fila.
+
+**Upload:**
+
+- `POST /api/v1/uploads/presign` → gera URL pre-assinada para envio direto ao MinIO.
+- `POST /api/v1/uploads/confirm` → confirma upload e valida formato/tamanho.
 
 ## Testes com Bruno
 
@@ -111,94 +129,114 @@ npx @usebruno/cli run 01-health 02-optimize --env-file environments/local.bru -r
 
 ## Exemplos de payload
 
-Criar usuário:
+Registrar usuário (`POST /api/v1/auth/register`):
 
 ```json
 {
   "nome": "Joana Silva",
-  "email": "joana@example.com"
+  "email": "joana@example.com",
+  "senha": "Senha@1234"
 }
 ```
 
-Criar execução:
+Enfileirar execução com base simulada (`POST /api/v1/run`):
 
 ```json
 {
-  "usuario_id": 1,
+  "dataset": "mock",
   "parametros": {
-    "mock_total_clientes": 10,
-    "lgd": 0.8
-  },
-  "base_origem": "base_ref_M2_v2.parquet",
-  "base_hash": "sha256-exemplo"
+    "lgd": 0.8,
+    "pd_ref": 0.08,
+    "pd_fin_ref": 0.02
+  }
 }
 ```
 
-Gerar URL pre-assinada:
+Enfileirar execução com arquivo real (`POST /api/v1/run`):
 
 ```json
 {
-  "usuario_id": 1,
+  "dataset": "file",
+  "file_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1",
+  "parametros": {
+    "lgd": 0.8,
+    "pd_ref": 0.08,
+    "pd_fin_ref": 0.02
+  }
+}
+```
+
+Disparar comparação entre solvers (`POST /api/v1/comparisons`):
+
+```json
+{
+  "primary_execucao_id": 42
+}
+```
+
+Retorna `202` com `{ "comparacao_id": 7 }`, ou `409` com o mesmo corpo se já existir comparação para essa execução.
+
+Gerar URL pre-assinada (`POST /api/v1/uploads/presign`):
+
+```json
+{
   "file_name": "base_ref.csv",
   "content_type": "text/csv",
   "size_bytes": 1048576
 }
 ```
 
-Confirmar upload:
-
-```json
-{
-  "usuario_id": 1,
-  "file_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1"
-}
-```
-
-Enfileirar otimizacao com arquivo:
-
-```json
-{
-  "usuario_id": 1,
-  "dataset": "file",
-  "file_id": "8d9a1d3f-7b5c-4b66-94f3-0241a6c2f8f1",
-  "lgd": 0.8,
-  "pd_ref": 0.08,
-  "pd_fin_ref": 0.02
-}
-```
-
 Regras importantes:
-- `dataset="file"` exige `file_id` validado.
-- Arquivos acima de `UPLOAD_MAX_MB` sao rejeitados.
+- `dataset="file"` exige `file_id` de um upload confirmado.
+- Arquivos acima de `UPLOAD_MAX_MB` são rejeitados no presign.
+- `POST /api/v1/comparisons` é idempotente: reenviar o mesmo `primary_execucao_id` retorna `409` com o ID existente.
+
+## Algoritmo CLI
+
+O pipeline de otimização pode ser executado via CLI, independente da API:
+
+```bash
+# modo mock (dados sintéticos)
+python -m algoritmo --mock --solver bounded_simplex
+
+# modo arquivo
+python -m algoritmo --data caminho/base.parquet --limit 500000 --output resultados.csv
+
+# com solver alternativo (OR-Tools GLOP)
+python -m algoritmo --mock --solver or_tools
+
+# com filtro de flag
+python -m algoritmo --data base.parquet --flag_enabled
+```
+
+Flags disponíveis:
+
+| Flag | Descrição |
+|------|-----------|
+| `--mock` | Usa dados sintéticos em vez de arquivo |
+| `--data PATH` | Caminho do arquivo de entrada (.csv/.parquet) |
+| `--limit N` | Limita a N clientes |
+| `--solver {bounded_simplex,or_tools}` | Solver a utilizar (padrão: bounded_simplex) |
+| `--output PATH` | Caminho do CSV de resultados (padrão: resultados_otimizacao.csv) |
+| `--flag_enabled` | Aplica filtro de flag_filtros no pré-processamento |
 
 ## Testes automatizados
 
-Unitarios (rotas de fila):
+Unitários (sem Docker):
 
 ```bash
 pytest apps/backend/tests/test_optimize.py -v
 ```
 
-E2E (upload + fila + MinIO):
+Comparações e dashboard (requer banco ativo):
+
+```bash
+pytest apps/backend/tests/test_comparisons.py -v
+```
+
+E2E upload + fila + MinIO (requer stack completa via Docker):
 
 ```bash
 RUN_UPLOAD_INTEGRATION=1 pytest apps/backend/tests/test_upload_integration.py -v
-```
-
-Marcar execução como concluída:
-
-```json
-{
-  "usuario_id": 1
-}
-```
-
-Marcar execução como falha:
-
-```json
-{
-  "usuario_id": 1,
-  "mensagem_erro": "Erro ao processar a base de entrada"
-}
 ```
 

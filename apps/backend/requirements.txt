@@ -13,3 +13,7 @@ pandas
 pyarrow
 openpyxl
 boto3
+ortools
+python-jose[cryptography]
+bcrypt
+python-multipart

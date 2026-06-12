@@ -52,6 +52,7 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
 ├── assets/                            # Logos e materiais visuais
 ├── artefatos/                         # Documentação acadêmica e técnica
 │   ├── artigo/                        # Artigo científico
+│   ├── computacao/                    # Documentação técnica (back-end, algoritmo, integração)
 │   ├── matematica/                    # Modelagem matemática e formulação LP
 │   ├── negocios/                      # Entendimento de negócio
 │   └── ux/                            # Personas, user stories e protótipo
@@ -62,7 +63,8 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
 ├── slides/                            # Apresentações das sprints
 └── apps/                              # Código-fonte do modelo de otimização
   ├── algoritmo/                     # Solver e utilitários do LP
-  │   ├── main.py                     # Ponto de entrada CLI e construção do LP
+  │   ├── cli.py                     # Ponto de entrada CLI e construção do LP
+  │   ├── __main__.py                # python -m algoritmo → cli.py
   │   ├── preprocess.py               # Filtros, recalibração de PD e cálculo de α
   │   ├── algoritmo_simplex.py        # Solver Simplex tabular (sem biblioteca LP)
   │   ├── postprocess.py              # Piso, arredondamento e corte por PD média
@@ -91,7 +93,7 @@ dados (.parquet ou mock)
   preprocess.py     filtra inelegíveis (flag_filtros=1), recalibra PD,
                     calcula α por faixa de risco, descarta retorno negativo
         ↓
-  main.py           monta o problema LP: função objetivo p·π·L,
+  cli.py            monta o problema LP: função objetivo p·π·L,
   (build_lp)        restrição de capacidade (α·C) e de PD ponderada
         ↓
   algoritmo_simplex.py   resolve via Simplex tabular com regra de Bland
@@ -103,12 +105,14 @@ dados (.parquet ou mock)
 
 ### Fluxo assíncrono com upload (MinIO)
 
-1. Frontend solicita URL pre-assinada (`/api/v1/uploads/presign`).
+1. Frontend solicita URL pre-assinada (`POST /api/v1/uploads/presign`).
 2. Backend valida tamanho e tipo, retorna a URL temporária.
 3. Frontend envia o arquivo direto ao MinIO.
-4. Frontend confirma (`/api/v1/uploads/confirm`) para validar formato real.
-5. `POST /api/v1/optimize` recebe `file_id` e enfileira a task.
-6. Worker lê o arquivo no storage usando `file_bucket`/`file_key`.
+4. Frontend confirma (`POST /api/v1/uploads/confirm`) para validar formato real.
+5. `POST /api/v1/run` recebe `file_id` e enfileira a task, retornando `execucao_id`.
+6. Worker lê o arquivo no storage e executa a otimização.
+7. Frontend faz polling em `GET /api/v1/executions/{execucao_id}` até status `concluida`.
+8. Frontend dispara `POST /api/v1/comparisons` para comparação automática entre solvers.
 ```
 
 ### Parâmetros globais do modelo
@@ -134,97 +138,16 @@ dados (.parquet ou mock)
 
 | Ferramenta | Versão mínima | Observação |
 | --- | --- | --- |
-| Python | 3.10 | Recomendado 3.12+ |
-| pip | — | Incluído com o Python |
+| Docker | 24+ | Recomendado para rodar tudo junto |
+| Docker Compose | 2.20+ | Incluído no Docker Desktop |
+| Node.js | 18+ | Apenas para desenvolvimento frontend local |
+| Python | 3.10 | Apenas para execução CLI do algoritmo |
 
-### Instalação
+### Forma recomendada: Docker Compose (stack completa)
 
-```bash
-git clone <url-do-repositório>
-cd g05/apps
-pip install -r algoritmo/requirements.txt
-```
+Sobe o backend (FastAPI), worker (Celery), banco (PostgreSQL), fila (Redis), storage (MinIO) e frontend (Vite) com um único comando.
 
-### Dados
-
-Os arquivos `.parquet` de entrada devem estar na raiz do projeto (`g05/`):
-
-```text
-g05/
-├── base_ref_M1_v2.parquet
-├── base_ref_M2_v2.parquet
-├── base_ref_M3_v2.parquet
-└── apps/
-```
-
-Esses arquivos não são versionados (estão no `.gitignore`) e devem ser obtidos separadamente com o parceiro.
-
-### Execução
-
-O ponto de entrada é `apps/algoritmo/main.py`. Os exemplos abaixo partem do diretório `apps/`.
-
-**Início rápido — dados simulados (sem arquivo externo):**
-
-```bash
-python main.py --mock
-```
-
-**Com base de dados real (arquivo `.parquet`):**
-
-```bash
-python main.py --data caminho/para/base_ref_M2_v2.parquet
-```
-
-**Processando apenas os primeiros N clientes** (útil para validação rápida):
-
-```bash
-python main.py --data caminho/para/base_ref_M2_v2.parquet --limit 500
-```
-
-### O que acontece ao executar
-
-O script percorre três etapas em sequência:
-
-1. **Pré-processamento** — remove clientes inelegíveis, recalibra a PD (probabilidade de inadimplência) e calcula o multiplicador de alavancagem (α) por faixa de risco.
-2. **Otimização** — executa o Simplex para encontrar o limite de crédito ótimo (`L*`) de cada cliente, maximizando o retorno do banco dentro das restrições de risco e capacidade de pagamento.
-3. **Pós-processamento** — aplica piso mínimo de R$&nbsp;200, arredonda para múltiplos de R$&nbsp;50 e, se a inadimplência média da carteira superar 8%, remove os clientes de maior PD até o índice voltar ao limite.
-
-Ao final, o terminal imprime um resumo agregado seguido de uma tabela por cliente:
-
-```text
-Resumo da otimizacao
-Total clientes analisados: 1000
-Clientes removidos no pre-processamento: 42
-Clientes ajustados no pos-processamento (piso): 5
-Clientes aprovados: 901
-Clientes recusados: 52
-PD media (pos-processamento): 0.034210
-Valor objetivo: R$ 1.234.567,89
-
-Detalhamento por cliente
- token     PD       p            C   pi_unit      L_star    status   motivo
-   ...
-```
-
-> **Colunas:** `token` = identificador do cliente · `PD` = prob. de inadimplência calibrada · `p` = score de propensão [0,1] · `C` = capacidade de pagamento · `pi_unit` = retorno unitário esperado · `L*` = limite ofertado.
-
-**Para exportar os resultados em CSV** (executa com dados mock e salva em `apps/resultados_otimizacao.csv`):
-
-```bash
-python gerar_csv_resultados.py
-```
-
----
-
-## Docker (recomendado)
-
-Este projeto usa Docker Compose para subir todos os servicos necessarios (Postgres, Redis, MinIO, backend e worker)
-com um unico comando. Isso garante ambiente consistente, evita dependencias locais e facilita testes e validacao
-do fluxo completo (upload + fila + otimizacao).
-
-Os comandos abaixo assumem que você está na pasta `apps/`.
-
-1. Crie o arquivo `.env` em `apps/` (não versionar):
+**1. Crie o arquivo `.env` em `apps/`** (não versionar):
 
 ```env
 POSTGRES_DB=otimizador_credito
@@ -241,74 +164,74 @@ STORAGE_SECRET_KEY=minioadmin
 STORAGE_BUCKET=uploads
 STORAGE_REGION=us-east-1
 STORAGE_USE_SSL=false
-UPLOAD_MAX_MB=200
+UPLOAD_MAX_MB=300
 PRESIGN_EXPIRATION_SECONDS=900
 ```
 
-2. Suba o ambiente:
+**2. Suba o ambiente:**
 
 ```bash
+cd apps
 docker compose up -d --build
 ```
 
-3. Verifique os servicos:
+**3. Aplique a migration de idempotência** (necessário na primeira vez ou após reset do banco):
 
 ```bash
-docker compose ps
-docker compose logs -f
+docker exec -it apps-db-1 psql -U postgres -d otimizador_credito \
+  -f /docker-entrypoint-initdb.d/migrations/0004_add_primary_execucao_id.sql
 ```
 
-4. Para parar os containers:
+**4. Acesse a aplicação:**
+
+- Frontend: http://localhost:5173
+- API (Swagger): http://localhost:8001/docs
+- Healthcheck: `GET http://localhost:8001/health`
+
+**5. Para parar:**
 
 ```bash
 docker compose down
 ```
 
-### MinIO (introducao e fluxo)
-
-MinIO e um storage de objetos compativel com S3. Ele recebe os arquivos do frontend
-sem passar pelo backend, usando URL pre-assinada. Isso evita gravacao local e
-permite arquivos grandes com menor carga no servidor.
-
-Configuracao padrao (apps/.env):
-
-```env
-MINIO_ROOT_USER=minioadmin
-MINIO_ROOT_PASSWORD=minioadmin
-STORAGE_ENDPOINT_URL=http://minio:9000
-STORAGE_PUBLIC_ENDPOINT_URL=http://localhost:9000
-STORAGE_BUCKET=uploads
-STORAGE_REGION=us-east-1
-STORAGE_USE_SSL=false
-UPLOAD_MAX_MB=200
-PRESIGN_EXPIRATION_SECONDS=900
-```
-
-Fluxo logico das acoes:
-1) `POST /api/v1/uploads/presign` -> backend valida tamanho/tipo e retorna URL temporaria.
-2) Frontend faz `PUT` direto no MinIO usando a URL.
-3) `POST /api/v1/uploads/confirm` -> backend confere tamanho e formato real.
-4) `POST /api/v1/optimize` com `file_id` -> enfileira a task.
-5) Worker le o arquivo no MinIO e executa a otimizacao.
-
-2. Suba o ambiente:
+Para reset completo do banco (apaga dados):
 
 ```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f
+docker compose down -v
 ```
 
-3. Acesso ao banco:
+### Execução CLI do algoritmo (sem Docker)
+
+Para rodar apenas o solver de forma isolada, sem subir a stack completa:
 
 ```bash
-docker exec -it otimizador_db psql -U postgres -d otimizador_credito
+cd apps
+pip install -r algoritmo/requirements.txt
+
+# Dados simulados (sem arquivo externo)
+python -m algoritmo --mock
+
+# Com base de dados real (.parquet ou .csv)
+python -m algoritmo --data caminho/para/base.parquet --limit 500
+
+# Com solver alternativo (OR-Tools GLOP)
+python -m algoritmo --mock --solver or_tools
+
+# Exportar resultado em CSV
+python -m algoritmo --mock --output resultados.csv
 ```
 
-### Observacao sobre persistencia
+Os arquivos `.parquet` de safra (`base_ref_M1_v2.parquet`, etc.) não são versionados — obtenha-os separadamente com o parceiro.
 
-O volume `postgres_data` e criado na primeira execucao e nao e apagado com
-`docker compose down`. Para reset completo do banco em desenvolvimento, use:
+---
+
+## Acesso ao banco de dados
+
+```bash
+docker exec -it apps-db-1 psql -U postgres -d otimizador_credito
+```
+
+O volume `postgres_data` persiste entre reinicializações. Para reset completo:
 
 ```bash
 docker compose down -v
@@ -316,45 +239,69 @@ docker compose down -v
 
 ---
 
-## Backend (API)
+## Testes
 
-Skeleton de backend em FastAPI fica em `apps/backend/`. Setup rápido (a partir da raiz do repo):
+### Testes unitários — frontend (Vitest)
+
+Não requerem Docker; mockam a API internamente.
 
 ```bash
-python -m venv apps/backend/.venv
-source apps/backend/.venv/bin/activate
-pip install -r apps/backend/requirements.txt
-uvicorn apps.backend.main:app --reload --port 8000
+cd apps/frontend
+npm install
+npm run test
 ```
 
-Healthcheck em http://localhost:8000/health e Swagger em http://localhost:8000/docs. Mais detalhes em `apps/backend/README.md`.
+### Testes de integração e2e — frontend (Playwright)
 
-## Testes de integração (upload + fila)
+Requerem a stack completa ativa via Docker (`docker compose up -d --build`).
 
-Requer MinIO + backend + worker ativos via Docker:
+```bash
+cd apps/frontend
+npm install
+npx playwright install chromium
+npm run test:e2e
+```
+
+Para modo interativo com inspetor visual:
+
+```bash
+npm run test:e2e:ui
+```
+
+O relatório HTML é gerado em `apps/frontend/playwright-report/`. Para abrir:
+
+```bash
+npx playwright show-report
+```
+
+### Testes de backend (pytest)
+
+Unitários (sem Docker):
+
+```bash
+pytest apps/backend/tests/test_optimize.py -v
+```
+
+Integração com comparações (requer banco ativo):
+
+```bash
+pytest apps/backend/tests/test_comparisons.py -v
+```
+
+E2E upload + fila (requer stack completa):
 
 ```bash
 RUN_UPLOAD_INTEGRATION=1 pytest apps/backend/tests/test_upload_integration.py -v
 ```
 
-## Testes unitarios (rotas de fila)
-
-```bash
-/home/inteli/miniconda3/envs/inteliM6/bin/python -m pytest apps/backend/tests/test_optimize.py -v
-```
-
-## Testes Bruno (health + optimize)
+### Testes Bruno (coleção HTTP)
 
 ```bash
 cd apps/backend/bruno
-npx @usebruno/cli run 01-health 02-optimize --env-file environments/local.bru -r
+npx @usebruno/cli run --env-file environments/local.bru -r
 ```
 
-## Testes Celery (integracao Redis + worker)
-
-```bash
-RUN_CELERY_INTEGRATION=1 /home/inteli/miniconda3/envs/inteliM6/bin/python -m pytest apps/algoritmo/test_queue_integration.py -v
-```
+Mais detalhes em [apps/backend/README.md](apps/backend/README.md).
 
 ---
 
