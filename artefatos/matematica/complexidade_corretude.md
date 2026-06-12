@@ -11,7 +11,7 @@
   - [2.5 Benchmark Empírico com Dados Reais](#25-benchmark-empírico-com-dados-reais)
 - [3. Invariante do Laço](#3-invariante-do-laço)
 - [4. As cinco condições que sempre devem ser verdade](#4-as-cinco-condições-que-sempre-devem-ser-verdade)
-- [5. Prova Formal da Invariante do Laço](#5-prova-formal-da-invariante-do-laço)
+- [5. Prova Formal por Indução no Invariante do Laço](#5-prova-formal-por-indução-no-invariante-do-laço)
   - [5.1 Inicialização: antes de o laço começar](#51-inicialização-antes-de-o-laço-começar)
   - [5.2 Manutenção: de k para k + 1](#52-manutenção-de-k-para-k--1)
   - [5.3 Término: depois que o laço termina](#53-término-depois-que-o-laço-termina)
@@ -224,7 +224,7 @@ Esse conjunto é suficiente porque cobre exatamente as três propriedades que um
 
 Juntas, I1–I5 formam uma invariante **fechada sob as operações do algoritmo** (bound flip e pivotamento) e **suficiente para concluir corretude** no momento em que a condição de parada é atingida.
 
-## 5. Prova Formal da Invariante do Laço
+## 5. Prova Formal por Indução no Invariante do Laço
 
 A forma acadêmica de provar uma invariante de laço segue três obrigações: **inicialização**, **manutenção** e **término**.
 
