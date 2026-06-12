@@ -6,26 +6,88 @@
 
 &ensp;As alterações estão distribuídas em seis áreas:
 
-1. Comparação entre solvers (`bounded_simplex` vs. `or_tools`) disparada automaticamente após cada execução.
-2. Correção de dois bugs de integração: disparo quádruplo de execuções e benchmark ausente no modal de Cenários.
-3. Melhorias de UX: footer sticky na tela de Cenários, remoção de botão sem efeito, dropdown honesto de bases e aviso de upload.
-4. Migração de banco de dados para suportar idempotência.
-5. Testes unitários (Vitest) cobrindo o comportamento de disparo da comparação.
-6. Testes de integração e2e (Playwright) cobrindo o fluxo completo na aplicação real.
+1. Telas implementadas e fluxo de execução end-to-end (seção 2).
+2. Correção de dois bugs de integração: disparo quádruplo de execuções e benchmark ausente no modal de Cenários (seção 4).
+3. Melhorias de UX: footer sticky, remoção de botão sem efeito, dropdown honesto e aviso de upload (seção 6).
+4. Migração de banco de dados para suportar idempotência (seção 5).
+5. Testes unitários (Vitest) cobrindo o comportamento de disparo da comparação (seção 8).
+6. Testes de integração e2e (Playwright) cobrindo o fluxo completo na aplicação real (seção 9).
 
 ---
 
-## 2. Contexto: fluxo de comparação
+## 2. Telas e fluxo de integração
+
+### 2.1 Telas implementadas
+
+&ensp;A interface do PANORAMA é composta por oito telas, cada uma mapeada a um estado de `activeTab` gerenciado em `App.jsx`:
+
+| Tela | Aba / componente | Descrição |
+|---|---|---|
+| Login | `Login.jsx` | Autenticação com email e senha; emite token JWT |
+| Cadastro | `Signup.jsx` | Criação de conta; retorna token direto |
+| Início | `Inicio.jsx` | Cards de atalho para as demais seções |
+| Nova Execução | `Executar.jsx` | Formulário de dois passos + polling de status |
+| Resultados | `Resultados.jsx` | Tabela de clientes, KPIs agregados e exportação CSV |
+| Comparar Cenários | `Cenarios.jsx` | Seleção e comparação de até duas execuções salvas |
+| Visualização do Algoritmo | `Ajustes.jsx` | Sliders de calibragem + gráfico Limite vs. PD |
+| Carregando | inline em `Executar.jsx` | Animação de progresso durante polling |
+
+### 2.2 Fluxo de execução end-to-end
+
+&ensp;O diagrama abaixo representa o caminho completo desde o disparo da execução até a exibição dos resultados e do benchmark:
+
+```
+1. Usuário preenche parâmetros em "Nova Execução" (Executar.jsx — passo 1)
+   ↓
+2. Submete o formulário (passo 2) →
+   POST /api/v1/run  { dataset: "mock", parametros: {...} }
+   ← 201 { execucao_id: N }
+   ↓
+3. Front-end inicia poll:
+   GET /api/v1/executions/N  a cada 2 s
+   ← { status: "em_fila" | "concluida" | "falhou" }
+   ↓ (status = "concluida")
+4. Front-end dispara comparação:
+   POST /api/v1/comparisons  { primary_execucao_id: N, ... }
+   ← 202 { comparacao_id: M }   ou 409 { comparacao_id: M } se já existir
+   Salva { [N]: M } no localStorage → executionComparisons
+   ↓
+5. Navega automaticamente para "Resultados"
+   GET /api/v1/dashboard?limit=50  (alimenta "Comparar Cenários")
+   ↓
+6. Usuário abre "Comparar Cenários" → modal de detalhes →
+   GET /api/v1/comparisons/M
+   (ou GET /api/v1/comparisons/by-execucao/N  se não houver localStorage)
+   ← { status, bounded_simplex: {...}, or_tools: {...}, delta_objetivo, delta_tempo_ms }
+   ↓
+7. Painel "Benchmark: Simplex vs OR-Tools" exibido no modal
+```
+
+### 2.3 Métricas exibidas no benchmark
+
+&ensp;Quando a comparação está concluída, o modal de detalhes de cada cenário exibe as seguintes métricas lado a lado:
+
+| Métrica | Descrição |
+|---|---|
+| Valor objetivo | Retorno esperado total da carteira otimizada (`valor_objetivo`) |
+| Tempo de execução | Duração em milissegundos de cada solver (`tempo_execucao_ms`) |
+| Número de iterações | Iterações do tableau (`num_iteracoes`; OR-Tools retorna 0) |
+| Δ Objetivo | Diferença absoluta entre os valores objetivos (`delta_objetivo`) |
+| Δ Tempo | Diferença de tempo entre os dois solvers (`delta_tempo_ms`) |
+
+---
+
+## 3. Contexto: fluxo de comparação
 
 &ensp;Após a conclusão de uma execução primária (solver `bounded_simplex`), o front-end dispara automaticamente `POST /api/v1/comparisons`. Esse endpoint cria um par de execuções adicionais — uma por solver — e armazena os resultados lado a lado na tabela `comparacoes`. O front-end rastreia esse relacionamento em memória e no `localStorage` via o mapeamento `executionId → comparacaoId` (`executionComparisons`).
 
-&ensp;Na tela de Cenários, ao abrir o modal de detalhes de uma execução, o front-end busca a comparação vinculada e exibe um painel "Benchmark: Simplex vs OR-Tools" com valor objetivo, tempo de execução e número de iterações de cada solver.
+&ensp;Na tela de Cenários, ao abrir o modal de detalhes de uma execução, o front-end busca a comparação vinculada e exibe o painel descrito na seção 2.3. A busca tenta primeiro o `localStorage`; se não encontrar (por exemplo, após reload de página), usa o endpoint `GET /comparisons/by-execucao/{id}` que pesquisa pela coluna `primary_execucao_id`.
 
 ---
 
-## 3. Bugs corrigidos
+## 4. Bugs corrigidos
 
-### 3.1 Quatro execuções criadas em vez de três
+### 4.1 Quatro execuções criadas em vez de três
 
 **Sintoma:** cada clique em "Executar Solver →" gerava 4 execuções no banco (1 primária esperada + 2 da comparação esperadas + 1 extra espúria), ao invés de 3.
 
@@ -39,7 +101,7 @@
 - Introdução de `isActiveRef`: ref booleana setada `true` na abertura e `false` no cleanup. Cada iteração do poller verifica `isActiveRef.current` antes e depois de qualquer `await`; se `false`, para imediatamente.
 - Migração de `onExecutionComplete`, `setActiveTab` e `onComparisonCreated` para refs sincronizadas por efeitos dedicados, removendo-os do array de dependências do poller. O array ficou restrito a `[isLoading, executionId, userId]`.
 
-### 3.2 Benchmark não aparecia no modal de Cenários
+### 4.2 Benchmark não aparecia no modal de Cenários
 
 **Sintoma:** ao abrir o modal de detalhes de uma execução concluída, a seção "Benchmark: Simplex vs OR-Tools" mostrava "Nenhum benchmark disponível para esta execução." mesmo quando a comparação existia no banco.
 
@@ -57,7 +119,7 @@
 
 ---
 
-## 4. Migração de banco de dados
+## 5. Migração de banco de dados
 
 &ensp;Para suportar idempotência no endpoint `POST /api/v1/comparisons`, foi criada a migration `apps/db/migrations/0004_add_primary_execucao_id.sql`:
 
@@ -80,9 +142,9 @@ COMMIT;
 
 ---
 
-## 5. Melhorias de UX
+## 6. Melhorias de UX
 
-### 5.1 Footer sticky na tela de Cenários
+### 6.1 Footer sticky na tela de Cenários
 
 &ensp;O botão "Comparar N cenários selecionados →" ficava abaixo da lista de cenários, fora da viewport quando havia muitas execuções. A solução foi aplicar o padrão de scroll interno via CSS em `Cenarios.css`:
 
@@ -94,11 +156,11 @@ COMMIT;
 
 &ensp;Com essa estrutura, a lista rola internamente enquanto o footer permanece sempre visível no rodapé da área de conteúdo.
 
-### 5.2 Remoção do botão "Salvar como cenário"
+### 6.2 Remoção do botão "Salvar como cenário"
 
 &ensp;O botão "Salvar como cenário" na tela de Resultados (`Resultados.jsx`) exibia apenas um `alert()` sem efeito real. Foi removido para evitar confusão com o usuário.
 
-### 5.3 Dropdown honesto de bases
+### 6.3 Dropdown honesto de bases
 
 &ensp;O seletor de "Modelo" no cabeçalho exibia opções fictícias "Safra M1", "Safra M2" e "Safra M3" que não correspondiam a arquivos disponíveis. O estado inicial foi corrigido em `App.jsx`:
 
@@ -120,7 +182,7 @@ const [selectedCsv, setSelectedCsv] = useState('mock');
 
 &ensp;Ao fazer upload de um arquivo real, o item correspondente é adicionado dinamicamente ao dropdown.
 
-### 5.4 Aviso de upload
+### 6.4 Aviso de upload
 
 &ensp;Foi adicionado um aviso em `Layout.jsx` dentro do modal de upload, informando sobre o limite de tamanho e o tempo de processamento esperado para bases grandes:
 
@@ -137,7 +199,7 @@ const [selectedCsv, setSelectedCsv] = useState('mock');
 
 ---
 
-## 6. Estrutura de arquivos alterados
+## 7. Estrutura de arquivos alterados
 
 &ensp;A tabela abaixo resume os arquivos criados ou modificados nesta branch:
 
@@ -165,7 +227,7 @@ const [selectedCsv, setSelectedCsv] = useState('mock');
 
 ---
 
-## 7. Testes unitários (Vitest)
+## 8. Testes unitários (Vitest)
 
 &ensp;Os testes unitários do front-end residem em `apps/frontend/src/test/` e cobrem a lógica de disparo da comparação no componente `Executar`. Foram escritos com `vitest` e `@testing-library/react`.
 
@@ -189,11 +251,11 @@ npm run test
 
 ---
 
-## 8. Testes de integração e2e (Playwright)
+## 9. Testes de integração e2e (Playwright)
 
 &ensp;Os testes Playwright residem em `apps/frontend/e2e/` e testam a aplicação completa rodando no Docker. Eles exigem a stack completa ativa (frontend em `http://localhost:5173`, backend em `http://localhost:8001`).
 
-### 8.1 Configuração
+### 9.1 Configuração
 
 &ensp;O Playwright foi instalado como dependência de desenvolvimento do pacote frontend:
 
@@ -223,7 +285,7 @@ npm run test:e2e
 npm run test:e2e:ui
 ```
 
-### 8.2 Estrutura dos testes
+### 9.2 Estrutura dos testes
 
 &ensp;Os testes estão organizados em quatro arquivos:
 
@@ -279,7 +341,7 @@ npm run test:e2e:ui
 | Position do footer é sticky/fixed | `position: sticky` ou `flex-shrink: 0` no CSS computado |
 | Navegação sem erros JS | 5 abas percorridas sem `console.error` de origem JS |
 
-### 8.3 Helper de autenticação e teardown
+### 9.3 Helper de autenticação e teardown
 
 &ensp;O arquivo `e2e/helpers/auth.js` encapsula três funções utilitárias compartilhadas por todos os arquivos de teste:
 
@@ -297,9 +359,9 @@ npm run test:e2e:ui
 
 ---
 
-## 9. Como executar a suíte completa de testes
+## 10. Como executar a suíte completa de testes
 
-### 9.1 Testes unitários (Vitest)
+### 10.1 Testes unitários (Vitest)
 
 ```bash
 cd apps/frontend
@@ -308,7 +370,7 @@ npm run test
 
 &ensp;Não requer o Docker — os testes mockam a API com `vi.mock('../services/api')`.
 
-### 9.2 Testes de integração Playwright
+### 10.2 Testes de integração Playwright
 
 ```bash
 # 1. Subir o ambiente completo
@@ -333,7 +395,7 @@ npm run test:e2e
 npx playwright show-report
 ```
 
-### 9.3 Testes de backend (pytest)
+### 10.3 Testes de backend (pytest)
 
 ```bash
 docker exec apps-backend-1 pip install pytest-asyncio
@@ -342,7 +404,7 @@ docker exec apps-backend-1 pytest apps/backend/tests -v --asyncio-mode=auto
 
 ---
 
-## 10. Limitações e próximos passos
+## 11. Limitações e próximos passos
 
 &ensp;As seguintes limitações são conhecidas na versão atual:
 
