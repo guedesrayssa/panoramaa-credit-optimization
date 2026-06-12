@@ -12,6 +12,21 @@ services:
       interval: 5s
       retries: 10
 
+  db-migrate:
+    image: postgres:17-alpine
+    env_file: .env
+    volumes:
+      - ./db/migrations:/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "for f in /migrations/*.sql; do
+               echo \"Applying $$f...\";
+               psql \"$$DATABASE_URL\" -f \"$$f\";
+             done && echo 'Migrations done.'"
+    restart: "no"
+
   redis:
     image: redis:7-alpine
     ports:
@@ -53,8 +68,8 @@ services:
     volumes:
       - uploads_tmp:/uploads
     depends_on:
-      db:
-        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       minio:
@@ -84,8 +99,8 @@ services:
     volumes:
       - uploads_tmp:/uploads
     depends_on:
-      db:
-        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       minio:
