@@ -2,7 +2,7 @@
 
 ## 1. Visão geral
 
-&ensp;O back-end do PANORAMA foi implementado em Python com FastAPI e tem como objetivo fornecer as operações necessárias para que o front-end acompanhe execuções de otimização de limite de cartão de crédito, consulte resultados por cliente, visualize métricas agregadas no dashboard e exporte os resultados processados.
+&ensp;O back-end do PANORAMA é uma API Python escrita com FastAPI. Ele expõe endpoints para criar e acompanhar execuções de otimização de limite de cartão de crédito, consultar resultados por cliente, visualizar métricas agregadas no dashboard e exportar os resultados processados.
 
 &ensp;A API foi construída para ser compatível com o schema PostgreSQL definido em `apps/db/schema.sql` e com as migrations em `apps/db/migrations/`. Os componentes ativos do sistema são:
 
@@ -15,11 +15,11 @@
 - `resultados_ultima_execucao`: view dos resultados da última execução por usuário.
 - `dashboard_execucao`: materialized view com métricas agregadas.
 
-&ensp;O back-end opera em duas frentes complementares. A API principal (`/api/v1/executions`) orquestra o ciclo de vida das execuções com persistência no PostgreSQL e retorna resultados para o front-end. A rota de otimização (`/api/v1/optimize`) delega a computação pesada ao worker Celery via fila Redis, permitindo que o solver execute de forma assíncrona sem bloquear a aplicação. O upload de bases de dados é gerenciado via MinIO com URL pré-assinada, evitando tráfego de arquivo pelo back-end.
+&ensp;A API orquestra o ciclo de vida das execuções em `execucoes`, persiste o estado no PostgreSQL e devolve os resultados ao front-end. A computação pesada é delegada a um worker Celery que consome a fila Redis, deixando os endpoints HTTP livres durante a otimização. O upload de bases de dados usa o MinIO com URL pré-assinada, de modo que o arquivo não trafega pelo back-end.
 
 &ensp;O fluxo principal de execução é assíncrono: o endpoint `POST /api/v1/executions` cria o registro de execução em `execucoes` com status `em_fila`, enfileira a task no Celery e retorna imediatamente `202 Accepted` com `execucao_id` e `task_id`. O worker é responsável por executar o pipeline e persistir os `resultados` na tabela `resultados`, atualizando `execucoes` para `concluida` ou `falhou` ao final.
 
-&ensp;Mantemos o endpoint `/api/v1/optimize` como rota explícita de enfileiramento que pode ser usada por motores externos; essa rota **não** cria registro em `execucoes`, apenas publica a task no Redis. Internamente, `POST /api/v1/executions` e `POST /api/v1/run` usam o mesmo padrão assíncrono. O `optimization_service.py` continua a disponibilizar uma implementação mock para fallback do worker em execuções `mock`, mas o fluxo de produção para arquivos já utiliza o solver real.
+&ensp;O endpoint `/api/v1/optimize` é uma rota explícita de enfileiramento que também cria um registro em `execucoes` com `status = 'em_fila'`, publica a task no Celery/Redis e retorna o `task_id`. Dessa forma, mesmo chamadas externas ou manuais à fila ficam rastreáveis no banco. Internamente, `POST /api/v1/executions` e `POST /api/v1/run` usam o mesmo padrão assíncrono. O `optimization_service.py` continua a disponibilizar uma implementação mock para execuções `mock`, enquanto o fluxo de produção para arquivos utiliza o solver real.
 
 ## 2. Estrutura de pastas
 
@@ -93,7 +93,7 @@ apps/
       (testes HTTP via Bruno CLI)
 ```
 
-&ensp;A separação em camadas foi feita para reduzir acoplamento e facilitar manutenção:
+&ensp;Responsabilidade de cada camada:
 
 - `routers`: definem os endpoints HTTP e delegam para services.
 - `schemas`: validam entradas e saídas com Pydantic.
@@ -201,7 +201,7 @@ async def get_me(current_user: dict = Depends(get_current_user)):
 
 #### `optimization_service.py`
 
-&ensp;Implementação mock para geração sintética de resultados de otimização. É usada principalmente como fallback pelo worker em execuções `mock` quando o solver local não está disponível. Não realiza chamadas Celery.
+&ensp;Implementação mock para geração sintética de resultados de otimização. No fluxo atual, o worker (`apps/algoritmo/tasks.py`) importa e chama diretamente essa classe do backend para execuções `dataset = "mock"`, gerando as linhas que serão persistidas em `resultados`. Caso ocorra qualquer erro na importação ou execução do `OptimizationService`, o worker cai no solver local e, em último caso, no fallback `_fallback_result`. Essa dependência worker → backend não é ideal e deve ser eliminada em refatorações futuras.
 
 #### `result_service.py`
 
@@ -446,10 +446,10 @@ SUPABASE_DB_URL=postgresql://usuario:senha@host:5432/postgres
 
 &ensp;Basta definir uma delas. Caso nenhuma esteja configurada, o endpoint `/health` continua disponível, mas as rotas que dependem do banco retornam erro `503 Service Unavailable`.
 
-&ensp;O schema completo está em `apps/db/schema.sql`. No entanto, o schema base está desatualizado em relação ao código. As seguintes migrations devem ser aplicadas para ambientes novos ou atualizados:
+&ensp;O schema completo está em `apps/db/schema.sql`. O schema base já reflete a maior parte das tabelas (incluindo `tempo_execucao_seg` em `execucoes`), mas as seguintes migrations ainda devem ser aplicadas para ambientes novos ou atualizados:
 
 - `apps/db/migrations/0001_add_execucao_taskid_timestamp.sql` — adiciona `task_id` e `timestamp_enfileirado` à tabela `execucoes`.
-- `apps/db/migrations/0002_add_solver_and_comparisons.sql` — adiciona `solver`, `tempo_execucao_ms`, `num_iteracoes` em `execucoes` e cria a tabela `comparacoes`.
+- `apps/db/migrations/0002_add_solver_and_comparisons.sql` — adiciona `solver`, `tempo_execucao_ms`, `num_iteracoes` em `execucoes`, recria o índice de execução ativa por usuário/solver e cria a tabela `comparacoes`.
 - `apps/db/migrations/0003_add_senha_hash_to_usuarios.sql` — adiciona `senha_hash` em `usuarios`.
 - `apps/db/migrations/0004_add_primary_execucao_id.sql` — adiciona `primary_execucao_id` em `comparacoes`.
 
@@ -485,8 +485,9 @@ Campos principais:
 - `base_origem`, `base_hash`: rastreio da base de entrada para reprodutibilidade.
 - `status`: estado atual da execução.
 - `solver`: solver utilizado (`bounded_simplex` ou `or_tools`).
-- `tempo_execucao_ms`: tempo de execução do solver em milissegundos.
+- `tempo_execucao_ms`: tempo de execução do solver em milissegundos (adicionado pela migration 0002).
 - `num_iteracoes`: número de iterações do solver.
+- `tempo_execucao_seg`: tempo de execução em segundos, usado pelo endpoint manual `POST /api/v1/executions/{id}/complete` (presente no schema base).
 - Timeline: `timestamp_enfileirado`, `timestamp_inicio`, `timestamp_fim`.
 
 &ensp;Os status suportados são:
@@ -588,7 +589,7 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY dashboard_execucao;
 
 &ensp;O Celery mantém o resultado de cada task no Redis por 24 horas (`result_expires=86400` — valor padrão, não sobrescrito na configuração atual). Após esse período o resultado é removido automaticamente. Isso significa que o polling via `GET /api/v1/optimize/tasks/{task_id}` só funciona dentro desse intervalo. Para execuções que precisam de histórico além de 24 horas, o `execucao_id` no PostgreSQL é a referência permanente.
 
-&ensp;Para alterar o TTL, configurar `result_expires` em `apps/algoritmo/worker.py`:
+&ensp;Para alterar o TTL, adicionar `result_expires` em `apps/algoritmo/worker.py` (a configuração atual não sobrescreve o valor padrão):
 
 ```python
 celery_app.conf.update(
@@ -653,8 +654,8 @@ Fluxo detalhado:
 5. Atualiza `execucoes.task_id`.
 6. O endpoint retorna `202 Accepted` com `execucao_id`, `task_id` e `status = em_fila`.
 7. O worker consome a task e executa o pipeline:
-   - Se `dataset = "file"` ou `data_path` for informado, executa o pipeline local (`preprocess → lp_builder → solver → postprocess`).
-   - Se `dataset = "mock"`, tenta primeiro chamar `OptimizationService.run_optimization` do backend; em caso de falha de importação, executa o pipeline local.
+   - Se `dataset = "file"` ou `data_path` for informado, executa o pipeline local (`preprocess → lp_builder → solver → postprocess`). Se ocorrer erro, cai no fallback sintético (`_fallback_result`).
+   - Se `dataset = "mock"`, tenta primeiro chamar `OptimizationService.run_optimization` do backend; se essa chamada falhar (importação, execução ou qualquer exceção), tenta o pipeline local; se o pipeline local também falhar, cai no fallback sintético.
 8. O worker persiste os `resultados` em lote na tabela `resultados` usando `psycopg2`.
 9. O worker atualiza a linha em `execucoes` para `concluida`, define `timestamp_fim` e grava as métricas (`valor_objetivo_lp`, `lucro_total_realizado`, contagens, `solver`, `tempo_execucao_ms`, `num_iteracoes`). Em caso de erro, registra `status = 'falhou'` com `mensagem_erro`.
 10. O worker dispara `REFRESH MATERIALIZED VIEW CONCURRENTLY dashboard_execucao`.
@@ -665,11 +666,11 @@ Fluxo detalhado:
 - O worker nunca grava `status = 'em_execucao'` no banco.
 - O worker utiliza `ON CONFLICT DO NOTHING` na inserção de resultados para evitar duplicidade em retries.
 - O endpoint `POST /api/v1/executions/{id}/complete` é um endpoint manual/administrativo que recalcula métricas a partir dos resultados já persistidos; não é chamado pelo worker.
-- O endpoint `POST /api/v1/optimize` enfileira a task sem criar registro em `execucoes`; para rastreabilidade permanente, usar `/api/v1/executions` ou `/api/v1/run`.
+- O endpoint `POST /api/v1/optimize` enfileira a task e também cria um registro em `execucoes` (com `status = 'em_fila'`), de modo que o acompanhamento pode ser feito tanto por `task_id` quanto por `execucao_id`.
 
 ## 6. WebAPI e endpoints
 
-&ensp;A WebAPI do PANORAMA expõe os endpoints necessários para cadastro de usuários, autenticação, criação e acompanhamento de execuções, consulta de resultados, dashboard, exportação e controle da fila de otimização. O prefixo padrão das rotas de negócio é:
+&ensp;Prefixo padrão das rotas de negócio:
 
 ```text
 http://localhost:8000/api/v1
@@ -1124,12 +1125,12 @@ curl -H "Authorization: Bearer <token>" "http://localhost:8000/api/v1/executions
 
 ### 6.10 Rotas de otimização e controle de fila
 
-&ensp;Essas rotas expõem o pipeline assíncrono via Celery/Redis. O endpoint `POST /api/v1/optimize` enfileira a otimização e retorna imediatamente um `task_id`. As demais rotas permitem acompanhar e controlar a task.
+&ensp;Essas rotas expõem o pipeline assíncrono via Celery/Redis. O endpoint `POST /api/v1/optimize` cria um registro em `execucoes`, enfileira a otimização e retorna imediatamente um `task_id`. As demais rotas permitem acompanhar e controlar a task.
 
-| Método   | Endpoint                           | Descrição                                   | Requer token |
-| -------- | ---------------------------------- | ------------------------------------------- | ------------ |
-| `GET`    | `/api/v1/optimize/defaults`        | Retorna parâmetros padrão do otimizador.    | Não          |
-| `POST`   | `/api/v1/optimize`                 | Enfileira a otimização (retorna `task_id`). | Sim          |
+| Método   | Endpoint                           | Descrição                                                  | Requer token |
+| -------- | ---------------------------------- | ---------------------------------------------------------- | ------------ |
+| `GET`    | `/api/v1/optimize/defaults`        | Retorna parâmetros padrão do otimizador.                   | Não          |
+| `POST`   | `/api/v1/optimize`                 | Cria execução e enfileira a otimização (retorna `task_id`).| Sim          |
 | `GET`    | `/api/v1/optimize/tasks/{task_id}` | Consulta status e resultado da task.        | Sim          |
 | `DELETE` | `/api/v1/optimize/tasks/{task_id}` | Revoga a task (`terminate=true` opcional).  | Sim          |
 | `POST`   | `/api/v1/optimize/queue/pause`     | Pausa o consumo da fila `otimizacao`.       | Não*         |
@@ -1139,7 +1140,7 @@ curl -H "Authorization: Bearer <token>" "http://localhost:8000/api/v1/executions
 
 #### `POST /api/v1/optimize`
 
-- **Descrição**: publica a task `algoritmo.run_optimization` na fila `otimizacao` do Redis e retorna o `task_id` para polling. Não cria registro em `execucoes`.
+- **Descrição**: publica a task `algoritmo.run_optimization` na fila `otimizacao` do Redis, cria um registro em `execucoes` com `status = 'em_fila'` e retorna o `task_id` para polling.
 - **Body com dataset de arquivo**:
 
 ```json
@@ -1276,7 +1277,7 @@ curl -X DELETE -H "Authorization: Bearer <token>" "http://localhost:8000/api/v1/
 
 ![Diagrama de arquitetura do PANORAMA](../../assets/Diagrama%20de%20arquitetura.png)
 
-&ensp;A divisão entre Frontend, Backend, fila de tarefas, Worker computacional e banco de dados permite que o sistema mantenha alta organização estrutural, facilidade de manutenção e capacidade de evolução futura. O uso de processamento assíncrono com Celery e Redis reduz o acoplamento entre as requisições do usuário e a execução do algoritmo, tornando a aplicação mais resiliente para operações de longa duração.
+&ensp;A separação entre front-end, API, fila de tarefas, worker e banco de dados torna possível escalar cada parte de forma independente. O processamento assíncrono isola a latência das requisições HTTP do tempo de execução do solver, evitando bloqueios durante otimizações longas.
 
 ## 8. Procedimento para executar a aplicação
 
@@ -1364,7 +1365,7 @@ pytest apps/backend/tests -v
 
 ## 9. Testes e validação
 
-&ensp;A API foi organizada para facilitar testes por camada:
+&ensp;Estratégia de testes por camada:
 
 - Rotas FastAPI podem ser testadas com `TestClient`.
 - Services podem ser testados com mocks dos repositories.
@@ -1438,7 +1439,7 @@ npx @usebruno/cli run --env-file environments/local.bru -r
 
 ### 9.7 Recomendações para próxima etapa
 
-&ensp;Recomenda-se adicionar testes de integração para os seguintes cenários ainda não cobertos:
+&ensp;Cenários de teste ainda não cobertos:
 
 - Criação de usuário e bloqueio de e-mail duplicado.
 - Bloqueio de execução simultânea por usuário (`em_fila` ou `em_execucao`).
@@ -1453,7 +1454,7 @@ npx @usebruno/cli run --env-file environments/local.bru -r
 
 ### 10.1 Visão geral do fluxo assíncrono
 
-&ensp;A execução do solver ocorre de forma assíncrona via Celery com Redis como broker. Esse mecanismo já está operacional pela rota `/api/v1/optimize` e pelo fluxo principal `/api/v1/executions`, isolando o tempo de processamento do algoritmo da latência de resposta da API.
+&ensp;O solver roda de forma assíncrona via Celery com Redis como broker. As rotas `/api/v1/optimize` e `/api/v1/executions` publicam a task e retornam imediatamente, sem esperar o término da otimização.
 
 &ensp;O fluxo completo é:
 
@@ -1546,7 +1547,7 @@ npx @usebruno/cli run --env-file environments/local.bru -r
 }
 ```
 
-&ensp;Quando há `execucao_id`, após a persistência no banco a task retorna:
+&ensp;Quando há `execucao_id`, o worker persiste os resultados no PostgreSQL (tabela `resultados`) e atualiza a linha correspondente em `execucoes`. Após a persistência, o retorno publicado no Celery result backend é propositalmente enxuto:
 
 ```json
 {
@@ -1555,7 +1556,7 @@ npx @usebruno/cli run --env-file environments/local.bru -r
 }
 ```
 
-&ensp;Os dados agregados ficam na tabela `execucoes` e os resultados detalhados em `resultados`.
+&ensp;Esse retorno vazio não significa que a execução não produziu dados: os dados agregados ficam na tabela `execucoes` e os resultados detalhados em `resultados`. A consulta deve ser feita pelos endpoints de execução/resultado, e não pelo result backend do Celery.
 
 ### 10.5 Upload e armazenamento externo (MinIO)
 
@@ -1721,7 +1722,7 @@ docker exec -it otimizador_db psql -U postgres -d otimizador_credito -c \
 
 ## 11. Limitações da versão atual
 
-&ensp;A versão atual entrega o fluxo funcional de back-end integrado ao banco, mas ainda possui limitações conhecidas:
+&ensp;Limitações conhecidas da implementação atual:
 
 1. **Autenticação incompleta:** endpoints como `GET /api/v1/users/{user_id}` e `GET /api/v1/users/{user_id}/latest-results` não restringem ao próprio usuário autenticado. Além disso, `POST /api/v1/optimize/queue/pause` e `POST /api/v1/optimize/queue/resume` estão públicos.
 
@@ -1745,13 +1746,9 @@ docker exec -it otimizador_db psql -U postgres -d otimizador_credito -c \
 
 ## 12. Conclusão
 
-&ensp;A arquitetura do back-end do PANORAMA foi consolidada com autenticação JWT, execução assíncrona via Celery/Redis, upload via MinIO com URL pré-assinada e comparação entre solvers. A documentação foi revisada para refletir a implementação atual, incluindo:
+&ensp;O back-end do PANORAMA implementa autenticação JWT, execução assíncrona via Celery/Redis, upload de arquivos pelo MinIO com URL pré-assinada e comparação entre os solvers `bounded_simplex` e `or_tools`. Os principais pontos de atenção para evolução do sistema são:
 
-- Detalhamento dos módulos de autenticação (`auth.py`, `dependencies/auth.py`).
-- Descrição completa dos services e repositories reais.
-- Especificação de todos os endpoints com requisitos de token.
-- Documentação da tabela `comparacoes` e das migrations necessárias.
-- Fluxo real do worker, incluindo o fallback mock e a ausência de `em_execucao`.
-- Limitações de segurança e operação conhecidas.
-
-&ensp;As próximas evoluções naturais são: consolidação do schema base com as migrations, proteção adequada de endpoints sensíveis, remoção do fallback mock para execuções de produção e expansão da cobertura de testes de integração.
+- Consolidar o schema base (`apps/db/schema.sql`) com as migrations, eliminando a necessidade de aplicação manual em novos ambientes.
+- Proteger endpoints sensíveis, como `GET /api/v1/users/{user_id}` e os controles de fila `pause`/`resume`.
+- Remover o fallback mock (`OptimizationService`) do fluxo de produção, mantendo-o apenas para testes.
+- Expandir a cobertura de testes de integração, especialmente para concorrência, isolamento entre usuários e revogação de tasks.
