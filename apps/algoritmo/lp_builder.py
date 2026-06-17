@@ -6,8 +6,9 @@ def build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref):
         return None
 
     c   = (df["p"] * df["pi_unit"]).to_numpy(dtype=float)
-    cap = np.minimum(
+    cap = np.clip(
         df["alpha"].to_numpy(dtype=float) * df["C"].to_numpy(dtype=float),
+        0.0,
         float(l_max),
     )
 
