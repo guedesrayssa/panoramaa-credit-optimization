@@ -1,14 +1,13 @@
-# Interpretação Econômica do Modelo de Otimização de Limite de Crédito
+﻿# Interpretação Econômica do Modelo de Otimização de Limite de Crédito
 ---
 
 ## Introdução
 
-<!-- 
-Contextualizar brevemente o modelo desenvolvido (sem descrevê-lo tecnicamente).
-Deixar claro que este documento não explica o modelo matemático, mas traduz
-o que ele faz economicamente e quais decisões ele efetivamente toma.
-~2–3 parágrafos.
--->
+&ensp; A instituição financeira parceira opera no segmento de crédito ao consumidor com uma carteira de cartões de crédito pré-aprovados cuja política de concessão, até recentemente, era definida por matrizes empíricas construídas ao longo do tempo por analistas de crédito. Esse processo, embora experiente, trata risco e retorno como dimensões sequenciais e desconectadas: primeiro filtra-se o cliente por faixas de score, depois aplica-se uma régua de limite baseada em renda declarada. O resultado é uma decisão que não é ótima por construção, ela reflete a ordem em que as regras foram aplicadas, não a combinação que maximizaria o retorno dado o risco aceito.
+
+&ensp; O modelo desenvolvido em parceria com a instituição financeira parceira responde a esse problema formulando a concessão de limites como um problema de otimização: dado um conjunto de clientes elegíveis com perfis distintos de risco, propensão à contratação e capacidade de pagamento, o modelo determina, simultaneamente, o limite ótimo para cada cliente, maximizando o retorno esperado da carteira como um todo e respeitando tetos de inadimplência definidos pela política interna do parceiro. Não se trata de uma regra de negócio ou de um scorecard estático, é uma formulação matemática que unifica, em uma única decisão estruturada, variáveis que antes eram avaliadas separadamente, como probabilidade de default, taxa de interchange, capacidade de pagamento e apetite de risco da carteira.
+
+&ensp; Este documento não descreve o modelo matemático nem seus aspectos computacionais. Seu objetivo é traduzir, em linguagem de negócio, o que o modelo efetivamente decide: quem recebe crédito e por quê, qual a lógica econômica por trás dessas escolhas, quais políticas da instituição financeira estão codificadas em suas restrições, e quais são as implicações estratégicas da adoção dessa abordagem para o parceiro de projeto. A análise parte dos resultados do modelo e busca responder à pergunta central de qualquer ferramenta prescritiva aplicada a crédito: o modelo toma decisões que o parceiro deveria tomar?
 
 ---
 
