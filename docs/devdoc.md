@@ -193,6 +193,7 @@ apps/
 ├── db/             # schema.sql e migrations
 ├── docker-compose.yml
 ├── Dockerfile.backend / Dockerfile.algoritmo / Dockerfile.frontend
+├── pytest.ini      # configuração do pytest (rootdir do projeto)
 └── .env            # variáveis de ambiente (não versionado)
 ```
 

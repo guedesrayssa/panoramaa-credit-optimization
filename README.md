@@ -1,7 +1,7 @@
 <div align="center">
     <h5>Um projeto do Instituto de Tecnologia e Liderança</h5>
   <a href="https://www.inteli.edu.br/">
-    <img src="./assets/logo-inteli.png" alt="Inteli Logo" width="80px">
+    <img src="./logo-inteli.png" alt="Inteli Logo" width="80px">
   </a>
 
 <br>
@@ -9,7 +9,7 @@
   <p>
     <h5>Parceiro do Módulo:</h5>
     <a href="https://www.bancopan.com.br/">
-      <img src="./assets/logo-banco-pan.png" alt="Banco Pan Logo" width="200px">
+      <img src="./logo-banco-pan.png" alt="Banco Pan Logo" width="200px">
     </a>
   </p>
 </div>
@@ -49,8 +49,9 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
 /
 ├── README.md                          # Documentação principal
 ├── .gitignore                         # Arquivos ignorados pelo Git
-├── pytest.ini                         # Configuração do pytest
-├── assets/                            # Logos e materiais visuais
+├── logo-inteli.png                    # Logo do Inteli
+├── logo-banco-pan.png                 # Logo do parceiro (Banco Pan)
+├── assets/                            # Materiais visuais (imagens das páginas)
 ├── docs/                              # Documentação de produto
 │   ├── devdoc.md                      # Setup do ambiente de desenvolvimento e testes
 │   └── opsdoc.md                      # Implantação e operação
@@ -84,6 +85,7 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
   ├── docker-compose.yml              # Orquestração local
   ├── Dockerfile.backend              # Imagem do FastAPI
   ├── Dockerfile.algoritmo            # Imagem do worker
+  ├── pytest.ini                      # Configuração do pytest
   └── .env                            # Variáveis de ambiente (não versionar)
 ```
 
