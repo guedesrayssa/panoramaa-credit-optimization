@@ -1,9 +1,9 @@
-"""
-Tests for comparison endpoints and dashboard filtering.
-These tests verify:
-  1. Dashboard excludes executions that are part of comparacoes
-  2. POST /comparisons sends primary_execucao_id and creates both solver executions
-  3. GET /comparisons/by-execucao/{id} also matches on primary_execucao_id
+"""Testes dos endpoints de comparação e da filtragem do dashboard.
+
+Estes testes verificam:
+  1. O dashboard exclui execuções que fazem parte de comparações.
+  2. POST /comparisons envia primary_execucao_id e cria as execuções de ambos os solvers.
+  3. GET /comparisons/by-execucao/{id} também faz match por primary_execucao_id.
 """
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 # ---------------------------------------------------------------------------
 
 def _make_row(**kwargs):
-    """Return a MagicMock that behaves like an asyncpg Record."""
+    """Retorna um MagicMock que se comporta como um Record do asyncpg."""
     row = MagicMock()
     row.__getitem__ = lambda self, k: kwargs[k]
     row.keys = lambda: list(kwargs.keys())
@@ -28,17 +28,20 @@ def _make_row(**kwargs):
 # ---------------------------------------------------------------------------
 
 class TestDashboardExcludesComparisonExecutions:
-    """Verify that list_by_user excludes executions referenced by comparacoes."""
+    """Verifica que list_by_user exclui execuções referenciadas por comparações."""
 
     @pytest.mark.asyncio
     async def test_query_contains_not_in_filter(self):
-        """The SQL sent to the DB must contain the NOT IN exclusion clause."""
+        """Verifica que o SQL enviado ao banco contém a cláusula de exclusão NOT IN referenciando comparacoes."""
         from apps.backend.repositories.dashboard_repository import DashboardRepository
 
         captured_queries = []
 
         class _Conn:
+            """Conexão simulada que captura as queries passadas a fetch."""
+
             async def fetch(self, query, *args):
+                """Registra a query recebida e retorna lista vazia."""
                 captured_queries.append(query)
                 return []
 
@@ -52,13 +55,16 @@ class TestDashboardExcludesComparisonExecutions:
 
     @pytest.mark.asyncio
     async def test_latest_by_user_also_excludes(self):
-        """latest_by_user must also exclude comparison executions."""
+        """Verifica que latest_by_user também exclui execuções de comparação via NOT IN comparacoes."""
         from apps.backend.repositories.dashboard_repository import DashboardRepository
 
         captured_queries = []
 
         class _Conn:
+            """Conexão simulada que captura as queries passadas a fetchrow."""
+
             async def fetchrow(self, query, *args):
+                """Registra a query recebida e retorna None."""
                 captured_queries.append(query)
                 return None
 
@@ -76,16 +82,20 @@ class TestDashboardExcludesComparisonExecutions:
 # ---------------------------------------------------------------------------
 
 class TestGetComparacaoByExecucao:
-    """get_comparacao_by_execucao must find a comparacao by either bounded, ortools, OR primary id."""
+    """Verifica que get_comparacao_by_execucao localiza a comparação por id bounded, ortools OU primary."""
 
     @pytest.mark.asyncio
     async def test_query_matches_bounded_or_ortools_or_primary(self):
+        """Verifica que a query filtra por execucao_bounded_id, execucao_ortools_id e primary_execucao_id."""
         from apps.backend.repositories.comparison_repository import get_comparacao_by_execucao
 
         captured = {}
 
         class _Conn:
+            """Conexão simulada que captura a query e os argumentos de fetchrow."""
+
             async def fetchrow(self, query, execucao_id, usuario_id):
+                """Registra a query e os parâmetros recebidos e retorna None."""
                 captured["query"] = query
                 captured["execucao_id"] = execucao_id
                 captured["usuario_id"] = usuario_id
@@ -106,14 +116,20 @@ class TestGetComparacaoByExecucao:
 # ---------------------------------------------------------------------------
 
 class TestInsertComparacao:
+    """Verifica que insert_comparacao persiste o primary_execucao_id da comparação."""
+
     @pytest.mark.asyncio
     async def test_insert_stores_primary_execucao_id(self):
+        """Verifica que insert_comparacao inclui primary_execucao_id no SQL e retorna o id gerado."""
         from apps.backend.repositories.comparison_repository import insert_comparacao
 
         captured = {}
 
         class _Conn:
+            """Conexão simulada que captura a query e os argumentos de fetchval."""
+
             async def fetchval(self, query, u_id, b_id, o_id, p_id):
+                """Registra a query e os parâmetros recebidos e retorna o id 42."""
                 captured.update(dict(query=query, u=u_id, b=b_id, o=o_id, p=p_id))
                 return 42
 
