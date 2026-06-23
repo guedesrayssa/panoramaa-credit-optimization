@@ -388,6 +388,11 @@ def run_optimization_task(payload: dict | None = None) -> dict:
             )
         return rows
 
+    # Saída do pipeline local (summary + clients). Permanece vazia quando o
+    # caminho mock usa o OptimizationService do backend (que preenche apenas
+    # results_rows), evitando UnboundLocalError ao consultar results adiante.
+    results: dict = {}
+
     # When a real file path is provided, always use the local solver which
     # reads data_path directly. Only use OptimizationService for mock runs.
     if payload.get("dataset") == "file" or payload.get("data_path"):
