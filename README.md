@@ -48,19 +48,23 @@ O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restri
 ```
 /
 ├── README.md                          # Documentação principal
+├── .gitignore                         # Arquivos ignorados pelo Git
 ├── pytest.ini                         # Configuração do pytest
 ├── assets/                            # Logos e materiais visuais
+├── docs/                              # Documentação de produto
+│   ├── devdoc.md                      # Setup do ambiente de desenvolvimento e testes
+│   └── opsdoc.md                      # Implantação e operação
 ├── artefatos/                         # Documentação acadêmica e técnica
 │   ├── artigo/                        # Artigo científico
 │   ├── computacao/                    # Documentação técnica (back-end, algoritmo, integração)
 │   ├── matematica/                    # Modelagem matemática e formulação LP
 │   ├── negocios/                      # Entendimento de negócio
-│   └── ux/                            # Personas, user stories e protótipo
-├── notebook/                          # Notebooks exploratórios (não integram o pipeline)
-│   ├── base_de_dados.ipynb            # Inspeção dos arquivos .parquet
-│   ├── parquet_to_csv.ipynb           # Conversão parquet → CSV
-│   └── analise_dados_csv.ipynb        # EDA + geração de mock_data.py
-├── slides/                            # Apresentações das sprints
+│   ├── ux/                            # Personas, user stories e protótipo
+│   ├── notebook/                      # Notebooks exploratórios (não integram o pipeline)
+│   │   ├── base_de_dados.ipynb        # Inspeção dos arquivos .parquet
+│   │   ├── parquet_to_csv.ipynb       # Conversão parquet → CSV
+│   │   └── analise_dados_csv.ipynb    # EDA + geração de mock_data.py
+│   └── slides/                        # Apresentações das sprints
 └── apps/                              # Código-fonte do modelo de otimização
   ├── algoritmo/                     # Solver e utilitários do LP
   │   ├── cli.py                     # Ponto de entrada CLI e construção do LP
