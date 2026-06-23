@@ -1,9 +1,33 @@
+"""Módulo de configuração da aplicação.
+
+Gerencia todas as configurações da aplicação através de variáveis de ambiente,
+com valores padrão sensatos para desenvolvimento.
+
+Configurações:
+    - Banco de dados (PostgreSQL, Supabase)
+    - Autenticação JWT
+    - Armazenamento (S3/MinIO)
+    - Parâmetros padrão do algoritmo de otimização
+    - Limites de upload e cache
+
+Exemplo de uso:
+    >>> from config import get_settings
+    >>> settings = get_settings()
+    >>> print(settings.api_prefix)
+    /api/v1
+"""
+
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Configurações da aplicação PANORAMA API.
+
+    Carrega variáveis de ambiente de arquivo .env e variáveis do sistema.
+    Todas as configurações sensíveis (senhas, chaves) são obrigatórias em produção.
+    """
     app_name: str = "PANORAMA API"
     app_version: str = "0.1.0"
     app_env: str = "dev"
@@ -57,9 +81,26 @@ class Settings(BaseSettings):
 
     @property
     def db_dsn(self) -> str | None:
+        """Resolve o DSN de conexão com o banco de dados.
+
+        Retorna a primeira fonte de DSN configurada, na ordem de precedência:
+        database_url, postgres_dsn e supabase_db_url.
+
+        Returns:
+            str | None: DSN de conexão se alguma fonte estiver configurada,
+                None caso contrário.
+        """
         return self.database_url or self.postgres_dsn or self.supabase_db_url
+
 
 
 @lru_cache
 def get_settings() -> Settings:
+    """Retorna instância singleton de configurações.
+
+    Usa cache para evitar ler variáveis de ambiente múltiplas vezes.
+    
+    Returns:
+        Settings: Única instância de configurações da aplicação.
+    """
     return Settings()

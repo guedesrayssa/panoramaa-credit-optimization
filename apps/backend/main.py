@@ -1,3 +1,16 @@
+"""Módulo de inicialização da aplicação FastAPI.
+
+Este módulo é responsável por:
+- Criar e configurar a instância da aplicação FastAPI (PANORAMA API)
+- Configurar middleware de CORS para os frontends conhecidos
+- Registrar os routers públicos e protegidos sob o prefixo da API
+- Gerenciar o ciclo de vida do pool de conexões com o banco de dados
+
+Exemplo de uso:
+    >>> from apps.backend.main import create_app
+    >>> app = create_app()
+"""
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -10,11 +23,34 @@ from apps.backend.routers import auth, comparisons, dashboard, executions, expor
 
 
 def create_app() -> FastAPI:
+    """Cria e configura a instância da aplicação FastAPI.
+
+    Carrega as configurações, inicializa o logging, monta o middleware de CORS,
+    registra os routers públicos e protegidos e associa o gerenciador de ciclo
+    de vida responsável pelo pool de conexões.
+
+    Returns:
+        FastAPI: Aplicação FastAPI pronta para ser servida.
+    """
     settings = get_settings()
     setup_logging(settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        """Gerencia o ciclo de vida do pool de conexões da aplicação.
+
+        Inicializa o pool de conexões com o banco no startup e o fecha de forma
+        garantida no shutdown, mesmo em caso de erro durante a execução.
+
+        Args:
+            app (FastAPI): Aplicação cujo estado armazenará o pool de conexões.
+
+        Yields:
+            None: Cede o controle enquanto a aplicação está em execução.
+
+        Raises:
+            RuntimeError: Se a variável DATABASE_URL não estiver configurada.
+        """
         if not settings.db_dsn:
             raise RuntimeError("DATABASE_URL nao configurado.")
         await init_db_pool(app, settings.db_dsn)
