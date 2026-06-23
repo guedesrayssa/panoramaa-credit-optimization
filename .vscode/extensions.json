@@ -1,0 +1,10 @@
+{
+  // Extensões recomendadas para abrir e executar o projeto sem erros no VS Code.
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy",
+    "ms-python.vscode-pylance",
+    "dbaeumer.vscode-eslint",
+    "ms-azuretools.vscode-docker"
+  ]
+}

@@ -1,3 +1,27 @@
 {
-  "python-envs.defaultPackageManager": "ms-python.python:conda"
+  "python-envs.defaultPackageManager": "ms-python.python:conda",
+
+  // Permite ao Pylance resolver os dois estilos de import usados no projeto:
+  // - "apps.backend.*" / "apps.algoritmo.*" (backend e worker, raiz = workspace)
+  // - "algoritmo.*" (execução CLI, raiz = apps/)
+  // Sem isto o editor marcaria imports como não resolvidos (falsos erros).
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}",
+    "${workspaceFolder}/apps"
+  ],
+  "python.analysis.autoImportCompletions": true,
+  "python.autoComplete.extraPaths": [
+    "${workspaceFolder}",
+    "${workspaceFolder}/apps"
+  ],
+
+  // Descoberta de testes via pytest na raiz do projeto.
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["."],
+
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true
+  }
 }

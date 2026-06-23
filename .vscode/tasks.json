@@ -1,0 +1,78 @@
+{
+  // Tarefas de execução do VS Code.
+  //
+  // A forma recomendada (e que garante execução sem erros) é subir a stack
+  // completa via Docker Compose — todas as dependências (PostgreSQL, Redis,
+  // MinIO) são provisionadas automaticamente. Use "Terminal > Run Task..."
+  // ou Ctrl+Shift+B (que dispara a tarefa de build padrão: a stack completa).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🚀 Stack completa (Docker Compose up)",
+      "detail": "Sobe backend, worker, frontend, PostgreSQL, Redis e MinIO.",
+      "type": "shell",
+      "command": "docker compose up --build",
+      "options": { "cwd": "${workspaceFolder}/apps" },
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "🛑 Stack completa (Docker Compose down)",
+      "detail": "Para e remove os contêineres da stack (mantém os volumes).",
+      "type": "shell",
+      "command": "docker compose down",
+      "options": { "cwd": "${workspaceFolder}/apps" },
+      "problemMatcher": []
+    },
+    {
+      "label": "🧱 Infra (PostgreSQL + Redis + MinIO)",
+      "detail": "Sobe apenas as dependências de infraestrutura em segundo plano.",
+      "type": "shell",
+      "command": "docker compose up -d db redis minio minio-init",
+      "options": { "cwd": "${workspaceFolder}/apps" },
+      "problemMatcher": []
+    },
+    {
+      "label": "⚙️ Backend (Docker)",
+      "detail": "Sobe apenas o serviço de backend (FastAPI) e suas dependências.",
+      "type": "shell",
+      "command": "docker compose up --build backend",
+      "options": { "cwd": "${workspaceFolder}/apps" },
+      "problemMatcher": []
+    },
+    {
+      "label": "🧮 Worker (Docker)",
+      "detail": "Sobe apenas o worker Celery (algoritmo) e suas dependências.",
+      "type": "shell",
+      "command": "docker compose up --build worker",
+      "options": { "cwd": "${workspaceFolder}/apps" },
+      "problemMatcher": []
+    },
+    {
+      "label": "🌐 Frontend (Docker)",
+      "detail": "Sobe apenas o serviço de frontend (Vite) em contêiner.",
+      "type": "shell",
+      "command": "docker compose up --build frontend",
+      "options": { "cwd": "${workspaceFolder}/apps" },
+      "problemMatcher": []
+    },
+    {
+      "label": "🌐 Frontend (Vite local)",
+      "detail": "Roda o frontend localmente com Vite (requer backend acessível em :8001).",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/apps/frontend" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "📦 Frontend: npm install",
+      "detail": "Instala as dependências do frontend.",
+      "type": "shell",
+      "command": "npm install",
+      "options": { "cwd": "${workspaceFolder}/apps/frontend" },
+      "problemMatcher": []
+    }
+  ]
+}

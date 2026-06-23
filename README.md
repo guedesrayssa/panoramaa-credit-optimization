@@ -200,6 +200,32 @@ Para reset completo do banco (apaga dados):
 docker compose down -v
 ```
 
+### Execução pelo VS Code (botão Run)
+
+O repositório inclui a pasta `.vscode/` pré-configurada para abrir e executar
+as aplicações sem configuração manual.
+
+**Stack completa (recomendado):** pressione `Ctrl+Shift+B` (tarefa de build
+padrão) ou use **Terminal → Run Task… → 🚀 Stack completa (Docker Compose up)**.
+Isso sobe backend, worker, frontend e todas as dependências (PostgreSQL, Redis,
+MinIO) de uma vez. Requer apenas o Docker em execução.
+
+**Aplicações individuais (painel Run and Debug, tecla F5):** abra a aba
+*Run and Debug* e escolha a configuração desejada:
+
+| Configuração | O que executa | Requisitos |
+| --- | --- | --- |
+| ⚙️ Backend (FastAPI) | API em http://localhost:8000 | Python + deps; sobe a infra automaticamente |
+| 🧮 Worker (Celery / algoritmo) | Worker de otimização | Python + deps; sobe a infra automaticamente |
+| 🧮 Algoritmo CLI (dados mock) | Solver isolado (sem infra) | Python + deps |
+| 🌐 Frontend (Vite) | Frontend em http://localhost:5173 | Node 18+ e `npm install` |
+| 🚀 Sistema (Backend + Worker + Frontend) | Os três juntos (compound) | Python + Node |
+
+> As configurações Python (F5) exigem um interpretador com as dependências
+> instaladas (`pip install -r apps/backend/requirements.txt`). Se preferir não
+> manter um ambiente Python local, use sempre a tarefa de Docker Compose acima,
+> que não depende de nada instalado na máquina além do Docker.
+
 ### Execução CLI do algoritmo (sem Docker)
 
 Para rodar apenas o solver de forma isolada, sem subir a stack completa:
