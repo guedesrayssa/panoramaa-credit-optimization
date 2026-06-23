@@ -15,16 +15,19 @@ test.describe('Tela de Login', () => {
     await page.goto('/');
   });
 
+  /** Verifica que a tela de login é exibida ao acessar a aplicação sem sessão. */
   test('exibe a tela de login ao acessar a aplicação sem sessão', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
     await expect(page.getByPlaceholder('Contato@gmail.com')).toBeVisible();
   });
 
+  /** Verifica que submeter o login com campos vazios exibe mensagem de erro de validação. */
   test('exibe erro ao submeter com credenciais vazias', async ({ page }) => {
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByText('Por favor, preencha todos os campos.')).toBeVisible();
   });
 
+  /** Verifica que o login com credenciais inválidas exibe mensagem de erro. */
   test('exibe erro ao submeter com credenciais inválidas', async ({ page }) => {
     await page.getByPlaceholder('Contato@gmail.com').fill('usuario@inexistente.com');
     await page.locator('input[type="password"]').fill('senhaerrada');
@@ -32,6 +35,7 @@ test.describe('Tela de Login', () => {
     await expect(page.getByText(/Credenciais inválidas|inválido/i)).toBeVisible({ timeout: 8_000 });
   });
 
+  /** Verifica que clicar em "Criar Conta" navega para a tela de cadastro. */
   test('navega para cadastro ao clicar em "Criar Conta"', async ({ page }) => {
     await page.getByRole('button', { name: 'Criar Conta' }).click();
     // A tela de cadastro renderiza um título ou campo "Nome"
@@ -40,6 +44,7 @@ test.describe('Tela de Login', () => {
 });
 
 test.describe('Login com credenciais válidas', () => {
+  /** Verifica que o login com credenciais válidas redireciona para a tela "Início". */
   test('redireciona para Início após login bem-sucedido', async ({ page, request }) => {
     await ensureTestUser(request);
     await page.goto('/');
@@ -52,6 +57,7 @@ test.describe('Login com credenciais válidas', () => {
     await expect(page.getByText('Início', { exact: true })).toBeVisible({ timeout: 10_000 });
   });
 
+  /** Verifica que a sessão persiste após recarregar a página (não retorna ao login). */
   test('persiste a sessão ao recarregar a página', async ({ page, request }) => {
     await ensureTestUser(request);
     await page.goto('/');

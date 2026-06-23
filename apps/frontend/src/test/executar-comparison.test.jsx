@@ -1,14 +1,16 @@
 /**
- * Tests for the comparison-firing logic in Executar.
+ * @file Testes da lógica de disparo de comparação na tela Executar.
  *
- * Root causes fixed:
- *   1. React StrictMode double-invokes effects. isActiveRef ensures only the
- *      latest effect instance's poll is "live" — stale polls stop on cleanup.
- *   2. onExecutionComplete / setActiveTab were in the dep array, causing the
- *      effect to re-run (and reset the poller) whenever App.jsx re-rendered.
- *      Both callbacks are now held in refs; dep array is [isLoading, executionId, userId].
- *   3. primary_execucao_id is sent in the POST so the backend can deduplicate
- *      even if a second request somehow slips through.
+ * Causas-raiz corrigidas e cobertas por estes testes:
+ *   1. O React StrictMode invoca os effects duas vezes. O isActiveRef garante
+ *      que apenas o poll da instância mais recente do effect fique "ativo" —
+ *      polls obsoletos são interrompidos no cleanup.
+ *   2. onExecutionComplete / setActiveTab estavam no array de dependências,
+ *      fazendo o effect re-executar (e reiniciar o poller) a cada re-render do
+ *      App.jsx. Ambos os callbacks agora vivem em refs; o array de deps é
+ *      [isLoading, executionId, userId].
+ *   3. primary_execucao_id é enviado no POST para que o backend deduplique
+ *      mesmo que uma segunda requisição escape.
  */
 
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -45,18 +47,33 @@ const defaultProps = () => ({
   onSharedParamsChange: vi.fn(),
 });
 
-// Resolve all pending microtasks (Promise callbacks etc.)
+/**
+ * Resolve todas as microtasks pendentes (callbacks de Promise etc.).
+ *
+ * @returns {Promise<void>} Promise resolvida após processar as microtasks.
+ */
 async function flush() {
   await act(async () => { await Promise.resolve(); });
 }
 
-// Advance fake timers then flush React state updates
+/**
+ * Avança os timers falsos e em seguida processa as atualizações de estado do React.
+ *
+ * @param {number} [ms=0] - Quantidade de milissegundos a avançar nos timers.
+ * @returns {Promise<void>} Promise resolvida após avançar e processar o estado.
+ */
 async function tick(ms = 0) {
   await act(() => { vi.advanceTimersByTime(ms); });
   await flush();
 }
 
-// Navigate to step 2 and submit the form
+/**
+ * Avança o formulário para o passo 2 e submete a execução.
+ *
+ * @param {(text: string) => HTMLElement} getByText - Query do Testing Library
+ *   para localizar elementos pelo texto.
+ * @returns {Promise<void>} Promise resolvida após submeter o formulário.
+ */
 async function submitExecution(getByText) {
   // Step 1 → step 2
   await act(() => { fireEvent.submit(getByText('Próximo →').closest('form')); });
@@ -90,6 +107,7 @@ describe('Executar — comparison firing', () => {
     vi.clearAllMocks();
   });
 
+  /** Verifica que a comparação é disparada exatamente uma vez após a execução concluir. */
   it('fires the comparison exactly once after execution completes', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
@@ -104,6 +122,7 @@ describe('Executar — comparison firing', () => {
     expect(comparisonCalls).toHaveLength(1);
   });
 
+  /** Verifica que o POST de comparação inclui primary_execucao_id para deduplicação no backend. */
   it('sends primary_execucao_id in the comparison POST for backend dedup', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
@@ -118,6 +137,7 @@ describe('Executar — comparison firing', () => {
     expect(body).toHaveProperty('primary_execucao_id', 99);
   });
 
+  /** Verifica que a comparação dispara só uma vez mesmo quando o useEffect re-executa por mudança de prop. */
   it('fires comparison only once even when useEffect re-runs due to prop change', async () => {
     const props = defaultProps();
     const { getByText, rerender } = render(<Executar {...props} />);
@@ -138,6 +158,7 @@ describe('Executar — comparison firing', () => {
     expect(comparisonCalls).toHaveLength(1);
   });
 
+  /** Verifica que a comparação NÃO é disparada quando a execução falha. */
   it('does NOT fire comparison if execution fails', async () => {
     api.get.mockResolvedValue({ status: 'falhou', mensagem_erro: 'Erro simulado', task_id: null });
 
@@ -151,6 +172,7 @@ describe('Executar — comparison firing', () => {
     expect(comparisonCalls).toHaveLength(0);
   });
 
+  /** Verifica que onComparisonCreated é chamado com o execucao_id e comparacao_id corretos. */
   it('calls onComparisonCreated with the correct execucao_id and comparacao_id', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
@@ -166,6 +188,7 @@ describe('Executar — comparison firing', () => {
 
 // ─── localStorage key format ─────────────────────────────────────────────────
 describe('executionComparisons key format', () => {
+  /** Verifica que a comparação é armazenada com chave string e recuperável pelo id string usado em Cenarios. */
   it('stores comparison with string key and can be found by string id from Cenarios', () => {
     localStorage.clear();
 
@@ -180,6 +203,7 @@ describe('executionComparisons key format', () => {
     expect(stored[detailScenarioId]).toBe(cmpId);
   });
 
+  /** Verifica que chaves de objeto JS são sempre strings: acesso por chave numérica e string é equivalente. */
   it('JS object keys are always strings: numeric and string keys are identical', () => {
     const map = {};
     map[99] = 7;
