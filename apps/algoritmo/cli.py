@@ -1,3 +1,15 @@
+"""Interface de linha de comando do otimizador de limite de crédito.
+
+Este módulo é responsável por:
+- Carregar a base de clientes (CSV/Parquet ou dados mock).
+- Orquestrar o pipeline: pré-processamento, montagem do LP, solver e
+  pós-processamento.
+- Imprimir um resumo da otimização e exportar o detalhamento por cliente em CSV.
+
+Exemplo de uso:
+    python -m algoritmo --data base.parquet --solver bounded_simplex
+"""
+
 import argparse
 import os
 
@@ -12,6 +24,19 @@ from .solvers.factory import get_solver, solvers_disponiveis
 
 
 def load_data(path):
+    """Carrega a base de clientes a partir de um arquivo CSV ou Parquet.
+
+    O formato é inferido pela extensão do arquivo.
+
+    Args:
+        path (str): Caminho do arquivo de dados (.csv, .parquet ou .pq).
+
+    Returns:
+        pandas.DataFrame: Base carregada.
+
+    Raises:
+        ValueError: Se a extensão do arquivo não for suportada.
+    """
     _, ext = os.path.splitext(path)
     ext = ext.lower()
     if ext == ".csv":
@@ -22,6 +47,19 @@ def load_data(path):
 
 
 def main():
+    """Executa o pipeline completo de otimização via linha de comando.
+
+    Faz o parsing dos argumentos, carrega os dados (mock ou arquivo), aplica
+    o pré-processamento, monta o LP, resolve com o solver escolhido e roda o
+    pós-processamento. Ao final imprime um resumo (iterações, tempo, PD média,
+    valor objetivo, aprovados/recusados) e exporta o detalhamento por cliente
+    em CSV. Os parâmetros de negócio (r, u, lgd, T, l_min, l_max, pd_fin_ref,
+    pd_ref) usam os valores de referência do modelo.
+
+    Returns:
+        None: Escreve resultados no stdout e no arquivo de saída. Retorna
+        cedo, sem exportar, se nenhum cliente for elegível após os filtros.
+    """
     parser = argparse.ArgumentParser(description="Otimizador de limite de credito")
     parser.add_argument(
         "--data", default=os.getenv("DATA_PATH", "base_ref_M2_v2.parquet")
@@ -90,6 +128,17 @@ def main():
     )
 
     def _fmt_money(value):
+        """Formata um valor numérico como moeda no padrão brasileiro (R$).
+
+        Converte o separador de milhar para "." e o decimal para ",", usando
+        um marcador temporário ("X") para trocar os símbolos sem conflito.
+
+        Args:
+            value (float): Valor monetário a formatar.
+
+        Returns:
+            str: Valor formatado, ex.: "R$ 1.234,56".
+        """
         return f"R$ {value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
     view           = out.copy()

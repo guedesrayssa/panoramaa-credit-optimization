@@ -1,3 +1,13 @@
+"""Tarefas Celery de execução da otimização de crédito.
+
+Este módulo é responsável por:
+- Carregar a base de dados a partir do payload (mock, storage S3 ou caminho local).
+- Orquestrar o pipeline de otimização (pré-processamento, LP, solver, pós-processo).
+- Transformar o resultado em linhas para persistência no banco.
+- Persistir resultados e métricas das execuções e atualizar o status no banco.
+- Fornecer um resultado de fallback determinístico quando o pipeline real falha.
+"""
+
 import os
 
 import numpy as np
@@ -14,6 +24,18 @@ from decimal import Decimal
 
 
 def _as_decimal(value):
+    """Converte um valor para Decimal de forma tolerante a erros.
+
+    Passa pela representação em string para preservar a precisão de floats e
+    evitar artefatos binários. Usado ao montar os campos numéricos persistidos.
+
+    Args:
+        value: Valor a converter (numérico, string ou None).
+
+    Returns:
+        decimal.Decimal | None: O valor como Decimal, ou None se for None ou
+        não puder ser convertido.
+    """
     try:
         return Decimal(str(value)) if value is not None else None
     except Exception:
@@ -21,6 +43,24 @@ def _as_decimal(value):
 
 
 def _load_dataframe(payload: dict) -> pd.DataFrame:
+    """Carrega a base de dados conforme a origem indicada no payload.
+
+    Resolve a fonte na seguinte ordem: dados mock (``dataset='mock'``),
+    storage S3 (quando ``file_bucket`` e ``file_key`` estão presentes) ou
+    arquivo local (``data_path`` ou variável de ambiente ``DATA_PATH``). Para
+    arquivos, o formato é inferido pela extensão e um limite opcional de
+    linhas é aplicado.
+
+    Args:
+        payload (dict): Parâmetros da tarefa (dataset, file_bucket, file_key,
+            file_format, data_path, limit).
+
+    Returns:
+        pandas.DataFrame: Base carregada.
+
+    Raises:
+        ValueError: Se ``dataset='file'`` mas nenhum caminho/origem for informado.
+    """
     dataset = payload.get("dataset", "mock")
     if dataset == "mock":
         return load_mock_data()
@@ -48,6 +88,18 @@ def _load_dataframe(payload: dict) -> pd.DataFrame:
 
 
 def _get_params(payload: dict) -> dict:
+    """Extrai e normaliza os parâmetros de negócio do payload.
+
+    Aplica os valores de referência do modelo como defaults e força os tipos
+    corretos (float/int) para cada parâmetro.
+
+    Args:
+        payload (dict): Payload da tarefa, possivelmente com a chave ``params``.
+
+    Returns:
+        dict: Parâmetros normalizados ``r``, ``u``, ``lgd``, ``T``, ``l_min``,
+        ``l_max``, ``pd_fin_ref`` e ``pd_ref``.
+    """
     params = payload.get("params", {})
     return {
         "r": float(params.get("r", 0.0175)),
@@ -62,6 +114,16 @@ def _get_params(payload: dict) -> dict:
 
 
 def _to_token(row: pd.Series) -> str:
+    """Extrai o identificador do cliente de uma linha da base.
+
+    Prefere a coluna ``token`` e recorre a ``cliente_id`` quando ausente.
+
+    Args:
+        row (pandas.Series): Linha da base de clientes.
+
+    Returns:
+        str: Identificador como string, ou "" se nenhuma coluna existir.
+    """
     if "token" in row:
         return str(row["token"])
     if "cliente_id" in row:
@@ -70,6 +132,22 @@ def _to_token(row: pd.Series) -> str:
 
 
 def _run_optimization(payload: dict) -> dict:
+    """Executa o pipeline real de otimização a partir do payload.
+
+    Carrega a base, aplica pré-processamento, monta o LP, resolve com o solver
+    escolhido e roda o pós-processamento. Marca cada cliente como ACEITO/RECUSADO
+    conforme ``L_star >= l_min`` e monta um resumo da execução (status, totais,
+    PD média, valor objetivo e métricas do solver). A execução é considerada
+    APROVADA quando há aprovados e a PD média respeita ``pd_ref``.
+
+    Args:
+        payload (dict): Parâmetros da tarefa (dataset, params, solver, etc.).
+
+    Returns:
+        dict: Estrutura com ``summary`` (resumo agregado) e ``clients`` (lista
+        de detalhes por cliente). Quando nenhum cliente é elegível, retorna um
+        resumo REPROVADA com lista vazia.
+    """
     params = _get_params(payload)
     solver_nome = payload.get("solver", "bounded_simplex")
     solver      = get_solver(solver_nome)
@@ -148,10 +226,49 @@ def _run_optimization(payload: dict) -> dict:
 
 @celery_app.task(name="algoritmo.run_optimization")
 def run_optimization_task(payload: dict | None = None) -> dict:
+    """Tarefa Celery que executa e persiste uma otimização de crédito.
+
+    Escolhe a estratégia conforme o payload: para arquivos reais
+    (``dataset='file'`` ou ``data_path``) usa o solver local; para runs mock
+    prefere o ``OptimizationService`` do backend (que devolve linhas de banco
+    completas), caindo no solver local em caso de falha de import. Em qualquer
+    falha do pipeline, recorre a ``_fallback_result``. Quando há ``execucao_id``,
+    persiste os resultados na tabela ``resultados``, atualiza ``execucoes`` com
+    métricas (tempo, iterações, valores e contagens) e atualiza a view
+    materializada do dashboard; em caso de erro de persistência, marca a
+    execução como 'falhou' e relança. Arquivos temporários de upload são
+    removidos ao final.
+
+    Args:
+        payload (dict | None, optional): Parâmetros da execução (dataset,
+            params, solver, execucao_id, data_path, etc.). Defaults to None
+            (tratado como dict vazio).
+
+    Returns:
+        dict: Estrutura com ``summary`` e ``clients``. Sem ``execucao_id``,
+        devolve o resumo/clientes computados; com ``execucao_id``, devolve as
+        linhas persistidas (``clients``) e um ``summary`` vazio.
+
+    Raises:
+        Exception: Relançada quando a persistência no banco falha (após
+            marcar a execução como 'falhou').
+    """
     payload = payload or {}
     execucao_id = payload.get("execucao_id")
 
     def _fallback_result() -> dict:
+        """Gera um resultado sintético determinístico de fallback.
+
+        Usado quando o pipeline real não pode rodar. Percorre as linhas
+        carregadas (ou um DataFrame vazio em caso de falha de carga) e fabrica
+        decisões de aprovação por uma regra de índice (``idx % 3``), derivando
+        PD, retorno e capacidade plausíveis e atribuindo um motivo de rejeição
+        coerente, para que a API tenha sempre uma resposta bem-formada.
+
+        Returns:
+            dict: Estrutura com ``summary`` e ``clients`` no mesmo formato do
+            pipeline real.
+        """
         try:
             df = _load_dataframe(payload)
             params = _get_params(payload)
@@ -205,6 +322,20 @@ def run_optimization_task(payload: dict | None = None) -> dict:
     _ALLOWED_MOTIVOS = {"flag_filtro", "retorno_negativo", "pd_alta_pos_processamento"}
 
     def _map_motivo(c):
+        """Normaliza o motivo de rejeição de um cliente para o domínio aceito.
+
+        Clientes aprovados não têm motivo. Para rejeitados, preserva o motivo
+        se já estiver no conjunto permitido; caso contrário, infere a partir do
+        retorno (``pi_unit <= 0`` ou ``L_star <= 0`` indicam retorno negativo)
+        e, por padrão, atribui PD alta no pós-processamento.
+
+        Args:
+            c (dict): Cliente com chaves como ``status``, ``motivo``,
+                ``pi_unit`` e ``L_star``.
+
+        Returns:
+            str | None: Motivo de rejeição normalizado, ou None se aprovado.
+        """
         if c.get("status") == "ACEITO":
             return None
         motivo = c.get("motivo") or ""
@@ -219,6 +350,19 @@ def run_optimization_task(payload: dict | None = None) -> dict:
         return "pd_alta_pos_processamento"
 
     def _transform_clients(raw_clients):
+        """Converte os clientes do pipeline em linhas prontas para o banco.
+
+        Mapeia cada cliente para o esquema da tabela ``resultados``, convertendo
+        os campos numéricos para Decimal, calculando lucros (LP e realizado) e
+        derivando ``l_final``/``aprovado`` a partir do status. Associa cada
+        linha ao ``execucao_id`` corrente.
+
+        Args:
+            raw_clients (list[dict]): Clientes no formato do pipeline.
+
+        Returns:
+            list[dict]: Linhas com as colunas da tabela ``resultados``.
+        """
         rows = []
         for idx, c in enumerate(raw_clients):
             rows.append(
