@@ -1,3 +1,15 @@
+"""Router de início de execuções (run) a partir de mock, arquivo ou upload.
+
+Este módulo é responsável por:
+- Iniciar uma execução com dataset 'mock' ou preparar upload de arquivo (POST /run)
+- Receber upload multipart direto e iniciar a execução (POST /run/upload)
+- Confirmar um upload presignado e enfileirar a execução (POST /run/confirm)
+
+Suporta três fluxos de origem de dados: dados mockados, upload direto via
+multipart e upload em duas etapas (presign + confirm). A criação e o
+enfileiramento das execuções é feita via ExecutionService e tarefas Celery.
+"""
+
 import json
 import tempfile
 
@@ -15,6 +27,17 @@ router = APIRouter(prefix="/run", tags=["run"])
 
 
 def _get_pool(request: Request):
+    """Obtém o pool de conexões da aplicação ou falha com 503.
+
+    Args:
+        request (Request): Requisição usada para acessar app.state.db_pool.
+
+    Returns:
+        asyncpg.Pool: Pool de conexões configurado na aplicação.
+
+    Raises:
+        HTTPException: 503 (SERVICE_UNAVAILABLE) se o banco não estiver configurado.
+    """
     pool = getattr(request.app.state, "db_pool", None)
     if pool is None:
         raise HTTPException(
@@ -31,6 +54,28 @@ async def start_run(
     current_user: dict = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
 ):
+    """Inicia uma execução conforme a origem de dados informada.
+
+    Encaminha para o fluxo apropriado de acordo com payload.dataset: 'mock'
+    cria e roda uma execução com dados mockados; 'file' prepara um upload
+    presignado e aguarda o envio do arquivo pelo cliente.
+
+    Args:
+        payload (RunStartRequest): Dados do run, incluindo dataset, parâmetros e,
+            para arquivos, metadados do upload; usuario_id é sobrescrito.
+        request (Request): Requisição usada para obter o pool de conexões.
+        current_user (dict): Usuário autenticado dono do run.
+        settings (Settings): Configurações da aplicação injetadas via Depends.
+
+    Returns:
+        RunStatusResponse: Status da execução criada (mock) ou dados do upload
+            presignado a ser enviado (file).
+
+    Raises:
+        HTTPException: 503 se o banco não estiver configurado;
+            400 se dataset não for 'mock' nem 'file';
+            404 (no fluxo de arquivo) se o usuário não for encontrado.
+    """
     pool = _get_pool(request)
 
     if payload.dataset == "mock":
@@ -49,6 +94,15 @@ async def start_run(
 
 
 async def _run_mock(payload: RunStartRequest, pool) -> dict:
+    """Cria e enfileira uma execução usando dados mockados.
+
+    Args:
+        payload (RunStartRequest): Dados do run com usuario_id já definido.
+        pool: Pool de conexões com o banco.
+
+    Returns:
+        dict: Dados da execução criada e enfileirada (inclui execucao_id e status).
+    """
     from apps.backend.schemas.executions import ExecutionCreate
 
     exec_payload = ExecutionCreate(
@@ -62,6 +116,23 @@ async def _run_mock(payload: RunStartRequest, pool) -> dict:
 
 
 async def _start_file_run(payload: RunStartRequest, settings: Settings, pool) -> RunStatusResponse:
+    """Prepara um upload presignado para um run baseado em arquivo.
+
+    Valida a existência do usuário e gera uma URL presignada de upload, sem
+    ainda criar a execução (que ocorrerá na confirmação do upload).
+
+    Args:
+        payload (RunStartRequest): Dados do run com metadados do arquivo e usuario_id.
+        settings (Settings): Configurações da aplicação (storage, etc.).
+        pool: Pool de conexões com o banco.
+
+    Returns:
+        RunStatusResponse: Status 'awaiting_upload' com a URL presignada e os
+            dados de storage (bucket, key, expiração) para o cliente enviar o arquivo.
+
+    Raises:
+        HTTPException: 404 se o usuário não for encontrado.
+    """
     from apps.backend.repositories.execution_repository import ExecutionRepository
     from apps.backend.repositories.user_repository import UserRepository
 
@@ -96,6 +167,26 @@ async def upload_and_run(
     base_origem: str = Form(default=""),
     current_user: dict = Depends(get_current_user),
 ):
+    """Recebe um upload multipart direto e inicia a execução.
+
+    Persiste o arquivo enviado em diretório temporário, interpreta os
+    parâmetros JSON do formulário e cria/enfileira a execução apontando para o
+    arquivo gravado.
+
+    Args:
+        request (Request): Requisição usada para obter o pool de conexões.
+        file (UploadFile): Arquivo enviado (CSV ou Parquet, inferido pela extensão).
+        parametros (str): Parâmetros da execução serializados como JSON. Defaults to "{}".
+        base_origem (str): Identificação da base de origem. Defaults to "".
+        current_user (dict): Usuário autenticado dono da execução.
+
+    Returns:
+        RunStatusResponse: Status da execução criada (inclui execucao_id e status).
+
+    Raises:
+        HTTPException: 503 se o banco não estiver configurado;
+            422 se 'parametros' não for um JSON válido.
+    """
     pool = _get_pool(request)
 
     try:
@@ -136,6 +227,26 @@ async def confirm_run(
     current_user: dict = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
 ):
+    """Confirma um upload presignado e enfileira a execução correspondente.
+
+    Valida e marca o upload como confirmado e então cria a execução a partir
+    do arquivo já enviado ao storage.
+
+    Args:
+        payload (RunConfirmRequest): Dados de confirmação (run_id, parâmetros, base);
+            usuario_id é sobrescrito.
+        request (Request): Requisição usada para obter o pool de conexões.
+        current_user (dict): Usuário autenticado dono do run.
+        settings (Settings): Configurações da aplicação injetadas via Depends.
+
+    Returns:
+        RunStatusResponse: Status da execução criada (run_id, execucao_id e status).
+
+    Raises:
+        HTTPException: 503 se o banco não estiver configurado;
+            404 se o usuário não for encontrado;
+            409 se o usuário já possuir uma execução ativa.
+    """
     pool = _get_pool(request)
     payload.usuario_id = current_user["usuario_id"]
 
@@ -153,6 +264,24 @@ async def confirm_run(
 
 
 async def _create_execution_from_upload(payload: RunConfirmRequest, upload: dict, pool) -> dict:
+    """Cria e enfileira uma execução a partir de um upload confirmado.
+
+    Valida o usuário e a inexistência de execução ativa, cria a execução
+    enfileirada com dataset 'file' e dispara a tarefa Celery apontando para o
+    arquivo no storage, persistindo o task_id resultante.
+
+    Args:
+        payload (RunConfirmRequest): Dados de confirmação com parâmetros e usuario_id.
+        upload (dict): Metadados do upload confirmado (bucket, key, formato, etc.).
+        pool: Pool de conexões com o banco.
+
+    Returns:
+        dict: Dicionário com execucao_id, task_id e status ('em_fila').
+
+    Raises:
+        HTTPException: 404 se o usuário não for encontrado;
+            409 se o usuário já possuir uma execução ativa.
+    """
     from apps.backend.repositories.execution_repository import ExecutionRepository
     from apps.backend.repositories.user_repository import UserRepository
 

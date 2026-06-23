@@ -1,3 +1,16 @@
+"""Router de comparações entre solvers de otimização.
+
+Este módulo é responsável por:
+- Disparar comparações que executam o mesmo problema com dois solvers
+  (bounded_simplex e or_tools) em paralelo (POST /)
+- Consultar o status/resultado de uma comparação pelo seu ID (GET /{comparacao_id})
+- Consultar a comparação associada a uma execução específica
+  (GET /by-execucao/{execucao_id})
+
+Quando ambas as execuções da comparação concluem, os deltas de valor objetivo
+e tempo são consolidados de forma preguiçosa (lazy) na primeira leitura.
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from apps.backend.core.database import get_connection
@@ -23,6 +36,30 @@ async def criar_comparacao(
     request: Request,
     current_user: dict = Depends(get_current_user),
 ):
+    """Cria uma comparação e enfileira a execução nos dois solvers.
+
+    Valida o usuário, garante idempotência e exclusividade, cria duas
+    execuções enfileiradas (bounded_simplex e or_tools) com os mesmos
+    parâmetros e dispara as respectivas tarefas Celery na fila 'otimizacao'.
+    Os IDs de tarefa retornados são persistidos nas execuções.
+
+    Args:
+        data (ComparacaoCreate): Parâmetros da comparação, base de origem/hash e,
+            opcionalmente, a execução primária (primary_execucao_id) usada para idempotência.
+        request (Request): Requisição, usada para acessar o pool de conexões em app.state.
+        current_user (dict): Usuário autenticado; sobrescreve data.usuario_id.
+
+    Returns:
+        dict: Dicionário com comparacao_id, status e os blocos bounded_simplex e
+            or_tools (cada um com execucao_id, task_id, status e solver),
+            compatível com ComparacaoResponse.
+
+    Raises:
+        HTTPException: 503 se o pool de banco não estiver configurado;
+            404 se o usuário não for encontrado;
+            409 se já existir comparação para a execução primária informada
+            ou se houver outra comparação em andamento para o usuário.
+    """
     pool = getattr(request.app.state, "db_pool", None)
     if pool is None:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Banco nao configurado.")
@@ -120,6 +157,25 @@ async def comparacao_por_execucao(
     current_user: dict = Depends(get_current_user),
     conn=Depends(get_connection),
 ):
+    """Retorna a comparação associada a uma execução específica.
+
+    Localiza a comparação que contém a execução informada (como bounded ou
+    or_tools) e pertence ao usuário autenticado. Se ambas as execuções já
+    estiverem concluídas e a comparação ainda estiver em execução, consolida
+    os deltas de objetivo e tempo antes de retornar.
+
+    Args:
+        execucao_id (int): ID de uma das execuções pertencentes à comparação.
+        current_user (dict): Usuário autenticado dono da comparação.
+        conn: Conexão com o banco injetada via Depends.
+
+    Returns:
+        dict: Dados consolidados da comparação (status, métricas de cada solver
+            e deltas), compatível com ComparacaoResponse.
+
+    Raises:
+        HTTPException: 404 se não houver comparação para a execução informada.
+    """
     row = await get_comparacao_by_execucao(conn, execucao_id, current_user["usuario_id"])
     if not row:
         raise HTTPException(status_code=404, detail="Nenhuma comparacao encontrada para esta execucao.")
@@ -167,6 +223,24 @@ async def status_comparacao(
     current_user: dict = Depends(get_current_user),
     conn=Depends(get_connection),
 ):
+    """Retorna o status e o resultado consolidado de uma comparação pelo ID.
+
+    Carrega a comparação do usuário autenticado. Se ambas as execuções já
+    estiverem concluídas e a comparação ainda estiver em execução, consolida
+    os deltas de objetivo e tempo antes de retornar.
+
+    Args:
+        comparacao_id (int): ID da comparação a consultar.
+        current_user (dict): Usuário autenticado dono da comparação.
+        conn: Conexão com o banco injetada via Depends.
+
+    Returns:
+        dict: Dados consolidados da comparação (status, métricas de cada solver
+            e deltas), compatível com ComparacaoResponse.
+
+    Raises:
+        HTTPException: 404 se a comparação não for encontrada para o usuário.
+    """
     row = await get_comparacao(conn, comparacao_id, current_user["usuario_id"])
     if not row:
         raise HTTPException(status_code=404, detail="Comparacao nao encontrada.")
