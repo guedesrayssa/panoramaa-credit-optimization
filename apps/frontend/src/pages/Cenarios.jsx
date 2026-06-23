@@ -1,7 +1,29 @@
+/**
+ * @file Página de comparação de cenários de otimização.
+ *
+ * Responsável por:
+ * - Listar execuções concluídas como "cenários" selecionáveis
+ * - Permitir selecionar exatamente dois cenários e compará-los lado a lado
+ * - Exibir o detalhe de um cenário (parâmetros, resumo da carteira e benchmark
+ *   Simplex vs OR-Tools), com polling do benchmark até a conclusão
+ */
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import './Cenarios.css';
 
+/**
+ * Página de seleção e comparação de cenários.
+ *
+ * Busca as execuções no dashboard, mapeia-as para cenários, gerencia a seleção
+ * (máximo de dois) e renderiza tanto a lista quanto a tela de comparação e o
+ * modal de detalhes.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {(tab: string) => void} props.setActiveTab - Callback para navegar a outra aba.
+ * @param {Object} [props.user] - Usuário autenticado (usado como dependência de carga).
+ * @param {Object<string, number>} [props.executionComparisons={}] - Mapa execução -> id de comparação conhecido na sessão.
+ * @returns {JSX.Element} A página de cenários renderizada.
+ */
 function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
   const userId = user?.usuario_id;
   const [scenarios, setScenarios] = useState([]);
@@ -76,6 +98,15 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
       .then(setDetailExec)
       .catch(() => setDetailExec(null));
 
+    /**
+     * Consulta uma comparação por ID e reagenda o polling até concluir.
+     *
+     * Define o benchmark quando concluído; reagenda a cada 2,5s enquanto ainda
+     * estiver em andamento; para silenciosamente em caso de falha/erro.
+     *
+     * @param {number} cmpId - ID da comparação a consultar.
+     * @returns {void}
+     */
     const pollById = (cmpId) => {
       api.get(`/comparisons/${cmpId}`)
         .then((cmp) => {
@@ -118,6 +149,16 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
     T:          'Horizonte (meses)',
   };
 
+  /**
+   * Formata o valor de um parâmetro de execução conforme sua natureza.
+   *
+   * Percentuais (PD, LGD, r, u) são multiplicados por 100; limites monetários
+   * são formatados em BRL; demais valores são convertidos para string.
+   *
+   * @param {string} key - Chave do parâmetro (ex.: 'pd_ref', 'l_min').
+   * @param {number|null} val - Valor do parâmetro.
+   * @returns {string} Valor formatado para exibição, ou '—' se nulo.
+   */
   const formatParamValue = (key, val) => {
     if (val == null) return '—';
     if (['pd_ref', 'pd_fin_ref', 'lgd', 'r', 'u'].includes(key))
@@ -127,6 +168,15 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
     return String(val);
   };
 
+  /**
+   * Alterna a seleção de um cenário, respeitando o limite de dois selecionados.
+   *
+   * Desmarca se já selecionado (mantendo ao menos um); ao atingir dois, o mais
+   * antigo é descartado para acomodar o novo.
+   *
+   * @param {string} id - Identificador do cenário clicado.
+   * @returns {void}
+   */
   const handleCardClick = (id) => {
     if (selectedIds.includes(id)) {
       if (selectedIds.length > 1) setSelectedIds(selectedIds.filter((x) => x !== id));
@@ -139,9 +189,22 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
     }
   };
 
+  /**
+   * Retorna os objetos de cenário correspondentes aos IDs selecionados.
+   *
+   * @returns {Array<Object>} Cenários atualmente selecionados.
+   */
   const getSelectedScenarios = () => scenarios.filter((s) => selectedIds.includes(s.id));
   const selectedScenarios = getSelectedScenarios();
 
+  /**
+   * Monta o texto de trade-off entre os dois cenários selecionados.
+   *
+   * Compara rentabilidade e risco (inadimplência) e descreve qual cenário rende
+   * mais e qual reduz risco, com as diferenças formatadas.
+   *
+   * @returns {string} Frase descritiva do trade-off, ou '' se não houver dois cenários.
+   */
   const getTradeOffText = () => {
     if (selectedScenarios.length !== 2) return '';
     const [s1, s2] = selectedScenarios;

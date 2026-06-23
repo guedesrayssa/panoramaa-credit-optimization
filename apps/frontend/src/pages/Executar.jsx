@@ -1,9 +1,38 @@
+/**
+ * @file Página de configuração e disparo de uma nova execução do solver.
+ *
+ * Responsável por:
+ * - Coletar os parâmetros de risco e metas de produção em um fluxo de 2 etapas
+ * - Sincronizar campos com os parâmetros compartilhados do app
+ * - Disparar a execução (via upload de base ou base mock) e acompanhar o status
+ *   por polling até a conclusão, criando a comparação Simplex vs OR-Tools
+ * - Exibir a tela de carregamento animada (p5.js) com checklist de progresso
+ */
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import './Executar.css';
 
+// Campos do formulário que são espelhados nos parâmetros compartilhados do app
 const SHARED_FIELDS = ['inadFisica', 'inadFinanceira', 'lgd', 'interchange', 'utilizacao', 'limMin', 'minClientes', 'minVolume'];
 
+/**
+ * Página de nova execução do solver de otimização.
+ *
+ * Gerencia o formulário em duas etapas, o disparo da execução e o ciclo de
+ * polling do status. Usa refs para manter os callbacks e o estado de polling
+ * estáveis entre re-renderizações e evitar disparos duplicados.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {(tab: string) => void} props.setActiveTab - Callback para navegar a outra aba.
+ * @param {(executionId: number) => void} props.onExecutionComplete - Callback ao concluir a execução.
+ * @param {(execId: number, cmpId: number) => void} props.onComparisonCreated - Callback ao criar a comparação.
+ * @param {Object} [props.user] - Usuário autenticado.
+ * @param {File|null} props.uploadedFile - Base enviada pelo usuário; se ausente, usa a base mock.
+ * @param {string} props.selectedCsv - Identificador da base selecionada.
+ * @param {Object} props.sharedParams - Parâmetros compartilhados (valores iniciais do formulário).
+ * @param {(updater: Function|Object) => void} props.onSharedParamsChange - Callback para sincronizar os parâmetros compartilhados.
+ * @returns {JSX.Element} A página de execução (formulário ou tela de carregamento).
+ */
 function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user, uploadedFile, selectedCsv, sharedParams, onSharedParamsChange }) {
   const userId = user?.usuario_id;
   const [step, setStep] = useState(1);
@@ -47,6 +76,13 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     });
   }, [sharedParams]);
 
+  /**
+   * Atualiza um campo do formulário e, se for compartilhado, propaga ao app.
+   *
+   * @param {string} field - Nome do campo do formulário.
+   * @param {string} value - Novo valor do campo.
+   * @returns {void}
+   */
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (SHARED_FIELDS.includes(field) && onSharedParamsChange) {
@@ -54,6 +90,16 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     }
   };
 
+  /**
+   * Avança o fluxo: da etapa 1 para a 2, ou dispara a execução na etapa 2.
+   *
+   * Na etapa 2, converte os campos do formulário em parâmetros do solver,
+   * envia via upload (quando há arquivo) ou via base mock e guarda o ID da
+   * execução para iniciar o polling. Erros são exibidos na interface.
+   *
+   * @param {React.FormEvent} e - Evento de submit do formulário.
+   * @returns {Promise<void>}
+   */
   const handleNext = async (e) => {
     e.preventDefault();
     if (step === 1) {
@@ -104,6 +150,11 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     }
   };
 
+  /**
+   * Volta uma etapa do formulário ou retorna ao início se já na etapa 1.
+   *
+   * @returns {void}
+   */
   const handleBack = () => {
     if (step === 2) {
       setStep(1);
@@ -112,6 +163,15 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     }
   };
 
+  /**
+   * Cancela a execução em andamento e reseta o estado de carregamento.
+   *
+   * Solicita ao backend a terminação da task (se houver ID), interrompe o
+   * polling pendente e limpa o progresso. Erros na terminação são ignorados,
+   * pois a task pode já ter finalizado.
+   *
+   * @returns {Promise<void>}
+   */
   const handleCancelLoading = async () => {
     if (taskIdRef.current) {
       try {
@@ -136,6 +196,16 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     // stops immediately when it finds false.
     isActiveRef.current = true;
 
+    /**
+     * Consulta o status da execução e atualiza o progresso, reagendando-se.
+     *
+     * Mapeia o status do backend para a barra de progresso. Ao concluir, fixa
+     * 100%, cria a comparação (idempotente) e, após breve atraso, navega para
+     * os resultados. Em falha/revogação, exibe o erro e encerra. O guard
+     * `isActiveRef` evita que pollers obsoletos continuem após desmontagem.
+     *
+     * @returns {Promise<void>}
+     */
     const poll = async () => {
       if (!isActiveRef.current) return;
       try {

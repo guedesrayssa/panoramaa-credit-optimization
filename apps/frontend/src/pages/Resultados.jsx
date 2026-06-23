@@ -1,7 +1,28 @@
+/**
+ * @file Página de resultados de uma execução de otimização.
+ *
+ * Responsável por:
+ * - Carregar o resumo da execução, os clientes aprovados e os KPIs do dashboard
+ * - Exibir os principais indicadores da carteira aprovada
+ * - Permitir exportar os resultados em CSV e Excel
+ * - Exibir a tabela completa de limites sugeridos em um modal
+ */
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import './Resultados.css';
 
+/**
+ * Página de resultados da última execução.
+ *
+ * Busca dados ao receber um `executionId`, deriva os KPIs e renderiza as ações
+ * de exportação e a tabela detalhada de clientes aprovados.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {(tab: string) => void} props.setActiveTab - Callback para navegar a outra aba.
+ * @param {number|null} props.executionId - ID da execução cujos resultados serão exibidos.
+ * @param {Object} [props.user] - Usuário autenticado.
+ * @returns {JSX.Element} A página de resultados renderizada.
+ */
 function Resultados({ setActiveTab, executionId, user }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [clients, setClients] = useState([]);
@@ -32,9 +53,23 @@ function Resultados({ setActiveTab, executionId, user }) {
       .finally(() => setLoading(false));
   }, [executionId]);
 
+  /**
+   * Formata um valor monetário em reais (pt-BR).
+   *
+   * @param {number} val - Valor a formatar.
+   * @returns {string} Valor formatado em BRL.
+   */
   const formatCurrency = (val) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
 
+  /**
+   * Baixa o CSV de resultados da execução atual.
+   *
+   * Obtém o Blob da API e dispara o download via link temporário no DOM;
+   * erros são exibidos na interface.
+   *
+   * @returns {void}
+   */
   const handleExportCsv = () => {
     if (!executionId) return;
     api.download(`/executions/${executionId}/export/csv`)
@@ -51,6 +86,14 @@ function Resultados({ setActiveTab, executionId, user }) {
       .catch((err) => setError(err.message || 'Erro ao exportar CSV.'));
   };
 
+  /**
+   * Baixa o arquivo Excel (.xlsx) de resultados da execução atual.
+   *
+   * Obtém o Blob da API e dispara o download via link temporário no DOM;
+   * erros são exibidos na interface.
+   *
+   * @returns {void}
+   */
   const handleExportExcel = () => {
     if (!executionId) return;
     api.download(`/executions/${executionId}/export/xlsx`)

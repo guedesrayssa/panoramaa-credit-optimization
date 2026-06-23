@@ -1,3 +1,13 @@
+/**
+ * @file Componente raiz e roteador de telas da aplicação.
+ *
+ * Responsável por:
+ * - Controlar a sessão de autenticação (login/signup vs. workspace logado)
+ * - Manter o estado global compartilhado entre páginas (aba ativa, base CSV
+ *   selecionada, parâmetros do modelo, última execução e comparações)
+ * - Carregar os parâmetros padrão do solver ao autenticar
+ * - Renderizar a página correspondente à aba ativa dentro do Layout
+ */
 import { useState, useEffect } from 'react';
 import Layout from './components/Layout';
 import Inicio from './pages/Inicio';
@@ -11,6 +21,15 @@ import { clearAuthSession, restoreAuthSession } from './services/auth';
 import { api } from './services/api';
 import './App.css';
 
+/**
+ * Componente raiz da aplicação.
+ *
+ * Decide entre renderizar as telas de autenticação (quando não há usuário
+ * logado) ou o workspace principal dentro do Layout. Centraliza o estado
+ * compartilhado entre as páginas e os callbacks de navegação/upload.
+ *
+ * @returns {JSX.Element} A árvore da aplicação (autenticação ou workspace).
+ */
 function App() {
   const [authSession, setAuthSession] = useState(() => restoreAuthSession());
   const [authPage, setAuthPage] = useState('login');
@@ -55,6 +74,16 @@ function App() {
       .catch(() => {});
   }, [currentUser]);
 
+  /**
+   * Registra uma base CSV recém-enviada e a torna a base selecionada.
+   *
+   * Marca o upload como concluído, guarda o objeto File (quando aplicável) e
+   * adiciona a base à lista de opções caso ainda não exista.
+   *
+   * @param {string} fileName - Nome do arquivo/base enviado.
+   * @param {File} file - Objeto File enviado (ou outro valor, ignorado se não for File).
+   * @returns {void}
+   */
   const handleUploadSuccess = (fileName, file) => {
     setIsCsvUploaded(true);
     setLastFile(file instanceof File ? file : null);
@@ -92,6 +121,11 @@ function App() {
     }
   }
 
+  /**
+   * Seleciona e renderiza a página correspondente à aba ativa.
+   *
+   * @returns {JSX.Element} A página a ser exibida dentro do Layout.
+   */
   // Render the selected view inside the layout template
   const renderContent = () => {
     switch (activeTab) {
@@ -127,6 +161,11 @@ function App() {
     }
   };
 
+  /**
+   * Encerra a sessão do usuário e retorna à tela de login.
+   *
+   * @returns {void}
+   */
   const handleLogout = () => {
     clearAuthSession();
     setAuthSession(null);

@@ -1,3 +1,11 @@
+/**
+ * @file Estrutura (template) principal do workspace autenticado.
+ *
+ * Responsável por:
+ * - Compor a barra lateral (Sidebar), o cabeçalho do workspace e a área de conteúdo
+ * - Exibir o título da página conforme a aba ativa
+ * - Oferecer o seletor de base (CSV) e o fluxo de upload de nova base via modal
+ */
 import { useState } from 'react';
 import { api } from '../services/api';
 import Sidebar from './Sidebar';
@@ -17,6 +25,26 @@ const CheckIcon = () => (
   </svg>
 );
 
+/**
+ * Template visual do workspace autenticado.
+ *
+ * Renderiza a sidebar, o cabeçalho (título da aba, seletor de base e botão de
+ * upload) e a área de conteúdo dinâmico (children). Gerencia internamente o
+ * estado do modal de upload de CSV em duas etapas (seleção e confirmação).
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {string} props.activeTab - Aba ativa, usada para definir o título da página.
+ * @param {(tab: string) => void} props.setActiveTab - Callback para trocar a aba ativa.
+ * @param {Object} [props.user] - Usuário autenticado (repassado à Sidebar).
+ * @param {() => void} [props.onLogout] - Callback de logout (repassado à Sidebar).
+ * @param {Array<{value: string, label: string}>} props.csvOptions - Opções de base disponíveis no seletor.
+ * @param {string} props.selectedCsv - Valor da base atualmente selecionada.
+ * @param {(value: string) => void} props.onSelectedCsvChange - Callback ao trocar a base selecionada.
+ * @param {boolean} props.isCsvUploaded - Indica se já houve upload bem-sucedido (exibe badge).
+ * @param {(fileName: string, file: File) => void} props.onUploadSuccess - Callback ao confirmar o upload.
+ * @param {React.ReactNode} props.children - Conteúdo da página a renderizar na área principal.
+ * @returns {JSX.Element} O layout renderizado.
+ */
 function Layout({ activeTab, setActiveTab, user, onLogout, csvOptions, selectedCsv, onSelectedCsvChange, isCsvUploaded, onUploadSuccess, children }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [uploadStep, setUploadStep] = useState(1);
