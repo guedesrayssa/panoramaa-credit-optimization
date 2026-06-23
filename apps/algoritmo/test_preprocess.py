@@ -1,5 +1,14 @@
 # pytest apps/test_preprocess.py
 
+"""Testes de preprocessamento e construção do LP.
+
+Verificam:
+- recalibrar_pd: calibração da PD por faixas (seção 5.1.2).
+- calcular_alpha: definição do multiplicador alpha por faixa de risco (seção 5.1.3).
+- preprocess: uso da PD calibrada, cálculo de alpha, anualização (T) e filtros.
+- build_lp: aplicação de alpha * C_i e o teto L_max na restrição R1.
+"""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -110,6 +119,7 @@ def test_calcular_alpha_risco_muito_alto():
 
 
 def _base_cliente(**kwargs):
+    """Cria um DataFrame de um cliente base, sobrescrevendo campos via kwargs."""
     defaults = {
         "token": "teste",
         "pd_produto": 0.10,

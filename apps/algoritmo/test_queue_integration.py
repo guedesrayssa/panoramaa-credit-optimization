@@ -1,3 +1,13 @@
+"""Teste de integração da fila Celery de otimização.
+
+Verifica que o worker processa múltiplas requisições enfileiradas em paralelo
+e retorna resumos válidos para cada uma.
+
+Note:
+    Só executa quando RUN_CELERY_INTEGRATION=1, com Redis e worker ativos
+    (REDIS_URL, padrão redis://localhost:6379/0).
+"""
+
 import os
 import sys
 from pathlib import Path
@@ -13,6 +23,7 @@ from apps.algoritmo.worker import celery_app
 
 @pytest.mark.integration
 def test_queue_processes_two_requests():
+    """Verifica que duas tarefas enfileiradas são processadas e retornam resumos com clientes."""
     if os.getenv("RUN_CELERY_INTEGRATION") != "1":
         pytest.skip("Defina RUN_CELERY_INTEGRATION=1 e suba redis/worker para executar.")
 
