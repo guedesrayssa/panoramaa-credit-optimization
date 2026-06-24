@@ -4,7 +4,7 @@ import './Executar.css';
 
 const SHARED_FIELDS = ['inadFisica', 'inadFinanceira', 'lgd', 'interchange', 'utilizacao', 'limMin', 'minClientes', 'minVolume'];
 
-function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user, uploadedFile, selectedCsv, sharedParams, onSharedParamsChange }) {
+function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selectedCsv, sharedParams, onSharedParamsChange }) {
   const userId = user?.usuario_id;
   const [step, setStep] = useState(1);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -12,13 +12,13 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
   const [progress, setProgress] = useState(0);
   const [executionId, setExecutionId] = useState(null);
   const [error, setError] = useState('');
+  const [failureOpen, setFailureOpen] = useState(false);
+  const [solver, setSolver] = useState('bounded_simplex');
   const pollTimeoutRef = useRef(null);
   const taskIdRef = useRef(null);
   const paramsRef = useRef(null);
   const completionFiredRef = useRef(false);
   const isActiveRef = useRef(false);
-  const onComparisonCreatedRef = useRef(onComparisonCreated);
-  useEffect(() => { onComparisonCreatedRef.current = onComparisonCreated; }, [onComparisonCreated]);
   const onExecutionCompleteRef = useRef(onExecutionComplete);
   useEffect(() => { onExecutionCompleteRef.current = onExecutionComplete; }, [onExecutionComplete]);
   const setActiveTabRef = useRef(setActiveTab);
@@ -86,11 +86,13 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
         formData.append('file', uploadedFile);
         formData.append('parametros', JSON.stringify(params));
         formData.append('base_origem', selectedCsv || uploadedFile.name);
+        formData.append('solver', solver);
         run = await api.upload('/run/upload', formData);
       } else {
         run = await api.post('/run', {
           usuario_id: userId,
           dataset: 'mock',
+          solver,
           parametros: params,
           base_origem: 'mock',
         });
@@ -152,25 +154,9 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
           setProgress(100);
           if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
 
-          // Primary done — fire comparison with idempotency key so the
-          // backend rejects any duplicate that might slip through.
-          if (paramsRef.current) {
-            const capturedExecId = executionId;
-            api.post('/comparisons', {
-              usuario_id: userId,
-              parametros: paramsRef.current,
-              base_origem: 'mock',
-              base_hash: null,
-              primary_execucao_id: capturedExecId,
-            }).then((cmp) => {
-              onComparisonCreatedRef.current?.(capturedExecId, cmp.comparacao_id);
-            }).catch((err) => {
-              // 409 with existing comparacao_id means it was already created — still propagate
-              if (err?.status === 409 && err?.body?.comparacao_id) {
-                onComparisonCreatedRef.current?.(capturedExecId, err.body.comparacao_id);
-              }
-            });
-          }
+          // Execução roda uma única vez com o solver escolhido. A comparação
+          // entre solvers é feita sob demanda na tela de Cenários, escolhendo
+          // duas execuções já concluídas (sem recomputar nem dobrar o tempo).
 
           setTimeout(() => {
             setIsLoading(false);
@@ -182,12 +168,14 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
           return;
         } else if (exec.status === 'falhou' || exec.status === 'revogada') {
           setError(exec.mensagem_erro || `Execução ${exec.status}.`);
+          setFailureOpen(true);
           setIsLoading(false);
           return;
         }
       } catch (err) {
         if (!isActiveRef.current) return;
         setError(err.message || 'Erro ao consultar status da execução.');
+        setFailureOpen(true);
         setIsLoading(false);
         return;
       }
@@ -353,9 +341,61 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
 
   return (
     <div className="executar-container">
-      {error && (
+      {error && !failureOpen && (
         <div style={{ color: '#EF4444', marginBottom: '16px', padding: '12px 16px', background: '#FEF2F2', borderRadius: '8px' }}>
           {error}
+        </div>
+      )}
+
+      {/* Modal de Falha na Execução */}
+      {failureOpen && (
+        <div className="exec-error-modal-overlay" onClick={() => setFailureOpen(false)}>
+          <div className="exec-error-modal-container" onClick={(e) => e.stopPropagation()}>
+            <header className="exec-error-modal-header">
+              <div className="exec-error-modal-title-wrapper">
+                <div className="exec-error-modal-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </div>
+                <div className="exec-error-modal-heading">
+                  <h3 className="exec-error-modal-title">Execução não concluída</h3>
+                  <p className="exec-error-modal-subtitle">A otimização não pôde ser finalizada.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="exec-error-modal-close-btn"
+                onClick={() => setFailureOpen(false)}
+                title="Fechar"
+                aria-label="Fechar"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </header>
+
+            <div className="exec-error-modal-content">
+              <p className="exec-error-modal-message">{error || 'Ocorreu um erro ao processar a execução.'}</p>
+              <p className="exec-error-modal-hint">
+                Nenhum resultado foi gerado para esta execução. Revise os parâmetros e a base enviada e tente novamente.
+              </p>
+            </div>
+
+            <footer className="exec-error-modal-footer">
+              <button
+                type="button"
+                className="btn-exec-error-modal-close"
+                onClick={() => setFailureOpen(false)}
+              >
+                Entendi
+              </button>
+            </footer>
+          </div>
         </div>
       )}
 
@@ -481,6 +521,22 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
                 value={formData.minVolume}
                 onChange={(e) => handleInputChange('minVolume', e.target.value)}
               />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Algoritmo de otimização (solver)</label>
+              <select
+                className="form-input"
+                value={solver}
+                onChange={(e) => setSolver(e.target.value)}
+              >
+                <option value="bounded_simplex">Simplex próprio (Bounded Simplex)</option>
+                <option value="or_tools">Google OR-Tools (GLOP)</option>
+              </select>
+              <span className="form-hint">
+                A execução roda uma vez com o solver escolhido. Para comparar solvers,
+                use a tela de Cenários e selecione duas execuções.
+              </span>
             </div>
 
             {/* Redirect Trigger to Advanced Parameters */}

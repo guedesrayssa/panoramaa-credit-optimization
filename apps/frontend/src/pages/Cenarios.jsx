@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import './Cenarios.css';
 
-function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
+function Cenarios({ setActiveTab, user }) {
   const userId = user?.usuario_id;
   const [scenarios, setScenarios] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -10,7 +10,6 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
   const [detailScenario, setDetailScenario] = useState(null);
   const [detailExec, setDetailExec] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [benchmark, setBenchmark] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -25,11 +24,16 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
           return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
         };
 
+        const solverLabel = (s) =>
+          s === 'or_tools' ? 'OR-Tools' : 'Simplex próprio';
+
         const mapped = rows.map((e) => {
           const pdPct = e.pd_media_carteira != null ? Number(e.pd_media_carteira) * 100 : null;
           return {
             id: String(e.execucao_id),
             title: `Execução #${e.execucao_id}`,
+            solver: e.solver || 'bounded_simplex',
+            solverLabel: solverLabel(e.solver),
             date: e.timestamp_inicio
               ? new Date(e.timestamp_inicio).toLocaleString('pt-BR')
               : '-',
@@ -66,7 +70,6 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
   useEffect(() => {
     if (!detailScenario) {
       setDetailExec(null);
-      setBenchmark(null);
       return;
     }
     const idNum = parseInt(detailScenario.id, 10);
@@ -75,37 +78,7 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
     api.get(`/executions/${idNum}`)
       .then(setDetailExec)
       .catch(() => setDetailExec(null));
-
-    const pollById = (cmpId) => {
-      api.get(`/comparisons/${cmpId}`)
-        .then((cmp) => {
-          if (cmp.status === 'concluida') {
-            setBenchmark(cmp);
-          } else if (cmp.status !== 'falhou' && cmp.status !== 'erro') {
-            setTimeout(() => pollById(cmpId), 2500);
-          }
-        })
-        .catch(() => {});
-    };
-
-    // Fast path: cmpId already known from this session
-    const cmpId = executionComparisons[detailScenario.id];
-    if (cmpId) {
-      pollById(cmpId);
-      return;
-    }
-
-    // Fallback: query the API by primary execution ID (works across page reloads)
-    api.get(`/comparisons/by-execucao/${idNum}`)
-      .then((cmp) => {
-        if (cmp.status === 'concluida') {
-          setBenchmark(cmp);
-        } else if (cmp.status !== 'falhou' && cmp.status !== 'erro') {
-          setTimeout(() => pollById(cmp.comparacao_id), 2500);
-        }
-      })
-      .catch(() => {});
-  }, [detailScenario, executionComparisons]);
+  }, [detailScenario]);
 
   const PARAM_LABELS = {
     pd_ref:     'Teto de inadimplência física',
@@ -176,8 +149,14 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
             <thead>
               <tr>
                 <th style={{ width: '34%', textAlign: 'left', paddingLeft: '32px' }}>Métrica</th>
-                <th style={{ width: '33%', textAlign: 'center' }}>{s1.title}</th>
-                <th style={{ width: '33%', textAlign: 'center' }}>{s2.title}</th>
+                <th style={{ width: '33%', textAlign: 'center' }}>
+                  {s1.title}
+                  <span className={`cenario-solver-tag ${s1.solver === 'or_tools' ? 'ortools' : 'simplex'}`} style={{ display: 'block', width: 'fit-content', margin: '6px auto 0' }}>{s1.solverLabel}</span>
+                </th>
+                <th style={{ width: '33%', textAlign: 'center' }}>
+                  {s2.title}
+                  <span className={`cenario-solver-tag ${s2.solver === 'or_tools' ? 'ortools' : 'simplex'}`} style={{ display: 'block', width: 'fit-content', margin: '6px auto 0' }}>{s2.solverLabel}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -369,7 +348,12 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
                     <h4 className="cenario-card-title">{c.title}</h4>
                     <span className="cenario-card-date">{c.date}</span>
                   </div>
-                  <span className="cenario-badge success">Sucesso</span>
+                  <div className="cenario-card-tags">
+                    <span className={`cenario-solver-tag ${c.solver === 'or_tools' ? 'ortools' : 'simplex'}`}>
+                      {c.solverLabel}
+                    </span>
+                    <span className="cenario-badge success">Sucesso</span>
+                  </div>
                 </div>
 
                 <div className="cenario-card-kpis">
@@ -475,36 +459,6 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Benchmark Section — read-only visualization */}
-              <div className="details-section-box" style={{ marginTop: '16px' }}>
-                <h4>Benchmark: Simplex vs OR-Tools</h4>
-
-                {benchmark ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '8px' }}>
-                    <div style={{ padding: '12px', background: '#F0FDF4', borderRadius: '8px', fontSize: '13px' }}>
-                      <strong style={{ display: 'block', marginBottom: '6px', color: '#059669' }}>Bounded Simplex</strong>
-                      <div>Objetivo: {benchmark.bounded_simplex?.valor_objetivo?.toFixed(4) ?? '—'}</div>
-                      <div>Tempo: {benchmark.bounded_simplex?.tempo_execucao_ms ?? '—'} ms</div>
-                      <div>Iterações: {benchmark.bounded_simplex?.num_iteracoes ?? '—'}</div>
-                    </div>
-                    <div style={{ padding: '12px', background: '#EFF6FF', borderRadius: '8px', fontSize: '13px' }}>
-                      <strong style={{ display: 'block', marginBottom: '6px', color: '#2563EB' }}>OR-Tools (GLOP)</strong>
-                      <div>Objetivo: {benchmark.or_tools?.valor_objetivo?.toFixed(4) ?? '—'}</div>
-                      <div>Tempo: {benchmark.or_tools?.tempo_execucao_ms ?? '—'} ms</div>
-                      <div>Iterações: {benchmark.or_tools?.num_iteracoes ?? '—'}</div>
-                    </div>
-                    <div style={{ gridColumn: '1/-1', padding: '10px 14px', background: '#F8FAFC', borderRadius: '8px', fontSize: '13px', display: 'flex', gap: '24px' }}>
-                      <span>Δ Objetivo: <strong>{benchmark.delta_objetivo?.toFixed(4) ?? '—'}</strong></span>
-                      <span>Δ Tempo: <strong>{benchmark.delta_tempo_ms ?? '—'} ms</strong></span>
-                    </div>
-                  </div>
-                ) : (
-                  <p style={{ color: '#64748B', fontSize: '13px' }}>
-                    Nenhum benchmark disponível para esta execução.
-                  </p>
-                )}
               </div>
             </div>
 

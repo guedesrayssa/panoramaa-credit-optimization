@@ -90,77 +90,31 @@ describe('Executar — comparison firing', () => {
     vi.clearAllMocks();
   });
 
-  it('fires the comparison exactly once after execution completes', async () => {
+  it('completes the execution WITHOUT firing an automatic comparison', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
 
     await submitExecution(getByText);
-    // Poll fires immediately — GET /executions/99 returns concluida
-    await tick(100);
-    // Let comparison POST resolve
+    await tick(100);  // poll runs, GET /executions/99 -> concluida
+    await tick(900);  // completion timeout (800ms) fires
     await flush();
 
-    const comparisonCalls = api.post.mock.calls.filter(c => c[0] === '/comparisons');
-    expect(comparisonCalls).toHaveLength(1);
-  });
-
-  it('sends primary_execucao_id in the comparison POST for backend dedup', async () => {
-    const props = defaultProps();
-    const { getByText } = render(<Executar {...props} />);
-
-    await submitExecution(getByText);
-    await tick(100);
-    await flush();
-
-    const comparisonCalls = api.post.mock.calls.filter(c => c[0] === '/comparisons');
-    expect(comparisonCalls).toHaveLength(1);
-    const body = comparisonCalls[0][1];
-    expect(body).toHaveProperty('primary_execucao_id', 99);
-  });
-
-  it('fires comparison only once even when useEffect re-runs due to prop change', async () => {
-    const props = defaultProps();
-    const { getByText, rerender } = render(<Executar {...props} />);
-
-    await submitExecution(getByText);
-    await tick(100);
-    await flush();
-
-    // Simulate App.jsx re-rendering with a new onExecutionComplete reference.
-    // Before isActiveRef was added, this caused a second poll to fire and
-    // re-trigger the comparison after completionFiredRef was reset.
-    rerender(<Executar {...props} onExecutionComplete={vi.fn()} />);
-    await flush();
-    await tick(200);
-    await flush();
-
-    const comparisonCalls = api.post.mock.calls.filter(c => c[0] === '/comparisons');
-    expect(comparisonCalls).toHaveLength(1);
-  });
-
-  it('does NOT fire comparison if execution fails', async () => {
-    api.get.mockResolvedValue({ status: 'falhou', mensagem_erro: 'Erro simulado', task_id: null });
-
-    const props = defaultProps();
-    const { getByText } = render(<Executar {...props} />);
-    await submitExecution(getByText);
-    await tick(100);
-    await flush();
-
+    // A comparacao agora e sob demanda na tela de Cenarios — nada de auto-fire.
     const comparisonCalls = api.post.mock.calls.filter(c => c[0] === '/comparisons');
     expect(comparisonCalls).toHaveLength(0);
+    expect(props.setActiveTab).toHaveBeenCalledWith('resultados');
   });
 
-  it('calls onComparisonCreated with the correct execucao_id and comparacao_id', async () => {
+  it('sends the selected solver in the run payload', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
 
     await submitExecution(getByText);
-    await tick(100);
     await flush();
-    await flush(); // allow the .then() on the comparison POST to run
 
-    expect(props.onComparisonCreated).toHaveBeenCalledWith(99, 7);
+    const runCalls = api.post.mock.calls.filter(c => c[0] === '/run');
+    expect(runCalls).toHaveLength(1);
+    expect(runCalls[0][1]).toHaveProperty('solver', 'bounded_simplex');
   });
 });
 

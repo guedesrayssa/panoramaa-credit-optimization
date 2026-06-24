@@ -20,3 +20,4 @@ class DashboardResponse(BaseModel):
     exposicao_total: Decimal | None = None
     limite_medio: Decimal | None = None
     pd_media_carteira: Decimal | None = None
+    solver: str | None = None
