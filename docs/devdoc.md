@@ -9,11 +9,11 @@ aplicações do projeto **PANorama** (otimizador de limites de crédito).
 
 O sistema é composto por três aplicações, todas em `apps/`:
 
-| Aplicação | Pasta | Tecnologia | Função |
-| --- | --- | --- | --- |
-| Backend | `apps/backend` | FastAPI (Python) | API REST, autenticação, orquestração |
+| Aplicação          | Pasta            | Tecnologia              | Função                                    |
+| ------------------ | ---------------- | ----------------------- | ----------------------------------------- |
+| Backend            | `apps/backend`   | FastAPI (Python)        | API REST, autenticação, orquestração      |
 | Worker / Algoritmo | `apps/algoritmo` | Celery + solver próprio | Executa a otimização (Simplex / OR-Tools) |
-| Frontend | `apps/frontend` | Vite + React | Interface web |
+| Frontend           | `apps/frontend`  | Vite + React            | Interface web                             |
 
 Dependências de infraestrutura (provisionadas via Docker): **PostgreSQL**
 (persistência), **Redis** (fila Celery) e **MinIO** (storage S3 para uploads).
@@ -22,13 +22,13 @@ Dependências de infraestrutura (provisionadas via Docker): **PostgreSQL**
 
 ## 2. Pré-requisitos
 
-| Ferramenta | Versão mínima | Observação |
-| --- | --- | --- |
-| Git | 2.30+ | Clonar o repositório |
-| Docker | 24+ | Forma recomendada de rodar tudo |
-| Docker Compose | 2.20+ | Incluído no Docker Desktop |
-| Node.js | 18+ | Apenas para desenvolvimento local do frontend |
-| Python | 3.10+ | Apenas para execução/depuração local do backend ou da CLI |
+| Ferramenta     | Versão mínima | Observação                                                |
+| -------------- | ------------- | --------------------------------------------------------- |
+| Git            | 2.30+         | Clonar o repositório                                      |
+| Docker         | 24+           | Forma recomendada de rodar tudo                           |
+| Docker Compose | 2.20+         | Incluído no Docker Desktop                                |
+| Node.js        | 18+           | Apenas para desenvolvimento local do frontend             |
+| Python         | 3.10+         | Apenas para execução/depuração local do backend ou da CLI |
 
 ---
 
@@ -103,10 +103,9 @@ docker compose down -v       # reset completo (apaga volumes)
 
 O repositório inclui `.vscode/` pré-configurado:
 
-- **Stack completa:** `Ctrl+Shift+B` → tarefa **🚀 Stack completa (Docker Compose up)**.
-- **Aplicações individuais (F5):** painel *Run and Debug* com as configurações
-  ⚙️ Backend (FastAPI), 🧮 Worker (Celery), 🧮 Algoritmo CLI (mock),
-  🌐 Frontend (Vite) e o compound 🚀 Sistema completo.
+- **Stack completa:** `Ctrl+Shift+B` → tarefa **Stack completa (Docker Compose up)**.
+- **Aplicações individuais (F5):** painel _Run and Debug_ com as configurações
+  Backend (FastAPI), Worker (Celery), Algoritmo CLI (mock), Frontend (Vite) e o compound Sistema completo.
 
 As configurações Python (F5) exigem um interpretador com as dependências
 instaladas (ver seção 7). A tarefa de Docker Compose não exige nada além do Docker.
@@ -204,9 +203,9 @@ O padrão de documentação de código adotado no projeto está descrito em
 
 ## 10. Solução de problemas
 
-| Sintoma | Causa provável | Ação |
-| --- | --- | --- |
-| `ModuleNotFoundError: fastapi/numpy` ao rodar via F5 | venv sem dependências | Instale os `requirements.txt` (seção 7) ou use o Docker Compose |
-| Backend sobe mas falha ao conectar no banco | infra não está de pé / hostnames | Suba a infra (`docker compose up -d db redis minio`) e use URLs `localhost` |
-| Porta 5173/8001/9000 ocupada | outro processo usando a porta | Pare o processo conflitante ou ajuste as portas no `docker-compose.yml` |
-| Imports `apps.*` marcados como erro no editor | extraPaths não aplicados | Confirme que `.vscode/settings.json` está ativo e recarregue a janela |
+| Sintoma                                              | Causa provável                   | Ação                                                                        |
+| ---------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `ModuleNotFoundError: fastapi/numpy` ao rodar via F5 | venv sem dependências            | Instale os `requirements.txt` (seção 7) ou use o Docker Compose             |
+| Backend sobe mas falha ao conectar no banco          | infra não está de pé / hostnames | Suba a infra (`docker compose up -d db redis minio`) e use URLs `localhost` |
+| Porta 5173/8001/9000 ocupada                         | outro processo usando a porta    | Pare o processo conflitante ou ajuste as portas no `docker-compose.yml`     |
+| Imports `apps.*` marcados como erro no editor        | extraPaths não aplicados         | Confirme que `.vscode/settings.json` está ativo e recarregue a janela       |
