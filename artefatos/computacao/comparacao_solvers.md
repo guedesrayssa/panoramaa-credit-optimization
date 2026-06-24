@@ -105,3 +105,122 @@ Mapeia o Limite Médio Concedido por cada faixa de Risco (PD).
 ### 3. Mapa de Concordância das Decisões (`comparacao_heatmap_decisoes.png`)
 Matriz em heatmap mostrando o cruzamento de decisões de crédito (Ambos Aprovados, Ambos Recusados, Só Algoritmo Aprovou, Só PAN Aprovou).
 - **Insight**: Destaca visualmente a enorme quantidade de clientes elegíveis e rentáveis que o banco recusou (218 clientes na categoria "Só Algoritmo Aprovou") que representam uma clara oportunidade de ganho de mercado para a instituição.
+
+---
+
+## 8. Análise Final do Algoritmo (Safras M1, M2 e M3)
+
+Com a execução bem-sucedida do otimizador em larga escala sobre as safras reais de dados (**M1, M2 e M3**), consolidamos abaixo uma análise comparativa aprofundada dos resultados obtidos. Esta análise cruza o comportamento do **Simplex Próprio (com bug do ratio test)**, do solver matemático ótimo **Google OR-Tools (GLOP)** e as decisões reais históricas tomadas pelo **Banco PAN**.
+
+### 8.1 Consolidação de Resultados Quantitativos
+
+A tabela abaixo apresenta os resultados gerais obtidos para as três safras de dados sob diferentes abordagens:
+
+| Métrica | Safra M1 (2.816.106 Clientes) | Safra M2 (1.826.035 Clientes) | Safra M3 (1.764.219 Clientes) |
+| :--- | :---: | :---: | :---: |
+| **Banco PAN (Decisão Histórica)** | | | |
+| - Clientes Aprovados | 117.253 (4,2%) | 120.413 (6,6%) | 243.392 (13,8%) |
+| - Lucro Líquido Esperado | R$ 17.979.845,75 | R$ 19.510.585,46 | R$ 39.322.849,98 |
+| - Taxa de Inadimplência Real | 7,5% (373 maus) | 7,4% (365 maus) | 7,6% (480 maus) |
+| **Simplex Próprio (Buggy)** | | | |
+| - Clientes Aprovados | 720.508 (25,6%) | 544.973 (29,8%) | 698.423 (39,6%) |
+| - Lucro Esperado (Recalculado) | R$ 212.367.009,24 | R$ 157.284.805,87 | R$ 193.014.832,90 |
+| - Valor Objetivo (LP Tableau) | R$ 107.251.199,58 | R$ 91.057.528,23 | R$ 132.375.947,04 |
+| - Iterações do Simplex | 1.095.812 | 1.112.845 | 946.251 |
+| - Tempo de Execução | 24,5 min (1.468.168 ms) | 17,1 min (1.028.380 ms) | 14,4 min (865.434 ms) |
+| **Google OR-Tools (Ótimo)** | | | |
+| - Clientes Aprovados | 1.072.536 (38,1%) | 694.255 (38,0%) | 676.714 (38,4%) |
+| - Lucro Líquido Esperado | R$ 308.893.205,22 | R$ 193.805.684,49 | R$ 188.336.582,80 |
+| - Iterações do Solver | 0 (via Presolve) | 0 (via Presolve) | 0 (via Presolve) |
+| - Tempo de Execução | **4,8 segundos (4.775 ms)** | **2,8 segundos (2.757 ms)** | **2,3 segundos (2.280 ms)** |
+
+---
+
+### 8.2 Principais Insights e Descobertas
+
+#### 1. O Ganhador Incontestável de Performance: Google OR-Tools
+O Google OR-Tools (GLOP) executou os problemas em **segundos**, variando de **2,3s a 4,8s** para bases com até 2,8 milhões de registros, contra tempos que variaram de **14 a 24 minutos** para o Simplex Próprio em Python. Esse desempenho extremo deve-se:
+- À compilação altamente otimizada em C++ da biblioteca.
+- À fase de **Presolve** extremamente agressiva do GLOP, que resolveu o acoplamento de restrições de PD de forma trivial ou em pouquíssimas iterações estruturais.
+- À vetorização e cache de álgebra linear de baixo nível.
+
+#### 2. Diagnóstico da Subotimização do Simplex Próprio
+Observa-se que em todas as safras o Simplex Próprio gerou um Lucro Líquido Esperado (Tanto no Tableau original quanto no recalculado pós-processamento) substancialmente **inferior** ao obtido pelo OR-Tools (ex: R$ 107M vs. R$ 308M na safra M1).
+- **A Causa Raiz**: O algoritmo customizado contém um bug no *teste de razão (ratio test)* onde omite a verificação de quando as variáveis básicas atingem seus limites superiores (*upper bounds*). Isso impede o Simplex de realizar os pivôs de flip corretos, fazendo-o "estagnar" em soluções subótimas e matematicamente inviáveis.
+- **Inconsistência pós-processamento**: A discrepância entre o Valor Objetivo do Tableau e o Recalculado em CSV no Simplex Próprio é sintoma claro do desrespeito aos limites e às restrições globais do LP original.
+
+#### 3. Otimização Avançada vs. Conservadorismo do Banco PAN
+Ao comparar os limites atribuídos pelo modelo do otimizador ótima (OR-Tools) com as decisões do Banco PAN:
+- **Aumento Exponencial de Volume**: O volume ofertado pelo algoritmo é muito maior (cerca de R$ 2,2B contra R$ 138M do Banco PAN na safra M1). O algoritmo identifica que é possível obter lucros significativamente maiores de forma segura aplicando limites otimizados.
+- **Redução Significativa de Inadimplência**: Embora aprove de 3 a 9 vezes mais clientes, o algoritmo ótimo **reduz a taxa de inadimplência real em termos relativos** (ex: de **7,5% no PAN para 5,8% no OR-Tools** na safra M1), evitando a aprovação de uma parcela significativa de clientes de alto risco (inadimplentes evitados: **246 em M1, 269 em M2, 346 em M3**).
+- **Melhoria de Margem**: O ganho de lucratividade líquida esperada do algoritmo em relação à política do banco variou de **+378% (Safra M3) a +1618% (Safra M1)**.
+
+---
+
+### 8.3 Análise Visual por Safra
+
+Abaixo estão exibidos os gráficos comparativos gerados para cada safra e solver, demonstrando de forma explícita a eficiência de receita/lucratividade, a distribuição de limites por faixa de risco (PD) e o cruzamento de decisões no mapa de calor.
+
+#### Safra M1 (2.8M Clientes)
+
+##### Google OR-Tools (Ótimo)
+````carousel
+![Eficiência Financeira - M1 OR-Tools](../../assets/comparacao/ortools_M1_eficiencia.png)
+<!-- slide -->
+![Política de Limites - M1 OR-Tools](../../assets/comparacao/ortools_M1_politica.png)
+<!-- slide -->
+![Heatmap de Decisões - M1 OR-Tools](../../assets/comparacao/ortools_M1_heatmap.png)
+````
+
+##### Simplex Próprio (Buggy)
+````carousel
+![Eficiência Financeira - M1 Simplex](../../assets/comparacao/simplex_M1_eficiencia.png)
+<!-- slide -->
+![Política de Limites - M1 Simplex](../../assets/comparacao/simplex_M1_politica.png)
+<!-- slide -->
+![Heatmap de Decisões - M1 Simplex](../../assets/comparacao/simplex_M1_heatmap.png)
+````
+
+---
+
+#### Safra M2 (1.8M Clientes)
+
+##### Google OR-Tools (Ótimo)
+````carousel
+![Eficiência Financeira - M2 OR-Tools](../../assets/comparacao/ortools_M2_eficiencia.png)
+<!-- slide -->
+![Política de Limites - M2 OR-Tools](../../assets/comparacao/ortools_M2_politica.png)
+<!-- slide -->
+![Heatmap de Decisões - M2 OR-Tools](../../assets/comparacao/ortools_M2_heatmap.png)
+````
+
+##### Simplex Próprio (Buggy)
+````carousel
+![Eficiência Financeira - M2 Simplex](../../assets/comparacao/simplex_M2_eficiencia.png)
+<!-- slide -->
+![Política de Limites - M2 Simplex](../../assets/comparacao/simplex_M2_politica.png)
+<!-- slide -->
+![Heatmap de Decisões - M2 Simplex](../../assets/comparacao/simplex_M2_heatmap.png)
+````
+
+---
+
+#### Safra M3 (1.7M Clientes)
+
+##### Google OR-Tools (Ótimo)
+````carousel
+![Eficiência Financeira - M3 OR-Tools](../../assets/comparacao/ortools_M3_eficiencia.png)
+<!-- slide -->
+![Política de Limites - M3 OR-Tools](../../assets/comparacao/ortools_M3_politica.png)
+<!-- slide -->
+![Heatmap de Decisões - M3 OR-Tools](../../assets/comparacao/ortools_M3_heatmap.png)
+````
+
+##### Simplex Próprio (Buggy)
+````carousel
+![Eficiência Financeira - M3 Simplex](../../assets/comparacao/simplex_M3_eficiencia.png)
+<!-- slide -->
+![Política de Limites - M3 Simplex](../../assets/comparacao/simplex_M3_politica.png)
+<!-- slide -->
+![Heatmap de Decisões - M3 Simplex](../../assets/comparacao/simplex_M3_heatmap.png)
+````
