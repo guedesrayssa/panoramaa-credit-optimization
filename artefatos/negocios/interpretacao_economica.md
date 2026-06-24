@@ -136,21 +136,23 @@
 
 ### 2.3 Trade-offs identificados
 
-<!--
-Demonstrar compreensão dos principais trade-offs do modelo.
-Sugestão de estrutura:
+&ensp; As restrições descritas nas seções anteriores não atuam isoladamente, elas competem entre si pelo mesmo recurso, que é o limite de crédito a ser distribuído. Entender como o modelo resolve essas tensões, e não apenas que elas existem, é o que diferencia uma leitura técnica de uma leitura de negócio sobre o comportamento do modelo.
 
 **Rentabilidade vs. Inadimplência**
-[Descrever a tensão e como o modelo a resolve/prioriza]
+
+&ensp; Essa é a tensão mais evidente do modelo, e também a mais bem resolvida. Em vez de tratar retorno e risco como dois objetivos concorrentes que precisam de pesos arbitrários para serem equilibrados, o modelo os funde em uma única grandeza, a margem esperada por real de limite, e maximiza essa grandeza sujeita a um teto de inadimplência financeira que funciona como uma rede de segurança, não como um critério de seleção. Isso significa que o modelo não minimiza inadimplência, ele a tolera até o ponto em que ainda é compensada pela receita de interchange, e a contém quando deixa de ser. O resultado observado na carteira real confirma essa prioridade, a otimização entregou uma PD média de 1,52% contra 4,51% de uma régua não otimizada, uma redução expressiva, mas não levou a PD a zero, porque isso exigiria recusar clientes cuja rentabilidade esperada ainda era positiva. O modelo prioriza rentabilidade dentro de um teto de risco, não risco mínimo a qualquer custo de rentabilidade.
 
 **Conversão vs. Risco**
-[Descrever a tensão e como o modelo a resolve/prioriza]
+
+&ensp; Essa tensão existe de forma menos intuitiva do que a anterior. Seria razoável esperar que o modelo concedesse mais crédito a clientes com alta propensão a contratar o cartão, já que o retorno de cada cliente na função objetivo é ponderado pela chance de ele efetivamente aceitar a oferta. Na prática, porém, a propensão à contratação não compra tolerância a risco, ela apenas ajusta o peso do cliente dentro da soma que o modelo maximiza, sem alterar o teto de limite que a capacidade ajustada por risco já define para ele, nem flexibilizar o teto de inadimplência financeira da carteira. Um cliente muito propenso a contratar e um cliente pouco propenso, mas com o mesmo perfil de risco e capacidade de pagamento, recebem exatamente o mesmo limite. A propensão à contratação muda quanto vale, para o banco, errar a decisão de quem oferta, não muda a decisão de quanto ofertar. O modelo resolve essa tensão mantendo risco e conversão como dimensões independentes, a primeira define o tamanho da oferta, a segunda só pesa a prioridade entre ofertas igualmente atrativas do ponto de vista de risco e retorno.
 
 **Escala vs. Precisão**
-[Descrever a tensão e como o modelo a resolve/prioriza]
 
-Acrescentar outros trade-offs identificados pelo grupo.
--->
+&ensp; A terceira tensão é entre processar a base inteira de forma rápida e barata, e captar a heterogeneidade real de cada cliente com a maior fidelidade possível. O modelo resolve essa tensão claramente a favor da escala. A probabilidade de inadimplência é mapeada por faixas discretas, não por uma curva contínua, o multiplicador de alavancagem por risco usa cinco níveis fixos, e parâmetros como a taxa de utilização do limite e a perda dada a inadimplência são tratados como números únicos para toda a carteira, em vez de estimados cliente a cliente. Essa simplificação é o que permite ao modelo decidir o limite de mais de um milhão e oitocentos mil clientes em poucos segundos, sem depender de variáveis binárias ou de um problema de otimização muito mais pesado computacionalmente. O custo dessa escolha é a perda de granularidade, dois clientes na mesma faixa de risco recebem o mesmo tratamento ainda que seus perfis individuais não sejam idênticos, e um cliente que usa o cartão de forma atípica, muito acima ou muito abaixo da média de 75% assumida, não tem esse comportamento refletido no limite que recebe. O modelo aceita essa perda de precisão em troca da capacidade de ser reotimizado com frequência, a cada safra, sem custo computacional relevante, o que na prática é mais valioso para o banco do que um modelo mais preciso, mas lento ou caro de recalibrar.
+
+**Curto prazo vs. Relacionamento de longo prazo**
+
+&ensp; Por fim, há uma tensão entre maximizar o resultado da safra atual e construir o valor de um cliente ao longo de toda a sua vida útil no banco. O modelo resolve essa tensão integralmente a favor do curto prazo, o horizonte de decisão é de doze meses, e cada safra de clientes é avaliada de forma independente, sem nenhuma memória do relacionamento anterior nem expectativa explícita sobre o comportamento futuro do cliente. Um cliente que geraria um retorno modesto no primeiro ano, mas alta fidelidade e expansão de uso nos anos seguintes, compete em condições idênticas a um cliente que entrega o mesmo retorno apenas no primeiro ano e depois cancela o produto. Essa não é uma falha de implementação, é uma escolha deliberada de manter o modelo simples e o problema linear, mas é uma tensão que a instituição financeira parceira precisa monitorar caso decida, no futuro, usar o modelo também como ferramenta de retenção e crescimento de carteira, e não apenas de concessão inicial.
 
 ---
 
