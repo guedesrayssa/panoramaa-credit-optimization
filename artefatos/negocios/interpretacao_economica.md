@@ -84,21 +84,39 @@
 
 ## 2. Interpretação das Restrições como Políticas de Negócio
 
-> *Peso: 25% da avaliação*
 
-### 2.1 Mapeamento restrição → política bancária
+### 2.1 Mapeamento entre restrições e políticas bancárias
 
-<!--
-Para cada grupo de restrições do modelo, preencher a tabela abaixo:
+&ensp; Cada restrição do modelo nasceu de uma decisão de negócio que já existia antes da otimização, ela apenas a transforma em um número que o solver respeita de forma exata, todas as vezes, para todos os clientes. Isso é diferente do que acontecia com as matrizes empíricas usadas anteriormente, em que a política de crédito vivia na cabeça do analista e era aplicada de forma mais ou menos consistente dependendo do caso. No modelo, a política está escrita na própria estrutura matemática do problema, o que significa que ela é cumprida com a mesma rigidez para o primeiro cliente da base e para o milionésimo.
 
-| Grupo de Restrições | Política do Banco Representada | Risco Controlado |
-|---------------------|-------------------------------|-----------------|
-| [Restrição 1]       | [Ex.: teto de inadimplência]  | [Ex.: risco de crédito] |
-| [Restrição 2]       | [...]                         | [...] |
-| [Restrição 3]       | [...]                         | [...] |
+&ensp; Vale separar dois tipos de restrição que aparecem no fluxo de decisão, porque eles representam naturezas diferentes de política. O primeiro tipo são os filtros aplicados antes da otimização propriamente dita, que funcionam como barreiras de entrada, um cliente que não passa por eles nem chega a competir pelo crédito disponível. O segundo tipo são as restrições que entram de fato na conta de otimização, e que moldam o quanto cada cliente aprovado recebe, não se ele entra ou não. Por fim, há ainda ajustes feitos depois que o modelo decide o limite ótimo, que adequam o número matemático à realidade operacional do produto.
 
-Adicionar linhas conforme necessário.
--->
+&ensp; A primeira barreira de entrada é a exclusão de perfis restritos pela política de concessão do banco, um sinalizador que identifica clientes que, por critérios internos de elegibilidade, simplesmente não podem receber o produto, independentemente de quão rentáveis pareçam ser. Esses clientes nunca chegam a ser avaliados pelo modelo. A segunda barreira é puramente econômica, o modelo descarta antecipadamente qualquer cliente cuja perda esperada por inadimplência supere, por construção, a receita de interchange que ele poderia gerar em um ano, qualquer que seja o limite ofertado. Essa segunda barreira não é uma regra escrita em um manual de política de crédito, ela é a tradução matemática de um princípio de bom senso bancário, o banco não deve emprestar dinheiro para perder dinheiro, e o modelo a aplica antes de gastar qualquer esforço de otimização nesses casos.
+
+&ensp; Já dentro da otimização, a restrição que governa o tamanho do limite de cada cliente aprovado representa a política de concessão responsável vinculada à capacidade de pagamento. O limite nunca pode superar o produto entre a capacidade de pagamento do cliente e um multiplicador de alavancagem que varia conforme a faixa de risco, nem o teto absoluto de R\$ 25 mil definido pelo banco para qualquer cliente individual. Essa é, na prática, a política que impede o produto de virar uma fonte de sobre-endividamento, clientes de risco muito baixo podem receber até 1,5 vez sua capacidade comprovada, o que é normal em cartão de crédito por se tratar de um limite rotativo pago a cada ciclo, enquanto clientes de risco mais alto têm essa alavancagem reduzida a uma fração pequena da própria capacidade, justamente para que a exposição do banco a esse cliente fique contida.
+
+&ensp; A segunda restrição que entra na otimização é o teto de inadimplência financeira da carteira, o limite máximo que a inadimplência esperada, ponderada pelo volume de crédito concedido, pode atingir. Essa restrição representa o apetite de risco definido pela área de Política de Crédito do banco, ela não olha para um cliente isolado, mas para a carteira como um todo, e impede que o modelo concentre volume em clientes de risco elevado mesmo que cada um deles, individualmente, pareça rentável o suficiente para passar pelo filtro econômico inicial. É essa restrição que faz o modelo balancear apetite de retorno com disciplina de carteira.
+
+&ensp; Depois que o solver entrega o limite ótimo de cada cliente, dois ajustes operacionais entram em cena. O primeiro é o piso mínimo de concessão de R\$ 200, ofertas calculadas pelo modelo abaixo desse valor são zeradas, porque um limite muito pequeno tem baixa atratividade para o cliente e custo operacional de manutenção do produto desproporcional ao retorno que gera, não há benefício de negócio em manter esse cliente na carteira com um cartão que ele provavelmente não vai usar. O segundo é a verificação, depois de todos os ajustes, de que a inadimplência média dos clientes efetivamente ofertados não ultrapassa o teto de inadimplência física definido pelo parceiro, uma segunda camada de controle de risco, complementar ao teto financeiro, que olha para a proporção de clientes inadimplentes na carteira e não para o volume de crédito exposto a eles.
+
+&ensp; A tabela abaixo consolida esse mapeamento, do filtro de entrada ao ajuste final, na ordem em que cada restrição é aplicada ao longo do fluxo de decisão.
+
+<div align="center">
+
+| Restrição | Política Bancária Representada | Risco Controlado |
+|:---|:---|:---|
+| Exclusão de perfis restritos (flag de elegibilidade) | Política de elegibilidade e compliance na concessão de crédito | Risco de compliance e reputacional |
+| Filtro de retorno esperado positivo | Princípio de sustentabilidade econômica mínima da concessão, o banco não oferta crédito que já nasce deficitário | Risco de concessão estruturalmente deficitária |
+| Capacidade de pagamento ajustada por risco e teto máximo de R\$ 25 mil | Política de concessão responsável, com alavancagem proporcional ao perfil de risco do cliente | Risco de sobre-endividamento do cliente e de concentração individual de exposição |
+| Teto de inadimplência financeira ponderada da carteira | Apetite de risco da carteira definido pela área de Política de Crédito | Risco de crédito agregado da carteira |
+| Piso mínimo de concessão de R\$ 200 | Viabilidade operacional mínima da oferta | Risco operacional, custo de manutenção do produto superior ao retorno gerado |
+| Teto de inadimplência física monitorado após a otimização | Controle complementar de apetite de risco, por proporção de clientes inadimplentes e não por volume financeiro exposto | Risco de concentração de clientes inadimplentes na carteira ofertada |
+
+<sup>Tabela 2: Mapeamento das restrições do modelo às políticas de negócio que elas representam. Fonte: Autoria própria (2026).</sup>
+
+</div>
+
+&ensp; O que essa tabela deixa claro é que o modelo não substitui a política de crédito do banco, ele a incorpora. Cada parâmetro que hoje é fornecido pela área de Política, o teto de inadimplência, o limite máximo, a faixa de alavancagem por risco, continua sendo uma decisão de negócio tomada por pessoas. O que muda é que essa decisão, uma vez tomada, passa a ser aplicada de forma matematicamente consistente sobre toda a base de clientes, sem exceções pontuais e sem a variabilidade natural de um processo manual.
 
 ### 2.2 Análise de sensibilidade econômica das restrições
 
