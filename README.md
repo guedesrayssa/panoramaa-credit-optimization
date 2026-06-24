@@ -37,9 +37,14 @@
 
 ## Descrição do Projeto
 
-Desenvolvido em parceria com o **Banco Pan / BTG Pactual**, o projeto implementa um solver de programação linear para definir o limite ótimo de cartão de crédito (`L*`) de cada cliente correntista elegível. O algoritmo Simplex foi implementado do zero — sem bibliotecas de otimização — e é validado numericamente contra o solver GLOP do Google OR-Tools.
+Desenvolvido em parceria com o **Banco Pan / BTG Pactual**, o projeto ataca o problema da definição do limite de cartão de crédito dos clientes correntistas elegíveis — hoje feita de forma empírica e sem garantia de otimalidade, em que limites altos demais elevam o risco de inadimplência e limites baixos demais deixam de capturar receita. Para resolvê-lo, o grupo desenvolveu o **PANorama**, que modela a concessão como um problema de Programação Linear e determina o limite ótimo (`L*`) de cada cliente maximizando o retorno esperado do banco (via interchange), sujeito a restrições de capacidade de pagamento individual, inadimplência financeira ponderada e teto de PD média da carteira. O solver Simplex foi implementado do zero — sem bibliotecas de otimização — e validado numericamente contra o GLOP do Google OR-Tools, transformando uma decisão empírica em uma abordagem sistemática de Pesquisa Operacional.
 
-O modelo maximiza o retorno esperado do banco (via interchange) sujeito a restrições de capacidade de pagamento individual, inadimplência financeira ponderada e teto de PD média da carteira, transformando uma decisão empírica em uma abordagem sistemática de Pesquisa Operacional.
+---
+
+## Documentação
+
+- [devdoc.md](./docs/devdoc.md) — configuração do ambiente de desenvolvimento, execução das aplicações e testes.
+- [opsdoc.md](./docs/opsdoc.md) — implantação e operação da aplicação em produção.
 
 ---
 
