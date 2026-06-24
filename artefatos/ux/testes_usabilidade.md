@@ -89,12 +89,12 @@ Etapas da tarefa:
 <div align="center">
 <sub>Tabela 1 - Modelo de resultados da Tarefa 1</sub>
 
-| **#** | **Fase** | **Participante** | **Perfil** | **Resultado geral** | **Cadastro** | **Login** | **Acesso à área** | **Preenchimento** | **Envio** |
-|-------|----------|------------------|------------|---------------------|-------------|-----------|------------------|------------------|----------|
-| 1 | Fase 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 2 | Fase 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 3 | Fase 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 4 | Fase 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** | **Etapa 5** |
+|-------|------------------|------------|---------------------|------------|------------|------------|------------|------------|
+| 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
 
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -104,12 +104,12 @@ Etapas da tarefa:
 <div align="center">
 <sub>Tabela 2 - Modelo de resultados da Tarefa 2</sub>
 
-| **#** | **Fase** | **Participante** | **Perfil** | **Resultado geral** | **Acesso à visualização** | **Navegação entre seções** | **Leitura dos detalhes** |
-|-------|----------|------------------|------------|---------------------|---------------------------|----------------------------|--------------------------|
-| 1 | Fase 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
-| 2 | Fase 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
-| 3 | Fase 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
-| 4 | Fase 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
+| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** |
+|-------|------------------|------------|---------------------|------------|------------|------------|
+| 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
+| 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
+| 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
+| 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
 
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -119,12 +119,12 @@ Etapas da tarefa:
 <div align="center">
 <sub>Tabela 3 - Modelo de resultados da Tarefa 3</sub>
 
-| **#** | **Fase** | **Participante** | **Perfil** | **Resultado geral** | **Login** | **Cadastro** | **Tela de gerenciamento** | **Preenchimento do formulário** | **Verificação do item** | **Finalização** |
-|-------|----------|------------------|------------|---------------------|-----------|-------------|---------------------------|--------------------------------|------------------------|------------------|
-| 1 | Fase 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 2 | Fase 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 3 | Fase 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 4 | Fase 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** | **Etapa 5** | **Etapa 6** |
+|-------|------------------|------------|---------------------|------------|------------|------------|------------|------------|------------|
+| 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
 
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
