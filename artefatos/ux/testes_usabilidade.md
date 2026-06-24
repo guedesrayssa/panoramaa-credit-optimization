@@ -8,7 +8,7 @@
 
 &emsp;Os testes de usabilidade foram organizados com base nas principais funcionalidades da aplicação e nas User Stories definidas pela equipe. As tarefas selecionadas buscam verificar se a solução atende às necessidades dos usuários mapeados no projeto e se os fluxos principais podem ser executados com clareza e autonomia.
 
-&emsp;Os testes foram realizados com públicos relevantes para a validação da solução, incluindo alunos do segundo ano, professores e parceiros do projeto. A escolha desses participantes buscou aproximar ao máximo o perfil dos testadores do contexto e das necessidades do usuário final da aplicação, considerando tanto a familiaridade com processos acadêmicos e institucionais quanto a capacidade de oferecer percepções úteis sobre clareza, navegação e uso das funcionalidades propostas. Os testes seguiram roteiros estruturados para cada tarefa, permitindo uma avaliação geral das funcionalidades implementadas. As sessões foram conduzidas e acompanhadas pelos membros do grupo.
+&emsp;Os testes foram realizados com públicos relevantes para a validação da solução, incluindo estudantes do segundo ano da turma de Adm Tech, professores e parceiros do projeto. Buscamos pessoas que não fossem extremamente técnicas e que tivessem maior proximidade com perspectivas de negócios e mercado, para aproximar o perfil dos testadores ao do usuário final da aplicação, especialmente alguém do time de políticas de crédito. Os testes seguiram roteiros estruturados para cada tarefa, permitindo uma avaliação geral das funcionalidades implementadas. As sessões foram conduzidas e acompanhadas pelos membros do grupo.
 
 ### Coleta de Consentimento
 
