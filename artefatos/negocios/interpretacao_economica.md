@@ -48,6 +48,8 @@
 
 &ensp; A tabela abaixo utiliza os resultados da execução consolidada do modelo sobre 1.826.035 clientes reais da instituição financeira parceira. O cenário "régua única" assume a mesma exposição total e o mesmo número de aprovações, mas com seleção não otimizada, cuja PD esperada corresponderia à média da base processada (4,51%).
 
+&ensp; As linhas de receita e perda esperada da tabela são calculadas de forma direta, multiplicando taxa, utilização, horizonte e PD pela exposição total, sem ponderar pela probabilidade de conversão de cada cliente. Esse cálculo isola o efeito puro da seleção de risco e é o que permite comparar os dois cenários linha a linha, já que a receita bruta depende do volume transacionado, não de quem transaciona. Ele não corresponde, porém, ao valor que o modelo de fato otimiza e entrega na prática, que pondera o retorno de cada cliente pela chance de ele efetivamente contratar o produto, conforme descrito na seção 1.1. Por isso a tabela traz as duas camadas: o resultado potencial sem essa ponderação, útil para isolar o efeito da seleção de risco, e o resultado real registrado na execução consolidada do modelo sobre a base completa.
+
 <div align="center">
 
 | | **Modelo Otimizado** | **Régua Única** |
