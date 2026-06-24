@@ -11,6 +11,9 @@ def build_lp(df, r, u, lgd, l_min, l_max, pd_fin_ref):
         df["alpha"].to_numpy(dtype=float) * df["C"].to_numpy(dtype=float),
         float(l_max),
     )
+    # Garante upper bounds nao-negativos: clientes com C < 0 ficam com limite 0
+    # (evita bounds invalidos (0, negativo) que causam ABNORMAL no OR-Tools)
+    cap = np.maximum(cap, 0.0)
 
     # Unica restricao de acoplamento — 1 × n (antes era (n+1) × n)
     A = (df["PD"].to_numpy(dtype=float) - float(pd_fin_ref)).reshape(1, n)
