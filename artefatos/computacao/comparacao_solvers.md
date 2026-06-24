@@ -164,63 +164,58 @@ Abaixo estão exibidos os gráficos comparativos gerados para cada safra e solve
 #### Safra M1 (2.8M Clientes)
 
 ##### Google OR-Tools (Ótimo)
-````carousel
-![Eficiência Financeira - M1 OR-Tools](../../assets/comparacao/ortools_M1_eficiencia.png)
-<!-- slide -->
-![Política de Limites - M1 OR-Tools](../../assets/comparacao/ortools_M1_politica.png)
-<!-- slide -->
-![Heatmap de Decisões - M1 OR-Tools](../../assets/comparacao/ortools_M1_heatmap.png)
-````
+* **Eficiência Financeira:**
+  ![Eficiência Financeira - M1 OR-Tools](../../assets/comparacao/ortools_M1_eficiencia.png)
+* **Política de Limites:**
+  ![Política de Limites - M1 OR-Tools](../../assets/comparacao/ortools_M1_politica.png)
+* **Heatmap de Decisões:**
+  ![Heatmap de Decisões - M1 OR-Tools](../../assets/comparacao/ortools_M1_heatmap.png)
 
 ##### Simplex Próprio (Buggy)
-````carousel
-![Eficiência Financeira - M1 Simplex](../../assets/comparacao/simplex_M1_eficiencia.png)
-<!-- slide -->
-![Política de Limites - M1 Simplex](../../assets/comparacao/simplex_M1_politica.png)
-<!-- slide -->
-![Heatmap de Decisões - M1 Simplex](../../assets/comparacao/simplex_M1_heatmap.png)
-````
+* **Eficiência Financeira:**
+  ![Eficiência Financeira - M1 Simplex](../../assets/comparacao/simplex_M1_eficiencia.png)
+* **Política de Limites:**
+  ![Política de Limites - M1 Simplex](../../assets/comparacao/simplex_M1_politica.png)
+* **Heatmap de Decisões:**
+  ![Heatmap de Decisões - M1 Simplex](../../assets/comparacao/simplex_M1_heatmap.png)
 
 ---
 
 #### Safra M2 (1.8M Clientes)
 
 ##### Google OR-Tools (Ótimo)
-````carousel
-![Eficiência Financeira - M2 OR-Tools](../../assets/comparacao/ortools_M2_eficiencia.png)
-<!-- slide -->
-![Política de Limites - M2 OR-Tools](../../assets/comparacao/ortools_M2_politica.png)
-<!-- slide -->
-![Heatmap de Decisões - M2 OR-Tools](../../assets/comparacao/ortools_M2_heatmap.png)
-````
+* **Eficiência Financeira:**
+  ![Eficiência Financeira - M2 OR-Tools](../../assets/comparacao/ortools_M2_eficiencia.png)
+* **Política de Limites:**
+  ![Política de Limites - M2 OR-Tools](../../assets/comparacao/ortools_M2_politica.png)
+* **Heatmap de Decisões:**
+  ![Heatmap de Decisões - M2 OR-Tools](../../assets/comparacao/ortools_M2_heatmap.png)
 
 ##### Simplex Próprio (Buggy)
-````carousel
-![Eficiência Financeira - M2 Simplex](../../assets/comparacao/simplex_M2_eficiencia.png)
-<!-- slide -->
-![Política de Limites - M2 Simplex](../../assets/comparacao/simplex_M2_politica.png)
-<!-- slide -->
-![Heatmap de Decisões - M2 Simplex](../../assets/comparacao/simplex_M2_heatmap.png)
-````
+* **Eficiência Financeira:**
+  ![Eficiência Financeira - M2 Simplex](../../assets/comparacao/simplex_M2_eficiencia.png)
+* **Política de Limites:**
+  ![Política de Limites - M2 Simplex](../../assets/comparacao/simplex_M2_politica.png)
+* **Heatmap de Decisões:**
+  ![Heatmap de Decisões - M2 Simplex](../../assets/comparacao/simplex_M2_heatmap.png)
 
 ---
 
 #### Safra M3 (1.7M Clientes)
 
 ##### Google OR-Tools (Ótimo)
-````carousel
-![Eficiência Financeira - M3 OR-Tools](../../assets/comparacao/ortools_M3_eficiencia.png)
-<!-- slide -->
-![Política de Limites - M3 OR-Tools](../../assets/comparacao/ortools_M3_politica.png)
-<!-- slide -->
-![Heatmap de Decisões - M3 OR-Tools](../../assets/comparacao/ortools_M3_heatmap.png)
-````
+* **Eficiência Financeira:**
+  ![Eficiência Financeira - M3 OR-Tools](../../assets/comparacao/ortools_M3_eficiencia.png)
+* **Política de Limites:**
+  ![Política de Limites - M3 OR-Tools](../../assets/comparacao/ortools_M3_politica.png)
+* **Heatmap de Decisões:**
+  ![Heatmap de Decisões - M3 OR-Tools](../../assets/comparacao/ortools_M3_heatmap.png)
 
 ##### Simplex Próprio (Buggy)
-````carousel
-![Eficiência Financeira - M3 Simplex](../../assets/comparacao/simplex_M3_eficiencia.png)
-<!-- slide -->
-![Política de Limites - M3 Simplex](../../assets/comparacao/simplex_M3_politica.png)
-<!-- slide -->
-![Heatmap de Decisões - M3 Simplex](../../assets/comparacao/simplex_M3_heatmap.png)
-````
+* **Eficiência Financeira:**
+  ![Eficiência Financeira - M3 Simplex](../../assets/comparacao/simplex_M3_eficiencia.png)
+* **Política de Limites:**
+  ![Política de Limites - M3 Simplex](../../assets/comparacao/simplex_M3_politica.png)
+* **Heatmap de Decisões:**
+  ![Heatmap de Decisões - M3 Simplex](../../assets/comparacao/simplex_M3_heatmap.png)
+
