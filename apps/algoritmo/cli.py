@@ -65,6 +65,12 @@ def main():
 
     base_count = len(df)
     df_s = preprocess(df, r, u, lgd, T, flag_enabled=args.flag_enabled)
+
+    # Libera a RAM do DataFrame bruto antes do Simplex — evita swap em disco
+    del df
+    import gc
+    gc.collect()
+
     lp   = build_lp(df_s, r, u, lgd, l_min, l_max, pd_fin_ref)
 
     if lp is None:

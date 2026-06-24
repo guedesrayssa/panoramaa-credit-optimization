@@ -55,10 +55,10 @@ def simplex(c, A, b, *, bounds=None, tol=1e-9, max_iter=10_000):
     total = n + m  # variaveis originais + slacks
 
     # Upper bounds: slacks nao tem limite superior
+    # Usa fromiter para preencher o array de uma vez, sem loop Python
     upper = np.full(total, np.inf)
     if bounds is not None:
-        for j, (_, u) in enumerate(bounds):
-            upper[j] = float(u)
+        upper[:n] = np.fromiter((float(u) for _, u in bounds), dtype=np.float64, count=n)
 
     # at_upper[j]: True se a variavel j esta com orientacao flipada no tableau.
     # No problema original isso significa x_j = upper[j] (nao-basica no UB).
@@ -78,17 +78,23 @@ def simplex(c, A, b, *, bounds=None, tol=1e-9, max_iter=10_000):
     # recebem o limite maximo sem custo para a restricao de PD da carteira.
     # -----------------------------------------------------------------------
     if bounds is not None:
-        for j in range(n):
-            if not np.isfinite(upper[j]) or upper[j] <= tol:
-                continue
-            if tableau[-1, j] >= -tol:          # c_j <= 0: nao vale maximizar
-                continue
-            if np.any(A[:, j] > tol):           # alguma restricao limita: pula
-                continue
-            # Seguro flipar para o upper bound
-            tableau[:, -1] -= upper[j] * tableau[:, j]
-            tableau[:,  j] *= -1
-            at_upper[j] = True
+        # Condições vetorizadas para flipar variáveis imediatamente para o upper bound:
+        # 1. Upper bound finito e maior que tolerância
+        cond_finite = np.isfinite(upper[:n]) & (upper[:n] > tol)
+        # 2. Custo reduzido negativo (tableau[-1, j] < -tol, ou seja, c_j > tol no tableau inicial)
+        cond_cost = tableau[-1, :n] < -tol
+        # 3. Não prejudica nenhuma restrição (A[:, j] <= tol para todas as linhas)
+        cond_no_limit = ~np.any(A > tol, axis=0)
+
+        flip_mask = cond_finite & cond_cost & cond_no_limit
+        if np.any(flip_mask):
+            cols_to_flip = np.where(flip_mask)[0]
+            # Ajustar o RHS (última coluna do tableau)
+            adjustment = np.sum(upper[cols_to_flip] * tableau[:, cols_to_flip], axis=1)
+            tableau[:, -1] -= adjustment
+            # Multiplicar as colunas flipadas por -1
+            tableau[:, cols_to_flip] *= -1
+            at_upper[cols_to_flip] = True
 
     # -----------------------------------------------------------------------
     # Laco principal do simplex
@@ -102,11 +108,19 @@ def simplex(c, A, b, *, bounds=None, tol=1e-9, max_iter=10_000):
             )
 
         # Regra de Bland: menor indice com reduced cost negativo
+        # Usa máscara booleana + argmax para encontrar a variável entrante sem
+        # alocar um array gigante de índices a cada iteração (O(n) -> O(1) de memória)
         obj_row = tableau[-1, :-1]
-        neg_cols = np.where(obj_row < -tol)[0]
-        if len(neg_cols) == 0:
+        mask = obj_row < -tol
+
+        # Log periódico: conta pendentes apenas quando necessário para o print
+        if it % 100 == 0 or it == 1:
+            n_pending = int(np.count_nonzero(mask))
+            print(f"[Simplex] Iteracao {it:05d} | Variaveis pendentes: {n_pending:6d} | Z atual: {tableau[-1, -1]:.2f}")
+
+        if not mask.any():
             break  # otimo encontrado
-        entering = int(neg_cols[0])
+        entering = int(np.argmax(mask))  # primeiro True = menor indice (Bland)
 
         col = tableau[:-1, entering]
 
@@ -134,26 +148,33 @@ def simplex(c, A, b, *, bounds=None, tol=1e-9, max_iter=10_000):
 
         pivot = tableau[pivot_row, entering]
         tableau[pivot_row, :] /= pivot
-        for i in range(m + 1):
-            if i != pivot_row:
-                tableau[i, :] -= tableau[i, entering] * tableau[pivot_row, :]
+        # Pivotamento vetorizado: elimina o loop Python substituindo todas as
+        # linhas de uma vez com operações de broadcasting do NumPy
+        factors = tableau[:, entering].copy()
+        factors[pivot_row] = 0.0  # preserva a linha pivo
+        tableau -= factors[:, np.newaxis] * tableau[pivot_row, :]
 
     # -----------------------------------------------------------------------
     # Extrair solucao considerando variaveis flipadas
     # at_upper[j] = True  -> tableau armazena y_j = upper[j] - x_j
     # at_upper[j] = False -> tableau armazena x_j diretamente
     # -----------------------------------------------------------------------
-    x = np.zeros(n)
-    for j in range(n):
-        col = tableau[:-1, j]
-        nz  = np.where(np.abs(col) > tol)[0]
-        if len(nz) == 1 and np.abs(col[nz[0]] - 1.0) < 10 * tol:
-            # Variavel basica: le o valor do tableau
-            val  = max(0.0, tableau[nz[0], -1])
-            x[j] = (upper[j] - val) if at_upper[j] else val
-        elif at_upper[j]:
-            x[j] = upper[j]           # nao-basica no upper bound
-        # else: x[j] = 0              # nao-basica no lower bound
+    # Identificar colunas básicas de forma vetorizada
+    col_abs = np.abs(tableau[:-1, :n])  # formato (m, n)
+    nz_count = np.sum(col_abs > tol, axis=0)  # contagem de elementos não nulos por coluna
+    row_indices = np.argmax(col_abs > tol, axis=0)  # índice da linha do pivô potencial
+    
+    val_at_pivot = tableau[row_indices, np.arange(n)]
+    is_basic = (nz_count == 1) & (np.abs(val_at_pivot - 1.0) < 10 * tol)
+
+    # Obter os valores básicos correspondentes (maximo com 0 para evitar negativos numéricos)
+    rhs_vals = np.maximum(0.0, tableau[row_indices, -1])
+
+    # Aplicar regras de bound flip e canônicas
+    x_basic = np.where(at_upper[:n], upper[:n] - rhs_vals, rhs_vals)
+    x_non_basic = np.where(at_upper[:n], upper[:n], 0.0)
+    
+    x = np.where(is_basic, x_basic, x_non_basic)
 
     z = tableau[-1, -1]
     return x, z, it
