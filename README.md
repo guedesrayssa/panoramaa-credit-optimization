@@ -16,22 +16,22 @@
 
 ---
 
-#  PANorama
+# PANorama
 
 **Grupo 05 - PANamericanos**
 
 ## Integrantes
 
-| Integrante                    | Contato                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| **Breno Farias Gomes Da Silva** | <a href="https://www.linkedin.com/in/brenofgsilva/">LinkedIn</a>               |
-| **Lorenzo Ferrari Aggio**     | <a href="https://www.linkedin.com/in/lorenzo-ferrari-aggio/">LinkedIn</a>        |
-| **Pedro Jorge Alves Soares**  | <a href="https://www.linkedin.com/in/pedro-jorge-alves/">LinkedIn</a>                |
-| **Pedro Siqueira de Souza**   | <a href="https://www.linkedin.com/in/pedrosiqueirasouza/">LinkedIn</a>           |
-| **Rafael Josué**              | <a href="https://www.linkedin.com/in/rafael-josue/">LinkedIn</a>                 |
-| **Raiane Araujo Brandão**     | <a href="https://www.linkedin.com/in/raianearaujobrandao/">LinkedIn</a>          |
-| **Rayssa Guedes França**      | <a href="https://www.linkedin.com/in/rayssaguedess/">LinkedIn</a>                |
-| **Yuri Lessa Boczar**         | <a href="https://www.linkedin.com/in/yuriboczar/">LinkedIn</a>                   |
+| Integrante                      | Contato                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| **Breno Farias Gomes Da Silva** | <a href="https://www.linkedin.com/in/brenofgsilva/">LinkedIn</a>          |
+| **Lorenzo Ferrari Aggio**       | <a href="https://www.linkedin.com/in/lorenzo-ferrari-aggio/">LinkedIn</a> |
+| **Pedro Jorge Alves Soares**    | <a href="https://www.linkedin.com/in/pedro-jorge-alves/">LinkedIn</a>     |
+| **Pedro Siqueira de Souza**     | <a href="https://www.linkedin.com/in/pedrosiqueirasouza/">LinkedIn</a>    |
+| **Rafael Josué**                | <a href="https://www.linkedin.com/in/rafael-josue/">LinkedIn</a>          |
+| **Raiane Araujo Brandão**       | <a href="https://www.linkedin.com/in/raianearaujobrandao/">LinkedIn</a>   |
+| **Rayssa Guedes França**        | <a href="https://www.linkedin.com/in/rayssaguedess/">LinkedIn</a>         |
+| **Yuri Lessa Boczar**           | <a href="https://www.linkedin.com/in/yuriboczar/">LinkedIn</a>            |
 
 ---
 
@@ -125,16 +125,16 @@ dados (.parquet ou mock)
 
 ### Parâmetros globais do modelo
 
-| Parâmetro | Valor padrão | Descrição |
-| --- | --- | --- |
-| `r` | 1,75% | Taxa de interchange mensal |
-| `u` | 75% | Taxa de utilização média do limite |
-| `LGD` | 80% | Perda dado o default |
-| `T` | 12 meses | Horizonte de anualização da PD |
-| `L_min` | R$ 200 | Piso operacional do limite |
-| `L_max` | R$ 25.000 | Teto regulatório do limite |
-| `PD_fin_ref` | 2% | Teto de inadimplência financeira ponderada (restrição LP) |
-| `PD_ref` | 8% | Teto de PD média física da carteira (corte pós-processamento) |
+| Parâmetro    | Valor padrão | Descrição                                                     |
+| ------------ | ------------ | ------------------------------------------------------------- |
+| `r`          | 1,75%        | Taxa de interchange mensal                                    |
+| `u`          | 75%          | Taxa de utilização média do limite                            |
+| `LGD`        | 80%          | Perda dado o default                                          |
+| `T`          | 12 meses     | Horizonte de anualização da PD                                |
+| `L_min`      | R$ 200       | Piso operacional do limite                                    |
+| `L_max`      | R$ 25.000    | Teto regulatório do limite                                    |
+| `PD_fin_ref` | 2%           | Teto de inadimplência financeira ponderada (restrição LP)     |
+| `PD_ref`     | 8%           | Teto de PD média física da carteira (corte pós-processamento) |
 
 > `PD_fin_ref` e `L_max` são os parâmetros de maior impacto: variar `PD_fin_ref` de 0,5% para 5% pode mudar o resultado de 0 para 5 aprovações nos dados de amostra.
 
@@ -144,12 +144,12 @@ dados (.parquet ou mock)
 
 ### Pré-requisitos
 
-| Ferramenta | Versão mínima | Observação |
-| --- | --- | --- |
-| Docker | 24+ | Recomendado para rodar tudo junto |
-| Docker Compose | 2.20+ | Incluído no Docker Desktop |
-| Node.js | 18+ | Apenas para desenvolvimento frontend local |
-| Python | 3.10 | Apenas para execução CLI do algoritmo |
+| Ferramenta     | Versão mínima | Observação                                 |
+| -------------- | ------------- | ------------------------------------------ |
+| Docker         | 24+           | Recomendado para rodar tudo junto          |
+| Docker Compose | 2.20+         | Incluído no Docker Desktop                 |
+| Node.js        | 18+           | Apenas para desenvolvimento frontend local |
+| Python         | 3.10          | Apenas para execução CLI do algoritmo      |
 
 ### Forma recomendada: Docker Compose (stack completa)
 
@@ -219,15 +219,15 @@ Isso sobe backend, worker, frontend e todas as dependências (PostgreSQL, Redis,
 MinIO) de uma vez. Requer apenas o Docker em execução.
 
 **Aplicações individuais (painel Run and Debug, tecla F5):** abra a aba
-*Run and Debug* e escolha a configuração desejada:
+_Run and Debug_ e escolha a configuração desejada:
 
-| Configuração | O que executa | Requisitos |
-| --- | --- | --- |
-| ⚙️ Backend (FastAPI) | API em http://localhost:8000 | Python + deps; sobe a infra automaticamente |
-| 🧮 Worker (Celery / algoritmo) | Worker de otimização | Python + deps; sobe a infra automaticamente |
-| 🧮 Algoritmo CLI (dados mock) | Solver isolado (sem infra) | Python + deps |
-| 🌐 Frontend (Vite) | Frontend em http://localhost:5173 | Node 18+ e `npm install` |
-| 🚀 Sistema (Backend + Worker + Frontend) | Os três juntos (compound) | Python + Node |
+| Configuração                          | O que executa                     | Requisitos                                  |
+| ------------------------------------- | --------------------------------- | ------------------------------------------- |
+| Backend (FastAPI)                     | API em http://localhost:8000      | Python + deps; sobe a infra automaticamente |
+| Worker (Celery / algoritmo)           | Worker de otimização              | Python + deps; sobe a infra automaticamente |
+| Algoritmo CLI (dados mock)            | Solver isolado (sem infra)        | Python + deps                               |
+| Frontend (Vite)                       | Frontend em http://localhost:5173 | Node 18+ e `npm install`                    |
+| Sistema (Backend + Worker + Frontend) | Os três juntos (compound)         | Python + Node                               |
 
 > As configurações Python (F5) exigem um interpretador com as dependências
 > instaladas (`pip install -r apps/backend/requirements.txt`). Se preferir não
@@ -352,7 +352,6 @@ Mais detalhes em [apps/backend/README.md](apps/backend/README.md).
 | **Instrutora**   | Natalia Varela da Rocha Kloeckner | <a href="https://www.linkedin.com/in/nfrfranca/">LinkedIn</a>               |
 
 ---
-
 
 ## Histórico de Lançamentos
 
