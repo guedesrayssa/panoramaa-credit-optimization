@@ -26,7 +26,7 @@
 | ----------------------------- | -------------------------------------------------------------------------------- |
 | **Breno Farias Gomes Da Silva** | <a href="https://www.linkedin.com/in/brenofgsilva/">LinkedIn</a>               |
 | **Lorenzo Ferrari Aggio**     | <a href="https://www.linkedin.com/in/lorenzo-ferrari-aggio/">LinkedIn</a>        |
-| **Pedro Jorge Alves Soares**  | <a href="https://www.linkedin.com/in/rayssaguedess/">LinkedIn</a>                |
+| **Pedro Jorge Alves Soares**  | <a href="https://www.linkedin.com/in/pedro-jorge-alves/">LinkedIn</a>                |
 | **Pedro Siqueira de Souza**   | <a href="https://www.linkedin.com/in/pedrosiqueirasouza/">LinkedIn</a>           |
 | **Rafael Josué**              | <a href="https://www.linkedin.com/in/rafael-josue/">LinkedIn</a>                 |
 | **Raiane Araujo Brandão**     | <a href="https://www.linkedin.com/in/raianearaujobrandao/">LinkedIn</a>          |
@@ -66,10 +66,6 @@ Desenvolvido em parceria com o **Banco Pan / BTG Pactual**, o projeto ataca o pr
 │   ├── matematica/                    # Modelagem matemática e formulação LP
 │   ├── negocios/                      # Entendimento de negócio
 │   ├── ux/                            # Personas, user stories e protótipo
-│   ├── notebook/                      # Notebooks exploratórios (não integram o pipeline)
-│   │   ├── base_de_dados.ipynb        # Inspeção dos arquivos .parquet
-│   │   ├── parquet_to_csv.ipynb       # Conversão parquet → CSV
-│   │   └── analise_dados_csv.ipynb    # EDA + geração de mock_data.py
 │   └── slides/                        # Apresentações das sprints
 └── apps/                              # Código-fonte do modelo de otimização
   ├── algoritmo/                     # Solver e utilitários do LP
@@ -85,6 +81,7 @@ Desenvolvido em parceria com o **Banco Pan / BTG Pactual**, o projeto ataca o pr
   │   └── requirements.txt            # Dependências do solver
   ├── backend/                        # API FastAPI
   ├── frontend/                       # Interface web (Vite + React)
+  ├── notebook/                       # Notebooks exploratórios (EDA, conversão parquet→csv)
   ├── db/                             # Schema do Postgres
   │   └── schema.sql
   ├── docker-compose.yml              # Orquestração local
