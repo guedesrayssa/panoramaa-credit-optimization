@@ -57,15 +57,16 @@
 | Clientes aprovados | 621.361 | 621.361 |
 | Total de limites concedidos | R$ 1,246 bilhão | R$ 1,246 bilhão |
 | PD média da carteira | 1,52% | 4,51% |
-| Perda esperada anual | R$ 15,1 milhões | R$ 45,0 milhões |
-| Receita de interchange anual | R$ 196,3 milhões | R$ 196,3 milhões |
-| **Resultado líquido esperado** | **R$ 181,2 milhões** | **R$ 151,3 milhões** |
+| Perda esperada anual (potencial, sem ponderação por conversão) | R$ 15,1 milhões | R$ 45,0 milhões |
+| Receita de interchange anual (potencial, sem ponderação por conversão) | R$ 196,3 milhões | R$ 196,3 milhões |
+| Resultado líquido potencial (sem ponderação por conversão) | R$ 181,2 milhões | R$ 151,3 milhões |
+| **Resultado líquido real (valor objetivo do solver, ponderado por conversão)** | **R$ 91,9 milhões** | não aplicável (cenário contrafactual, nunca submetido ao solver) |
 
-<sup>Tabela 1: Comparação entre carteira otimizada e régua única — mesma exposição, seleção diferente. Perda esperada = PD média × LGD (80%) × exposição total. Receita de interchange = taxa (1,75%) × utilização (75%) × 12 meses × exposição total. Fonte: Autoria própria (2026).</sup>
+<sup>Tabela 1: Comparação entre carteira otimizada e régua única, mesma exposição, seleção diferente. Perda esperada potencial = PD média × LGD (80%) × exposição total. Receita de interchange potencial = taxa (1,75%) × utilização (75%) × 12 meses × exposição total. O resultado líquido real do Modelo Otimizado é o valor objetivo (R$ 91.905.840,76) registrado na execução consolidada do solver sobre a base completa, que pondera cada cliente pela probabilidade de conversão; a régua única, por ser um cenário contrafactual nunca submetido ao solver, não possui um valor objetivo real comparável. Fonte: Autoria própria (2026), com dados de execução real do projeto.</sup>
 
 </div>
 
-&ensp; O resultado é direto: a otimização gera aproximadamente R\$ 30 milhões a menos em perdas esperadas com a mesma receita de interchange e o mesmo volume de crédito concedido. Esse ganho vem exclusivamente da seleção. o modelo direciona os R$ 1,246 bilhão de exposição para clientes com PD média de 1,52%, enquanto uma política não otimizada alocaria o mesmo valor sobre uma carteira com PD média de 4,51%, triplicando a perda esperada. A receita permanece idêntica nos dois cenários porque depende do volume transacionado, não de quem transaciona.
+&ensp; O resultado da comparação isolando o efeito da seleção é direto: a otimização gera aproximadamente R\$ 30 milhões a menos em perda esperada potencial, com a mesma receita potencial de interchange e o mesmo volume de crédito concedido. Esse ganho vem exclusivamente da seleção, o modelo direciona os R$ 1,246 bilhão de exposição para clientes com PD média de 1,52%, enquanto uma política não otimizada alocaria o mesmo valor sobre uma carteira com PD média de 4,51%, triplicando a perda esperada potencial. A receita potencial permanece idêntica nos dois cenários porque depende do volume transacionado, não de quem transaciona, embora essa igualdade deixe de valer no resultado real ponderado por conversão, já que cada cliente tem uma propensão diferente a efetivamente usar o cartão. O valor que o modelo de fato entregou na execução consolidada sobre a base completa foi de R\$ 91,9 milhões, equivalente a cerca de 51% do potencial de R\$ 181,2 milhões calculado sem ponderação por conversão. Essa diferença não é um defeito de cálculo, é a própria função objetivo cumprindo o que a seção 1.1 descreve, maximizar o retorno esperado ajustado por conversão, e não a receita bruta de uma carteira hipotética em que todo cliente aprovado efetivamente contrata e usa o cartão.
 
 &ensp; A figura abaixo mostra como o modelo distribui a taxa de aprovação ao longo das faixas de risco da base. Evidência de que a seleção não é arbitrária, mas concentrada nos perfis de menor inadimplência esperada.
 
@@ -77,7 +78,7 @@
 
 </div>
 
-&ensp; Esse resultado traduz, em termos financeiros concretos, o que a função objetivo faz: ela não apenas escolhe quem recebe crédito, ela escolhe de forma que cada real de limite concedido carregue o menor custo de inadimplência possível, maximizando a margem líquida da carteira sem alterar o volume de crédito ofertado.
+&ensp; Esse resultado, tanto no potencial de R$ 181,2 milhões sem ponderação por conversão quanto no valor real de R$ 91,9 milhões que o modelo de fato entregou, traduz em termos financeiros concretos o que a função objetivo faz: ela não apenas escolhe quem recebe crédito, ela escolhe de forma que cada real de limite concedido carregue o menor custo de inadimplência possível, maximizando a margem esperada da carteira sem alterar o volume de crédito ofertado.
 
 ---
 
