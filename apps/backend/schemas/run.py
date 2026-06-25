@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 class RunStartRequest(BaseModel):
     usuario_id: int
     dataset: Literal["mock", "file"]
+    solver: Literal["bounded_simplex", "or_tools"] = "bounded_simplex"
     parametros: dict[str, Any] = Field(default_factory=dict)
     base_origem: str | None = Field(default=None, max_length=255)
     base_hash: str | None = Field(default=None, max_length=64)
