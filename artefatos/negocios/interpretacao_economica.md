@@ -74,7 +74,7 @@
 
 ![Taxa de aprovação por faixa de risco](../../assets/resultado_base_completa_pd_taxa_aprovacao.png)
 
-<sup>Figura 1: Taxa de aprovação por faixa de PD calibrada — execução consolidada sobre 1.826.035 clientes. A aprovação cai a praticamente zero acima de ~5,6% de PD, concentrando-se nas faixas de menor risco. Fonte: Autoria própria (2026).</sup>
+<sup>Figura 1: Taxa de aprovação por faixa de PD calibrada — execução consolidada sobre 1.826.035 clientes. A aprovação cai a praticamente zero acima de 5,29% de PD, concentrando-se nas faixas de menor risco. Fonte: Autoria própria (2026).</sup>
 
 </div>
 
@@ -243,7 +243,7 @@ $$
 | Seleção adversa comercial | Bons clientes podem não converter por ofertas pouco diferenciadas; maus clientes buscam concorrentes | Carteira segura, mas com risco de atrair apenas clientes sem melhores alternativas |
 | Limiar artificial | $\overline{PD}^{\text{fin,ref}} = 2\%$ é política, não limiar econômico (~19,7%) | Exclusão não reflete inviabilidade real; é escolha de apetite ao risco |
 
-&ensp;O mecanismo central pode ser descrito textualmente: à medida que a PD calibrada aumenta, a taxa de aprovação cai de forma contínua até se anular nas faixas mais altas. Na execução consolidada, o modelo praticamente não concede limite acima de aproximadamente 5,6% de PD calibrada. Isso confirma que a decisão não é um corte rígido em um único ponto de score, mas uma fronteira econômica: o solver deixa de alocar limite quando o ganho esperado marginal não compensa a perda associada ao default sob os parâmetros vigentes.
+&ensp;O mecanismo central pode ser descrito textualmente: à medida que a PD calibrada aumenta, a taxa de aprovação cai de forma contínua até se anular nas faixas mais altas. Na execução consolidada, o modelo praticamente não concede limite acima de 5,29% de PD calibrada. Isso confirma que a decisão não é um corte rígido em um único ponto de score, mas uma fronteira econômica: o solver deixa de alocar limite quando o ganho esperado marginal não compensa a perda associada ao default sob os parâmetros vigentes.
 
 #### Risco de concentração
 
