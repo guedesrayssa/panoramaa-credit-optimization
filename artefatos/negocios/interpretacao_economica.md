@@ -285,11 +285,3 @@ $$
 
 &ensp;Por isso, a recomendação que emerge da análise não é simplesmente "adotar" ou "rejeitar" o modelo, mas adotá-lo como motor de decisão para a carteira de baixo risco, condicionado a uma arquitetura de governança que trate o teto de risco financeiro como parâmetro estratégico revisável, e não como constante técnica. Sem essa governança, o Pan obtém uma carteira de alta qualidade, porém corre o risco de perder participação de mercado em segmentos moderadamente rentáveis e de não capturar a parcela de risco-retorno que a falta de precificação diferenciada deixa sobre a mesa.
 
----
-
-## Referências
-
-<!--
-Listar referências utilizadas para embasar as interpretações econômicas
-(literatura de crédito, risco, regulação bancária etc).
--->
