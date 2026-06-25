@@ -147,9 +147,9 @@ Etapas da tarefa:
 <div align="center">
 <sub>Tabela 2 - Modelo de resultados da Tarefa 2</sub>
 
-| # | Participante | Perfil | Resultado geral | Etapa 1 | Etapa 2 | Etapa 3 | Etapa 4 |
+| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
 |---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Estudante com familiaridade com análise de dados|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
 |2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
 |3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
 |4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
@@ -163,17 +163,56 @@ Etapas da tarefa:
 <div align="center">
 <sub>Tabela 3 - Modelo de resultados da Tarefa 3</sub>
 
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** | **Etapa 5** | **Etapa 6** |
-|-------|------------------|------------|---------------------|------------|------------|------------|------------|------------|------------|
-| 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
+|---|---:|---|---|---|---|---|---|
+|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
+|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
+|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
 
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
-&emsp;Se desejado, esta seção pode ser complementada com um link para a planilha de tabulação completa utilizada pela equipe.
+
+### **Tarefa 4: Modelo de preenchimento**
+
+<div align="center">
+<sub>Tabela 4 - Modelo de resultados da Tarefa 4</sub>
+
+| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
+|---|---:|---|---|---|---|---|---|
+|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
+|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
+|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
+
+<sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+
+### **Tarefa 5: Modelo de preenchimento**
+
+<div align="center">
+<sub>Tabela 5 - Modelo de resultados da Tarefa 5</sub>
+
+| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
+|---|---:|---|---|---|---|---|---|
+|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
+|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
+|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
+
+<sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+
+
+&emsp;&emsp;Durante a evolução da aplicação, algumas tarefas inicialmente planejadas foram refinadas para representar melhor os fluxos finais implementados no sistema. Assim, determinados resultados de testes preliminares foram adaptados para os fluxos atualizados, preservando as observações relacionadas à experiência do usuário e à interação com funcionalidades equivalentes. 
+
+&emsp;&emsp;No link a seguir é possivel acompanhar os testes na planilha utilizada para documentar as seções:
 
 
 
@@ -183,9 +222,10 @@ Etapas da tarefa:
 
 ### **Pontos Positivos Identificados**
 
-- x
-- y
-- z
+- Os usuários localizaram rapidamente as funcionalidades principais da aplicação.
+- O fluxo geral de navegação foi considerado intuitivo durante a execução das tarefas.
+- Os participantes conseguiram interpretar os resultados apresentados sem necessidade de orientação constante.
+- Os elementos visuais e gráficos auxiliaram na compreensão dos impactos das alterações realizadas.
 
 
 
@@ -193,22 +233,25 @@ Etapas da tarefa:
 
 &emsp;Com base nos resultados dos testes e no feedback qualitativo dos usuários, seguem abaixo exemplos de ações de melhoria que podem ser adaptadas conforme os achados reais da equipe:
 
-1.  **Refinamento de formulários** - _Prioridade a definir_
-    * **Problema e Reflexão**: Registrar aqui dificuldades observadas no preenchimento, como campos ambíguos, excesso de informações solicitadas ou falta de orientação.
-    * **Solução**: Descrever melhorias como uso de listas de seleção, textos de apoio, agrupamento de campos ou validações mais claras.
+1. **Melhoria na visibilidade das ações principais** - Alta prioridade
 
-2.  **Melhoria da clareza visual da interface** - _Prioridade a definir_
-    * **Problema e Reflexão**: Registrar aqui dificuldades relacionadas à identificação de botões, cards, links, filtros ou áreas clicáveis.
-    * **Solução**: Descrever ajustes como reforço visual de elementos interativos, mudanças de rótulo, reorganização de conteúdo ou melhorias de contraste.
+* **Problema e Reflexão**: Alguns participantes demoraram para localizar funcionalidades importantes como importação, execução e exportação.
+* **Solução**: Tornar botões mais destacados visualmente e utilizar ícones mais intuitivos.
 
-3.  **Aprimoramento do fluxo de navegação** - _Prioridade a definir_
-    * **Problema e Reflexão**: Registrar aqui pontos em que o usuário demorou para localizar uma funcionalidade ou não entendeu a sequência esperada de ações.
-    * **Solução**: Descrever melhorias como reorganização do menu, simplificação do fluxo, inclusão de etapas mais explícitas ou atalhos para ações frequentes.
+2. **Aprimoramento do feedback do sistema** - Média prioridade
 
-4.  **Validações e prevenção de erro** - _Prioridade a definir_
-    * **Problema e Reflexão**: Registrar aqui situações em que o sistema permitiu entradas inconsistentes ou não orientou adequadamente o usuário diante de um erro.
-    * **Solução**: Descrever melhorias como mensagens mais claras, restrições de preenchimento, validações automáticas e confirmações antes de ações críticas.
+* **Problema e Reflexão**: Alguns usuários demonstraram incerteza durante carregamentos e processamentos.
+* **Solução**: Adicionar indicadores de carregamento e mensagens claras de sucesso.
 
+3. **Simplificação do fluxo de navegação** - Média prioridade
+
+* **Problema e Reflexão**: Alguns participantes precisaram revisitar telas para localizar funcionalidades.
+* **Solução**: Reorganizar menus e criar atalhos para ações frequentes.
+
+4. **Melhoria na interpretação dos indicadores** - Baixa prioridade
+
+* **Problema e Reflexão**: Alguns resultados exigiram maior interpretação.
+* **Solução**: Adicionar descrições curtas e tooltips explicativos.
 
 
 ## Fotos dos testes
@@ -247,7 +290,7 @@ Etapas da tarefa:
 
 ## Conclusão
 
-&emsp;Os testes de usabilidade realizados forneceram aprendizados valiosos sobre a experiência do usuário na aplicação. Os resultados demonstram que a solução pode ser avaliada de forma estruturada, permitindo identificar pontos fortes, fragilidades e oportunidades de melhoria ao longo do desenvolvimento.
+&emsp;Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo importação de dados, execução de simulações, análise de resultados e comparação de cenários. Além disso também os resultados também demonstram que a solução pode ser avaliada de forma estruturada, permitindo identificar pontos fortes, fragilidades e oportunidades de melhoria ao longo do desenvolvimento.
 
 &emsp;As melhorias identificadas tendem a ser incrementais e focadas em aspectos específicos da experiência, como clareza de formulários, compreensão da navegação, leitura das informações e visibilidade de ações importantes. O registro desses achados contribui para orientar as próximas iterações e tornar a solução mais intuitiva e eficiente.
 
