@@ -279,11 +279,11 @@ $$
 
 ## Conclusão
 
-<!--
-Síntese das principais descobertas econômicas — não do modelo, mas das decisões que ele toma.
-Destacar o principal insight estratégico do grupo sobre o modelo desenvolvido.
-~2–3 parágrafos.
--->
+&ensp;A principal descoberta econômica deste trabalho é que o modelo não é uma ferramenta neutra de cálculo de limite: ele opera como uma política de alocação de risco que escolhe segurança antes de volume e antes de margem. A evidência numérica sustenta essa leitura — apenas 34,0% da base é aprovada, a carteira resultante opera com PD média de 1,52%, muito abaixo do teto físico de 8%, e a restrição financeira ($\overline{PD}^{\text{fin,ref}} = 2\%$) é o fator que efetivamente decide quem recebe crédito, não o ponto de equilíbrio econômico de rentabilidade unitária (~19,7%). Em outras palavras, o modelo concede limite ao cliente de menor risco e maior capacidade não porque seja o único rentável, mas porque a política de risco agregada esgota o orçamento antes de alcançar clientes de risco moderado que também gerariam retorno positivo.
+
+&ensp;O principal insight estratégico do grupo é que essa distância entre o limiar de política (2%) e o limiar econômico (~19,7%) não é uma limitação técnica do modelo, mas uma escolha de apetite ao risco feita implicitamente por quem definiu os parâmetros. Isso desloca a decisão sobre crescer ou não a base de cartões para fora do escopo de calibração matemática e para dentro do escopo de decisão estratégica do Conselho ou Comitê de Risco do Pan. O modelo entrega uma carteira segura e auditável, mas, sem ajuste deliberado desse parâmetro, tende a estagnar a produção e a concentrar a exposição em um nicho de clientes superprime — o que cria vulnerabilidade a erros de calibração e a choques sistêmicos que afetam justamente o segmento em que a carteira está concentrada.
+
+&ensp;Por isso, a recomendação que emerge da análise não é simplesmente "adotar" ou "rejeitar" o modelo, mas adotá-lo como motor de decisão para a carteira de baixo risco, condicionado a uma arquitetura de governança que trate o teto de risco financeiro como parâmetro estratégico revisável, e não como constante técnica. Sem essa governança, o Pan obtém uma carteira de alta qualidade, porém corre o risco de perder participação de mercado em segmentos moderadamente rentáveis e de não capturar a parcela de risco-retorno que a falta de precificação diferenciada deixa sobre a mesa.
 
 ---
 
