@@ -189,11 +189,11 @@ $$
 
 &ensp;O modelo não atrai risco pior no sentido clássico, porque filtra clientes com retorno esperado negativo, impõe teto de risco financeiro e aplica multiplicadores de alavancagem menores para clientes de alto risco.
 
-&ensp;No entanto, há um risco de **seleção adversa comercial**: clientes de baixo risco e alta capacidade podem receber ofertas pouco diferenciadas de seus bancos principais e não converter; enquanto clientes de alto risco, excluídos, podem buscar crédito em concorrentes menos conservadores. O banco fica com uma carteira teoricamente segura, mas pode perder *market share* nos segmentos mais rentáveis do ponto de vista de volume.
+&ensp;No entanto, há um risco de seleção adversa comercial: clientes de baixo risco e alta capacidade podem receber ofertas pouco diferenciadas de seus bancos principais e não converter; enquanto clientes de alto risco, excluídos, podem buscar crédito em concorrentes menos conservadores. O banco fica com uma carteira teoricamente segura, mas pode perder *market share* nos segmentos mais rentáveis do ponto de vista de volume.
 
 #### Limitação crítica
 
-&ensp;A exclusão de perfis rentáveis é, em parte, artificial: ela decorre da escolha de $\overline{PD}^{\text{fin,ref}} = 2\%$, um parâmetro de política, e não do limiar econômico de rentabilidade (~19,7%). Se o objetivo do banco for crescer com segurança, a discussão não deveria ser apenas técnica, mas estratégica: **qual é o nível de risco que o Pan está disposto a aceitar em troca de mais produção?**
+&ensp;A exclusão de perfis rentáveis é, em parte, artificial: ela decorre da escolha de $\overline{PD}^{\text{fin,ref}} = 2\%$, um parâmetro de política, e não do limiar econômico de rentabilidade (~19,7%). Se o objetivo do banco for crescer com segurança, a discussão não deveria ser apenas técnica, mas estratégica, considerando o nível de risco que o Pan está disposto a aceitar em troca de mais produção.
 
 ---
 
@@ -214,7 +214,7 @@ $$
 | Otimização de margem | Função objetivo maximiza retorno esperado | Eficiente dentro do universo restrito |
 | Precificação do risco | Mesma taxa de interchange para todos; não precifica risco individual via juros | Limitado em capturar toda a curva de risco |
 
-&ensp;Em comparação com o mercado de crédito ao consumidor brasileiro, onde carteiras de cartão de crédito rotativo convivem com taxas de inadimplência significativamente superiores a 2% em momentos de stress, o posicionamento do modelo é claramente defensivo. Ele se assemelha mais a uma política de **superprime / prime baixo** do que a uma estratégia de massificação do crédito. Por isso, não é correto chamá-lo de "balanceado" no sentido clássico risco-retorno: ele está deliberadamente desbalanceado em favor da segurança.
+&ensp;Em comparação com o mercado de crédito ao consumidor brasileiro, onde carteiras de cartão de crédito rotativo convivem com taxas de inadimplência significativamente superiores a 2% em momentos de stress, o posicionamento do modelo é claramente defensivo. Ele se assemelha mais a uma política de superprime / prime baixo do que a uma estratégia de massificação do crédito. Por isso, não é correto chamá-lo de "balanceado" no sentido clássico risco-retorno: ele está deliberadamente desbalanceado em favor da segurança.
 
 ### 4.2 Contexto de uso recomendado
 
@@ -231,7 +231,7 @@ $$
 | **Estratégia de inclusão financeira** | Inadequado em sua forma atual | Exclui perfis de maior risco, que frequentemente são justamente os públicos de menor renda |
 | **Ambiente de margem comprimida** | Ceticismo recomendado | Sem precificação diferenciada, o modelo pode sacrificar volume sem compensar na margem |
 
-&ensp;O Pan, como banco com forte atuação em varejo e públicos de renda intermediária a baixa, precisa ter clareza sobre qual estratégia está perseguindo. Se o objetivo for consolidar uma carteira saudável e auditável, o modelo é um instrumento adequado. Se o objetivo for **expandir a base e democratizar o acesso ao crédito**, a política atual é muito restritiva e deve ser revista.
+&ensp;O Pan, como banco com forte atuação em varejo e públicos de renda intermediária a baixa, precisa ter clareza sobre qual estratégia está perseguindo. Se o objetivo for consolidar uma carteira saudável e auditável, o modelo é um instrumento adequado. Se o objetivo for expandir a base e democratizar o acesso ao crédito, a política atual é muito restritiva e deve ser revista.
 
 ### 4.3 Riscos estratégicos da adoção
 
@@ -252,10 +252,6 @@ $$
 &ensp;O risco mais crítico é a combinação entre concentração e falta de precificação. Como o modelo não ajusta o preço do crédito, a única forma de controlar o risco é restringir a quantidade. Isso o torna eficiente para segmentos seguros, mas incapaz de extrair valor de perfis de risco intermediário que poderiam ser rentáveis com taxas maiores.
 
 ### 4.4 Recomendação de implementação
-
-**Recomendação:** **Sim, com ressalvas.**
-
-**Justificativa econômica:**
 
 &ensp;O modelo deve ser implementado porque substitui um processo heurístico opaco por uma metodologia quantitativa, auditável e escalável. Ele maximiza o retorno esperado dentro de uma política de risco explicitada e produz uma carteira com PD média de 1,52%, muito abaixo do teto regulatório de 8%. Isso reduz a necessidade de provisões, melhora a qualidade do ativo e fortalece a governança perante reguladores.
 
