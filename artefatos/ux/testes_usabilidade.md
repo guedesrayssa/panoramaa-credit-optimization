@@ -22,57 +22,99 @@
 
 &emsp;Para o desenvolvimento dos testes foi elaborado um roteiro com a sequência de ações planejadas, explicação do objetivo de cada etapa e metodologia utilizada, estruturando a execução dos testes de forma consistente.
 
-### **Teste 1: Descrever o teste**
+### **Teste 1: Carregar uma base CSV**
 
-**Objetivo**: Colocar objetivo.
+**Objetivo**: Avaliar se o usuário consegue localizar e utilizar a funcionalidade de importação de dados de forma intuitiva.
 
-**Descrição da Tarefa**: "Colocar descrição"
+**Descrição da Tarefa**: "Carregar uma base CSV de clientes na aplicação."
 
 Etapas da tarefa:
-1. 
-2.
-3.
+1. Localizar o botão de upload no cabeçalho da aplicação.
+2. Clicar no botão para selecionar um arquivo CSV.
+3. Escolher uma base de clientes no computador.
+4. Confirmar se o arquivo foi carregado com sucesso.
 
 #### **Critérios de sucesso**
 
-- x
-- y 
-- z
+- Encontrar facilmente a funcionalidade de upload;
+- Carregar a base sem erros;
+- Identificar visualmente a confirmação do carregamento.
 
 
-### **Teste 2: Descrever o teste**
+### **Teste 2: Configurar e executar uma simulação**
 
-**Objetivo**: Colocar objetivo.
+**Objetivo**: Avaliar se o usuário compreende o fluxo de execução da simulação.
 
-**Descrição da Tarefa**: "Colocar descrição"
+**Descrição da Tarefa**: "Configurar parâmetros e executar uma simulação."
 
 Etapas da tarefa:
-1. 
-2.
-3.
+1. Acessar a tela de Execução pelo menu lateral.
+2. Ajustar parâmetros de risco e metas de produção.
+3. Clicar em Executar.
+4. Aguardar o processamento até a tela de Resultados.
 
 #### **Critérios de sucesso**
 
-- x
-- y 
-- z
+- Encontrar a tela correta;
+- Configurar parâmetros sem auxílio;
+- Executar a simulação corretamente.
 
-### **Teste 3: Descrever o teste**
 
-**Objetivo**: Colocar objetivo.
+### **Teste 3: Validar e exportar resultados**
 
-**Descrição da Tarefa**: "Colocar descrição"
+**Objetivo**: Verificar se os usuários conseguem interpretar e salvar os resultados gerados.
+
+**Descrição da Tarefa**: "Analisar e exportar os resultados obtidos."
 
 Etapas da tarefa:
-1. 
-2.
-3.
+1. Analisar indicadores da carteira.
+2. Abrir detalhes dos clientes aprovados.
+3. Exportar resultados em CSV.
+4. Salvar cenário.
 
 #### **Critérios de sucesso**
 
-- x
-- y 
-- z
+- Interpretar corretamente os resultados;
+- Encontrar o botão de exportação;
+- Salvar o cenário sem dificuldades.
+
+
+### **Teste 4: Comparar dois cenários salvos**
+
+**Objetivo**: Avaliar a compreensão das funcionalidades de comparação.
+
+**Descrição da Tarefa**: "Comparar cenários gerados anteriormente."
+
+Etapas da tarefa:
+1. Acessar a tela de Cenários.
+2. Selecionar dois cenários.
+3. Clicar em Comparar.
+4. Identificar diferenças entre risco e retorno.
+
+#### **Critérios de sucesso**
+
+- Encontrar os cenários salvos;
+- Executar a comparação;
+- Interpretar resultados.
+
+
+### **Teste 5: Ajustar parâmetros do modelo**
+
+**Objetivo**: Avaliar se o usuário compreende a relação entre ajustes e impactos no resultado.
+
+**Descrição da Tarefa**: "Modificar parâmetros do modelo e observar alterações."
+
+Etapas da tarefa:
+1. Acessar Visualização/Ajustes.
+2. Alterar parâmetros do modelo.
+3. Observar alterações no gráfico.
+4. Comparar resultados.
+
+#### **Critérios de sucesso**
+
+- Encontrar parâmetros corretamente;
+- Compreender impacto visual;
+- Relacionar alterações aos resultados.
 
 
 
@@ -89,12 +131,13 @@ Etapas da tarefa:
 <div align="center">
 <sub>Tabela 1 - Modelo de resultados da Tarefa 1</sub>
 
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** | **Etapa 5** |
-|-------|------------------|------------|---------------------|------------|------------|------------|------------|------------|
-| 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
-| 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher | Preencher | Preencher |
+| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
+|---|---:|---|---|---|---|---|---|
+|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
+|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
+|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
 
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -104,12 +147,13 @@ Etapas da tarefa:
 <div align="center">
 <sub>Tabela 2 - Modelo de resultados da Tarefa 2</sub>
 
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** |
-|-------|------------------|------------|---------------------|------------|------------|------------|
-| 1 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
-| 2 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
-| 3 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
-| 4 | Nome do participante | Colocar por que essa pessoa se enquadra para testar a aplicação | Preencher | Preencher | Preencher | Preencher |
+| # | Participante | Perfil | Resultado geral | Etapa 1 | Etapa 2 | Etapa 3 | Etapa 4 |
+|---|---:|---|---|---|---|---|---|
+|1|Felipe Mosquetta|Estudante com familiaridade com análise de dados|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
+|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
+|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
+|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
 
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
