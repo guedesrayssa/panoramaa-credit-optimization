@@ -3,6 +3,11 @@ from ortools.linear_solver import pywraplp
 
 from .base import BaseSolver, SolverResult
 
+# Tolerância numérica adicionada ao RHS de cada restrição.
+# Evita degeneração quando b = 0.0 exato causa MPSOLVER_ABNORMAL no GLOP.
+# Matematicamente negligível: permite desvio de 1e-6 no balanço de PD da carteira.
+_RHS_EPSILON = 1e-6
+
 
 class ORToolsSolver(BaseSolver):
     nome = "or_tools"
@@ -17,7 +22,8 @@ class ORToolsSolver(BaseSolver):
         ]
 
         for row, rhs in zip(A, b):
-            ct = solver.Constraint(-solver.infinity(), float(rhs))
+            # Adiciona epsilon ao RHS para evitar degeneração numérica com b=0.0
+            ct = solver.Constraint(-solver.infinity(), float(rhs) + _RHS_EPSILON)
             for j in range(n):
                 ct.SetCoefficient(L[j], float(row[j]))
 
@@ -37,10 +43,21 @@ class ORToolsSolver(BaseSolver):
             pywraplp.Solver.UNBOUNDED:  "UNBOUNDED",
         }
 
+        status_str = _STATUS.get(code, "ABNORMAL")
+
+        # Só lê solution_value() se o solver encontrou uma solução válida
+        if status_str in ("OPTIMAL", "FEASIBLE"):
+            x = [L[j].solution_value() for j in range(n)]
+            z = solver.Objective().Value()
+        else:
+            print(f"[OR-Tools] Solver retornou status: {status_str} — retornando solucao zero.")
+            x = [0.0] * n
+            z = 0.0
+
         return SolverResult(
-            x=[L[j].solution_value() for j in range(n)],
-            z=solver.Objective().Value(),
+            x=x,
+            z=z,
             n_iteracoes=solver.iterations(),
             tempo_ms=round(elapsed, 2),
-            status=_STATUS.get(code, "UNKNOWN"),
+            status=status_str,
         )
