@@ -1,9 +1,44 @@
+/**
+ * @file Página de execução (wizard) de uma otimização de limites de crédito.
+ *
+ * Responsável por:
+ * - Conduzir o usuário por duas etapas: parâmetros de risco e metas de produção
+ * - Sincronizar os campos compartilhados com o estado global (`sharedParams`)
+ * - Permitir escolher o solver da execução (Simplex próprio ou Google OR-Tools)
+ * - Disparar a execução via upload de CSV ou via dataset mock
+ * - Acompanhar o status da execução por polling, atualizando a barra de progresso
+ * - Renderizar a animação de carregamento (p5.js) e o modal de falha
+ *
+ * Observação: a execução roda uma única vez com o solver escolhido. A comparação
+ * entre solvers é feita sob demanda na tela de Cenários (sem auto-disparo aqui).
+ */
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import './Executar.css';
 
+/**
+ * Campos do formulário que são espelhados no estado compartilhado entre telas
+ * (ex.: tela de Ajustes), via `sharedParams` / `onSharedParamsChange`.
+ * @type {string[]}
+ */
 const SHARED_FIELDS = ['inadFisica', 'inadFinanceira', 'lgd', 'interchange', 'utilizacao', 'limMin', 'minClientes', 'minVolume'];
 
+/**
+ * Wizard de execução de otimização em duas etapas.
+ *
+ * Mantém o formulário, dispara a execução (upload ou mock) com o solver escolhido
+ * e faz o polling do status até a conclusão, navegando para a tela de resultados.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {(tab: string) => void} props.setActiveTab - Callback para navegar a outra aba.
+ * @param {(executionId: number) => void} [props.onExecutionComplete] - Chamado ao concluir a execução.
+ * @param {Object} [props.user] - Usuário autenticado; `usuario_id` é enviado no payload do run.
+ * @param {File|null} [props.uploadedFile] - Arquivo CSV enviado pelo usuário; se ausente, usa dataset mock.
+ * @param {string|null} [props.selectedCsv] - Nome da base selecionada, usado como `base_origem` no upload.
+ * @param {Object} [props.sharedParams] - Parâmetros compartilhados que inicializam/sincronizam o formulário.
+ * @param {(updater: function) => void} [props.onSharedParamsChange] - Propaga alterações dos campos compartilhados.
+ * @returns {JSX.Element} A página de execução renderizada.
+ */
 function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selectedCsv, sharedParams, onSharedParamsChange }) {
   const userId = user?.usuario_id;
   const [step, setStep] = useState(1);
@@ -47,6 +82,14 @@ function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selec
     });
   }, [sharedParams]);
 
+  /**
+   * Atualiza um campo do formulário e, se for um campo compartilhado,
+   * propaga o novo valor para o estado global via `onSharedParamsChange`.
+   *
+   * @param {string} field - Nome do campo do formulário.
+   * @param {string} value - Novo valor do campo.
+   * @returns {void}
+   */
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (SHARED_FIELDS.includes(field) && onSharedParamsChange) {
@@ -54,6 +97,17 @@ function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selec
     }
   };
 
+  /**
+   * Manipula o avanço do wizard ao submeter o formulário.
+   *
+   * Na etapa 1, apenas avança para a etapa 2. Na etapa 2, converte os campos do
+   * formulário em parâmetros normalizados (frações), inicia a execução enviando o
+   * solver escolhido — via `POST /run/upload` (quando há arquivo) ou `POST /run`
+   * (dataset mock) — e registra o `execucao_id` para iniciar o polling.
+   *
+   * @param {React.FormEvent} e - Evento de submit do formulário.
+   * @returns {Promise<void>}
+   */
   const handleNext = async (e) => {
     e.preventDefault();
     if (step === 1) {
@@ -106,6 +160,13 @@ function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selec
     }
   };
 
+  /**
+   * Volta uma etapa do wizard ou cancela a execução.
+   *
+   * Na etapa 2, retorna à etapa 1. Na etapa 1, navega de volta para a aba "inicio".
+   *
+   * @returns {void}
+   */
   const handleBack = () => {
     if (step === 2) {
       setStep(1);
@@ -114,6 +175,14 @@ function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selec
     }
   };
 
+  /**
+   * Cancela a execução em andamento.
+   *
+   * Solicita o término da tarefa no backend (se houver `task_id`), interrompe o
+   * polling pendente e reseta o estado de carregamento, progresso e execução.
+   *
+   * @returns {Promise<void>}
+   */
   const handleCancelLoading = async () => {
     if (taskIdRef.current) {
       try {
@@ -129,6 +198,9 @@ function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selec
     taskIdRef.current = null;
   };
 
+  // Faz o polling do status da execução enquanto `isLoading` e `executionId`
+  // estiverem definidos. Atualiza a barra de progresso conforme o status, navega
+  // para os resultados ao concluir e abre o modal de falha em caso de erro.
   // Poll execution status
   useEffect(() => {
     if (!isLoading || !executionId) return;
@@ -138,6 +210,17 @@ function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selec
     // stops immediately when it finds false.
     isActiveRef.current = true;
 
+    /**
+     * Consulta o status da execução e reage de acordo.
+     *
+     * Aborta imediatamente se o efeito não for mais o poller ativo (StrictMode).
+     * Mapeia o status para o progresso (em_fila → 15%, em_execucao → 60%,
+     * concluida → 100%), agenda a navegação para os resultados ao concluir (uma
+     * única vez, via `completionFiredRef`), trata falha/revogação abrindo o modal
+     * de erro e, do contrário, reagenda a si mesmo após 2s.
+     *
+     * @returns {Promise<void>}
+     */
     const poll = async () => {
       if (!isActiveRef.current) return;
       try {
@@ -192,10 +275,22 @@ function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selec
     };
   }, [isLoading, executionId, userId]);
 
+  // Monta a animação de carregamento em p5.js (moeda girando e partículas de
+  // dinheiro) enquanto a execução está em andamento; remove o sketch ao desmontar
+  // ou quando o carregamento termina.
   // p5.js Animation Effect
   useEffect(() => {
     if (!isLoading || !window.p5) return;
 
+    /**
+     * Define o sketch p5.js da tela de carregamento.
+     *
+     * `setup` cria o canvas e inicializa as partículas; `draw` anima as partículas
+     * subindo e a moeda dourada girando no centro.
+     *
+     * @param {object} p - Instância p5.js fornecida pela biblioteca.
+     * @returns {void}
+     */
     const sketch = (p) => {
       let angle = 0;
       let particles = [];

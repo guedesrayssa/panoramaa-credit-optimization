@@ -1,4 +1,11 @@
 /**
+ * @file Testes da lógica de conclusão/comparação da página Executar.
+ *
+ * Verifica que, após concluir a execução, nenhuma comparação é disparada
+ * automaticamente (a comparação passou a ser sob demanda na tela de Cenários),
+ * que o solver escolhido é enviado no payload do run, e valida o formato das
+ * chaves do mapa `executionComparisons` persistido em localStorage.
+ *
  * Tests for the comparison-firing logic in Executar.
  *
  * Root causes fixed:
@@ -27,6 +34,11 @@ vi.mock('../services/api', () => ({
 import { api } from '../services/api';
 import Executar from '../pages/Executar';
 
+/**
+ * Cria um conjunto padrão de props (com mocks) para renderizar `Executar`.
+ *
+ * @returns {Object} Props do componente, com callbacks mockados e parâmetros compartilhados.
+ */
 const defaultProps = () => ({
   setActiveTab: vi.fn(),
   onExecutionComplete: vi.fn(),
@@ -45,17 +57,34 @@ const defaultProps = () => ({
   onSharedParamsChange: vi.fn(),
 });
 
+/**
+ * Resolve todas as microtarefas pendentes (callbacks de Promise etc.).
+ *
+ * @returns {Promise<void>}
+ */
 // Resolve all pending microtasks (Promise callbacks etc.)
 async function flush() {
   await act(async () => { await Promise.resolve(); });
 }
 
+/**
+ * Avança os timers falsos e em seguida aplica as atualizações de estado do React.
+ *
+ * @param {number} [ms=0] - Quantidade de milissegundos a avançar.
+ * @returns {Promise<void>}
+ */
 // Advance fake timers then flush React state updates
 async function tick(ms = 0) {
   await act(() => { vi.advanceTimersByTime(ms); });
   await flush();
 }
 
+/**
+ * Navega da etapa 1 para a etapa 2 do wizard e submete o formulário de execução.
+ *
+ * @param {Function} getByText - Query do Testing Library para localizar os botões por texto.
+ * @returns {Promise<void>}
+ */
 // Navigate to step 2 and submit the form
 async function submitExecution(getByText) {
   // Step 1 → step 2
@@ -90,6 +119,8 @@ describe('Executar — comparison firing', () => {
     vi.clearAllMocks();
   });
 
+  // Cenário: ao concluir a execução, nenhuma comparação é disparada automaticamente
+  // e o app navega para a aba de resultados.
   it('completes the execution WITHOUT firing an automatic comparison', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
@@ -105,6 +136,8 @@ describe('Executar — comparison firing', () => {
     expect(props.setActiveTab).toHaveBeenCalledWith('resultados');
   });
 
+  // Cenário: o solver selecionado (bounded_simplex por padrão) é incluído no
+  // payload enviado ao endpoint POST /run.
   it('sends the selected solver in the run payload', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
@@ -120,6 +153,8 @@ describe('Executar — comparison firing', () => {
 
 // ─── localStorage key format ─────────────────────────────────────────────────
 describe('executionComparisons key format', () => {
+  // Cenário: a comparação é gravada com chave string e pode ser recuperada pelo
+  // ID em string usado na tela de Cenários.
   it('stores comparison with string key and can be found by string id from Cenarios', () => {
     localStorage.clear();
 
@@ -134,6 +169,8 @@ describe('executionComparisons key format', () => {
     expect(stored[detailScenarioId]).toBe(cmpId);
   });
 
+  // Cenário: chaves de objeto JS são sempre strings, logo chaves numérica e
+  // string apontam para o mesmo valor.
   it('JS object keys are always strings: numeric and string keys are identical', () => {
     const map = {};
     map[99] = 7;
