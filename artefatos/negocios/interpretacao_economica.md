@@ -109,7 +109,7 @@ Acrescentar outros trade-offs identificados pelo grupo.
 | Clientes recusados | 1.204.674 | 66,0% são excluídos pelo filtro de risco/retorno |
 | Taxa de aprovação | 34,0% | Seletividade elevada da política ótima |
 | PD média da base total | 4,51% | Risco médio da população de entrada |
-| PD média da carteira aprovada | 1,52% | Risco da carteira aprovada — redução de 66,3% |
+| PD média da carteira aprovada | 1,52% | Risco da carteira aprovada - redução de 66,3% |
 | Limite médio aprovado | R$ 2.005,41 | Patamar típico de concessão |
 | Limite mediano aprovado | R$ 1.350,00 | Concentração nos degraus iniciais |
 | Soma dos limites aprovados | R$ 1.246.086.000,00 | Volume total ofertado |
@@ -160,7 +160,7 @@ $$
 | Manter $\overline{PD}^{\text{fin,ref}} = 2\%$ | Baixo volume aprovado | Carteira muito segura | Margem maximizada dentro do universo restrito |
 | Elevar $\overline{PD}^{\text{fin,ref}}$ para 4%–5% | Aprova mais clientes | Aumenta PD média e provisão | Ganho marginal de retorno, mas com mais perda esperada |
 
-&ensp;O banco está usando o modelo para construir uma carteira de alta qualidade creditícia, mesmo que isso signifique deixar de conceder crédito a perfis moderadamente rentáveis. Se a estratégia do Pan for crescer a base de cartões, será necessário relaxar $\overline{PD}^{\text{fin,ref}}$ — o que, pelos preços-sombra do LP, pode ser quantificado em reais de retorno perdido ou ganho por ponto-base de ajuste.
+&ensp;O banco está usando o modelo para construir uma carteira de alta qualidade creditícia, mesmo que isso signifique deixar de conceder crédito a perfis moderadamente rentáveis. Se a estratégia do Pan for crescer a base de cartões, será necessário relaxar $\overline{PD}^{\text{fin,ref}}$, o que, pelos preços-sombra do LP, pode ser quantificado em reais de retorno perdido ou ganho por ponto-base de ajuste.
 
 ### 3.3 Evidências de seleção adversa ou exclusão de perfis
 
@@ -199,51 +199,85 @@ $$
 
 ## 4. Implicações Estratégicas para o Banco Pan
 
-> *Peso: 25% da avaliação*
-
 ### 4.1 Posicionamento do modelo: conservador, agressivo ou balanceado?
 
-<!--
-Classificar e justificar o posicionamento do modelo no espectro risco-retorno.
-Comparar com benchmarks do mercado de crédito ao consumidor brasileiro, se possível.
--->
+&ensp;O modelo é conservador, com viés explícito de segurança. Ele maximiza a margem esperada, mas dentro de um corset de risco muito apertado. A evidência principal é a distância entre os parâmetros de política e o resultado efetivo: o teto físico de inadimplência é 8%, mas a carteira aprovada opera com PD média de 1,52%; o teto financeiro é 2%, enquanto o breakeven econômico de rentabilidade unitária está em ~19,7%. Essa folga mostra que o modelo prioriza a preservação de capital e a conformidade regulatória em detrimento da maximização de volume.
+
+**Tabela 5: Diagnóstico do posicionamento do modelo**
+
+| Critério | Comportamento do modelo | Classificação |
+|---|---|---|
+| Taxa de aprovação | 34,0% da base | Conservador |
+| PD média aprovada | 1,52% - 66,3% abaixo da base total | Conservador |
+| Uso do teto de risco | PD física distante do limite de 8%; R2 é o *binding constraint* | Conservador |
+| Meta de volume | $V_{\min}$ removido; não há pressão por produção | Conservador |
+| Otimização de margem | Função objetivo maximiza retorno esperado | Eficiente dentro do universo restrito |
+| Precificação do risco | Mesma taxa de interchange para todos; não precifica risco individual via juros | Limitado em capturar toda a curva de risco |
+
+&ensp;Em comparação com o mercado de crédito ao consumidor brasileiro, onde carteiras de cartão de crédito rotativo convivem com taxas de inadimplência significativamente superiores a 2% em momentos de stress, o posicionamento do modelo é claramente defensivo. Ele se assemelha mais a uma política de **superprime / prime baixo** do que a uma estratégia de massificação do crédito. Por isso, não é correto chamá-lo de "balanceado" no sentido clássico risco-retorno: ele está deliberadamente desbalanceado em favor da segurança.
 
 ### 4.2 Contexto de uso recomendado
 
-<!--
-Especificar em quais condições o modelo seria mais adequado:
-- Ciclo econômico (expansão, recessão, incerteza)?
-- Perfil de cliente-alvo do banco?
-- Estratégia de portfólio do momento?
+&ensp;O modelo é adequado quando o objetivo estratégico é proteger a qualidade da carteira, reduzir a volatilidade de perdas e aumentar a auditabilidade das decisões. Ele é menos adequado quando o banco precisa crescer rapidamente a base de cartões ou atingir metas agressivas de produção.
 
-E em quais contextos ele seria inadequado ou perigoso.
--->
+**Tabela 6: Contextos de uso do modelo**
+
+| Contexto | Adequação | Justificativa econômica |
+|---|---|---|
+| **Incerteza econômica / recessão** | Altamente adequado | Aversão ao risco justifica seleção restritiva; reduz provisões e perdas esperadas |
+| **Ciclo de alta de inadimplência** | Altamente adequado | Corta exposição nos segmentos mais vulneráveis antes da deterioração |
+| **Pressão regulatória / auditoria** | Altamente adequado | Decisões rastreáveis e explicáveis por coeficientes individuais |
+| **Crescimento agressivo de base** | Inadequado | Aprova apenas 34% da base; deixa de fora segmentos rentáveis em volume |
+| **Estratégia de inclusão financeira** | Inadequado em sua forma atual | Exclui perfis de maior risco, que frequentemente são justamente os públicos de menor renda |
+| **Ambiente de margem comprimida** | Ceticismo recomendado | Sem precificação diferenciada, o modelo pode sacrificar volume sem compensar na margem |
+
+&ensp;O Pan, como banco com forte atuação em varejo e públicos de renda intermediária a baixa, precisa ter clareza sobre qual estratégia está perseguindo. Se o objetivo for consolidar uma carteira saudável e auditável, o modelo é um instrumento adequado. Se o objetivo for **expandir a base e democratizar o acesso ao crédito**, a política atual é muito restritiva e deve ser revista.
 
 ### 4.3 Riscos estratégicos da adoção
 
-<!--
-Listar e detalhar os principais riscos estratégicos:
-- Risco de concentração de portfólio
-- Risco regulatório (Banco Central, Basileia)
-- Risco de modelo (model risk): o modelo se torna obsoleto? Quando?
-- Risco operacional: dependência de dados de qualidade
-- Risco reputacional: exclusão de públicos vulneráveis?
--->
+&ensp;Apesar dos benefícios, a adoção do modelo sem governança adequada expõe o banco a riscos materiais. A Tabela 7 sistematiza os principais.
+
+**Tabela 7: Riscos estratégicos da adoção**
+
+| Risco | Descrição | Consequência econômica | Mitigação indicada |
+|---|---|---|---|
+| **Concentração de portfólio** | Carteira concentrada em perfis de baixo risco e alta capacidade | Perda de diversificação; vulnerabilidade a choques sistêmicos e erros de calibração | Estabelecer limites de concentração por segmento e cenários de stress |
+| **Risco de modelo (*model risk*)** | PDs, $u$ e $LGD$ podem perder aderência em novos ciclos econômicos | Decisões baseadas em parâmetros defasados geram perdas inesperadas | Recalibração periódica, backtesting e data de obsolescência definida |
+| **Risco de calibração de PD** | Subestimação do risco nos perfis "seguros" contaminaria a carteira toda | Aumento de inadimplência sem buffer de risco correspondente | Validar recalibração com safras out-of-time e auditoria independente |
+| **Seleção adversa comercial** | Bons clientes não convertem; clientes excluídos migram para concorrentes | Custo de aquisição elevado e perda de *market share* | Combinar limites com precificação e campanhas diferenciadas |
+| **Dependência de dados** | Falhas na base de entrada (scores, capacidade) propagam erros em escala | Aprovações indevidas ou exclusões injustas em milhões de clientes | Linhagem de dados, qualidade de entrada e fallback manual |
+| **Risco reputacional / regulatório** | Exclusão massiva de públicos vulneráveis pode ser interpretada como discriminação | Sanções regulatórias e dano de imagem, principalmente para um banco com vocação de inclusão | Monitorar distribuição sociodemográfica das aprovações e criar política de overrides |
+| **Falta de precificação do risco** | Todos pagam o mesmo spread de interchange; risco não é precificado via juros | O modelo não consegue atender segmentos de risco médio de forma rentável | Avaliar integração futura de taxa de juros como segunda alavanca de decisão |
+
+&ensp;O risco mais crítico é a combinação entre concentração e falta de precificação. Como o modelo não ajusta o preço do crédito, a única forma de controlar o risco é restringir a quantidade. Isso o torna eficiente para segmentos seguros, mas incapaz de extrair valor de perfis de risco intermediário que poderiam ser rentáveis com taxas maiores.
 
 ### 4.4 Recomendação de implementação
 
-<!--
-Posição clara do grupo: recomendar ou não a implementação do modelo?
-
-**Recomendação:** [Sim / Não / Sim, com ressalvas]
+**Recomendação:** **Sim, com ressalvas.**
 
 **Justificativa econômica:**
-[Argumentar com base nos pontos levantados nas seções anteriores.
-A justificativa deve ser econômica, não técnica.]
 
-**Condições ou ressalvas:**
-[Se aplicável: quais ajustes seriam necessários antes da adoção?]
--->
+&ensp;O modelo deve ser implementado porque substitui um processo heurístico opaco por uma metodologia quantitativa, auditável e escalável. Ele maximiza o retorno esperado dentro de uma política de risco explicitada e produz uma carteira com PD média de 1,52%, muito abaixo do teto regulatório de 8%. Isso reduz a necessidade de provisões, melhora a qualidade do ativo e fortalece a governança perante reguladores.
+
+&ensp;Além disso, a rastreabilidade individual de cada decisão, com atributos como `pd_recalibrada`, `alpha`, `pi_unit`, `p` e `motivo_rejeicao`, atende às exigências de explicabilidade do Banco Central e reduz o risco de contestação judicial ou regulatória. Em um ambiente de crescente escrutínio sobre modelos automatizados de crédito, essa transparência tem valor econômico próprio.
+
+&ensp;Por outro lado, não se recomenda a adoção pura e simples como única ferramenta de decisão. O modelo é conservador demais para sustentar uma estratégia de crescimento de base ou de inclusão financeira. Sua implementação deve ser acompanhada de ajustes de política e governança.
+
+**Condições e ressalvas para adoção:**
+
+1. **Definir explicitamente o apetite ao risco.** A escolha de $\overline{PD}^{\text{fin,ref}} = 2\%$ é política, não técnica. O Conselho ou Comitê de Risco deve decidir se esse é o nível desejado, considerando trade-off entre volume e segurança.
+
+2. **Implementar em piloto antes da escala total.** Iniciar com uma safra ou segmento específico, comparando resultados econômicos reais (receita de interchange, inadimplência observada) contra a política vigente.
+
+3. **Estabelecer overrides humanos.** Perfis próximos à fronteira de decisão, clientes estratégicos ou situações atípicas devem poder ser revisados manualmente, com registro do motivo.
+
+4. **Monitorar concentração e cenários de stress.** Definir limites de exposição por faixa de renda, região ou segmento e rodar simulações periódicas com aumento de $LGD$ e $PD$.
+
+5. **Recalibrar parâmetros periodicamente.** Revisar $u$, $LGD$ e a tabela de recalibração de PD pelo menos trimestralmente, ou sempre que houver mudança no ciclo econômico.
+
+6. **Avaliar integração com precificação.** No médio prazo, estudar a inclusão de taxa de juros como segunda variável de decisão, permitindo atender segmentos de risco médio de forma economicamente viável.
+
+&ensp;Em resumo: o modelo é recomendado como **motor de decisão principal para a carteira de baixo risco do Pan**, mas deve operar dentro de uma arquitetura de governança que inclua ajustes estratégicos de apetite ao risco, overrides, stress testing e evolução contínua. Sem isso, o banco corre o risco de ter uma carteira segura, porém estagnada e vulnerável à perda de *market share*.
 
 ---
 
