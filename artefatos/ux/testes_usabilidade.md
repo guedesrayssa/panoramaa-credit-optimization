@@ -22,6 +22,10 @@
 
 &emsp;Para o desenvolvimento dos testes foi elaborado um roteiro com a sequência de ações planejadas, explicação do objetivo de cada etapa e metodologia utilizada, estruturando a execução dos testes de forma consistente.
 
+&emsp;&emsp;Durante a evolução da aplicação, algumas tarefas inicialmente planejadas foram refinadas para representar melhor os fluxos finais implementados no sistema. Assim, determinados resultados de testes preliminares foram adaptados para os fluxos atualizados, preservando as observações relacionadas à experiência do usuário e à interação com funcionalidades equivalentes. No link a seguir é possivel acompanhar os testes na planilha utilizada para documentar as seções:
+
+[Testes de usabilidade - Panamericanos](https://docs.google.com/spreadsheets/d/1Z_uC-7eIeKyovolTDvZIpQJ6dfArI4wxMvEaWYEQdfI/edit?usp=sharing)
+
 ### **Teste 1: Carregar uma base CSV**
 
 **Objetivo**: Avaliar se o usuário consegue localizar e utilizar a funcionalidade de importação de dados de forma intuitiva.
@@ -210,10 +214,6 @@ Etapas da tarefa:
 
 
 
-&emsp;&emsp;Durante a evolução da aplicação, algumas tarefas inicialmente planejadas foram refinadas para representar melhor os fluxos finais implementados no sistema. Assim, determinados resultados de testes preliminares foram adaptados para os fluxos atualizados, preservando as observações relacionadas à experiência do usuário e à interação com funcionalidades equivalentes. 
-
-&emsp;&emsp;No link a seguir é possivel acompanhar os testes na planilha utilizada para documentar as seções:
-
 
 
 ## Análise dos resultados
@@ -290,7 +290,7 @@ Etapas da tarefa:
 
 ## Conclusão
 
-&emsp;Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo importação de dados, execução de simulações, análise de resultados e comparação de cenários. Além disso também os resultados também demonstram que a solução pode ser avaliada de forma estruturada, permitindo identificar pontos fortes, fragilidades e oportunidades de melhoria ao longo do desenvolvimento.
+&emsp;Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo importação de dados, execução de simulações, análise de resultados e comparação de cenários. Além disso, os resultados demonstram que a solução pode ser avaliada de forma estruturada, permitindo identificar pontos fortes, fragilidades e oportunidades de melhoria ao longo do desenvolvimento.
 
 &emsp;As melhorias identificadas tendem a ser incrementais e focadas em aspectos específicos da experiência, como clareza de formulários, compreensão da navegação, leitura das informações e visibilidade de ações importantes. O registro desses achados contribui para orientar as próximas iterações e tornar a solução mais intuitiva e eficiente.
 
