@@ -24,7 +24,7 @@
 
 &emsp;&emsp;Durante a evolução da aplicação, algumas tarefas inicialmente planejadas foram refinadas para representar melhor os fluxos finais implementados no sistema. Assim, determinados resultados de testes preliminares foram adaptados para os fluxos atualizados, preservando as observações relacionadas à experiência do usuário e à interação com funcionalidades equivalentes. No link a seguir é possivel acompanhar os testes na planilha utilizada para documentar as seções:
 
-[Testes de usabilidade - Panamericanos](https://docs.google.com/spreadsheets/d/1Z_uC-7eIeKyovolTDvZIpQJ6dfArI4wxMvEaWYEQdfI/edit?usp=sharing)
+[Testes de usabilidade - Panorama](https://docs.google.com/spreadsheets/d/1Z_uC-7eIeKyovolTDvZIpQJ6dfArI4wxMvEaWYEQdfI/edit?usp=sharing)
 
 ### **Teste 1: Carregar uma base CSV**
 
@@ -124,95 +124,13 @@ Etapas da tarefa:
 
 ## Tabulação dos testes
 
-&emsp;Com base nos testes realizados, abaixo são apresentados os resultados organizados por tarefa, detalhando o desempenho de cada participante e as principais dificuldades identificadas durante a execução das atividades propostas.
+&emsp;Com base nos testes realizados, na planilha são apresentados os resultados organizados por tarefa, detalhando o desempenho de cada participante e as principais dificuldades identificadas durante a execução das atividades propostas e a severidade de cada uma delas.
 
 &emsp;Para garantir a clareza e organização do procedimento, os resultados das tarefas foram registrados na tabela seguindo a seguinte classificação:
 * **Sucesso**: O participante conseguiu completar a tarefa de forma autônoma e sem erros significativos.
 * **Conseguiu com dificuldade**: O participante completou a tarefa, mas encontrou obstáculos, demorou mais que o esperado ou precisou de alguma pista/ajuda mínima para prosseguir.
 
-### **Tarefa 1: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 1 - Modelo de resultados da Tarefa 1</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-### **Tarefa 2: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 2 - Modelo de resultados da Tarefa 2</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-### **Tarefa 3: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 3 - Modelo de resultados da Tarefa 3</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-
-### **Tarefa 4: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 4 - Modelo de resultados da Tarefa 4</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-
-### **Tarefa 5: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 5 - Modelo de resultados da Tarefa 5</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-
+[Testes de usabilidade - Panorama](https://docs.google.com/spreadsheets/d/1Z_uC-7eIeKyovolTDvZIpQJ6dfArI4wxMvEaWYEQdfI/edit?usp=sharing)
 
 
 
@@ -256,29 +174,34 @@ Etapas da tarefa:
 
 ## Fotos dos testes
 
-&emsp;Caso a equipe deseje incluir registros visuais, esta seção pode reunir fotos do processo de teste, desde que haja autorização de uso de imagem e que informações pessoais sensíveis não sejam expostas.
+&emsp;Durante a realização dos testes, foram registradas fotos dos participantes interagindo com a aplicação. Essas imagens documentam o processo de teste e podem ser visualizadas abaixo:
 
 <div align="center">
 <table>
 <tr>
 <td align="center">
-<sup>Figura 1 - Inserir imagem de um participante realizando a Tarefa 1</sup>
+<img src="/assets/teste-1.jpeg" alt="Hugo durante teste" width="300"><br>
+<sup>Figura 1 - Hugo realizando testes da aplicação</sup>
 </td>
 <td align="center">
-<sup>Figura 2 - Inserir imagem de um participante realizando a Tarefa 1 ou Tarefa 2</sup>
+<img src="/assets/teste-2.jpeg" alt="Hugo durante teste" width="300"><br>
+<sup>Figura 2 - Hugo realizando testes da aplicação</sup>
 </td>
 </tr>
 <tr>
 <td align="center">
-<sup>Figura 3 - Inserir imagem de um participante interagindo com a interface</sup>
+<img src="/assets/teste-3.jpeg" alt="Tester durante teste" width="300"><br>
+<sup>Figura 3 - Tester realizando testes da aplicação</sup>
 </td>
 <td align="center">
-<sup>Figura 4 - Inserir imagem de apoio do processo de teste</sup>
+<img src="/assets/teste-4.jpeg" alt="Tester durante teste" width="300"><br>
+<sup>Figura 4 - Tester realizando testes da aplicação</sup>
 </td>
 </tr>
 <tr>
 <td align="center" colspan="2">
-<sup>Figura 5 - Inserir imagem adicional, se necessário</sup>
+<img src="/assets/teste-5.jpeg" alt="Tester durante teste" width="300"><br>
+<sup>Figura 5 - Tester realizando testes da aplicação</sup>
 </td>
 </tr>
 </table>
