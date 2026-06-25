@@ -1,39 +1,10 @@
-/**
- * @file Página de configuração e disparo de uma nova execução do solver.
- *
- * Responsável por:
- * - Coletar os parâmetros de risco e metas de produção em um fluxo de 2 etapas
- * - Sincronizar campos com os parâmetros compartilhados do app
- * - Disparar a execução (via upload de base ou base mock) e acompanhar o status
- *   por polling até a conclusão, criando a comparação Simplex vs OR-Tools
- * - Exibir a tela de carregamento animada (p5.js) com checklist de progresso
- */
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import './Executar.css';
 
-// Campos do formulário que são espelhados nos parâmetros compartilhados do app
 const SHARED_FIELDS = ['inadFisica', 'inadFinanceira', 'lgd', 'interchange', 'utilizacao', 'limMin', 'minClientes', 'minVolume'];
 
-/**
- * Página de nova execução do solver de otimização.
- *
- * Gerencia o formulário em duas etapas, o disparo da execução e o ciclo de
- * polling do status. Usa refs para manter os callbacks e o estado de polling
- * estáveis entre re-renderizações e evitar disparos duplicados.
- *
- * @param {Object} props - Propriedades do componente.
- * @param {(tab: string) => void} props.setActiveTab - Callback para navegar a outra aba.
- * @param {(executionId: number) => void} props.onExecutionComplete - Callback ao concluir a execução.
- * @param {(execId: number, cmpId: number) => void} props.onComparisonCreated - Callback ao criar a comparação.
- * @param {Object} [props.user] - Usuário autenticado.
- * @param {File|null} props.uploadedFile - Base enviada pelo usuário; se ausente, usa a base mock.
- * @param {string} props.selectedCsv - Identificador da base selecionada.
- * @param {Object} props.sharedParams - Parâmetros compartilhados (valores iniciais do formulário).
- * @param {(updater: Function|Object) => void} props.onSharedParamsChange - Callback para sincronizar os parâmetros compartilhados.
- * @returns {JSX.Element} A página de execução (formulário ou tela de carregamento).
- */
-function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user, uploadedFile, selectedCsv, sharedParams, onSharedParamsChange }) {
+function Executar({ setActiveTab, onExecutionComplete, user, uploadedFile, selectedCsv, sharedParams, onSharedParamsChange }) {
   const userId = user?.usuario_id;
   const [step, setStep] = useState(1);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -41,13 +12,13 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
   const [progress, setProgress] = useState(0);
   const [executionId, setExecutionId] = useState(null);
   const [error, setError] = useState('');
+  const [failureOpen, setFailureOpen] = useState(false);
+  const [solver, setSolver] = useState('bounded_simplex');
   const pollTimeoutRef = useRef(null);
   const taskIdRef = useRef(null);
   const paramsRef = useRef(null);
   const completionFiredRef = useRef(false);
   const isActiveRef = useRef(false);
-  const onComparisonCreatedRef = useRef(onComparisonCreated);
-  useEffect(() => { onComparisonCreatedRef.current = onComparisonCreated; }, [onComparisonCreated]);
   const onExecutionCompleteRef = useRef(onExecutionComplete);
   useEffect(() => { onExecutionCompleteRef.current = onExecutionComplete; }, [onExecutionComplete]);
   const setActiveTabRef = useRef(setActiveTab);
@@ -76,13 +47,6 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     });
   }, [sharedParams]);
 
-  /**
-   * Atualiza um campo do formulário e, se for compartilhado, propaga ao app.
-   *
-   * @param {string} field - Nome do campo do formulário.
-   * @param {string} value - Novo valor do campo.
-   * @returns {void}
-   */
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (SHARED_FIELDS.includes(field) && onSharedParamsChange) {
@@ -90,16 +54,6 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     }
   };
 
-  /**
-   * Avança o fluxo: da etapa 1 para a 2, ou dispara a execução na etapa 2.
-   *
-   * Na etapa 2, converte os campos do formulário em parâmetros do solver,
-   * envia via upload (quando há arquivo) ou via base mock e guarda o ID da
-   * execução para iniciar o polling. Erros são exibidos na interface.
-   *
-   * @param {React.FormEvent} e - Evento de submit do formulário.
-   * @returns {Promise<void>}
-   */
   const handleNext = async (e) => {
     e.preventDefault();
     if (step === 1) {
@@ -132,11 +86,13 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
         formData.append('file', uploadedFile);
         formData.append('parametros', JSON.stringify(params));
         formData.append('base_origem', selectedCsv || uploadedFile.name);
+        formData.append('solver', solver);
         run = await api.upload('/run/upload', formData);
       } else {
         run = await api.post('/run', {
           usuario_id: userId,
           dataset: 'mock',
+          solver,
           parametros: params,
           base_origem: 'mock',
         });
@@ -150,11 +106,6 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     }
   };
 
-  /**
-   * Volta uma etapa do formulário ou retorna ao início se já na etapa 1.
-   *
-   * @returns {void}
-   */
   const handleBack = () => {
     if (step === 2) {
       setStep(1);
@@ -163,15 +114,6 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     }
   };
 
-  /**
-   * Cancela a execução em andamento e reseta o estado de carregamento.
-   *
-   * Solicita ao backend a terminação da task (se houver ID), interrompe o
-   * polling pendente e limpa o progresso. Erros na terminação são ignorados,
-   * pois a task pode já ter finalizado.
-   *
-   * @returns {Promise<void>}
-   */
   const handleCancelLoading = async () => {
     if (taskIdRef.current) {
       try {
@@ -196,16 +138,6 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
     // stops immediately when it finds false.
     isActiveRef.current = true;
 
-    /**
-     * Consulta o status da execução e atualiza o progresso, reagendando-se.
-     *
-     * Mapeia o status do backend para a barra de progresso. Ao concluir, fixa
-     * 100%, cria a comparação (idempotente) e, após breve atraso, navega para
-     * os resultados. Em falha/revogação, exibe o erro e encerra. O guard
-     * `isActiveRef` evita que pollers obsoletos continuem após desmontagem.
-     *
-     * @returns {Promise<void>}
-     */
     const poll = async () => {
       if (!isActiveRef.current) return;
       try {
@@ -222,25 +154,9 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
           setProgress(100);
           if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
 
-          // Primary done — fire comparison with idempotency key so the
-          // backend rejects any duplicate that might slip through.
-          if (paramsRef.current) {
-            const capturedExecId = executionId;
-            api.post('/comparisons', {
-              usuario_id: userId,
-              parametros: paramsRef.current,
-              base_origem: 'mock',
-              base_hash: null,
-              primary_execucao_id: capturedExecId,
-            }).then((cmp) => {
-              onComparisonCreatedRef.current?.(capturedExecId, cmp.comparacao_id);
-            }).catch((err) => {
-              // 409 with existing comparacao_id means it was already created — still propagate
-              if (err?.status === 409 && err?.body?.comparacao_id) {
-                onComparisonCreatedRef.current?.(capturedExecId, err.body.comparacao_id);
-              }
-            });
-          }
+          // Execução roda uma única vez com o solver escolhido. A comparação
+          // entre solvers é feita sob demanda na tela de Cenários, escolhendo
+          // duas execuções já concluídas (sem recomputar nem dobrar o tempo).
 
           setTimeout(() => {
             setIsLoading(false);
@@ -252,12 +168,14 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
           return;
         } else if (exec.status === 'falhou' || exec.status === 'revogada') {
           setError(exec.mensagem_erro || `Execução ${exec.status}.`);
+          setFailureOpen(true);
           setIsLoading(false);
           return;
         }
       } catch (err) {
         if (!isActiveRef.current) return;
         setError(err.message || 'Erro ao consultar status da execução.');
+        setFailureOpen(true);
         setIsLoading(false);
         return;
       }
@@ -423,9 +341,61 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
 
   return (
     <div className="executar-container">
-      {error && (
+      {error && !failureOpen && (
         <div style={{ color: '#EF4444', marginBottom: '16px', padding: '12px 16px', background: '#FEF2F2', borderRadius: '8px' }}>
           {error}
+        </div>
+      )}
+
+      {/* Modal de Falha na Execução */}
+      {failureOpen && (
+        <div className="exec-error-modal-overlay" onClick={() => setFailureOpen(false)}>
+          <div className="exec-error-modal-container" onClick={(e) => e.stopPropagation()}>
+            <header className="exec-error-modal-header">
+              <div className="exec-error-modal-title-wrapper">
+                <div className="exec-error-modal-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </div>
+                <div className="exec-error-modal-heading">
+                  <h3 className="exec-error-modal-title">Execução não concluída</h3>
+                  <p className="exec-error-modal-subtitle">A otimização não pôde ser finalizada.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="exec-error-modal-close-btn"
+                onClick={() => setFailureOpen(false)}
+                title="Fechar"
+                aria-label="Fechar"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </header>
+
+            <div className="exec-error-modal-content">
+              <p className="exec-error-modal-message">{error || 'Ocorreu um erro ao processar a execução.'}</p>
+              <p className="exec-error-modal-hint">
+                Nenhum resultado foi gerado para esta execução. Revise os parâmetros e a base enviada e tente novamente.
+              </p>
+            </div>
+
+            <footer className="exec-error-modal-footer">
+              <button
+                type="button"
+                className="btn-exec-error-modal-close"
+                onClick={() => setFailureOpen(false)}
+              >
+                Entendi
+              </button>
+            </footer>
+          </div>
         </div>
       )}
 
@@ -551,6 +521,22 @@ function Executar({ setActiveTab, onExecutionComplete, onComparisonCreated, user
                 value={formData.minVolume}
                 onChange={(e) => handleInputChange('minVolume', e.target.value)}
               />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Algoritmo de otimização (solver)</label>
+              <select
+                className="form-input"
+                value={solver}
+                onChange={(e) => setSolver(e.target.value)}
+              >
+                <option value="bounded_simplex">Simplex próprio (Bounded Simplex)</option>
+                <option value="or_tools">Google OR-Tools (GLOP)</option>
+              </select>
+              <span className="form-hint">
+                A execução roda uma vez com o solver escolhido. Para comparar solvers,
+                use a tela de Cenários e selecione duas execuções.
+              </span>
             </div>
 
             {/* Redirect Trigger to Advanced Parameters */}

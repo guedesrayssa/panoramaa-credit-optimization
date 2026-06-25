@@ -21,7 +21,8 @@ DASHBOARD_COLUMNS = """
     execucao_id, usuario_id, timestamp_inicio, valor_objetivo_lp,
     lucro_total_realizado, custo_pos_processamento, total_clientes,
     total_aprovados, total_rejeitados, taxa_aprovacao_pct, exposicao_total,
-    limite_medio, pd_media_carteira
+    limite_medio, pd_media_carteira,
+    (SELECT e.solver FROM execucoes e WHERE e.execucao_id = dashboard_execucao.execucao_id) AS solver
 """
 
 

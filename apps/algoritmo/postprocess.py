@@ -51,7 +51,8 @@ def postprocess(df, solution, l_min, pd_ref):
     if "C" not in out.columns:
         raise KeyError("Coluna obrigatoria ausente: C")
 
-    out["L_star"] = np.minimum(out["L_star"], out["C"].astype(float))
+    # Garante que o limite não excede a capacidade e nunca seja inferior a zero (evita limites negativos)
+    out["L_star"] = np.maximum(0.0, np.minimum(out["L_star"], out["C"].astype(float)))
 
     # Arredondar limites para o multiplo de 500 mais proximo, sem subir acima da capacidade
     step = 50.0

@@ -112,7 +112,7 @@ async def _run_mock(payload: RunStartRequest, pool) -> dict:
         base_hash=payload.base_hash,
     )
     service = ExecutionService(pool)
-    return await service.create_and_run(exec_payload)
+    return await service.create_and_run(exec_payload, solver=payload.solver)
 
 
 async def _start_file_run(payload: RunStartRequest, settings: Settings, pool) -> RunStatusResponse:
@@ -165,7 +165,9 @@ async def upload_and_run(
     file: UploadFile = File(...),
     parametros: str = Form(default="{}"),
     base_origem: str = Form(default=""),
+    solver: str = Form(default="bounded_simplex"),
     current_user: dict = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
 ):
     """Recebe um upload multipart direto e inicia a execução.
 
@@ -189,35 +191,68 @@ async def upload_and_run(
     """
     pool = _get_pool(request)
 
+    if solver not in ("bounded_simplex", "or_tools"):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="solver invalido.")
+
     try:
         params = json.loads(parametros)
     except json.JSONDecodeError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="parametros deve ser JSON válido.")
 
-    import os as _os
-    suffix = ".csv" if (file.filename or "").lower().endswith(".csv") else ".parquet"
-    upload_dir = "/uploads"
-    _os.makedirs(upload_dir, exist_ok=True)
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False, dir=upload_dir) as tmp:
-        tmp_path = tmp.name
-        content = await file.read()
-        tmp.write(content)
+    import uuid
+    from apps.backend.core.storage import create_s3_client
 
-    from apps.backend.schemas.executions import ExecutionCreate
+    fmt = "csv" if (file.filename or "").lower().endswith(".csv") else "parquet"
+    file_id = str(uuid.uuid4())
+    bucket = settings.storage_bucket or "uploads"
+    key = f"uploads/{file_id}.{fmt}"
+    content = await file.read()
 
-    exec_payload = ExecutionCreate(
-        usuario_id=current_user["usuario_id"],
-        parametros=params,
-        base_origem=base_origem or file.filename or "upload",
-        base_hash=None,
+    # Persiste a base enviada no object storage (MinIO) para que ela continue
+    # disponivel a re-execucoes — em especial a comparacao bounded_simplex x
+    # or_tools, que precisa rodar os DOIS solvers na MESMA base (e nao em mock).
+    create_s3_client(settings).put_object(Bucket=bucket, Key=key, Body=content)
+
+    source = {"file_bucket": bucket, "file_key": key, "file_format": fmt}
+    return await _run_persisted_source(
+        current_user["usuario_id"], params, source,
+        base_origem or file.filename or "upload", pool, solver=solver,
     )
-    service = ExecutionService(pool)
-    result = await service.create_and_run(exec_payload, data_path=tmp_path)
 
-    return RunStatusResponse(
-        execucao_id=result["execucao_id"],
-        status=result["status"],
-    )
+
+async def _run_persisted_source(usuario_id: int, params: dict, source: dict, base_origem: str, pool, solver: str = "bounded_simplex") -> RunStatusResponse:
+    """Cria a execucao a partir de uma base ja persistida no storage e enfileira
+    o run. Guarda a fonte (bucket/key/format) em ``parametros._source`` para que
+    re-execucoes (ex.: a comparacao) rodem na MESMA base, sem cair em mock."""
+    from apps.backend.repositories.execution_repository import ExecutionRepository
+    from apps.backend.repositories.user_repository import UserRepository
+
+    parametros = {**params, "_source": source}
+
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            if not await UserRepository(conn).get(usuario_id):
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario nao encontrado.")
+            repo = ExecutionRepository(conn)
+            if await repo.has_active_for_user(usuario_id):
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Usuario ja possui execucao ativa.")
+            execution = await repo.create_enqueued(usuario_id, parametros, base_origem, None, solver=solver)
+
+    task_payload = {
+        "execucao_id": execution["execucao_id"],
+        "dataset": "file",
+        "solver": solver,
+        "file_bucket": source["file_bucket"],
+        "file_key": source["file_key"],
+        "file_format": source["file_format"],
+        "params": params,
+    }
+    result = celery_app.send_task("algoritmo.run_optimization", args=[task_payload], queue="otimizacao")
+
+    async with pool.acquire() as conn:
+        await ExecutionRepository(conn).update_task_id(execution["execucao_id"], result.id)
+
+    return RunStatusResponse(execucao_id=execution["execucao_id"], status="em_fila")
 
 
 @router.post("/confirm", response_model=RunStatusResponse)

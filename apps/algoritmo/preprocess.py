@@ -54,6 +54,12 @@ def recalibrar_pd(serie_pd):
 
 def calcular_alpha(pd_calibrada):
     """Retorna multiplicador de alavancagem de risco (α) conforme faixa de PD calibrada Y1 (seção 5.1.3)."""
+    if isinstance(pd_calibrada, (pd.Series, np.ndarray)):
+        return np.select(
+            [pd_calibrada <= 0.02, pd_calibrada <= 0.05, pd_calibrada <= 0.10, pd_calibrada <= 0.20],
+            [1.50, 1.20, 1.00, 0.60],
+            default=0.30
+        )
     if pd_calibrada <= 0.02:
         return 1.50
     elif pd_calibrada <= 0.05:
@@ -137,7 +143,7 @@ def preprocess(df, r, u, lgd, T=12, *, flag_enabled=False):
     df["C"] = pd.to_numeric(df[cap_col], errors="coerce")
 
     # Multiplicador de alavancagem de risco (seção 5.1.3)
-    df["alpha"] = df["PD"].apply(calcular_alpha)
+    df["alpha"] = calcular_alpha(df["PD"])
 
     # Filtra registros incompletos
     df = df.dropna(subset=["PD", "p", "C"])

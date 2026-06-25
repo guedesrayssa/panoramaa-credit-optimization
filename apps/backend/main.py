@@ -19,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from apps.backend.core.config import get_settings
 from apps.backend.core.db import close_db_pool, init_db_pool
 from apps.backend.core.logging import setup_logging
-from apps.backend.routers import auth, comparisons, dashboard, executions, exports, health, optimize, results, run as run_router, uploads, users
+from apps.backend.routers import auth, dashboard, executions, exports, health, optimize, results, run as run_router, uploads, users
 
 
 def create_app() -> FastAPI:
@@ -85,11 +85,6 @@ def create_app() -> FastAPI:
     app.include_router(dashboard.router, prefix=settings.api_prefix)
     app.include_router(exports.router, prefix=settings.api_prefix)
     app.include_router(uploads.router, prefix=settings.api_prefix)
-    app.include_router(
-        comparisons.router,
-        prefix="/api/v1/comparisons",
-        tags=["comparisons"],
-    )
 
     return app
 

@@ -1,13 +1,3 @@
-"""Tarefas Celery de execução da otimização de crédito.
-
-Este módulo é responsável por:
-- Carregar a base de dados a partir do payload (mock, storage S3 ou caminho local).
-- Orquestrar o pipeline de otimização (pré-processamento, LP, solver, pós-processo).
-- Transformar o resultado em linhas para persistência no banco.
-- Persistir resultados e métricas das execuções e atualizar o status no banco.
-- Fornecer um resultado de fallback determinístico quando o pipeline real falha.
-"""
-
 import os
 
 import numpy as np
@@ -24,18 +14,6 @@ from decimal import Decimal
 
 
 def _as_decimal(value):
-    """Converte um valor para Decimal de forma tolerante a erros.
-
-    Passa pela representação em string para preservar a precisão de floats e
-    evitar artefatos binários. Usado ao montar os campos numéricos persistidos.
-
-    Args:
-        value: Valor a converter (numérico, string ou None).
-
-    Returns:
-        decimal.Decimal | None: O valor como Decimal, ou None se for None ou
-        não puder ser convertido.
-    """
     try:
         return Decimal(str(value)) if value is not None else None
     except Exception:
@@ -43,24 +21,6 @@ def _as_decimal(value):
 
 
 def _load_dataframe(payload: dict) -> pd.DataFrame:
-    """Carrega a base de dados conforme a origem indicada no payload.
-
-    Resolve a fonte na seguinte ordem: dados mock (``dataset='mock'``),
-    storage S3 (quando ``file_bucket`` e ``file_key`` estão presentes) ou
-    arquivo local (``data_path`` ou variável de ambiente ``DATA_PATH``). Para
-    arquivos, o formato é inferido pela extensão e um limite opcional de
-    linhas é aplicado.
-
-    Args:
-        payload (dict): Parâmetros da tarefa (dataset, file_bucket, file_key,
-            file_format, data_path, limit).
-
-    Returns:
-        pandas.DataFrame: Base carregada.
-
-    Raises:
-        ValueError: Se ``dataset='file'`` mas nenhum caminho/origem for informado.
-    """
     dataset = payload.get("dataset", "mock")
     if dataset == "mock":
         return load_mock_data()
@@ -88,18 +48,6 @@ def _load_dataframe(payload: dict) -> pd.DataFrame:
 
 
 def _get_params(payload: dict) -> dict:
-    """Extrai e normaliza os parâmetros de negócio do payload.
-
-    Aplica os valores de referência do modelo como defaults e força os tipos
-    corretos (float/int) para cada parâmetro.
-
-    Args:
-        payload (dict): Payload da tarefa, possivelmente com a chave ``params``.
-
-    Returns:
-        dict: Parâmetros normalizados ``r``, ``u``, ``lgd``, ``T``, ``l_min``,
-        ``l_max``, ``pd_fin_ref`` e ``pd_ref``.
-    """
     params = payload.get("params", {})
     return {
         "r": float(params.get("r", 0.0175)),
@@ -114,16 +62,6 @@ def _get_params(payload: dict) -> dict:
 
 
 def _to_token(row: pd.Series) -> str:
-    """Extrai o identificador do cliente de uma linha da base.
-
-    Prefere a coluna ``token`` e recorre a ``cliente_id`` quando ausente.
-
-    Args:
-        row (pandas.Series): Linha da base de clientes.
-
-    Returns:
-        str: Identificador como string, ou "" se nenhuma coluna existir.
-    """
     if "token" in row:
         return str(row["token"])
     if "cliente_id" in row:
@@ -131,23 +69,174 @@ def _to_token(row: pd.Series) -> str:
     return ""
 
 
-def _run_optimization(payload: dict) -> dict:
-    """Executa o pipeline real de otimização a partir do payload.
+def _mark_execution_failed(execucao_id, exc) -> None:
+    """Marca a execucao como 'falhou' com a mensagem de erro (best-effort).
 
-    Carrega a base, aplica pré-processamento, monta o LP, resolve com o solver
-    escolhido e roda o pós-processamento. Marca cada cliente como ACEITO/RECUSADO
-    conforme ``L_star >= l_min`` e monta um resumo da execução (status, totais,
-    PD média, valor objetivo e métricas do solver). A execução é considerada
-    APROVADA quando há aprovados e a PD média respeita ``pd_ref``.
-
-    Args:
-        payload (dict): Parâmetros da tarefa (dataset, params, solver, etc.).
-
-    Returns:
-        dict: Estrutura com ``summary`` (resumo agregado) e ``clients`` (lista
-        de detalhes por cliente). Quando nenhum cliente é elegível, retorna um
-        resumo REPROVADA com lista vazia.
+    Usado quando o solver real falha num run de arquivo: em vez de mascarar a
+    falha com dados mock, registra o erro para que o frontend exiba o aviso ao
+    usuario em vez de apresentar/exportar numeros ficticios.
     """
+    if not execucao_id:
+        return
+    try:
+        import psycopg2
+
+        dsn = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_DSN") or os.getenv("SUPABASE_DB_URL")
+        if not dsn:
+            return
+        conn = psycopg2.connect(dsn)
+        try:
+            with conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        UPDATE execucoes
+                        SET status = 'falhou',
+                            timestamp_fim = COALESCE(timestamp_fim, NOW()),
+                            mensagem_erro = %s
+                        WHERE execucao_id = %s
+                        """,
+                        (str(exc), execucao_id),
+                    )
+        finally:
+            conn.close()
+    except Exception:
+        pass
+
+
+def _cleanup_temp_upload(payload: dict) -> None:
+    """Remove o arquivo temporario de upload criado pelo endpoint /run/upload."""
+    tmp_path = payload.get("data_path")
+    if tmp_path and os.path.isfile(tmp_path):
+        import tempfile
+
+        abs_path = os.path.abspath(tmp_path)
+        if abs_path.startswith(tempfile.gettempdir()) or abs_path.startswith("/uploads"):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+
+def _persist_via_copy(execucao_id, out, solver, result_summary) -> None:
+    """Persiste os resultados em 'resultados' via COPY e atualiza 'execucoes'.
+
+    Caminho rapido para bases grandes (milhoes de linhas): constroi as linhas de
+    forma VETORIZADA a partir do DataFrame pos-processado ``out`` (sem
+    out.iterrows() nem insercoes em lotes de 100) e grava com ``COPY FROM
+    STDIN`` — segundos em vez de minutos. Recalcula os agregados da execucao.
+    """
+    import io
+    import psycopg2
+
+    dsn = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_DSN") or os.getenv("SUPABASE_DB_URL")
+    if not dsn:
+        raise RuntimeError("DATABASE_URL not configured in worker environment")
+
+    n        = int(len(out))
+    aprovado = out["status"].to_numpy() == "ACEITO"
+    L        = out["L_star"].to_numpy(dtype=float)
+    p        = out["p"].to_numpy(dtype=float)
+    pi       = out["pi_unit"].to_numpy(dtype=float)
+    pd_val   = out["PD"].to_numpy(dtype=float)
+    lucro    = pi * p * L
+
+    token_col  = "token" if "token" in out.columns else ("cliente_id" if "cliente_id" in out.columns else None)
+    cliente_id = (out[token_col].astype(str).to_numpy()
+                  if token_col is not None
+                  else np.array([f"CLI-{i + 1:05d}" for i in range(n)]))
+
+    # RECUSADO precisa de motivo (constraint chk_aprovado_sem_motivo); ACEITO -> NULL.
+    motivo = np.where(
+        aprovado, "",
+        np.where((pi <= 0) | (L <= 0), "retorno_negativo", "pd_alta_pos_processamento"),
+    )
+
+    rows = pd.DataFrame({
+        "execucao_id":      execucao_id,
+        "cliente_id":       cliente_id,
+        "pd_original":      pd_val,
+        "pd_recalibrada":   pd_val,
+        "faixa_pd":         "",                              # NULL
+        "alpha":            1.0,
+        "lgd":              np.nan,                          # NULL
+        "retorno_esperado": np.nan,                          # NULL
+        "pi_unit":          pi,
+        "p":                p,
+        "l_otimo_lp":       L,
+        "l_final":          np.where(aprovado, L, np.nan),   # RECUSADO -> NULL
+        "lucro_lp":         lucro,
+        "lucro_realizado":  np.where(aprovado, lucro, 0.0),
+        "elegivel":         True,
+        "aprovado":         aprovado,
+        "motivo_rejeicao":  motivo,
+    })
+
+    buf = io.StringIO()
+    rows.to_csv(buf, index=False, header=False, na_rep="")
+    buf.seek(0)
+    cols = ", ".join(rows.columns)
+
+    valor_objetivo = float(np.nansum(lucro))
+    lucro_total    = float(np.nansum(np.where(aprovado, lucro, 0.0)))
+    n_aprovados    = int(aprovado.sum())
+
+    conn = psycopg2.connect(dsn)
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                # Idempotencia: substitui resultados previos desta execucao.
+                cur.execute("DELETE FROM resultados WHERE execucao_id = %s", (execucao_id,))
+                cur.copy_expert(
+                    f"COPY resultados ({cols}) FROM STDIN WITH (FORMAT csv, NULL '')",
+                    buf,
+                )
+                cur.execute(
+                    """
+                    UPDATE execucoes
+                    SET status = 'concluida',
+                        timestamp_inicio = COALESCE(timestamp_inicio, NOW()),
+                        timestamp_fim = NOW(),
+                        solver = %s,
+                        tempo_execucao_ms = %s,
+                        num_iteracoes = %s,
+                        valor_objetivo_lp = %s,
+                        lucro_total_realizado = %s,
+                        num_clientes_entrada = %s,
+                        num_clientes_elegiveis = %s,
+                        num_clientes_aprovados = %s,
+                        mensagem_erro = NULL
+                    WHERE execucao_id = %s
+                    """,
+                    (
+                        solver,
+                        int(result_summary.get("tempo_ms", 0)),
+                        result_summary.get("n_iteracoes", 0),
+                        valor_objetivo,
+                        lucro_total,
+                        n,
+                        n,
+                        n_aprovados,
+                        execucao_id,
+                    ),
+                )
+    finally:
+        conn.close()
+
+    # Refresh do dashboard (best-effort).
+    try:
+        conn_refresh = psycopg2.connect(dsn)
+        conn_refresh.autocommit = True
+        try:
+            with conn_refresh.cursor() as cur_refresh:
+                cur_refresh.execute("REFRESH MATERIALIZED VIEW CONCURRENTLY dashboard_execucao")
+        finally:
+            conn_refresh.close()
+    except Exception:
+        pass
+
+
+def _run_optimization(payload: dict, build_clients: bool = True) -> dict:
     params = _get_params(payload)
     solver_nome = payload.get("solver", "bounded_simplex")
     solver      = get_solver(solver_nome)
@@ -191,20 +280,6 @@ def _run_optimization(payload: dict) -> dict:
         "Nao aprovado (L_star < L_min)",
     )
 
-    clients = [
-        {
-            "token": _to_token(row),
-            "PD": float(row["PD"]),
-            "p": float(row["p"]),
-            "C": float(row["C"]),
-            "pi_unit": float(row["pi_unit"]),
-            "L_star": float(row["L_star"]),
-            "status": row["status"],
-            "motivo": row["motivo"],
-        }
-        for _, row in out.iterrows()
-    ]
-
     aprovados = int(accepted.sum())
     summary = {
         "status": "APROVADA" if aprovados > 0 and pd_media <= params["pd_ref"] else "REPROVADA",
@@ -218,57 +293,38 @@ def _run_optimization(payload: dict) -> dict:
         "n_iteracoes":    result.n_iteracoes,
     }
 
+    # A lista de clientes (dicts) so e materializada quando necessaria — ex.:
+    # chamada sem execucao_id. Em runs persistidos usa-se o DataFrame 'out'
+    # direto + COPY, evitando out.iterrows() (inviavel em bases de milhoes).
+    clients = []
+    if build_clients:
+        token_col = "token" if "token" in out.columns else ("cliente_id" if "cliente_id" in out.columns else None)
+        view = pd.DataFrame({
+            "token": (out[token_col].astype(str) if token_col is not None
+                      else pd.Series([f"CLI-{i + 1:05d}" for i in range(len(out))], index=out.index)),
+            "PD":      out["PD"].astype(float),
+            "p":       out["p"].astype(float),
+            "C":       out["C"].astype(float),
+            "pi_unit": out["pi_unit"].astype(float),
+            "L_star":  out["L_star"].astype(float),
+            "status":  out["status"],
+            "motivo":  out["motivo"],
+        })
+        clients = view.to_dict("records")
+
     return {
         "summary": summary,
         "clients": clients,
+        "_df": out,
     }
 
 
 @celery_app.task(name="algoritmo.run_optimization")
 def run_optimization_task(payload: dict | None = None) -> dict:
-    """Tarefa Celery que executa e persiste uma otimização de crédito.
-
-    Escolhe a estratégia conforme o payload: para arquivos reais
-    (``dataset='file'`` ou ``data_path``) usa o solver local; para runs mock
-    prefere o ``OptimizationService`` do backend (que devolve linhas de banco
-    completas), caindo no solver local em caso de falha de import. Em qualquer
-    falha do pipeline, recorre a ``_fallback_result``. Quando há ``execucao_id``,
-    persiste os resultados na tabela ``resultados``, atualiza ``execucoes`` com
-    métricas (tempo, iterações, valores e contagens) e atualiza a view
-    materializada do dashboard; em caso de erro de persistência, marca a
-    execução como 'falhou' e relança. Arquivos temporários de upload são
-    removidos ao final.
-
-    Args:
-        payload (dict | None, optional): Parâmetros da execução (dataset,
-            params, solver, execucao_id, data_path, etc.). Defaults to None
-            (tratado como dict vazio).
-
-    Returns:
-        dict: Estrutura com ``summary`` e ``clients``. Sem ``execucao_id``,
-        devolve o resumo/clientes computados; com ``execucao_id``, devolve as
-        linhas persistidas (``clients``) e um ``summary`` vazio.
-
-    Raises:
-        Exception: Relançada quando a persistência no banco falha (após
-            marcar a execução como 'falhou').
-    """
     payload = payload or {}
     execucao_id = payload.get("execucao_id")
 
     def _fallback_result() -> dict:
-        """Gera um resultado sintético determinístico de fallback.
-
-        Usado quando o pipeline real não pode rodar. Percorre as linhas
-        carregadas (ou um DataFrame vazio em caso de falha de carga) e fabrica
-        decisões de aprovação por uma regra de índice (``idx % 3``), derivando
-        PD, retorno e capacidade plausíveis e atribuindo um motivo de rejeição
-        coerente, para que a API tenha sempre uma resposta bem-formada.
-
-        Returns:
-            dict: Estrutura com ``summary`` e ``clients`` no mesmo formato do
-            pipeline real.
-        """
         try:
             df = _load_dataframe(payload)
             params = _get_params(payload)
@@ -322,20 +378,6 @@ def run_optimization_task(payload: dict | None = None) -> dict:
     _ALLOWED_MOTIVOS = {"flag_filtro", "retorno_negativo", "pd_alta_pos_processamento"}
 
     def _map_motivo(c):
-        """Normaliza o motivo de rejeição de um cliente para o domínio aceito.
-
-        Clientes aprovados não têm motivo. Para rejeitados, preserva o motivo
-        se já estiver no conjunto permitido; caso contrário, infere a partir do
-        retorno (``pi_unit <= 0`` ou ``L_star <= 0`` indicam retorno negativo)
-        e, por padrão, atribui PD alta no pós-processamento.
-
-        Args:
-            c (dict): Cliente com chaves como ``status``, ``motivo``,
-                ``pi_unit`` e ``L_star``.
-
-        Returns:
-            str | None: Motivo de rejeição normalizado, ou None se aprovado.
-        """
         if c.get("status") == "ACEITO":
             return None
         motivo = c.get("motivo") or ""
@@ -350,19 +392,6 @@ def run_optimization_task(payload: dict | None = None) -> dict:
         return "pd_alta_pos_processamento"
 
     def _transform_clients(raw_clients):
-        """Converte os clientes do pipeline em linhas prontas para o banco.
-
-        Mapeia cada cliente para o esquema da tabela ``resultados``, convertendo
-        os campos numéricos para Decimal, calculando lucros (LP e realizado) e
-        derivando ``l_final``/``aprovado`` a partir do status. Associa cada
-        linha ao ``execucao_id`` corrente.
-
-        Args:
-            raw_clients (list[dict]): Clientes no formato do pipeline.
-
-        Returns:
-            list[dict]: Linhas com as colunas da tabela ``resultados``.
-        """
         rows = []
         for idx, c in enumerate(raw_clients):
             rows.append(
@@ -388,20 +417,26 @@ def run_optimization_task(payload: dict | None = None) -> dict:
             )
         return rows
 
-    # Saída do pipeline local (summary + clients). Permanece vazia quando o
-    # caminho mock usa o OptimizationService do backend (que preenche apenas
-    # results_rows), evitando UnboundLocalError ao consultar results adiante.
-    results: dict = {}
-
     # When a real file path is provided, always use the local solver which
     # reads data_path directly. Only use OptimizationService for mock runs.
+    out_df = None  # DataFrame pos-processado, p/ persistencia rapida via COPY
     if payload.get("dataset") == "file" or payload.get("data_path"):
+        # Run real de arquivo: o solver corrigido deve resolver. Se ele falhar,
+        # NAO mascaramos a falha com dados mock — marcamos a execucao como
+        # 'falhou' e propagamos o erro para o frontend (que exibe o aviso ao
+        # usuario), em vez de persistir/exportar numeros ficticios.
         try:
-            results = _run_optimization(payload)
-        except Exception:
-            results = _fallback_result()
+            # Com execucao_id, persistimos via COPY a partir do DataFrame, sem
+            # materializar milhoes de dicts de cliente (build_clients=False).
+            results = _run_optimization(payload, build_clients=(execucao_id is None))
+        except Exception as exc:
+            _mark_execution_failed(execucao_id, exc)
+            _cleanup_temp_upload(payload)
+            raise
         result_summary = results.get("summary", {})
-        results_rows = _transform_clients(results.get("clients", []))
+        out_df = results.get("_df")
+        results_rows = (_transform_clients(results.get("clients", []))
+                        if execucao_id is None else [])
     else:
         # For mock runs, prefer the backend OptimizationService (returns full DB rows).
         try:
@@ -421,7 +456,9 @@ def run_optimization_task(payload: dict | None = None) -> dict:
 
     # If no execucao_id provided, just return the computed summary/result
     if not execucao_id:
-        summary = result_summary if result_summary else results.get("summary", {})
+        # No ramo mock a variavel 'results' nao existe; result_summary ja carrega
+        # o summary do ramo de arquivo (linha "result_summary = results.get(...)").
+        summary = result_summary or {}
         if not summary and results_rows:
             aprovados = sum(1 for r in results_rows if r.get("aprovado"))
             summary = {
@@ -432,6 +469,23 @@ def run_optimization_task(payload: dict | None = None) -> dict:
         return {"summary": summary, "clients": results_rows}
 
     result_summary = locals().get("result_summary", {})
+
+    # Caminho rapido de persistencia p/ bases grandes (milhoes de linhas):
+    # constroi as linhas vetorizado e grava com COPY (segundos, nao minutos).
+    if out_df is not None:
+        try:
+            _persist_via_copy(
+                execucao_id,
+                out_df,
+                payload.get("solver", "bounded_simplex"),
+                result_summary,
+            )
+        except Exception as e:
+            _mark_execution_failed(execucao_id, e)
+            raise
+        finally:
+            _cleanup_temp_upload(payload)
+        return {"summary": result_summary, "clients": []}
 
     # Persist results into the database via psycopg2 to keep worker sync and simple.
     try:
@@ -532,39 +586,12 @@ def run_optimization_task(payload: dict | None = None) -> dict:
         except Exception:
             pass
     except Exception as e:
-        # Mark execution as failed
-        try:
-            import psycopg2
-            dsn = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_DSN") or os.getenv("SUPABASE_DB_URL")
-            if dsn:
-                conn = psycopg2.connect(dsn)
-                try:
-                    with conn:
-                        with conn.cursor() as cur:
-                            cur.execute(
-                                """
-                                UPDATE execucoes
-                                SET status = 'falhou', timestamp_fim = COALESCE(timestamp_fim, NOW()), mensagem_erro = %s
-                                WHERE execucao_id = %s
-                                """,
-                                (str(e), execucao_id),
-                            )
-                finally:
-                    conn.close()
-        except Exception:
-            pass
+        # Falha ao persistir: marca a execucao como 'falhou' e propaga.
+        _mark_execution_failed(execucao_id, e)
         raise
     finally:
         # Remove temp upload file created by /run/upload endpoint
-        tmp_path = payload.get("data_path")
-        if tmp_path and os.path.isfile(tmp_path):
-            import tempfile
-            abs_path = os.path.abspath(tmp_path)
-            if abs_path.startswith(tempfile.gettempdir()) or abs_path.startswith("/uploads"):
-                try:
-                    os.unlink(tmp_path)
-                except OSError:
-                    pass
+        _cleanup_temp_upload(payload)
 
     # Return the original summary/result to callers (used by status/result endpoints)
     return {"summary": {}, "clients": results_rows}

@@ -38,10 +38,6 @@ function App() {
   const [isCsvUploaded, setIsCsvUploaded] = useState(false);
   const [lastExecutionId, setLastExecutionId] = useState(null);
   const [lastFile, setLastFile] = useState(null);
-  const [executionComparisons, setExecutionComparisons] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('executionComparisons') || '{}'); }
-    catch { return {}; }
-  });
   const currentUser = authSession?.user ?? null;
   const [csvOptions, setCsvOptions] = useState([
     { value: 'mock', label: 'Base simulada (padrão)' },
@@ -137,13 +133,6 @@ function App() {
             setActiveTab={setActiveTab}
             user={currentUser}
             onExecutionComplete={(id) => setLastExecutionId(id)}
-            onComparisonCreated={(execId, cmpId) => {
-              setExecutionComparisons((prev) => {
-                const next = { ...prev, [String(execId)]: cmpId };
-                localStorage.setItem('executionComparisons', JSON.stringify(next));
-                return next;
-              });
-            }}
             uploadedFile={lastFile}
             selectedCsv={selectedCsv}
             sharedParams={sharedParams}
@@ -153,7 +142,7 @@ function App() {
       case 'resultados':
         return <Resultados setActiveTab={setActiveTab} executionId={lastExecutionId} user={currentUser} />;
       case 'cenarios':
-        return <Cenarios setActiveTab={setActiveTab} user={currentUser} executionComparisons={executionComparisons} />;
+        return <Cenarios setActiveTab={setActiveTab} user={currentUser} />;
       case 'ajustes':
         return <Ajustes params={sharedParams} onParamsChange={setSharedParams} />;
       default:

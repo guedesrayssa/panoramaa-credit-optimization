@@ -1,15 +1,3 @@
-"""Interface de linha de comando do otimizador de limite de crédito.
-
-Este módulo é responsável por:
-- Carregar a base de clientes (CSV/Parquet ou dados mock).
-- Orquestrar o pipeline: pré-processamento, montagem do LP, solver e
-  pós-processamento.
-- Imprimir um resumo da otimização e exportar o detalhamento por cliente em CSV.
-
-Exemplo de uso:
-    python -m algoritmo --data base.parquet --solver bounded_simplex
-"""
-
 import argparse
 import os
 
@@ -23,43 +11,17 @@ from .preprocess import preprocess
 from .solvers.factory import get_solver, solvers_disponiveis
 
 
-def load_data(path):
-    """Carrega a base de clientes a partir de um arquivo CSV ou Parquet.
-
-    O formato é inferido pela extensão do arquivo.
-
-    Args:
-        path (str): Caminho do arquivo de dados (.csv, .parquet ou .pq).
-
-    Returns:
-        pandas.DataFrame: Base carregada.
-
-    Raises:
-        ValueError: Se a extensão do arquivo não for suportada.
-    """
+def load_data(path, columns=None):
     _, ext = os.path.splitext(path)
     ext = ext.lower()
     if ext == ".csv":
-        return pd.read_csv(path)
+        return pd.read_csv(path, usecols=columns)
     if ext in {".parquet", ".pq"}:
-        return pd.read_parquet(path)
+        return pd.read_parquet(path, columns=columns)
     raise ValueError(f"Formato nao suportado: {ext}")
 
 
 def main():
-    """Executa o pipeline completo de otimização via linha de comando.
-
-    Faz o parsing dos argumentos, carrega os dados (mock ou arquivo), aplica
-    o pré-processamento, monta o LP, resolve com o solver escolhido e roda o
-    pós-processamento. Ao final imprime um resumo (iterações, tempo, PD média,
-    valor objetivo, aprovados/recusados) e exporta o detalhamento por cliente
-    em CSV. Os parâmetros de negócio (r, u, lgd, T, l_min, l_max, pd_fin_ref,
-    pd_ref) usam os valores de referência do modelo.
-
-    Returns:
-        None: Escreve resultados no stdout e no arquivo de saída. Retorna
-        cedo, sem exportar, se nenhum cliente for elegível após os filtros.
-    """
     parser = argparse.ArgumentParser(description="Otimizador de limite de credito")
     parser.add_argument(
         "--data", default=os.getenv("DATA_PATH", "base_ref_M2_v2.parquet")
@@ -96,13 +58,40 @@ def main():
     if args.mock:
         df = load_mock_data()
     else:
-        df = load_data(args.data)
+        # Determine available columns to optimize memory usage (avoid Out-Of-Memory errors on large files)
+        try:
+            from pyarrow.parquet import read_schema
+            schema = read_schema(args.data)
+            file_cols = schema.names
+        except Exception:
+            try:
+                # Fallback for CSV or if pyarrow fails
+                file_cols = list(pd.read_csv(args.data, nrows=0).columns)
+            except Exception:
+                file_cols = []
+
+        if file_cols:
+            cap_col = "delta_capacidade_pagamento" if "delta_capacidade_pagamento" in file_cols else "capacidade_pagamento"
+            needed_cols = ["pd_produto", "score_propensao_contrato", cap_col]
+            if "token" in file_cols:
+                needed_cols.append("token")
+            if "flag_filtros" in file_cols:
+                needed_cols.append("flag_filtros")
+            df = load_data(args.data, columns=needed_cols)
+        else:
+            df = load_data(args.data)
 
     if args.limit:
         df = df.head(args.limit)
 
     base_count = len(df)
     df_s = preprocess(df, r, u, lgd, T, flag_enabled=args.flag_enabled)
+
+    # Libera a RAM do DataFrame bruto antes do Simplex — evita swap em disco
+    del df
+    import gc
+    gc.collect()
+
     lp   = build_lp(df_s, r, u, lgd, l_min, l_max, pd_fin_ref)
 
     if lp is None:
@@ -128,17 +117,6 @@ def main():
     )
 
     def _fmt_money(value):
-        """Formata um valor numérico como moeda no padrão brasileiro (R$).
-
-        Converte o separador de milhar para "." e o decimal para ",", usando
-        um marcador temporário ("X") para trocar os símbolos sem conflito.
-
-        Args:
-            value (float): Valor monetário a formatar.
-
-        Returns:
-            str: Valor formatado, ex.: "R$ 1.234,56".
-        """
         return f"R$ {value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
     view           = out.copy()

@@ -116,7 +116,9 @@ def run_optimization(req: OptimizeRequest, settings: Settings) -> OptimizeRespon
             clients=[],
         )
 
-    x, z = simplex(lp["c"], lp["A"], lp["b"])
+    # Passa lp["bounds"] (capacidade por cliente) — sem eles o LP fica sem teto
+    # superior e a solucao seria invalida. simplex() retorna (x, z, iteracoes).
+    x, z, _ = simplex(lp["c"], lp["A"], lp["b"], bounds=lp["bounds"])
     out, z, pd_media = postprocess(df_s, (x, z), settings.l_min, req.pd_ref)
 
     accepted = out["L_star"] >= settings.l_min
