@@ -190,18 +190,18 @@ Etapas da tarefa:
 </tr>
 <tr>
 <td align="center">
-<img src="/assets/teste-3.jpeg" alt="Tester durante teste" width="300"><br>
-<sup>Figura 3 - Tester realizando testes da aplicação</sup>
+<img src="/assets/teste-3.jpeg" alt="Rafael durante teste" width="300"><br>
+<sup>Figura 3 - Rafael realizando testes da aplicação</sup>
 </td>
 <td align="center">
-<img src="/assets/teste-4.jpeg" alt="Tester durante teste" width="300"><br>
-<sup>Figura 4 - Tester realizando testes da aplicação</sup>
+<img src="/assets/teste-4.jpeg" alt="Marcelo durante teste" width="300"><br>
+<sup>Figura 4 - Marcelo realizando testes da aplicação</sup>
 </td>
 </tr>
 <tr>
 <td align="center" colspan="2">
-<img src="/assets/teste-5.jpeg" alt="Tester durante teste" width="300"><br>
-<sup>Figura 5 - Tester realizando testes da aplicação</sup>
+<img src="/assets/teste-5.jpeg" alt="Natália durante teste" width="300"><br>
+<sup>Figura 5 - Natália realizando testes da aplicação</sup>
 </td>
 </tr>
 </table>
