@@ -428,11 +428,13 @@ function Cenarios({ setActiveTab, user }) {
                   <h4>Parâmetros de Entrada</h4>
                   {detailExec?.parametros ? (
                     <ul className="details-list-bullets">
-                      {Object.entries(detailExec.parametros).map(([k, v]) => (
-                        <li key={k}>
-                          <strong>{PARAM_LABELS[k] || k}:</strong> {formatParamValue(k, v)}
-                        </li>
-                      ))}
+                      {Object.entries(detailExec.parametros)
+                        .filter(([k]) => !k.startsWith('_'))
+                        .map(([k, v]) => (
+                          <li key={k}>
+                            <strong>{PARAM_LABELS[k] || k}:</strong> {formatParamValue(k, v)}
+                          </li>
+                        ))}
                     </ul>
                   ) : (
                     <p style={{ color: '#64748B', fontSize: '13px' }}>Carregando parâmetros...</p>
