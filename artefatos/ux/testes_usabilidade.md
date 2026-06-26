@@ -184,7 +184,7 @@ Etapas da tarefa:
 ### **Teste 4: Comparar duas políticas e gerar material para a liderança**
 
 <div align="center">
-<img src="/assets/comparar_duas_politicas_e_gerar_material_para_a_lideranca.png" alt="Mapa de calor - Comparar duas políticas e gerar material para a liderança" width="700"><br>
+<img src="/assets/comparar_duas_politicas_e_gerar material_para_a_lideranca.png" alt="Mapa de calor - Comparar duas políticas e gerar material para a liderança" width="700"><br>
 <sup>Figura 5 - Mapa de calor do Teste 4: Comparar duas políticas e gerar material para a liderança</sup>
 </div>
 
