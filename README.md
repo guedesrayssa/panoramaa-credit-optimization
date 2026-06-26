@@ -75,7 +75,8 @@ Desenvolvido em parceria com o **Banco Pan / BTG Pactual**, o projeto ataca o pr
   │   ├── algoritmo_simplex.py        # Solver Simplex tabular (sem biblioteca LP)
   │   ├── postprocess.py              # Piso, arredondamento e corte por PD média
   │   ├── mock_data.py                # 20 clientes de amostra para testes locais
-  │   ├── gerar_csv_resultados.py     # Exporta resultados completos em CSV
+  │   ├── comparar_resultados.py      # Compara resultados (Simplex vs OR-Tools vs PAN) e gera gráficos
+  │   ├── gerar_output_pan.py         # Gera o output do Banco PAN no formato do otimizador
   │   ├── test_preprocess.py          # Testes unitários do pré-processamento
   │   ├── test_simplex.py             # Validação numérica do Simplex vs. OR-Tools
   │   └── requirements.txt            # Dependências do solver

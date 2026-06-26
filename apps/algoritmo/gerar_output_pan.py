@@ -14,7 +14,7 @@ import argparse
 import os
 import pandas as pd
 import numpy as np
-from algoritmo.preprocess import preprocess
+from preprocess import preprocess
 
 def fmt_money(value):
     """Formata um valor numérico como moeda brasileira (Real).
@@ -120,6 +120,10 @@ def main():
     # Estatísticas rápidas
     aprovados = (out["status"] == "ACEITO").sum()
     volume_total = out["L_star_num"].sum()
+
+    # Valor da função objetivo: lucro líquido esperado = Σ L* · p · π_unit
+    z_pan = float((out["L_star_num"] * out["p"] * out["pi_unit"]).sum())
+
     print("\nResumo das Escolhas do Banco PAN:")
     print(f"  Clientes analisados: {len(out_final)}")
     print(f"  Clientes aprovados:  {aprovados} ({aprovados/len(out_final)*100:.1f}%)")
@@ -127,6 +131,7 @@ def main():
     print(f"  Volume concedido:    {fmt_money(volume_total)}")
     if aprovados > 0:
         print(f"  Limite médio:        {fmt_money(volume_total / aprovados)}")
+    print(f"  Funcao objetivo (z): {fmt_money(z_pan)}  [sum(L* * p * pi_unit)]")
     print("-" * 40)
 
 if __name__ == "__main__":
