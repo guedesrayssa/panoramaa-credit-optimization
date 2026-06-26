@@ -36,12 +36,34 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 # ---------------------------------------------------------------------------
 
 def fmt_brl(valor):
+    """Formata um valor numérico como moeda brasileira (Real).
+
+    Aplica o padrão pt-BR de separadores (ponto para milhar, vírgula para
+    decimal) ao prefixo 'R$ '. Trata valores ausentes retornando 'N/A'.
+
+    Args:
+        valor: Valor numérico a formatar (pode ser NaN).
+
+    Returns:
+        str: Valor formatado como 'R$ 1.234,56', ou 'N/A' se for NaN.
+    """
     if pd.isna(valor):
         return "N/A"
     return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def fmt_pct(valor):
+    """Formata uma fração como percentual com uma casa decimal.
+
+    Multiplica o valor por 100 e adiciona o símbolo de porcentagem. Trata
+    valores ausentes retornando 'N/A'.
+
+    Args:
+        valor: Fração a formatar (ex: 0.15 vira '15.0%'); pode ser NaN.
+
+    Returns:
+        str: Valor formatado como '15.0%', ou 'N/A' se for NaN.
+    """
     if pd.isna(valor):
         return "N/A"
     return f"{valor * 100:.1f}%"
@@ -53,6 +75,23 @@ def fmt_pct(valor):
 # ---------------------------------------------------------------------------
 
 def carregar_e_cruzar(path_resultado: str, path_base: str) -> pd.DataFrame:
+    """Carrega e cruza o resultado do algoritmo com a base original do PAN.
+
+    Lê o CSV de saída do otimizador (Simplex ou OR-Tools), normaliza o
+    limite formatado 'L_star' para float, carrega as colunas relevantes do
+    parquet do PAN e faz o merge por 'token'. Em seguida deriva as decisões
+    booleanas de cada decisor (algoritmo aprovou, PAN ofertou, PAN contratou)
+    e calcula as métricas financeiras esperadas (receita, perda e lucro) para
+    o algoritmo e para o PAN usando o modelo de margem padrão.
+
+    Args:
+        path_resultado (str): Caminho do CSV gerado pelo algoritmo.
+        path_base (str): Caminho do parquet original do PAN (base_ref_M1_v2).
+
+    Returns:
+        pd.DataFrame: DataFrame cruzado com colunas do algoritmo e do PAN,
+        flags de decisão e métricas financeiras esperadas por cliente.
+    """
     print(f"\n[1/3] Carregando resultado do algoritmo: {path_resultado}")
     df_alg = pd.read_csv(path_resultado)
 
@@ -132,6 +171,21 @@ def carregar_e_cruzar(path_resultado: str, path_base: str) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 def gerar_graficos(df: pd.DataFrame):
+    """Gera e salva os gráficos comparativos entre algoritmo e Banco PAN.
+
+    Produz três visualizações em PNG a partir do DataFrame cruzado:
+    1. Barras de eficiência financeira (receita, perda e lucro esperados);
+    2. Linha do limite médio concedido por faixa de risco (PD);
+    3. Heatmap 2x2 de concordância das decisões de crédito.
+    Os arquivos são gravados no diretório de trabalho atual.
+
+    Args:
+        df (pd.DataFrame): DataFrame cruzado retornado por carregar_e_cruzar,
+            contendo as flags de decisão e as métricas financeiras.
+
+    Returns:
+        None: Os gráficos são persistidos em disco como efeito colateral.
+    """
     print("\n[Gráficos] Gerando visualizações comparativas de alto impacto...")
     # Configurações de estilo
     sns.set_theme(style="whitegrid")
@@ -234,6 +288,22 @@ def gerar_graficos(df: pd.DataFrame):
 # ---------------------------------------------------------------------------
 
 def imprimir_relatorio(df: pd.DataFrame, solver: str):
+    """Imprime o relatório comparativo textual entre algoritmo e Banco PAN.
+
+    Calcula e exibe no terminal as seções de concordância de oferta e de
+    contratação efetiva (matrizes 2x2), inadimplência real observada
+    (over30mob3), comparativo de volume e diferença de limites, retorno
+    financeiro esperado modelado e o detalhamento de decisões por faixa de
+    risco (PD).
+
+    Args:
+        df (pd.DataFrame): DataFrame cruzado retornado por carregar_e_cruzar.
+        solver (str): Nome do solver usado, exibido no título do relatório.
+
+    Returns:
+        pd.DataFrame: O mesmo DataFrame recebido, acrescido da coluna
+        auxiliar 'faixa_pd' usada no detalhamento por faixa de risco.
+    """
     total = len(df)
     
     # Decisões de Oferta (Crédito)
@@ -389,6 +459,21 @@ def imprimir_relatorio(df: pd.DataFrame, solver: str):
 # ---------------------------------------------------------------------------
 
 def exportar_detalhado(df: pd.DataFrame, path_saida: str):
+    """Exporta um CSV detalhado cliente a cliente com a comparação.
+
+    Seleciona e renomeia as colunas mais relevantes (PD, limites, status,
+    contratação, inadimplência e métricas financeiras de ambos os decisores)
+    e acrescenta uma coluna textual de concordância de oferta (ambos
+    aprovaram, ambos recusaram, só algoritmo ou só PAN). Grava o resultado em
+    disco no caminho informado.
+
+    Args:
+        df (pd.DataFrame): DataFrame cruzado retornado por carregar_e_cruzar.
+        path_saida (str): Caminho do CSV de saída a ser gravado.
+
+    Returns:
+        None: O arquivo CSV é gravado em disco como efeito colateral.
+    """
     df_out = df[[
         "token", "PD", "pan_pd_produto",
         "L_star_num",    "status",
@@ -424,6 +509,15 @@ def exportar_detalhado(df: pd.DataFrame, path_saida: str):
 # ---------------------------------------------------------------------------
 
 def main():
+    """Orquestra a comparação completa entre algoritmo e Banco PAN via CLI.
+
+    Lê os argumentos de linha de comando (resultado, base, saída, solver e
+    geração de gráficos), carrega e cruza os dados, imprime o relatório,
+    opcionalmente gera os gráficos e exporta o CSV detalhado.
+
+    Returns:
+        None: Atua por efeitos colaterais (impressão e gravação de arquivos).
+    """
     parser = argparse.ArgumentParser(description="Compara resultado do algoritmo com o Banco PAN")
     parser.add_argument("--resultado", default="resultados_otimizacao.csv",
                         help="CSV gerado pelo algoritmo (padrão: resultados_otimizacao.csv)")

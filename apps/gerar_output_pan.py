@@ -17,11 +17,38 @@ import numpy as np
 from algoritmo.preprocess import preprocess
 
 def fmt_money(value):
+    """Formata um valor numérico como moeda brasileira (Real).
+
+    Aplica o padrão pt-BR de separadores (ponto para milhar, vírgula para
+    decimal) ao prefixo 'R$ '. Valores ausentes ou nulos são tratados como
+    zero.
+
+    Args:
+        value: Valor numérico a formatar (pode ser NaN ou None).
+
+    Returns:
+        str: Valor formatado como 'R$ 1.234,56', ou 'R$ 0,00' se ausente.
+    """
     if pd.isna(value) or value is None:
         return "R$ 0,00"
     return f"R$ {value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 def main():
+    """Gera o CSV de output do Banco PAN no formato do otimizador via CLI.
+
+    Lê os argumentos de linha de comando (base, limite e saída), carrega a
+    base original do PAN, aplica o preprocessamento padrão para alinhar as
+    variáveis de risco (PD, p, C e pi_unit) e monta um DataFrame de saída no
+    mesmo formato de resultados_otimizacao.csv. O limite usado é o que o PAN
+    de fato ofertou (limite_ofertado), e o status ACEITO/RECUSADO deriva de
+    esse limite ser maior que zero. Ao final exporta o CSV e imprime um resumo
+    com aprovados, recusados, volume e limite médio.
+
+    Returns:
+        None: Atua por efeitos colaterais (impressão e gravação de arquivo).
+        Retorna antecipadamente sem gerar saída caso a base não seja
+        encontrada.
+    """
     parser = argparse.ArgumentParser(description="Gera output do Banco PAN formatado como otimizador")
     parser.add_argument("--base", default="../base_ref_M1_v2.parquet",
                         help="Arquivo .parquet original (padrão: ../base_ref_M1_v2.parquet)")
