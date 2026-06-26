@@ -184,7 +184,7 @@ Etapas da tarefa:
 ### **Teste 4: Comparar duas políticas e gerar material para a liderança**
 
 <div align="center">
-<img src="/assets/comparar_duas_politicas_e_gerar material_para_a_lideranca.png" alt="Mapa de calor - Comparar duas políticas e gerar material para a liderança" width="700"><br>
+<img src="/assets/comparar_duas_politicas_e_gerar_material_para_a_lideranca.png" alt="Mapa de calor - Comparar duas políticas e gerar material para a liderança" width="700"><br>
 <sup>Figura X - Mapa de calor do Teste 4: Comparar duas políticas e gerar material para a liderança</sup>
 </div>
 
@@ -194,35 +194,69 @@ Etapas da tarefa:
 
 &emsp;Com base nos resultados dos testes e no feedback qualitativo dos usuários, foram identificadas oportunidades de melhoria para tornar a interface mais intuitiva, reduzir dúvidas durante a navegação e facilitar a interpretação das informações apresentadas.
 
-1. **Melhoria na visibilidade das ações principais** - Alta prioridade
+### 1. Melhoria na visibilidade das ações principais
 
-* **Problema e Reflexão**: Alguns participantes demoraram para localizar funcionalidades importantes, principalmente o botão de upload da base de clientes. Em alguns casos, os usuários acessaram primeiro a tela de **Nova Execução** antes de realizar o upload, indicando que o fluxo inicial da aplicação não estava suficientemente claro.
-* **Solução**: Tornar o botão de upload mais destacado visualmente, utilizar ícones mais intuitivos e reforçar que o carregamento da base é o primeiro passo para iniciar uma nova execução.
+- **Gravidade:** Alta
+- **Tempo estimado de correção:** 4 horas
+- **Prioridade:** Alta
 
-2. **Aprimoramento do feedback do sistema** - Média prioridade
+* **Problema e Reflexão:** Alguns participantes demoraram para localizar funcionalidades importantes, principalmente o botão de upload da base de clientes. Em alguns casos, os usuários acessaram primeiro a tela de **Nova Execução** antes de realizar o upload, indicando que o fluxo inicial da aplicação não estava suficientemente claro.
+* **Solução:** Tornar o botão de upload mais destacado visualmente, utilizar ícones mais intuitivos e reforçar que o carregamento da base é o primeiro passo para iniciar uma nova execução.
 
-* **Problema e Reflexão**: Alguns usuários demonstraram incerteza durante o carregamento da base e na configuração da execução, sem saber se o arquivo havia sido importado corretamente.
-* **Solução**: Adicionar indicadores de carregamento, mensagens claras de sucesso após o upload da base e informar visualmente qual base está sendo utilizada durante a execução e comparação de cenários.
+---
 
-3. **Simplificação do fluxo de navegação** - Média prioridade
+### 2. Aprimoramento do feedback do sistema
 
-* **Problema e Reflexão**: Alguns participantes precisaram revisitar telas para localizar funcionalidades e relataram excesso de espaçamento entre seções, exigindo rolagem desnecessária da página. Também houve dúvidas durante a comparação de cenários sobre qual base estava sendo utilizada.
-* **Solução**: Reorganizar menus, reduzir o espaçamento entre os componentes da interface, otimizar a disposição dos cards e deixar mais evidente a identificação da base e do cenário atualmente selecionados.
+- **Gravidade:** Média
+- **Tempo estimado de correção:** 3 horas
+- **Prioridade:** Alta
 
-4. **Melhoria na interpretação dos indicadores** - Baixa prioridade
+* **Problema e Reflexão:** Alguns usuários demonstraram incerteza durante o carregamento da base e na configuração da execução, sem saber se o arquivo havia sido importado corretamente.
+* **Solução:** Adicionar indicadores de carregamento, mensagens claras de sucesso após o upload da base e informar visualmente qual base está sendo utilizada durante a execução e comparação de cenários.
 
-* **Problema e Reflexão**: Alguns indicadores e termos técnicos geraram dúvidas durante os testes. Foram observadas dificuldades para interpretar abreviações como **K** e **M**, compreender se determinados valores representavam porcentagens ou valores monetários, identificar o período da rentabilidade esperada e entender nomenclaturas como **PD Média**, **Bounded Simplex** e **OR-Tools**.
-* **Solução**: Padronizar a apresentação das métricas utilizando unidades e escalas explícitas, indicar períodos de referência quando necessário, revisar nomenclaturas para torná-las mais intuitivas e adicionar descrições curtas ou tooltips para explicar indicadores e termos técnicos.
+---
 
-5. **Melhoria na configuração das simulações** - Média prioridade
+### 3. Simplificação do fluxo de navegação
 
-* **Problema e Reflexão**: Durante os testes, alguns participantes sugeriram recursos que tornariam a configuração das simulações mais clara e flexível.
-* **Solução**: Permitir a seleção do câmbio por meio de uma lista suspensa, reforçar informações sobre o modelo utilizado na execução e tornar mais explícita a possibilidade de alterar a base carregada.
+- **Gravidade:** Média
+- **Tempo estimado de correção:** 6 horas
+- **Prioridade:** Média
 
-6. **Padronização da apresentação dos resultados** - Baixa prioridade
+* **Problema e Reflexão:** Alguns participantes precisaram revisitar telas para localizar funcionalidades e relataram excesso de espaçamento entre seções, exigindo rolagem desnecessária da página. Também houve dúvidas durante a comparação de cenários sobre qual base estava sendo utilizada.
+* **Solução:** Reorganizar menus, reduzir o espaçamento entre os componentes da interface, otimizar a disposição dos cards e deixar mais evidente a identificação da base e do cenário atualmente selecionados.
 
-* **Problema e Reflexão**: Alguns participantes relataram dificuldades para interpretar determinados indicadores apresentados nos cards, principalmente pela ausência de contexto sobre unidades, percentuais e escalas.
-* **Solução**: Padronizar a apresentação dos resultados utilizando percentuais, milhares e milhões de forma consistente, além de tornar os indicadores mais autoexplicativos, como substituir **"PD Média"** por **"Percentual médio de PD da carteira"** e reforçar descrições como **"Limite individual por cliente"**.
+---
+
+### 4. Melhoria na interpretação dos indicadores
+
+- **Gravidade:** Média
+- **Tempo estimado de correção:** 8 horas
+- **Prioridade:** Alta
+
+* **Problema e Reflexão:** Alguns indicadores e termos técnicos geraram dúvidas durante os testes. Foram observadas dificuldades para interpretar abreviações como **K** e **M**, compreender se determinados valores representavam porcentagens ou valores monetários, identificar o período da rentabilidade esperada e entender nomenclaturas como **PD Média**, **Bounded Simplex** e **OR-Tools**.
+* **Solução:** Padronizar a apresentação das métricas utilizando unidades e escalas explícitas, indicar períodos de referência quando necessário, revisar nomenclaturas para torná-las mais intuitivas e adicionar descrições curtas ou tooltips para explicar indicadores e termos técnicos.
+
+---
+
+### 5. Melhoria na configuração das simulações
+
+- **Gravidade:** Baixa
+- **Tempo estimado de correção:** 5 horas
+- **Prioridade:** Média
+
+* **Problema e Reflexão:** Durante os testes, alguns participantes sugeriram recursos que tornariam a configuração das simulações mais clara e flexível.
+* **Solução:** Permitir a seleção do câmbio por meio de uma lista suspensa, reforçar informações sobre o modelo utilizado na execução e tornar mais explícita a possibilidade de alterar a base carregada.
+
+---
+
+### 6. Padronização da apresentação dos resultados
+
+- **Gravidade:** Média
+- **Tempo estimado de correção:** 4 horas
+- **Prioridade:** Média
+
+* **Problema e Reflexão:** Alguns participantes relataram dificuldades para interpretar determinados indicadores apresentados nos cards, principalmente pela ausência de contexto sobre unidades, percentuais e escalas.
+* **Solução:** Padronizar a apresentação dos resultados utilizando percentuais, milhares e milhões de forma consistente, além de tornar os indicadores mais autoexplicativos, como substituir **"PD Média"** por **"Percentual médio de PD da carteira"** e reforçar descrições como **"Limite individual por cliente"**.
 
 ## Fotos dos testes
 
