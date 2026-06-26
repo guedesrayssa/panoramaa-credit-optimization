@@ -14,7 +14,7 @@ import argparse
 import os
 import pandas as pd
 import numpy as np
-from algoritmo.preprocess import preprocess
+from preprocess import preprocess
 
 def fmt_money(value):
     """Formata um valor numérico como moeda brasileira (Real).
