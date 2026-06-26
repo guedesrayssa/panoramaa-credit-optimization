@@ -262,11 +262,12 @@ Etapas da tarefa:
 </div>
 
 
-
 ## Conclusão
 
-&emsp;Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo importação de dados, execução de simulações, análise de resultados e comparação de cenários. Além disso, os resultados demonstram que a solução pode ser avaliada de forma estruturada, permitindo identificar pontos fortes, fragilidades e oportunidades de melhoria ao longo do desenvolvimento.
+&emsp;Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo o carregamento de bases de clientes, a configuração e execução de simulações, a análise dos resultados e a comparação de cenários. De forma geral, os participantes conseguiram concluir as tarefas propostas, indicando que a solução apresenta um fluxo de navegação consistente e atende aos objetivos funcionais definidos para o projeto.
 
-&emsp;As melhorias identificadas tendem a ser incrementais e focadas em aspectos específicos da experiência, como clareza de formulários, compreensão da navegação, leitura das informações e visibilidade de ações importantes. O registro desses achados contribui para orientar as próximas iterações e tornar a solução mais intuitiva e eficiente.
+&emsp;Além de confirmar a eficácia das funcionalidades implementadas, os testes evidenciaram oportunidades de aprimoramento relacionadas principalmente à clareza da interface. As observações dos participantes e a análise dos mapas de calor permitiram identificar pontos específicos, como a necessidade de tornar o fluxo inicial de upload mais intuitivo, melhorar a apresentação dos indicadores, esclarecer termos técnicos por meio de descrições ou tooltips e aperfeiçoar a organização visual da interface.
 
-&emsp;O processo de teste validou também a importância de conduzir avaliações de usabilidade com usuários reais. Os resultados obtidos com usuários serão fundamentais para as próximas iterações do desenvolvimento da aplicação, garantindo que o refinamento contínuo seja centrado nas necessidades e na experiência das personas.
+&emsp;Os resultados obtidos servem como direcionamento para as próximas iterações do desenvolvimento, priorizando melhorias que reduzam ambiguidades, facilitem a interpretação das informações e proporcionem uma experiência de uso mais intuitiva. As ações propostas serão incorporadas ao planejamento de evolução da aplicação, contribuindo para aumentar sua usabilidade e eficiência.
+
+&emsp;Por fim, a realização dos testes reforçou a importância de envolver usuários representativos durante o desenvolvimento do sistema. O feedback qualitativo e quantitativo coletado permitiu validar decisões de projeto e identificar oportunidades de evolução que dificilmente seriam percebidas apenas pela equipe de desenvolvimento, fortalecendo o processo de construção de uma solução centrada nas necessidades dos usuários finais.
