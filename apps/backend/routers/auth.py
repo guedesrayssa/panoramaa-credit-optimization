@@ -1,3 +1,14 @@
+"""Router de autenticação de usuários.
+
+Este módulo é responsável por:
+- Expor o endpoint de cadastro de novos usuários (POST /auth/register)
+- Expor o endpoint de login com e-mail e senha (POST /auth/login)
+- Emitir tokens JWT de acesso após cadastro ou autenticação bem-sucedida
+
+Os endpoints retornam um token JWT (claim 'sub' com o usuario_id) junto dos
+dados públicos do usuário, conforme o schema AuthTokenResponse.
+"""
+
 import asyncpg
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -14,6 +25,22 @@ async def register(
     payload: UserCreate,
     connection: asyncpg.Connection = Depends(get_connection),
 ) -> dict:
+    """Cadastra um novo usuário e retorna um token de acesso.
+
+    Valida que o e-mail ainda não está em uso, armazena a senha como hash
+    bcrypt e emite um token JWT para o usuário recém-criado.
+
+    Args:
+        payload (UserCreate): Dados de cadastro (nome, e-mail e senha em texto plano).
+        connection (asyncpg.Connection): Conexão com o banco injetada via Depends.
+
+    Returns:
+        dict: Dicionário com access_token, token_type ('bearer') e os dados do
+            usuário criado, compatível com AuthTokenResponse.
+
+    Raises:
+        HTTPException: 409 (CONFLICT) se o e-mail informado já estiver cadastrado.
+    """
     repo = UserRepository(connection)
 
     existing = await repo.get_by_email(payload.email)
@@ -40,6 +67,23 @@ async def login(
     payload: AuthLogin,
     connection: asyncpg.Connection = Depends(get_connection),
 ) -> dict:
+    """Autentica um usuário por e-mail e senha e retorna um token de acesso.
+
+    Busca o usuário pelo e-mail e verifica a senha contra o hash armazenado
+    usando comparação timing-safe. Em caso de sucesso, emite um token JWT.
+
+    Args:
+        payload (AuthLogin): Credenciais de login (e-mail e senha em texto plano).
+        connection (asyncpg.Connection): Conexão com o banco injetada via Depends.
+
+    Returns:
+        dict: Dicionário com access_token, token_type ('bearer') e os dados
+            públicos do usuário autenticado, compatível com AuthTokenResponse.
+
+    Raises:
+        HTTPException: 401 (UNAUTHORIZED) se o e-mail não existir ou a senha
+            não corresponder ao hash armazenado.
+    """
     repo = UserRepository(connection)
 
     user = await repo.get_by_email_with_password(payload.email)

@@ -1,3 +1,14 @@
+/**
+ * @file Página de visualização e simulação dos parâmetros do algoritmo.
+ *
+ * Responsável por:
+ * - Permitir ajustar parâmetros globais do solver (interchange e LGD) via sliders
+ * - Exibir a "balança de decisão" (retorno x perda) e o retorno líquido unitário
+ * - Renderizar a curva de sensibilidade do limite sugerido em função da PD,
+ *   com a linha de corte do teto de PD definido em Nova Execução
+ *
+ * Observação: esta tela é meramente analítica/visual — não dispara o solver.
+ */
 import './Ajustes.css';
 
 // Valores de referência fixos para a curva — representam um cliente típico
@@ -5,13 +16,38 @@ import './Ajustes.css';
 const REF_PROPENSAO = 75;  // % de utilização média (mesmo valor padrão de `u`)
 const REF_CAPACIDADE = 5000; // BRL — capacidade de pagamento de referência
 
+/**
+ * Painel de visualização e sensibilidade dos parâmetros do modelo.
+ *
+ * Lê os parâmetros compartilhados, calcula os indicadores derivados (perda
+ * esperada, retorno unitário, teto de PD para viabilidade) e desenha a curva
+ * de sensibilidade. As edições de interchange/LGD são propagadas via callback.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {Object} props.params - Parâmetros compartilhados do modelo (strings em %).
+ * @param {(params: Object) => void} props.onParamsChange - Callback para atualizar os parâmetros.
+ * @returns {JSX.Element} O painel de ajustes renderizado.
+ */
 function Ajustes({ params, onParamsChange }) {
   const interchange = parseFloat(params?.interchange) || 1.75;
   const lgd = parseFloat(params?.lgd) || 80;
   // pd_ref é o teto de aprovação definido em Executar — exibido como linha de corte na curva
   const pdRef = parseFloat(params?.inadFisica) || 8.0;
 
+  /**
+   * Atualiza a taxa de interchange nos parâmetros compartilhados.
+   *
+   * @param {number} val - Novo valor de interchange em % (com 3 casas decimais).
+   * @returns {void}
+   */
   const setInterchange = (val) => onParamsChange({ ...params, interchange: val.toFixed(3) });
+
+  /**
+   * Atualiza o LGD nos parâmetros compartilhados.
+   *
+   * @param {number} val - Novo valor de LGD em % (com 2 casas decimais).
+   * @returns {void}
+   */
   const setLgd = (val) => onParamsChange({ ...params, lgd: val.toFixed(2) });
 
   const lgdVal = lgd / 100;
@@ -29,6 +65,12 @@ function Ajustes({ params, onParamsChange }) {
   const retornoWidth = (retorno / maxVal) * 100;
   const perdaWidth = (perda / maxVal) * 100;
 
+  /**
+   * Formata um valor monetário em reais sem casas decimais.
+   *
+   * @param {number} val - Valor a formatar.
+   * @returns {string} Valor formatado em BRL (pt-BR).
+   */
   const formatCurrencyValue = (val) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(val);
 
@@ -42,7 +84,21 @@ function Ajustes({ params, onParamsChange }) {
   }
 
   const maxLimit = Math.max(...points.map(p => p.limit), 1000);
+
+  /**
+   * Converte um valor de PD (0–30%) na coordenada X do SVG.
+   *
+   * @param {number} pVal - PD em pontos percentuais.
+   * @returns {number} Coordenada X no viewBox do gráfico.
+   */
   const getX = (pVal) => 60 + (pVal / 30) * 480;
+
+  /**
+   * Converte um valor de limite na coordenada Y do SVG (eixo invertido).
+   *
+   * @param {number} lVal - Limite sugerido em reais.
+   * @returns {number} Coordenada Y no viewBox do gráfico.
+   */
   const getY = (lVal) => 140 - (lVal / maxLimit) * 100;
 
   const pathD = points.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${getX(p.pd)} ${getY(p.limit)}`).join(' ');

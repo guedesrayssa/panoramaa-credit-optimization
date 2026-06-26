@@ -1,4 +1,11 @@
 /**
+ * @file Testes da lógica de conclusão/comparação da página Executar.
+ *
+ * Verifica que, após concluir a execução, nenhuma comparação é disparada
+ * automaticamente (a comparação passou a ser sob demanda na tela de Cenários),
+ * que o solver escolhido é enviado no payload do run, e valida o formato das
+ * chaves do mapa `executionComparisons` persistido em localStorage.
+ *
  * Tests for the comparison-firing logic in Executar.
  *
  * Root causes fixed:
@@ -27,6 +34,11 @@ vi.mock('../services/api', () => ({
 import { api } from '../services/api';
 import Executar from '../pages/Executar';
 
+/**
+ * Cria um conjunto padrão de props (com mocks) para renderizar `Executar`.
+ *
+ * @returns {Object} Props do componente, com callbacks mockados e parâmetros compartilhados.
+ */
 const defaultProps = () => ({
   setActiveTab: vi.fn(),
   onExecutionComplete: vi.fn(),
@@ -45,17 +57,34 @@ const defaultProps = () => ({
   onSharedParamsChange: vi.fn(),
 });
 
+/**
+ * Resolve todas as microtarefas pendentes (callbacks de Promise etc.).
+ *
+ * @returns {Promise<void>}
+ */
 // Resolve all pending microtasks (Promise callbacks etc.)
 async function flush() {
   await act(async () => { await Promise.resolve(); });
 }
 
+/**
+ * Avança os timers falsos e em seguida aplica as atualizações de estado do React.
+ *
+ * @param {number} [ms=0] - Quantidade de milissegundos a avançar.
+ * @returns {Promise<void>}
+ */
 // Advance fake timers then flush React state updates
 async function tick(ms = 0) {
   await act(() => { vi.advanceTimersByTime(ms); });
   await flush();
 }
 
+/**
+ * Navega da etapa 1 para a etapa 2 do wizard e submete o formulário de execução.
+ *
+ * @param {Function} getByText - Query do Testing Library para localizar os botões por texto.
+ * @returns {Promise<void>}
+ */
 // Navigate to step 2 and submit the form
 async function submitExecution(getByText) {
   // Step 1 → step 2
@@ -90,82 +119,42 @@ describe('Executar — comparison firing', () => {
     vi.clearAllMocks();
   });
 
-  it('fires the comparison exactly once after execution completes', async () => {
+  // Cenário: ao concluir a execução, nenhuma comparação é disparada automaticamente
+  // e o app navega para a aba de resultados.
+  it('completes the execution WITHOUT firing an automatic comparison', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
 
     await submitExecution(getByText);
-    // Poll fires immediately — GET /executions/99 returns concluida
-    await tick(100);
-    // Let comparison POST resolve
+    await tick(100);  // poll runs, GET /executions/99 -> concluida
+    await tick(900);  // completion timeout (800ms) fires
     await flush();
 
-    const comparisonCalls = api.post.mock.calls.filter(c => c[0] === '/comparisons');
-    expect(comparisonCalls).toHaveLength(1);
-  });
-
-  it('sends primary_execucao_id in the comparison POST for backend dedup', async () => {
-    const props = defaultProps();
-    const { getByText } = render(<Executar {...props} />);
-
-    await submitExecution(getByText);
-    await tick(100);
-    await flush();
-
-    const comparisonCalls = api.post.mock.calls.filter(c => c[0] === '/comparisons');
-    expect(comparisonCalls).toHaveLength(1);
-    const body = comparisonCalls[0][1];
-    expect(body).toHaveProperty('primary_execucao_id', 99);
-  });
-
-  it('fires comparison only once even when useEffect re-runs due to prop change', async () => {
-    const props = defaultProps();
-    const { getByText, rerender } = render(<Executar {...props} />);
-
-    await submitExecution(getByText);
-    await tick(100);
-    await flush();
-
-    // Simulate App.jsx re-rendering with a new onExecutionComplete reference.
-    // Before isActiveRef was added, this caused a second poll to fire and
-    // re-trigger the comparison after completionFiredRef was reset.
-    rerender(<Executar {...props} onExecutionComplete={vi.fn()} />);
-    await flush();
-    await tick(200);
-    await flush();
-
-    const comparisonCalls = api.post.mock.calls.filter(c => c[0] === '/comparisons');
-    expect(comparisonCalls).toHaveLength(1);
-  });
-
-  it('does NOT fire comparison if execution fails', async () => {
-    api.get.mockResolvedValue({ status: 'falhou', mensagem_erro: 'Erro simulado', task_id: null });
-
-    const props = defaultProps();
-    const { getByText } = render(<Executar {...props} />);
-    await submitExecution(getByText);
-    await tick(100);
-    await flush();
-
+    // A comparacao agora e sob demanda na tela de Cenarios — nada de auto-fire.
     const comparisonCalls = api.post.mock.calls.filter(c => c[0] === '/comparisons');
     expect(comparisonCalls).toHaveLength(0);
+    expect(props.setActiveTab).toHaveBeenCalledWith('resultados');
   });
 
-  it('calls onComparisonCreated with the correct execucao_id and comparacao_id', async () => {
+  // Cenário: o solver selecionado (bounded_simplex por padrão) é incluído no
+  // payload enviado ao endpoint POST /run.
+  it('sends the selected solver in the run payload', async () => {
     const props = defaultProps();
     const { getByText } = render(<Executar {...props} />);
 
     await submitExecution(getByText);
-    await tick(100);
     await flush();
-    await flush(); // allow the .then() on the comparison POST to run
 
-    expect(props.onComparisonCreated).toHaveBeenCalledWith(99, 7);
+    const runCalls = api.post.mock.calls.filter(c => c[0] === '/run');
+    expect(runCalls).toHaveLength(1);
+    expect(runCalls[0][1]).toHaveProperty('solver', 'bounded_simplex');
   });
 });
 
 // ─── localStorage key format ─────────────────────────────────────────────────
 describe('executionComparisons key format', () => {
+  // Cenário: a comparação é gravada com chave string e pode ser recuperada pelo
+  // ID em string usado na tela de Cenários.
   it('stores comparison with string key and can be found by string id from Cenarios', () => {
     localStorage.clear();
 
@@ -180,6 +169,8 @@ describe('executionComparisons key format', () => {
     expect(stored[detailScenarioId]).toBe(cmpId);
   });
 
+  // Cenário: chaves de objeto JS são sempre strings, logo chaves numérica e
+  // string apontam para o mesmo valor.
   it('JS object keys are always strings: numeric and string keys are identical', () => {
     const map = {};
     map[99] = 7;

@@ -1,3 +1,13 @@
+"""Router de upload de arquivos em duas etapas (presign + confirm).
+
+Este módulo é responsável por:
+- Gerar uma URL presignada para upload de arquivo (POST /uploads/presign)
+- Confirmar e validar um upload concluído (POST /uploads/confirm)
+
+A lógica de geração de URLs e validação é delegada ao UploadsService; todos os
+endpoints são escopados ao usuário autenticado.
+"""
+
 import asyncpg
 from fastapi import APIRouter, Depends
 
@@ -23,6 +33,18 @@ async def presign_upload(
     settings: Settings = Depends(get_settings),
     conn: asyncpg.Connection = Depends(get_db_conn),
 ) -> UploadPresignResponse:
+    """Gera uma URL presignada para upload de arquivo do usuário autenticado.
+
+    Args:
+        payload (UploadPresignRequest): Metadados do arquivo (nome, content_type,
+            tamanho); usuario_id é sobrescrito com o do usuário autenticado.
+        current_user (dict): Usuário autenticado dono do upload.
+        settings (Settings): Configurações da aplicação injetadas via Depends.
+        conn (asyncpg.Connection): Conexão com o banco injetada via Depends.
+
+    Returns:
+        UploadPresignResponse: URL presignada e dados de storage para o envio do arquivo.
+    """
     payload.usuario_id = current_user["usuario_id"]
     service = UploadsService(settings, UploadsRepository(conn))
     return UploadPresignResponse(**(await service.create_presign(**payload.model_dump())))
@@ -35,6 +57,22 @@ async def confirm_upload(
     settings: Settings = Depends(get_settings),
     conn: asyncpg.Connection = Depends(get_db_conn),
 ) -> UploadResponse:
+    """Confirma e valida um upload concluído pelo usuário autenticado.
+
+    Verifica que o arquivo foi enviado ao storage, valida seu conteúdo/formato
+    e atualiza o registro do upload, retornando seus metadados.
+
+    Args:
+        payload (UploadConfirmRequest): Identificador do upload (file_id);
+            usuario_id é sobrescrito com o do usuário autenticado.
+        current_user (dict): Usuário autenticado dono do upload.
+        settings (Settings): Configurações da aplicação injetadas via Depends.
+        conn (asyncpg.Connection): Conexão com o banco injetada via Depends.
+
+    Returns:
+        UploadResponse: Metadados do upload confirmado (status, formato, storage,
+            eventual erro de validação e timestamps).
+    """
     payload.usuario_id = current_user["usuario_id"]
     service = UploadsService(settings, UploadsRepository(conn))
     upload = await service.confirm_and_validate(payload.usuario_id, payload.file_id)

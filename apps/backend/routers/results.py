@@ -1,3 +1,15 @@
+"""Router de resultados por cliente de uma execução.
+
+Este módulo é responsável por:
+- Listar todos os resultados de uma execução (GET .../results)
+- Consultar o resultado de um cliente específico (GET .../results/{client_id})
+- Listar apenas os resultados aprovados (GET .../approved-results)
+- Listar apenas os resultados rejeitados (GET .../rejected-results)
+
+A lógica de consulta e filtragem é delegada ao ResultService; todos os
+endpoints são escopados ao usuário autenticado.
+"""
+
 import asyncpg
 from fastapi import APIRouter, Depends, Query
 
@@ -17,6 +29,18 @@ async def list_results(
     offset: int = Query(default=0, ge=0),
     connection: asyncpg.Connection = Depends(get_connection),
 ) -> list[dict]:
+    """Lista os resultados de uma execução do usuário autenticado, paginados.
+
+    Args:
+        execution_id (int): ID da execução cujos resultados serão listados.
+        current_user (dict): Usuário autenticado dono da execução.
+        limit (int, optional): Número máximo de registros (1 a 1000). Defaults to 100.
+        offset (int, optional): Deslocamento para paginação (>= 0). Defaults to 0.
+        connection (asyncpg.Connection): Conexão com o banco injetada via Depends.
+
+    Returns:
+        list[dict]: Lista de resultados, compatível com list[ResultResponse].
+    """
     return await ResultService(connection).list_results(execution_id, current_user["usuario_id"], limit, offset)
 
 
@@ -27,6 +51,17 @@ async def get_result(
     current_user: dict = Depends(get_current_user),
     connection: asyncpg.Connection = Depends(get_connection),
 ) -> dict:
+    """Retorna o resultado de um cliente específico dentro de uma execução.
+
+    Args:
+        execution_id (int): ID da execução à qual o resultado pertence.
+        client_id (str): Identificador do cliente cujo resultado será consultado.
+        current_user (dict): Usuário autenticado dono da execução.
+        connection (asyncpg.Connection): Conexão com o banco injetada via Depends.
+
+    Returns:
+        dict: Resultado do cliente, compatível com ResultResponse.
+    """
     return await ResultService(connection).get_client_result(execution_id, current_user["usuario_id"], client_id)
 
 
@@ -38,6 +73,18 @@ async def list_approved_results(
     offset: int = Query(default=0, ge=0),
     connection: asyncpg.Connection = Depends(get_connection),
 ) -> list[dict]:
+    """Lista apenas os resultados aprovados de uma execução, paginados.
+
+    Args:
+        execution_id (int): ID da execução cujos resultados serão listados.
+        current_user (dict): Usuário autenticado dono da execução.
+        limit (int, optional): Número máximo de registros (1 a 1000). Defaults to 100.
+        offset (int, optional): Deslocamento para paginação (>= 0). Defaults to 0.
+        connection (asyncpg.Connection): Conexão com o banco injetada via Depends.
+
+    Returns:
+        list[dict]: Lista de resultados aprovados, compatível com list[ResultResponse].
+    """
     return await ResultService(connection).list_results(execution_id, current_user["usuario_id"], limit, offset, aprovado=True)
 
 
@@ -49,4 +96,16 @@ async def list_rejected_results(
     offset: int = Query(default=0, ge=0),
     connection: asyncpg.Connection = Depends(get_connection),
 ) -> list[dict]:
+    """Lista apenas os resultados rejeitados de uma execução, paginados.
+
+    Args:
+        execution_id (int): ID da execução cujos resultados serão listados.
+        current_user (dict): Usuário autenticado dono da execução.
+        limit (int, optional): Número máximo de registros (1 a 1000). Defaults to 100.
+        offset (int, optional): Deslocamento para paginação (>= 0). Defaults to 0.
+        connection (asyncpg.Connection): Conexão com o banco injetada via Depends.
+
+    Returns:
+        list[dict]: Lista de resultados rejeitados, compatível com list[ResultResponse].
+    """
     return await ResultService(connection).list_results(execution_id, current_user["usuario_id"], limit, offset, aprovado=False)

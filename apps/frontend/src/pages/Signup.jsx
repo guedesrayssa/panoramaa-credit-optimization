@@ -1,3 +1,12 @@
+/**
+ * @file Página de cadastro de novo usuário.
+ *
+ * Responsável por:
+ * - Coletar e-mail, senha e confirmação de senha
+ * - Validar os campos (preenchimento, coincidência e tamanho mínimo da senha)
+ * - Derivar um nome amigável a partir do e-mail
+ * - Submeter o registro via serviço de autenticação e tratar erros
+ */
 import { useState } from 'react';
 import { registerUser } from '../services/auth';
 import './Signup.css';
@@ -17,6 +26,14 @@ const EyeOffIcon = () => (
   </svg>
 );
 
+/**
+ * Tela de cadastro de novo usuário.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {(session: Object) => void} props.onLogin - Callback invocado com a sessão após cadastro bem-sucedido.
+ * @param {() => void} props.onNavigateToLogin - Callback para navegar à tela de login.
+ * @returns {JSX.Element} A página de cadastro renderizada.
+ */
 function Signup({ onLogin, onNavigateToLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,6 +44,15 @@ function Signup({ onLogin, onNavigateToLogin }) {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  /**
+   * Deriva um nome amigável a partir do trecho local do e-mail.
+   *
+   * Usa a parte antes do '@', separa por '.', '_', '+' ou '-' e capitaliza
+   * cada palavra (ex.: joana.amorim@gmail.com -> "Joana Amorim").
+   *
+   * @param {string} emailStr - E-mail de origem.
+   * @returns {string} Nome formatado, ou 'Novo Usuário' como fallback.
+   */
   // Helper to extract a friendly name from email (e.g. joana.amorim@gmail.com -> Joana Amorim)
   const deriveNameFromEmail = (emailStr) => {
     try {
@@ -41,6 +67,16 @@ function Signup({ onLogin, onNavigateToLogin }) {
     }
   };
 
+  /**
+   * Processa o envio do formulário de cadastro.
+   *
+   * Valida preenchimento, coincidência das senhas e tamanho mínimo; deriva o
+   * nome a partir do e-mail e registra o usuário via `registerUser`, propagando
+   * a sessão ao pai ou exibindo a mensagem de erro.
+   *
+   * @param {React.FormEvent} e - Evento de submit do formulário.
+   * @returns {Promise<void>}
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password || !confirmPassword) {

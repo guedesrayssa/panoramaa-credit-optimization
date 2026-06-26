@@ -1,0 +1,85 @@
+{
+  // Configurações de "Run and Debug" (tecla F5 / painel Run).
+  //
+  // - As configurações Python rodam cada aplicação nativamente. Elas dependem
+  //   da infraestrutura (banco, fila, storage), por isso disparam antes a
+  //   tarefa "🧱 Infra (PostgreSQL + Redis + MinIO)" via preLaunchTask e
+  //   apontam as URLs para localhost.
+  // - Requerem um interpretador Python com as dependências instaladas
+  //   (apps/backend/requirements.txt). Caso prefira não configurar um ambiente
+  //   local, use a tarefa "🚀 Stack completa (Docker Compose up)" (Ctrl+Shift+B).
+  // - A configuração "🧮 Algoritmo CLI" é autossuficiente (usa dados mock) e
+  //   não precisa de infraestrutura.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "⚙️ Backend (FastAPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["apps.backend.main:app", "--reload", "--host", "0.0.0.0", "--port", "8000"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/apps/.env",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/otimizador_credito",
+        "REDIS_URL": "redis://localhost:6379/0",
+        "STORAGE_ENDPOINT_URL": "http://localhost:9000",
+        "STORAGE_PUBLIC_ENDPOINT_URL": "http://localhost:9000"
+      },
+      "preLaunchTask": "🧱 Infra (PostgreSQL + Redis + MinIO)",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "🧮 Worker (Celery / algoritmo)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "celery",
+      "args": [
+        "-A", "apps.algoritmo.worker.celery_app",
+        "worker", "--loglevel=info", "--concurrency=2", "-Q", "otimizacao"
+      ],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/apps/.env",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/otimizador_credito",
+        "REDIS_URL": "redis://localhost:6379/0",
+        "STORAGE_ENDPOINT_URL": "http://localhost:9000"
+      },
+      "preLaunchTask": "🧱 Infra (PostgreSQL + Redis + MinIO)",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "🧮 Algoritmo CLI (dados mock)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "algoritmo",
+      "args": ["--mock"],
+      "cwd": "${workspaceFolder}/apps",
+      "env": { "PYTHONPATH": "${workspaceFolder}/apps" },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "🌐 Frontend (Vite)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/apps/frontend"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "🚀 Sistema (Backend + Worker + Frontend)",
+      "configurations": [
+        "⚙️ Backend (FastAPI)",
+        "🧮 Worker (Celery / algoritmo)",
+        "🌐 Frontend (Vite)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

@@ -1,3 +1,14 @@
+"""Teste de integração do fluxo de upload para MinIO e otimização.
+
+Exercita o caminho completo contra um backend real: criação de usuário,
+presign de upload, envio do CSV ao storage, confirmação/validação e disparo
+de uma otimização, aguardando a conclusão da tarefa.
+
+Note:
+    Só executa quando RUN_UPLOAD_INTEGRATION=1; requer a stack rodando em
+    UPLOAD_TEST_BASE_URL (padrão http://localhost:8001).
+"""
+
 import os
 import time
 from uuid import uuid4
@@ -12,6 +23,14 @@ pytestmark = pytest.mark.skipif(RUN_FLAG != "1", reason="RUN_UPLOAD_INTEGRATION!
 
 
 def _build_csv(rows: int = 20) -> str:
+    """Gera um corpo CSV de teste com o número de linhas informado.
+
+    Args:
+        rows (int, optional): Quantidade de linhas de clientes. Defaults to 20.
+
+    Returns:
+        str: Conteúdo CSV (com cabeçalho) pronto para upload.
+    """
     header = "token,pd_produto,score_propensao_contrato,capacidade_pagamento,flag_filtros\n"
     lines = []
     for i in range(rows):
@@ -20,6 +39,7 @@ def _build_csv(rows: int = 20) -> str:
 
 
 def test_upload_to_minio_and_optimize():
+    """Verifica o fluxo ponta a ponta de upload ao MinIO e otimização até a conclusão da tarefa."""
     email = f"bruno.upload.{uuid4().hex[:8]}@example.com"
 
     with httpx.Client(timeout=60.0) as client:

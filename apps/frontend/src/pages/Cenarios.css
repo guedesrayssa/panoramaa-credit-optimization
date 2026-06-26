@@ -170,6 +170,32 @@
   color: #059669;
 }
 
+.cenario-card-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cenario-solver-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 0.725rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cenario-solver-tag.simplex {
+  background-color: #EEF2FF;
+  color: #4338CA;
+}
+
+.cenario-solver-tag.ortools {
+  background-color: #EFF6FF;
+  color: #2563EB;
+}
+
 /* Card KPIs */
 .cenario-card-kpis {
   display: flex;

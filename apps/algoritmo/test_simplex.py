@@ -1,6 +1,13 @@
 #pytest apps/test_simplex.py
 # fonte: https://developers.google.com/optimization/introduction/python#lp
 
+"""Testes do solver Simplex próprio comparado ao OR-Tools (GLOP).
+
+Resolve o mesmo problema de PL (montado a partir dos dados mock) com a
+implementação própria de Simplex e com o GLOP, conferindo que o valor ótimo e
+o vetor solução coincidem dentro da tolerância numérica.
+"""
+
 
 import numpy as np
 import pytest
@@ -13,6 +20,21 @@ from algoritmo.preprocess import preprocess
 
 
 def ortools(c, A, b, bounds=None):
+    """Resolve o PL de maximização com o solver GLOP do OR-Tools (referência).
+
+    Args:
+        c (np.ndarray): Coeficientes da função objetivo.
+        A (np.ndarray): Matriz de coeficientes das restrições (Ax <= b).
+        b (np.ndarray): Vetor de limites das restrições.
+        bounds (list[tuple] | None, optional): Limites (lower, upper) por
+            variável. Se None, usa [0, +infinito). Defaults to None.
+
+    Returns:
+        tuple[np.ndarray, float]: Vetor solução e valor ótimo da objetivo.
+
+    Raises:
+        RuntimeError: Se o solver não puder ser criado ou não houver solução ótima.
+    """
     solver = pywraplp.Solver.CreateSolver("GLOP")
     if not solver:
         raise RuntimeError("Nao foi possivel criar o solver GLOP")
@@ -43,6 +65,7 @@ def ortools(c, A, b, bounds=None):
 
 
 def test_simplex_vs_ortools():
+    """Verifica que o Simplex próprio e o OR-Tools (GLOP) chegam ao mesmo ótimo e solução."""
     r, u, lgd = 0.0175, 0.75, 0.80
     T = 12
     l_min, l_max, pd_fin_ref = 200, 25_000, 0.02

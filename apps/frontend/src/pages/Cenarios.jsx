@@ -1,8 +1,32 @@
+/**
+ * @file Página de cenários para comparação de execuções de otimização.
+ *
+ * Responsável por:
+ * - Buscar as execuções concluídas do dashboard e mapeá-las em cartões de cenário
+ * - Permitir selecionar exatamente dois cenários para comparar lado a lado
+ * - Identificar o solver de cada execução (OR-Tools ou Simplex próprio) e exibi-lo como tag
+ * - Renderizar a tabela comparativa destacando o melhor resultado por métrica
+ * - Calcular um texto de trade-off entre rentabilidade e risco dos dois cenários
+ * - Exibir um modal com os parâmetros de entrada e o resumo da carteira de um cenário
+ */
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import './Cenarios.css';
 
-function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
+/**
+ * Página de seleção e comparação de cenários (execuções concluídas).
+ *
+ * Ao montar, carrega as execuções do dashboard, normaliza-as em cartões com KPIs
+ * e pré-seleciona os dois primeiros cenários. Permite alternar entre a visão de
+ * lista (`view === 'list'`) e a visão comparativa (`view === 'compare'`), além de
+ * abrir um modal de detalhes que busca os parâmetros da execução sob demanda.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {(tab: string) => void} props.setActiveTab - Callback para navegar a outra aba (ex.: "executar").
+ * @param {Object} [props.user] - Usuário autenticado; `usuario_id` dispara o recarregamento.
+ * @returns {JSX.Element} A página de cenários renderizada.
+ */
+function Cenarios({ setActiveTab, user }) {
   const userId = user?.usuario_id;
   const [scenarios, setScenarios] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -10,14 +34,22 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
   const [detailScenario, setDetailScenario] = useState(null);
   const [detailExec, setDetailExec] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [benchmark, setBenchmark] = useState(null);
 
+  // Carrega as execuções concluídas do dashboard e as mapeia em cartões de
+  // cenário. Re-executa quando o usuário muda. Pré-seleciona os dois primeiros
+  // cenários (ou apenas um, se houver só um disponível).
   useEffect(() => {
     setLoading(true);
     api.get('/dashboard?limit=50')
       .then((rows) => {
         if (!rows || rows.length === 0) return;
 
+        /**
+         * Formata um valor monetário em reais, abreviando milhões com sufixo "M".
+         *
+         * @param {number|null} val - Valor em reais.
+         * @returns {string} Valor formatado em BRL, ou '-' se nulo.
+         */
         const fmtBRL = (val) => {
           if (val == null) return '-';
           const n = Number(val);
@@ -25,11 +57,22 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
           return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
         };
 
+        /**
+         * Converte o identificador interno do solver em rótulo legível.
+         *
+         * @param {string} s - Identificador do solver (ex.: 'or_tools').
+         * @returns {string} 'OR-Tools' para `or_tools`; caso contrário, 'Simplex próprio'.
+         */
+        const solverLabel = (s) =>
+          s === 'or_tools' ? 'OR-Tools' : 'Simplex próprio';
+
         const mapped = rows.map((e) => {
           const pdPct = e.pd_media_carteira != null ? Number(e.pd_media_carteira) * 100 : null;
           return {
             id: String(e.execucao_id),
             title: `Execução #${e.execucao_id}`,
+            solver: e.solver || 'bounded_simplex',
+            solverLabel: solverLabel(e.solver),
             date: e.timestamp_inicio
               ? new Date(e.timestamp_inicio).toLocaleString('pt-BR')
               : '-',
@@ -62,11 +105,12 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
       .finally(() => setLoading(false));
   }, [userId]);
 
+  // Busca os detalhes da execução quando o modal de detalhes é aberto.
+  // Limpa o estado ao fechar e ignora IDs inválidos.
   // Fetch execution details when detail modal opens
   useEffect(() => {
     if (!detailScenario) {
       setDetailExec(null);
-      setBenchmark(null);
       return;
     }
     const idNum = parseInt(detailScenario.id, 10);
@@ -75,37 +119,7 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
     api.get(`/executions/${idNum}`)
       .then(setDetailExec)
       .catch(() => setDetailExec(null));
-
-    const pollById = (cmpId) => {
-      api.get(`/comparisons/${cmpId}`)
-        .then((cmp) => {
-          if (cmp.status === 'concluida') {
-            setBenchmark(cmp);
-          } else if (cmp.status !== 'falhou' && cmp.status !== 'erro') {
-            setTimeout(() => pollById(cmpId), 2500);
-          }
-        })
-        .catch(() => {});
-    };
-
-    // Fast path: cmpId already known from this session
-    const cmpId = executionComparisons[detailScenario.id];
-    if (cmpId) {
-      pollById(cmpId);
-      return;
-    }
-
-    // Fallback: query the API by primary execution ID (works across page reloads)
-    api.get(`/comparisons/by-execucao/${idNum}`)
-      .then((cmp) => {
-        if (cmp.status === 'concluida') {
-          setBenchmark(cmp);
-        } else if (cmp.status !== 'falhou' && cmp.status !== 'erro') {
-          setTimeout(() => pollById(cmp.comparacao_id), 2500);
-        }
-      })
-      .catch(() => {});
-  }, [detailScenario, executionComparisons]);
+  }, [detailScenario]);
 
   const PARAM_LABELS = {
     pd_ref:     'Teto de inadimplência física',
@@ -118,6 +132,17 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
     T:          'Horizonte (meses)',
   };
 
+  /**
+   * Formata o valor de um parâmetro de entrada conforme sua natureza.
+   *
+   * Parâmetros de fração (pd_ref, pd_fin_ref, lgd, r, u) são exibidos como
+   * percentual; limites (l_min, l_max) são formatados em BRL; os demais são
+   * convertidos para texto.
+   *
+   * @param {string} key - Chave do parâmetro.
+   * @param {number|string|null} val - Valor do parâmetro.
+   * @returns {string} Valor formatado, ou '—' se nulo.
+   */
   const formatParamValue = (key, val) => {
     if (val == null) return '—';
     if (['pd_ref', 'pd_fin_ref', 'lgd', 'r', 'u'].includes(key))
@@ -127,6 +152,16 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
     return String(val);
   };
 
+  /**
+   * Alterna a seleção de um cartão de cenário, mantendo no máximo dois selecionados.
+   *
+   * Se o cartão já estiver selecionado, é desmarcado (desde que reste ao menos um).
+   * Se não estiver e houver espaço, é adicionado; com dois já selecionados, o mais
+   * antigo é descartado e o novo entra no lugar.
+   *
+   * @param {string} id - ID do cenário clicado.
+   * @returns {void}
+   */
   const handleCardClick = (id) => {
     if (selectedIds.includes(id)) {
       if (selectedIds.length > 1) setSelectedIds(selectedIds.filter((x) => x !== id));
@@ -139,9 +174,22 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
     }
   };
 
+  /**
+   * Retorna os objetos de cenário correspondentes aos IDs atualmente selecionados.
+   *
+   * @returns {Array<Object>} Cenários selecionados.
+   */
   const getSelectedScenarios = () => scenarios.filter((s) => selectedIds.includes(s.id));
   const selectedScenarios = getSelectedScenarios();
 
+  /**
+   * Monta o texto de trade-off comparando os dois cenários selecionados.
+   *
+   * Identifica qual cenário tem maior rentabilidade e qual tem menor risco
+   * (inadimplência), calcula as diferenças e gera uma frase explicativa.
+   *
+   * @returns {string} Frase de trade-off, ou string vazia se não houver exatamente dois cenários.
+   */
   const getTradeOffText = () => {
     if (selectedScenarios.length !== 2) return '';
     const [s1, s2] = selectedScenarios;
@@ -176,8 +224,14 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
             <thead>
               <tr>
                 <th style={{ width: '34%', textAlign: 'left', paddingLeft: '32px' }}>Métrica</th>
-                <th style={{ width: '33%', textAlign: 'center' }}>{s1.title}</th>
-                <th style={{ width: '33%', textAlign: 'center' }}>{s2.title}</th>
+                <th style={{ width: '33%', textAlign: 'center' }}>
+                  {s1.title}
+                  <span className={`cenario-solver-tag ${s1.solver === 'or_tools' ? 'ortools' : 'simplex'}`} style={{ display: 'block', width: 'fit-content', margin: '6px auto 0' }}>{s1.solverLabel}</span>
+                </th>
+                <th style={{ width: '33%', textAlign: 'center' }}>
+                  {s2.title}
+                  <span className={`cenario-solver-tag ${s2.solver === 'or_tools' ? 'ortools' : 'simplex'}`} style={{ display: 'block', width: 'fit-content', margin: '6px auto 0' }}>{s2.solverLabel}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -369,7 +423,12 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
                     <h4 className="cenario-card-title">{c.title}</h4>
                     <span className="cenario-card-date">{c.date}</span>
                   </div>
-                  <span className="cenario-badge success">Sucesso</span>
+                  <div className="cenario-card-tags">
+                    <span className={`cenario-solver-tag ${c.solver === 'or_tools' ? 'ortools' : 'simplex'}`}>
+                      {c.solverLabel}
+                    </span>
+                    <span className="cenario-badge success">Sucesso</span>
+                  </div>
                 </div>
 
                 <div className="cenario-card-kpis">
@@ -444,11 +503,13 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
                   <h4>Parâmetros de Entrada</h4>
                   {detailExec?.parametros ? (
                     <ul className="details-list-bullets">
-                      {Object.entries(detailExec.parametros).map(([k, v]) => (
-                        <li key={k}>
-                          <strong>{PARAM_LABELS[k] || k}:</strong> {formatParamValue(k, v)}
-                        </li>
-                      ))}
+                      {Object.entries(detailExec.parametros)
+                        .filter(([k]) => !k.startsWith('_'))
+                        .map(([k, v]) => (
+                          <li key={k}>
+                            <strong>{PARAM_LABELS[k] || k}:</strong> {formatParamValue(k, v)}
+                          </li>
+                        ))}
                     </ul>
                   ) : (
                     <p style={{ color: '#64748B', fontSize: '13px' }}>Carregando parâmetros...</p>
@@ -475,36 +536,6 @@ function Cenarios({ setActiveTab, user, executionComparisons = {} }) {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Benchmark Section — read-only visualization */}
-              <div className="details-section-box" style={{ marginTop: '16px' }}>
-                <h4>Benchmark: Simplex vs OR-Tools</h4>
-
-                {benchmark ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '8px' }}>
-                    <div style={{ padding: '12px', background: '#F0FDF4', borderRadius: '8px', fontSize: '13px' }}>
-                      <strong style={{ display: 'block', marginBottom: '6px', color: '#059669' }}>Bounded Simplex</strong>
-                      <div>Objetivo: {benchmark.bounded_simplex?.valor_objetivo?.toFixed(4) ?? '—'}</div>
-                      <div>Tempo: {benchmark.bounded_simplex?.tempo_execucao_ms ?? '—'} ms</div>
-                      <div>Iterações: {benchmark.bounded_simplex?.num_iteracoes ?? '—'}</div>
-                    </div>
-                    <div style={{ padding: '12px', background: '#EFF6FF', borderRadius: '8px', fontSize: '13px' }}>
-                      <strong style={{ display: 'block', marginBottom: '6px', color: '#2563EB' }}>OR-Tools (GLOP)</strong>
-                      <div>Objetivo: {benchmark.or_tools?.valor_objetivo?.toFixed(4) ?? '—'}</div>
-                      <div>Tempo: {benchmark.or_tools?.tempo_execucao_ms ?? '—'} ms</div>
-                      <div>Iterações: {benchmark.or_tools?.num_iteracoes ?? '—'}</div>
-                    </div>
-                    <div style={{ gridColumn: '1/-1', padding: '10px 14px', background: '#F8FAFC', borderRadius: '8px', fontSize: '13px', display: 'flex', gap: '24px' }}>
-                      <span>Δ Objetivo: <strong>{benchmark.delta_objetivo?.toFixed(4) ?? '—'}</strong></span>
-                      <span>Δ Tempo: <strong>{benchmark.delta_tempo_ms ?? '—'} ms</strong></span>
-                    </div>
-                  </div>
-                ) : (
-                  <p style={{ color: '#64748B', fontSize: '13px' }}>
-                    Nenhum benchmark disponível para esta execução.
-                  </p>
-                )}
               </div>
             </div>
 

@@ -8,6 +8,7 @@ python-dotenv
 pydantic
 httpx
 pytest
+pytest-asyncio
 numpy
 pandas
 pyarrow

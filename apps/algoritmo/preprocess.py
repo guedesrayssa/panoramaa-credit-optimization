@@ -1,3 +1,13 @@
+"""Pré-processamento da base de clientes para a otimização de crédito.
+
+Este módulo é responsável por:
+- Aplicar o filtro de elegibilidade (flag_filtros, seção 5.1.1).
+- Recalibrar a PD bruta (pd_produto) para a PD calibrada Y1 (seção 5.1.2).
+- Calcular o multiplicador de alavancagem de risco alpha (seção 5.1.3).
+- Calcular o retorno esperado unitário e filtrar retornos não positivos
+  (seção 5.1.4).
+"""
+
 import numpy as np
 import pandas as pd
 
@@ -44,6 +54,12 @@ def recalibrar_pd(serie_pd):
 
 def calcular_alpha(pd_calibrada):
     """Retorna multiplicador de alavancagem de risco (α) conforme faixa de PD calibrada Y1 (seção 5.1.3)."""
+    if isinstance(pd_calibrada, (pd.Series, np.ndarray)):
+        return np.select(
+            [pd_calibrada <= 0.02, pd_calibrada <= 0.05, pd_calibrada <= 0.10, pd_calibrada <= 0.20],
+            [1.50, 1.20, 1.00, 0.60],
+            default=0.30
+        )
     if pd_calibrada <= 0.02:
         return 1.50
     elif pd_calibrada <= 0.05:
@@ -56,6 +72,20 @@ def calcular_alpha(pd_calibrada):
 
 
 def _pick_capacity_column(df):
+    """Seleciona a coluna de capacidade de pagamento disponível na base.
+
+    Dá preferência ao delta de capacidade (variação) sobre a capacidade
+    absoluta, pois é o sinal usado pelo modelo quando presente.
+
+    Args:
+        df (pandas.DataFrame): Base de entrada.
+
+    Returns:
+        str: Nome da coluna de capacidade a utilizar.
+
+    Raises:
+        KeyError: Se nenhuma coluna de capacidade conhecida estiver presente.
+    """
     if "delta_capacidade_pagamento" in df.columns:
         return "delta_capacidade_pagamento"
     if "capacidade_pagamento" in df.columns:
@@ -64,6 +94,35 @@ def _pick_capacity_column(df):
 
 
 def preprocess(df, r, u, lgd, T=12, *, flag_enabled=False):
+    """Transforma a base bruta nas variáveis usadas pela otimização.
+
+    Executa, em ordem, os passos do modelo: filtro de elegibilidade opcional
+    (seção 5.1.1), recalibração de PD para Y1 (seção 5.1.2), normalização da
+    propensão ``p`` para [0, 1], seleção da coluna de capacidade ``C``,
+    cálculo do multiplicador de risco ``alpha`` (seção 5.1.3) e cálculo do
+    retorno esperado unitário ``pi_unit = (T * r * u) - (PD * lgd)``. Registros
+    com PD/p/C ausentes são descartados, e clientes com retorno esperado não
+    positivo são removidos (seção 5.1.4), pois não compensam o risco.
+
+    Args:
+        df (pandas.DataFrame): Base bruta com colunas ``pd_produto``,
+            ``score_propensao_contrato`` e uma coluna de capacidade.
+        r (float): Taxa de juros mensal.
+        u (float): Taxa de utilização do limite.
+        lgd (float): Loss given default (perda dado o default).
+        T (int, optional): Horizonte de anualização em meses. Defaults to 12.
+        flag_enabled (bool, optional): Se True, aplica o filtro de
+            ``flag_filtros``. Defaults to False.
+
+    Returns:
+        pandas.DataFrame: Base pré-processada com as colunas derivadas
+        ``PD``, ``p``, ``C``, ``alpha`` e ``pi_unit``, contendo apenas
+        clientes elegíveis com retorno esperado positivo.
+
+    Raises:
+        KeyError: Se faltarem ``pd_produto``, ``score_propensao_contrato`` ou
+            uma coluna de capacidade reconhecida.
+    """
     df = df.copy()
 
     # Filtro de elegibilidade (seção 5.1.1)
@@ -84,7 +143,7 @@ def preprocess(df, r, u, lgd, T=12, *, flag_enabled=False):
     df["C"] = pd.to_numeric(df[cap_col], errors="coerce")
 
     # Multiplicador de alavancagem de risco (seção 5.1.3)
-    df["alpha"] = df["PD"].apply(calcular_alpha)
+    df["alpha"] = calcular_alpha(df["PD"])
 
     # Filtra registros incompletos
     df = df.dropna(subset=["PD", "p", "C"])

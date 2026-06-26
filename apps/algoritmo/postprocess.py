@@ -1,7 +1,44 @@
+"""Pós-processamento da solução do LP de crédito.
+
+Este módulo é responsável por:
+- Aplicar o piso de limite (zerar limites abaixo de l_min).
+- Garantir que o limite não exceda a capacidade de pagamento do cliente.
+- Arredondar os limites para múltiplos comerciais sem ultrapassar a capacidade.
+- Controlar a PD média da carteira via corte bottom-up.
+- Recalcular o valor objetivo final com os limites ajustados.
+"""
+
 import numpy as np
 
 
 def postprocess(df, solution, l_min, pd_ref):
+    """Ajusta a solução do solver às regras de negócio e recalcula o lucro.
+
+    A partir dos limites ótimos do LP, aplica em ordem: (1) piso de limite,
+    zerando valores entre 0 e l_min; (2) clamp na capacidade ``C``; (3)
+    arredondamento para o múltiplo de 50 mais próximo, recuando para o
+    múltiplo inferior quando o arredondamento para cima estouraria a
+    capacidade; (4) reaplicação do piso. Em seguida, controla a PD média:
+    enquanto a PD média da carteira ofertada exceder ``pd_ref``, zera o
+    limite do cliente de maior PD (corte bottom-up) até voltar ao limite.
+    Por fim, recalcula o valor objetivo com os limites efetivos, pois o
+    arredondamento e os cortes alteram o lucro em relação ao ótimo do LP.
+
+    Args:
+        df (pandas.DataFrame): Base pré-processada com colunas ``C``, ``PD``,
+            ``p`` e ``pi_unit``.
+        solution (tuple): Par ``(x, z)`` com os limites ótimos e o valor
+            objetivo retornados pelo solver.
+        l_min (float): Limite mínimo aceitável para oferta.
+        pd_ref (float): PD média máxima tolerada na carteira ofertada.
+
+    Returns:
+        tuple[pandas.DataFrame, float, float]: DataFrame com ``L_star``
+        ajustado, o valor objetivo recalculado e a PD média final.
+
+    Raises:
+        KeyError: Se faltarem as colunas ``C``, ``p`` ou ``pi_unit``.
+    """
     x, z = solution
 
     out = df.copy()
@@ -14,7 +51,8 @@ def postprocess(df, solution, l_min, pd_ref):
     if "C" not in out.columns:
         raise KeyError("Coluna obrigatoria ausente: C")
 
-    out["L_star"] = np.minimum(out["L_star"], out["C"].astype(float))
+    # Garante que o limite não excede a capacidade e nunca seja inferior a zero (evita limites negativos)
+    out["L_star"] = np.maximum(0.0, np.minimum(out["L_star"], out["C"].astype(float)))
 
     # Arredondar limites para o multiplo de 500 mais proximo, sem subir acima da capacidade
     step = 50.0
