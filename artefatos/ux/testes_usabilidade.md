@@ -10,6 +10,9 @@
 
 &emsp;Os testes foram realizados com 10 participantes s para a validação da solução, incluindo estudantes do segundo ano da turma de Adm Tech, professores e parceiros do projeto. Buscamos pessoas que não fossem extremamente técnicas e que tivessem maior proximidade com perspectivas de negócios e mercado, para aproximar o perfil dos testadores ao do usuário final da aplicação, especialmente alguém do time de políticas de crédito. Os testes seguiram roteiros estruturados para cada tarefa, permitindo uma avaliação geral das funcionalidades implementadas. As sessões foram conduzidas e acompanhadas pelos membros do grupo.
 
+&emsp;Os testes de usabilidade foram organizados com base nas principais funcionalidades da aplicação e nas **User Stories** definidas durante a etapa de levantamento de requisitos, descritas no documento *Entendimento da Experiência do Usuário*. As tarefas propostas buscam validar, na prática, se os fluxos implementados permitem que os usuários alcancem os objetivos previstos nas histórias de usuário, especialmente aqueles relacionados ao carregamento de bases, configuração de parâmetros, execução de simulações, análise dos resultados, exportação de informações e comparação de cenários. Dessa forma, os testes complementam a validação funcional da aplicação ao avaliar não apenas se as funcionalidades existem, mas também se podem ser utilizadas de forma intuitiva e eficiente pelo público-alvo.
+
+
 ### Coleta de Consentimento
 
 &emsp;Para garantir a ética e a privacidade dos participantes, o consentimento de cada usuário foi coletado por meio de um termo de consentimento pré-aprovado, conforme o [template do consentimento](https://docs.google.com/document/d/1dGIhlA665ttXDNlTPvhiZSq6LhSiYmb9/edit?usp=share_link&ouid=117624292360541108349&rtpof=true&sd=true).
@@ -17,6 +20,19 @@
 &emsp;Os termos de consentimento assinados não foram incluídos neste repositório GitHub para preservar a privacidade dos dados. Eles estão armazenados de forma segura em uma pasta no Google Drive, acessível através do seguinte link: [Termos de Consentimento](https://drive.google.com/drive/folders/1OQKUOlfH5j3pS-Xt9aKTxIIh2OkjqL6A?usp=sharing).
 
 
+### Relação entre os testes e as User Stories
+
+&emsp;Cada tarefa de usabilidade foi elaborada para validar uma ou mais **User Stories** definidas durante a etapa de levantamento de requisitos, descritas no documento *Entendimento da Experiência do Usuário*. Dessa forma, além de avaliar a experiência de uso da aplicação, os testes permitiram verificar se os requisitos funcionais levantados para as personas foram efetivamente atendidos pela solução desenvolvida.
+
+&emsp;Embora a funcionalidade de importação da base de clientes seja essencial para iniciar o fluxo da aplicação, ela não foi especificada como uma User Story independente. Por esse motivo, o primeiro teste teve como objetivo validar essa etapa inicial do uso da plataforma, enquanto os demais testes foram diretamente relacionados às User Stories definidas para o projeto.
+
+| **Teste** | **User Stories relacionadas** | **Objetivo da validação** |
+|:-----------|:------------------------------|:---------------------------|
+| **Teste 1 – Carregar uma base CSV** | — | Validar a funcionalidade de importação da base de clientes, etapa inicial necessária para utilização da aplicação, verificando se os usuários conseguem localizar o botão de upload e compreender o início do fluxo de execução. |
+| **Teste 2 – Configurar e executar uma simulação** | **US02, US03 e US07** | Validar a configuração dos parâmetros de risco e metas de produção, a execução do modelo de otimização e o acompanhamento do processamento da simulação. |
+| **Teste 3 – Validar e exportar resultados** | **US01, US04 e US05** | Avaliar a visualização dos indicadores da carteira, a interpretação dos resultados obtidos e a exportação das informações geradas pela simulação. |
+| **Teste 4 – Comparar dois cenários salvos** | **US06** | Verificar se os usuários conseguem localizar, selecionar e comparar diferentes cenários de forma autônoma. |
+| **Teste 5 – Ajustar parâmetros do modelo** | **US02 e US05 (Persona Auxiliar)** | Avaliar a facilidade de alterar parâmetros diretamente pela interface, garantindo autonomia ao usuário sem necessidade de alterações no código da aplicação. |
 
 ## Roteiro dos testes
 
