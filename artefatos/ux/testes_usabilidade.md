@@ -24,7 +24,7 @@
 
 &emsp;&emsp;Durante a evolução da aplicação, algumas tarefas inicialmente planejadas foram refinadas para representar melhor os fluxos finais implementados no sistema. Assim, determinados resultados de testes preliminares foram adaptados para os fluxos atualizados, preservando as observações relacionadas à experiência do usuário e à interação com funcionalidades equivalentes. No link a seguir é possivel acompanhar os testes na planilha utilizada para documentar as seções:
 
-[Testes de usabilidade - Panamericanos](https://docs.google.com/spreadsheets/d/1Z_uC-7eIeKyovolTDvZIpQJ6dfArI4wxMvEaWYEQdfI/edit?usp=sharing)
+[Testes de usabilidade - Panorama](https://docs.google.com/spreadsheets/d/1Z_uC-7eIeKyovolTDvZIpQJ6dfArI4wxMvEaWYEQdfI/edit?usp=sharing)
 
 ### **Teste 1: Carregar uma base CSV**
 
@@ -124,95 +124,13 @@ Etapas da tarefa:
 
 ## Tabulação dos testes
 
-&emsp;Com base nos testes realizados, abaixo são apresentados os resultados organizados por tarefa, detalhando o desempenho de cada participante e as principais dificuldades identificadas durante a execução das atividades propostas.
+&emsp;Com base nos testes realizados, na planilha são apresentados os resultados organizados por tarefa, detalhando o desempenho de cada participante e as principais dificuldades identificadas durante a execução das atividades propostas e a severidade de cada uma delas.
 
 &emsp;Para garantir a clareza e organização do procedimento, os resultados das tarefas foram registrados na tabela seguindo a seguinte classificação:
 * **Sucesso**: O participante conseguiu completar a tarefa de forma autônoma e sem erros significativos.
 * **Conseguiu com dificuldade**: O participante completou a tarefa, mas encontrou obstáculos, demorou mais que o esperado ou precisou de alguma pista/ajuda mínima para prosseguir.
 
-### **Tarefa 1: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 1 - Modelo de resultados da Tarefa 1</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-### **Tarefa 2: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 2 - Modelo de resultados da Tarefa 2</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-### **Tarefa 3: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 3 - Modelo de resultados da Tarefa 3</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-
-### **Tarefa 4: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 4 - Modelo de resultados da Tarefa 4</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-
-### **Tarefa 5: Modelo de preenchimento**
-
-<div align="center">
-<sub>Tabela 5 - Modelo de resultados da Tarefa 5</sub>
-
-| **#** | **Participante** | **Perfil** | **Resultado geral** | **Etapa 1** | **Etapa 2** | **Etapa 3** | **Etapa 4** |
-|---|---:|---|---|---|---|---|---|
-|1|Felipe Mosquetta|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|2|Cecilia Aboboreira|Perfil próximo ao usuário final da aplicação|Sucesso|Sucesso|Sucesso|Sucesso|Sucesso|
-|3|Hugo Montan|Estudante com visão de negócios|Preencher|Preencher|Preencher|Preencher|Preencher|
-|4|Gabriel Leon|Participante com experiência intermediária em tecnologia|Preencher|Preencher|Preencher|Preencher|Preencher|
-|5|Rodrigo Ferraz|Participante com perfil de validação funcional|Preencher|Preencher|Preencher|Preencher|Preencher|
-
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
-</div>
-
-
+[Testes de usabilidade - Panorama](https://docs.google.com/spreadsheets/d/1Z_uC-7eIeKyovolTDvZIpQJ6dfArI4wxMvEaWYEQdfI/edit?usp=sharing)
 
 
 
@@ -227,58 +145,149 @@ Etapas da tarefa:
 - Os participantes conseguiram interpretar os resultados apresentados sem necessidade de orientação constante.
 - Os elementos visuais e gráficos auxiliaram na compreensão dos impactos das alterações realizadas.
 
+## Mapas de calor dos testes
 
+&emsp;Além da observação direta dos participantes durante a execução das tarefas, também foram gerados mapas de calor para identificar os pontos de maior interação em cada fluxo da aplicação. Esses mapas permitiram compreender onde os usuários concentraram seus cliques e identificar possíveis inconsistências na interface.
+
+### **Teste 1: Carregar uma base de clientes**
+
+<div align="center">
+<img src="/assets/carregar_a_base_de_clientes.png" alt="Mapa de calor - Carregar uma base de clientes" width="700"><br>
+<sup>Figura 1 - Mapa de calor do Teste 1: Carregar uma base de clientes</sup>
+</div>
+
+&emsp;O mapa de calor evidencia uma melhoria necessária no fluxo inicial da aplicação. Antes de realizar o upload da base de clientes, parte dos usuários clicou primeiro em **Nova Execução**, presente no menu lateral, ou em **Ver Execuções**, disponível nos cartões da página inicial. Esse comportamento indica que o botão de upload não comunica de forma clara que representa o primeiro passo do processo, levando os usuários a acessar as telas de parametrização antes de adicionar uma base de clientes.
+
+### **Teste 2: Testar um cenário e interpretar o impacto**
+
+<div align="center">
+<img src="/assets/testar_um_cenario_e_interpretar_o_impacto.png" alt="Mapa de calor - Configuração do cenário" width="700"><br>
+<sup>Figura 2 - Mapa de calor do Teste 2 - Configuração do cenário</sup>
+</div>
+
+<div align="center">
+<img src="/assets/testar_um_cenario_e_interpretar_o_impacto_2.png" alt="Mapa de calor - Interpretação do impacto" width="700"><br>
+<sup>Figura 3 - Mapa de calor do Teste 2 - Interpretação do impacto</sup>
+</div>
+
+&emsp;Os mapas de calor mostram que os participantes conseguiram seguir o fluxo de configuração do cenário e interpretar os resultados sem dificuldades significativas, demonstrando que o fluxo foi compreendido pelos usuários.
+
+### **Teste 3: Salvar e recuperar um cenário**
+
+<div align="center">
+<img src="/assets/salvar_e_recuperar_um_cenario.png" alt="Mapa de calor - Salvar e recuperar um cenário" width="700"><br>
+<sup>Figura 4 - Mapa de calor do Teste 3: Salvar e recuperar um cenário</sup>
+</div>
+
+&emsp;O mapa de calor mostra que os participantes localizaram facilmente as funcionalidades de salvar e recuperar cenários. As interações ficaram concentradas nos controles esperados, indicando que esse fluxo foi executado de maneira intuitiva.
+
+### **Teste 4: Comparar duas políticas e gerar material para a liderança**
+
+<div align="center">
+<img src="/assets/comparar_duas_politicas_e_gerar material_para_a_lideranca.png" alt="Mapa de calor - Comparar duas políticas e gerar material para a liderança" width="700"><br>
+<sup>Figura 5 - Mapa de calor do Teste 4: Comparar duas políticas e gerar material para a liderança</sup>
+</div>
+
+&emsp;Durante a comparação entre políticas, os usuários concentraram seus cliques principalmente nos indicadores financeiros e nas opções de comparação. A distribuição das interações demonstra que os participantes compreenderam a organização da interface e conseguiram realizar a análise entre os cenários de forma eficiente.
 
 ## Lista de ações de melhoria
 
-&emsp;Com base nos resultados dos testes e no feedback qualitativo dos usuários, seguem abaixo exemplos de ações de melhoria que podem ser adaptadas conforme os achados reais da equipe:
+&emsp;Com base nos resultados dos testes e no feedback qualitativo dos usuários, foram identificadas oportunidades de melhoria para tornar a interface mais intuitiva, reduzir dúvidas durante a navegação e facilitar a interpretação das informações apresentadas.
 
-1. **Melhoria na visibilidade das ações principais** - Alta prioridade
+### 1. Melhoria na visibilidade das ações principais
 
-* **Problema e Reflexão**: Alguns participantes demoraram para localizar funcionalidades importantes como importação, execução e exportação.
-* **Solução**: Tornar botões mais destacados visualmente e utilizar ícones mais intuitivos.
+- **Gravidade:** Alta
+- **Tempo estimado de correção:** 4 horas
+- **Prioridade:** Alta
 
-2. **Aprimoramento do feedback do sistema** - Média prioridade
+* **Problema e Reflexão:** Alguns participantes demoraram para localizar funcionalidades importantes, principalmente o botão de upload da base de clientes. Em alguns casos, os usuários acessaram primeiro a tela de **Nova Execução** antes de realizar o upload, indicando que o fluxo inicial da aplicação não estava suficientemente claro.
+* **Solução:** Tornar o botão de upload mais destacado visualmente, utilizar ícones mais intuitivos e reforçar que o carregamento da base é o primeiro passo para iniciar uma nova execução.
 
-* **Problema e Reflexão**: Alguns usuários demonstraram incerteza durante carregamentos e processamentos.
-* **Solução**: Adicionar indicadores de carregamento e mensagens claras de sucesso.
+---
 
-3. **Simplificação do fluxo de navegação** - Média prioridade
+### 2. Aprimoramento do feedback do sistema
 
-* **Problema e Reflexão**: Alguns participantes precisaram revisitar telas para localizar funcionalidades.
-* **Solução**: Reorganizar menus e criar atalhos para ações frequentes.
+- **Gravidade:** Média
+- **Tempo estimado de correção:** 3 horas
+- **Prioridade:** Alta
 
-4. **Melhoria na interpretação dos indicadores** - Baixa prioridade
+* **Problema e Reflexão:** Alguns usuários demonstraram incerteza durante o carregamento da base e na configuração da execução, sem saber se o arquivo havia sido importado corretamente.
+* **Solução:** Adicionar indicadores de carregamento, mensagens claras de sucesso após o upload da base e informar visualmente qual base está sendo utilizada durante a execução e comparação de cenários.
 
-* **Problema e Reflexão**: Alguns resultados exigiram maior interpretação.
-* **Solução**: Adicionar descrições curtas e tooltips explicativos.
+---
 
+### 3. Simplificação do fluxo de navegação
+
+- **Gravidade:** Média
+- **Tempo estimado de correção:** 6 horas
+- **Prioridade:** Média
+
+* **Problema e Reflexão:** Alguns participantes precisaram revisitar telas para localizar funcionalidades e relataram excesso de espaçamento entre seções, exigindo rolagem desnecessária da página. Também houve dúvidas durante a comparação de cenários sobre qual base estava sendo utilizada.
+* **Solução:** Reorganizar menus, reduzir o espaçamento entre os componentes da interface, otimizar a disposição dos cards e deixar mais evidente a identificação da base e do cenário atualmente selecionados.
+
+---
+
+### 4. Melhoria na interpretação dos indicadores
+
+- **Gravidade:** Média
+- **Tempo estimado de correção:** 8 horas
+- **Prioridade:** Alta
+
+* **Problema e Reflexão:** Alguns indicadores e termos técnicos geraram dúvidas durante os testes. Foram observadas dificuldades para interpretar abreviações como **K** e **M**, compreender se determinados valores representavam porcentagens ou valores monetários, identificar o período da rentabilidade esperada e entender nomenclaturas como **PD Média**, **Bounded Simplex** e **OR-Tools**.
+* **Solução:** Padronizar a apresentação das métricas utilizando unidades e escalas explícitas, indicar períodos de referência quando necessário, revisar nomenclaturas para torná-las mais intuitivas e adicionar descrições curtas ou tooltips para explicar indicadores e termos técnicos.
+
+---
+
+### 5. Melhoria na configuração das simulações
+
+- **Gravidade:** Baixa
+- **Tempo estimado de correção:** 5 horas
+- **Prioridade:** Média
+
+* **Problema e Reflexão:** Durante os testes, alguns participantes sugeriram recursos que tornariam a configuração das simulações mais clara e flexível.
+* **Solução:** Permitir a seleção do câmbio por meio de uma lista suspensa, reforçar informações sobre o modelo utilizado na execução e tornar mais explícita a possibilidade de alterar a base carregada.
+
+---
+
+### 6. Padronização da apresentação dos resultados
+
+- **Gravidade:** Média
+- **Tempo estimado de correção:** 4 horas
+- **Prioridade:** Média
+
+* **Problema e Reflexão:** Alguns participantes relataram dificuldades para interpretar determinados indicadores apresentados nos cards, principalmente pela ausência de contexto sobre unidades, percentuais e escalas.
+* **Solução:** Padronizar a apresentação dos resultados utilizando percentuais, milhares e milhões de forma consistente, além de tornar os indicadores mais autoexplicativos, como substituir **"PD Média"** por **"Percentual médio de PD da carteira"** e reforçar descrições como **"Limite individual por cliente"**.
 
 ## Fotos dos testes
 
-&emsp;Caso a equipe deseje incluir registros visuais, esta seção pode reunir fotos do processo de teste, desde que haja autorização de uso de imagem e que informações pessoais sensíveis não sejam expostas.
+&emsp;Durante a realização dos testes, foram registradas fotos dos participantes interagindo com a aplicação. Essas imagens documentam o processo de teste e podem ser visualizadas abaixo:
 
 <div align="center">
 <table>
 <tr>
 <td align="center">
-<sup>Figura 1 - Inserir imagem de um participante realizando a Tarefa 1</sup>
+<img src="/assets/teste-1.jpeg" alt="Hugo durante teste" width="300"><br>
+<sup>Figura 6 - Hugo realizando testes da aplicação</sup>
 </td>
 <td align="center">
-<sup>Figura 2 - Inserir imagem de um participante realizando a Tarefa 1 ou Tarefa 2</sup>
+<img src="/assets/teste-2.jpeg" alt="Hugo durante teste" width="300"><br>
+<sup>Figura 7 - Hugo realizando testes da aplicação</sup>
 </td>
 </tr>
 <tr>
 <td align="center">
-<sup>Figura 3 - Inserir imagem de um participante interagindo com a interface</sup>
+<img src="/assets/teste-3.jpeg" alt="Rafael durante teste" width="300"><br>
+<sup>Figura 8 - Rafael realizando testes da aplicação</sup>
 </td>
 <td align="center">
-<sup>Figura 4 - Inserir imagem de apoio do processo de teste</sup>
+<img src="/assets/teste-4.jpeg" alt="Marcelo durante teste" width="300"><br>
+<sup>Figura 9 - Marcelo realizando testes da aplicação</sup>
 </td>
 </tr>
 <tr>
 <td align="center" colspan="2">
-<sup>Figura 5 - Inserir imagem adicional, se necessário</sup>
+<img src="/assets/teste-5.jpeg" alt="Natália durante teste" width="300"><br>
+<sup>Figura 10 - Natália realizando testes da aplicação</sup>
 </td>
 </tr>
 </table>
@@ -287,11 +296,12 @@ Etapas da tarefa:
 </div>
 
 
-
 ## Conclusão
 
-&emsp;Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo importação de dados, execução de simulações, análise de resultados e comparação de cenários. Além disso, os resultados demonstram que a solução pode ser avaliada de forma estruturada, permitindo identificar pontos fortes, fragilidades e oportunidades de melhoria ao longo do desenvolvimento.
+&emsp;Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo o carregamento de bases de clientes, a configuração e execução de simulações, a análise dos resultados e a comparação de cenários. De forma geral, os participantes conseguiram concluir as tarefas propostas, indicando que a solução apresenta um fluxo de navegação consistente e atende aos objetivos funcionais definidos para o projeto.
 
-&emsp;As melhorias identificadas tendem a ser incrementais e focadas em aspectos específicos da experiência, como clareza de formulários, compreensão da navegação, leitura das informações e visibilidade de ações importantes. O registro desses achados contribui para orientar as próximas iterações e tornar a solução mais intuitiva e eficiente.
+&emsp;Além de confirmar a eficácia das funcionalidades implementadas, os testes evidenciaram oportunidades de aprimoramento relacionadas principalmente à clareza da interface. As observações dos participantes e a análise dos mapas de calor permitiram identificar pontos específicos, como a necessidade de tornar o fluxo inicial de upload mais intuitivo, melhorar a apresentação dos indicadores, esclarecer termos técnicos por meio de descrições ou tooltips e aperfeiçoar a organização visual da interface.
 
-&emsp;O processo de teste validou também a importância de conduzir avaliações de usabilidade com usuários reais. Os resultados obtidos com usuários serão fundamentais para as próximas iterações do desenvolvimento da aplicação, garantindo que o refinamento contínuo seja centrado nas necessidades e na experiência das personas.
+&emsp;Os resultados obtidos servem como direcionamento para as próximas iterações do desenvolvimento, priorizando melhorias que reduzam ambiguidades, facilitem a interpretação das informações e proporcionem uma experiência de uso mais intuitiva. As ações propostas serão incorporadas ao planejamento de evolução da aplicação, contribuindo para aumentar sua usabilidade e eficiência.
+
+&emsp;Por fim, a realização dos testes reforçou a importância de envolver usuários representativos durante o desenvolvimento do sistema. O feedback qualitativo e quantitativo coletado permitiu validar decisões de projeto e identificar oportunidades de evolução que dificilmente seriam percebidas apenas pela equipe de desenvolvimento, fortalecendo o processo de construção de uma solução centrada nas necessidades dos usuários finais.
