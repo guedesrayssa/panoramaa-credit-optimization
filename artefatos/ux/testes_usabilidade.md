@@ -1,28 +1,28 @@
 # Testes de usabilidade
 
-&emsp;Este documento apresenta os testes de usabilidade realizados para avaliar a aplicação desenvolvida no projeto. O objetivo foi analisar a clareza, a navegação e a eficácia da solução a partir da interação de usuários com perfis próximos ao público esperado.
+Este documento apresenta os testes de usabilidade realizados para avaliar a aplicação desenvolvida no projeto. O objetivo foi analisar a clareza, a navegação e a eficácia da solução a partir da interação de usuários com perfis próximos ao público esperado.
 
-&emsp;Durante o desenvolvimento dos testes, foram seguidas as melhores práticas de pesquisa de usuários em campo, conforme descrito no artigo de [dicas de usabilidade](https://www.nngroup.com/articles/tips-user-research-field/). Com esse conhecimento, foi realizada uma preparação do roteiro de testes, escolha dos participantes representativos, condução estruturada das sessões e análise dos resultados obtidos.
+Durante o desenvolvimento dos testes, foram seguidas as melhores práticas de pesquisa de usuários em campo, conforme descrito no artigo de [dicas de usabilidade](https://www.nngroup.com/articles/tips-user-research-field/). Com esse conhecimento, foi realizada uma preparação do roteiro de testes, escolha dos participantes representativos, condução estruturada das sessões e análise dos resultados obtidos.
 
 ## Introdução
 
-&emsp;Os testes de usabilidade foram organizados com base nas principais funcionalidades da aplicação e nas User Stories definidas pela equipe. As tarefas selecionadas buscam verificar se a solução atende às necessidades dos usuários mapeados no projeto e se os fluxos principais podem ser executados com clareza e autonomia.
+Os testes de usabilidade foram organizados com base nas principais funcionalidades da aplicação e nas User Stories definidas pela equipe. As tarefas selecionadas buscam verificar se a solução atende às necessidades dos usuários mapeados no projeto e se os fluxos principais podem ser executados com clareza e autonomia.
 
-&emsp;Os testes foram realizados com públicos relevantes para a validação da solução, incluindo estudantes do segundo ano da turma de Adm Tech, professores e parceiros do projeto. Buscamos pessoas que não fossem extremamente técnicas e que tivessem maior proximidade com perspectivas de negócios e mercado, para aproximar o perfil dos testadores ao do usuário final da aplicação, especialmente alguém do time de políticas de crédito. Os testes seguiram roteiros estruturados para cada tarefa, permitindo uma avaliação geral das funcionalidades implementadas. As sessões foram conduzidas e acompanhadas pelos membros do grupo.
+Os testes foram realizados com públicos relevantes para a validação da solução, incluindo estudantes do segundo ano da turma de Adm Tech, professores e parceiros do projeto. Buscamos pessoas que não fossem extremamente técnicas e que tivessem maior proximidade com perspectivas de negócios e mercado, para aproximar o perfil dos testadores ao do usuário final da aplicação, especialmente alguém do time de políticas de crédito. Os testes seguiram roteiros estruturados para cada tarefa, permitindo uma avaliação geral das funcionalidades implementadas. As sessões foram conduzidas e acompanhadas pelos membros do grupo.
 
 ### Coleta de Consentimento
 
-&emsp;Para garantir a ética e a privacidade dos participantes, o consentimento de cada usuário foi coletado por meio de um termo de consentimento pré-aprovado, conforme o [template do consentimento](https://docs.google.com/document/d/1dGIhlA665ttXDNlTPvhiZSq6LhSiYmb9/edit?usp=share_link&ouid=117624292360541108349&rtpof=true&sd=true).
+Para garantir a ética e a privacidade dos participantes, o consentimento de cada usuário foi coletado por meio de um termo de consentimento pré-aprovado, conforme o [template do consentimento](https://docs.google.com/document/d/1dGIhlA665ttXDNlTPvhiZSq6LhSiYmb9/edit?usp=share_link&ouid=117624292360541108349&rtpof=true&sd=true).
 
-&emsp;Os termos de consentimento assinados não foram incluídos neste repositório GitHub para preservar a privacidade dos dados. Eles estão armazenados de forma segura em uma pasta no Google Drive, acessível através do seguinte link: [Termos de Consentimento](https://drive.google.com/drive/folders/1OQKUOlfH5j3pS-Xt9aKTxIIh2OkjqL6A?usp=sharing).
+Os termos de consentimento assinados não foram incluídos neste repositório GitHub para preservar a privacidade dos dados. Eles estão armazenados de forma segura em uma pasta no Google Drive, acessível através do seguinte link: [Termos de Consentimento](https://drive.google.com/drive/folders/1OQKUOlfH5j3pS-Xt9aKTxIIh2OkjqL6A?usp=sharing).
 
 
 
 ## Roteiro dos testes
 
-&emsp;Para o desenvolvimento dos testes foi elaborado um roteiro com a sequência de ações planejadas, explicação do objetivo de cada etapa e metodologia utilizada, estruturando a execução dos testes de forma consistente.
+Para o desenvolvimento dos testes foi elaborado um roteiro com a sequência de ações planejadas, explicação do objetivo de cada etapa e metodologia utilizada, estruturando a execução dos testes de forma consistente.
 
-&emsp;&emsp;Durante a evolução da aplicação, algumas tarefas inicialmente planejadas foram refinadas para representar melhor os fluxos finais implementados no sistema. Assim, determinados resultados de testes preliminares foram adaptados para os fluxos atualizados, preservando as observações relacionadas à experiência do usuário e à interação com funcionalidades equivalentes. No link a seguir é possivel acompanhar os testes na planilha utilizada para documentar as seções:
+Durante a evolução da aplicação, algumas tarefas inicialmente planejadas foram refinadas para representar melhor os fluxos finais implementados no sistema. Assim, determinados resultados de testes preliminares foram adaptados para os fluxos atualizados, preservando as observações relacionadas à experiência do usuário e à interação com funcionalidades equivalentes. No link a seguir é possivel acompanhar os testes na planilha utilizada para documentar as seções:
 
 [Testes de usabilidade - Panorama](https://docs.google.com/spreadsheets/d/1Z_uC-7eIeKyovolTDvZIpQJ6dfArI4wxMvEaWYEQdfI/edit?usp=sharing)
 
@@ -124,9 +124,9 @@ Etapas da tarefa:
 
 ## Tabulação dos testes
 
-&emsp;Com base nos testes realizados, na planilha são apresentados os resultados organizados por tarefa, detalhando o desempenho de cada participante e as principais dificuldades identificadas durante a execução das atividades propostas e a severidade de cada uma delas.
+Com base nos testes realizados, na planilha são apresentados os resultados organizados por tarefa, detalhando o desempenho de cada participante e as principais dificuldades identificadas durante a execução das atividades propostas e a severidade de cada uma delas.
 
-&emsp;Para garantir a clareza e organização do procedimento, os resultados das tarefas foram registrados na tabela seguindo a seguinte classificação:
+Para garantir a clareza e organização do procedimento, os resultados das tarefas foram registrados na tabela seguindo a seguinte classificação:
 * **Sucesso**: O participante conseguiu completar a tarefa de forma autônoma e sem erros significativos.
 * **Conseguiu com dificuldade**: O participante completou a tarefa, mas encontrou obstáculos, demorou mais que o esperado ou precisou de alguma pista/ajuda mínima para prosseguir.
 
@@ -136,7 +136,7 @@ Etapas da tarefa:
 
 ## Análise dos resultados
 
-&emsp;Neste momento final de aprimoramento do produto, ter realizado essas rodadas de testes de usabilidade foi essencial para o grupo entender quais seriam os pontos a serem refinados e focar nesse tipo de desenvolvimento. Com isso, a análise dos resultados dos testes revelou informações importantes sobre a usabilidade da aplicação. De forma geral, as funcionalidades principais estão funcionando adequadamente, mas foram identificadas oportunidades de melhoria em aspectos específicos da interface e experiência do usuário.
+Neste momento final de aprimoramento do produto, ter realizado essas rodadas de testes de usabilidade foi essencial para o grupo entender quais seriam os pontos a serem refinados e focar nesse tipo de desenvolvimento. Com isso, a análise dos resultados dos testes revelou informações importantes sobre a usabilidade da aplicação. De forma geral, as funcionalidades principais estão funcionando adequadamente, mas foram identificadas oportunidades de melhoria em aspectos específicos da interface e experiência do usuário.
 
 ### **Pontos Positivos Identificados**
 
@@ -147,7 +147,7 @@ Etapas da tarefa:
 
 ## Mapas de calor dos testes
 
-&emsp;Além da observação direta dos participantes durante a execução das tarefas, também foram gerados mapas de calor para identificar os pontos de maior interação em cada fluxo da aplicação. Esses mapas permitiram compreender onde os usuários concentraram seus cliques e identificar possíveis inconsistências na interface.
+Além da observação direta dos participantes durante a execução das tarefas, também foram gerados mapas de calor para identificar os pontos de maior interação em cada fluxo da aplicação. Esses mapas permitiram compreender onde os usuários concentraram seus cliques e identificar possíveis inconsistências na interface.
 
 ### **Teste 1: Carregar uma base de clientes**
 
@@ -156,7 +156,7 @@ Etapas da tarefa:
 <sup>Figura 1 - Mapa de calor do Teste 1: Carregar uma base de clientes</sup>
 </div>
 
-&emsp;O mapa de calor evidencia uma melhoria necessária no fluxo inicial da aplicação. Antes de realizar o upload da base de clientes, parte dos usuários clicou primeiro em **Nova Execução**, presente no menu lateral, ou em **Ver Execuções**, disponível nos cartões da página inicial. Esse comportamento indica que o botão de upload não comunica de forma clara que representa o primeiro passo do processo, levando os usuários a acessar as telas de parametrização antes de adicionar uma base de clientes.
+O mapa de calor evidencia uma melhoria necessária no fluxo inicial da aplicação. Antes de realizar o upload da base de clientes, parte dos usuários clicou primeiro em **Nova Execução**, presente no menu lateral, ou em **Ver Execuções**, disponível nos cartões da página inicial. Esse comportamento indica que o botão de upload não comunica de forma clara que representa o primeiro passo do processo, levando os usuários a acessar as telas de parametrização antes de adicionar uma base de clientes.
 
 ### **Teste 2: Testar um cenário e interpretar o impacto**
 
@@ -170,7 +170,7 @@ Etapas da tarefa:
 <sup>Figura 3 - Mapa de calor do Teste 2 - Interpretação do impacto</sup>
 </div>
 
-&emsp;Os mapas de calor mostram que os participantes conseguiram seguir o fluxo de configuração do cenário e interpretar os resultados sem dificuldades significativas, demonstrando que o fluxo foi compreendido pelos usuários.
+Os mapas de calor mostram que os participantes conseguiram seguir o fluxo de configuração do cenário e interpretar os resultados sem dificuldades significativas, demonstrando que o fluxo foi compreendido pelos usuários.
 
 ### **Teste 3: Salvar e recuperar um cenário**
 
@@ -179,7 +179,7 @@ Etapas da tarefa:
 <sup>Figura 4 - Mapa de calor do Teste 3: Salvar e recuperar um cenário</sup>
 </div>
 
-&emsp;O mapa de calor mostra que os participantes localizaram facilmente as funcionalidades de salvar e recuperar cenários. As interações ficaram concentradas nos controles esperados, indicando que esse fluxo foi executado de maneira intuitiva.
+O mapa de calor mostra que os participantes localizaram facilmente as funcionalidades de salvar e recuperar cenários. As interações ficaram concentradas nos controles esperados, indicando que esse fluxo foi executado de maneira intuitiva.
 
 ### **Teste 4: Comparar duas políticas e gerar material para a liderança**
 
@@ -188,11 +188,11 @@ Etapas da tarefa:
 <sup>Figura 5 - Mapa de calor do Teste 4: Comparar duas políticas e gerar material para a liderança</sup>
 </div>
 
-&emsp;Durante a comparação entre políticas, os usuários concentraram seus cliques principalmente nos indicadores financeiros e nas opções de comparação. A distribuição das interações demonstra que os participantes compreenderam a organização da interface e conseguiram realizar a análise entre os cenários de forma eficiente.
+Durante a comparação entre políticas, os usuários concentraram seus cliques principalmente nos indicadores financeiros e nas opções de comparação. A distribuição das interações demonstra que os participantes compreenderam a organização da interface e conseguiram realizar a análise entre os cenários de forma eficiente.
 
 ## Lista de ações de melhoria
 
-&emsp;Com base nos resultados dos testes e no feedback qualitativo dos usuários, foram identificadas oportunidades de melhoria para tornar a interface mais intuitiva, reduzir dúvidas durante a navegação e facilitar a interpretação das informações apresentadas.
+Com base nos resultados dos testes e no feedback qualitativo dos usuários, foram identificadas oportunidades de melhoria para tornar a interface mais intuitiva, reduzir dúvidas durante a navegação e facilitar a interpretação das informações apresentadas.
 
 ### 1. Melhoria na visibilidade das ações principais
 
@@ -247,6 +247,11 @@ Etapas da tarefa:
 * **Problema e Reflexão:** Durante os testes, alguns participantes sugeriram recursos que tornariam a configuração das simulações mais clara e flexível.
 * **Solução:** Permitir a seleção do câmbio por meio de uma lista suspensa, reforçar informações sobre o modelo utilizado na execução e tornar mais explícita a possibilidade de alterar a base carregada.
 
+
+
+Conforme os feedbacks apontados durantes os testes, a equipe começou a trabalhar em melhorias incrementais, priorizando ajustes que impactam diretamente a experiência do usuário e a eficiência da aplicação. Começamos redesenhando a interface de upload, tornando o botão mais visível e adicionando uma mensagem de confirmação clara após o carregamento bem-sucedido, tornando a primeira etapa, obrigatória, para a continuidade da execução da simulação.
+
+
 ---
 
 ### 6. Padronização da apresentação dos resultados
@@ -260,7 +265,7 @@ Etapas da tarefa:
 
 ## Fotos dos testes
 
-&emsp;Durante a realização dos testes, foram registradas fotos dos participantes interagindo com a aplicação. Essas imagens documentam o processo de teste e podem ser visualizadas abaixo:
+Durante a realização dos testes, foram registradas fotos dos participantes interagindo com a aplicação. Essas imagens documentam o processo de teste e podem ser visualizadas abaixo:
 
 <div align="center">
 <table>
@@ -298,10 +303,10 @@ Etapas da tarefa:
 
 ## Conclusão
 
-&emsp;Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo o carregamento de bases de clientes, a configuração e execução de simulações, a análise dos resultados e a comparação de cenários. De forma geral, os participantes conseguiram concluir as tarefas propostas, indicando que a solução apresenta um fluxo de navegação consistente e atende aos objetivos funcionais definidos para o projeto.
+Os testes de usabilidade realizados permitiram validar os principais fluxos da aplicação, incluindo o carregamento de bases de clientes, a configuração e execução de simulações, a análise dos resultados e a comparação de cenários. De forma geral, os participantes conseguiram concluir as tarefas propostas, indicando que a solução apresenta um fluxo de navegação consistente e atende aos objetivos funcionais definidos para o projeto.
 
-&emsp;Além de confirmar a eficácia das funcionalidades implementadas, os testes evidenciaram oportunidades de aprimoramento relacionadas principalmente à clareza da interface. As observações dos participantes e a análise dos mapas de calor permitiram identificar pontos específicos, como a necessidade de tornar o fluxo inicial de upload mais intuitivo, melhorar a apresentação dos indicadores, esclarecer termos técnicos por meio de descrições ou tooltips e aperfeiçoar a organização visual da interface.
+Além de confirmar a eficácia das funcionalidades implementadas, os testes evidenciaram oportunidades de aprimoramento relacionadas principalmente à clareza da interface. As observações dos participantes e a análise dos mapas de calor permitiram identificar pontos específicos, como a necessidade de tornar o fluxo inicial de upload mais intuitivo, melhorar a apresentação dos indicadores, esclarecer termos técnicos por meio de descrições ou tooltips e aperfeiçoar a organização visual da interface.
 
-&emsp;Os resultados obtidos servem como direcionamento para as próximas iterações do desenvolvimento, priorizando melhorias que reduzam ambiguidades, facilitem a interpretação das informações e proporcionem uma experiência de uso mais intuitiva. As ações propostas serão incorporadas ao planejamento de evolução da aplicação, contribuindo para aumentar sua usabilidade e eficiência.
+Os resultados obtidos servem como direcionamento para as próximas iterações do desenvolvimento, priorizando melhorias que reduzam ambiguidades, facilitem a interpretação das informações e proporcionem uma experiência de uso mais intuitiva. As ações propostas serão incorporadas ao planejamento de evolução da aplicação, contribuindo para aumentar sua usabilidade e eficiência.
 
-&emsp;Por fim, a realização dos testes reforçou a importância de envolver usuários representativos durante o desenvolvimento do sistema. O feedback qualitativo e quantitativo coletado permitiu validar decisões de projeto e identificar oportunidades de evolução que dificilmente seriam percebidas apenas pela equipe de desenvolvimento, fortalecendo o processo de construção de uma solução centrada nas necessidades dos usuários finais.
+Por fim, a realização dos testes reforçou a importância de envolver usuários representativos durante o desenvolvimento do sistema. O feedback qualitativo e quantitativo coletado permitiu validar decisões de projeto e identificar oportunidades de evolução que dificilmente seriam percebidas apenas pela equipe de desenvolvimento, fortalecendo o processo de construção de uma solução centrada nas necessidades dos usuários finais.
