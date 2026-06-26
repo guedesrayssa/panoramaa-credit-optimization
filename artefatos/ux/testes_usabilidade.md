@@ -6,12 +6,14 @@ Durante o desenvolvimento dos testes, foram seguidas as melhores práticas de pe
 
 ## Introdução
 
-Os testes de usabilidade foram organizados com base nas principais funcionalidades da aplicação e nas User Stories definidas pela equipe. As tarefas selecionadas buscam verificar se a solução atende às necessidades dos usuários mapeados no projeto e se os fluxos principais podem ser executados com clareza e autonomia.
-
-&emsp;Os testes foram realizados com 10 participantes s para a validação da solução, incluindo estudantes do segundo ano da turma de Adm Tech, professores e parceiros do projeto. Buscamos pessoas que não fossem extremamente técnicas e que tivessem maior proximidade com perspectivas de negócios e mercado, para aproximar o perfil dos testadores ao do usuário final da aplicação, especialmente alguém do time de políticas de crédito. 
-
 &emsp;Os testes de usabilidade foram organizados com base nas principais funcionalidades da aplicação e nas **User Stories** definidas durante a etapa de levantamento de requisitos, descritas no documento *Entendimento da Experiência do Usuário*. As tarefas propostas buscam validar, na prática, se os fluxos implementados permitem que os usuários alcancem os objetivos previstos nas histórias de usuário, especialmente aqueles relacionados ao carregamento de bases, configuração de parâmetros, execução de simulações, análise dos resultados, exportação de informações e comparação de cenários. Dessa forma, os testes complementam a validação funcional da aplicação ao avaliar não apenas se as funcionalidades existem, mas também se podem ser utilizadas de forma intuitiva e eficiente pelo público-alvo.
 
+&emsp;Os testes foram realizados com oito participantes para a validação da solução, incluindo estudantes do segundo ano da turma de Adm Tech, professores e parceiros do projeto. Buscamos pessoas que não fossem extremamente técnicas e que tivessem maior proximidade com perspectivas de negócios e mercado, para aproximar o perfil dos testadores ao do usuário final da aplicação, especialmente alguém do time de políticas de crédito. 
+
+
+## Metodologia
+
+Os testes foram realizados individualmente com participantes compatíveis com os usuários finais do projeto. Cada participante recebeu apenas o objetivo da tarefa, sem instruções sobre como executá-la, enquanto um avaliador observava a interação e registrava dificuldades, dúvidas e ocorrências. Ao final de cada sessão também foram coletadas sugestões de melhoria. Cada sessão teve duração aproximada de 15 minutos.
 
 ### Coleta de Consentimento
 
@@ -320,7 +322,7 @@ Durante a realização dos testes, foram registradas fotos dos participantes int
 </tr>
 </table>
 
-<sup>Fonte: Material produzido pelos autores (2025)</sup>
+<sup>Fonte: Material produzido pelos autores (2026)</sup>
 </div>
 
 
