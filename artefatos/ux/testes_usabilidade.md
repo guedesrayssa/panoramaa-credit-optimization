@@ -145,7 +145,50 @@ Etapas da tarefa:
 - Os participantes conseguiram interpretar os resultados apresentados sem necessidade de orientação constante.
 - Os elementos visuais e gráficos auxiliaram na compreensão dos impactos das alterações realizadas.
 
+## Mapas de calor dos testes
 
+&emsp;Além da observação direta dos participantes durante a execução das tarefas, também foram gerados mapas de calor para identificar os pontos de maior interação em cada fluxo da aplicação. Esses mapas permitiram compreender onde os usuários concentraram seus cliques e identificar possíveis inconsistências na interface.
+
+### **Teste 1: Carregar uma base de clientes**
+
+<div align="center">
+<img src="/assets/carregar_a_base_de_clientes.png" alt="Mapa de calor - Carregar uma base de clientes" width="700"><br>
+<sup>Figura X - Mapa de calor do Teste 1: Carregar uma base de clientes</sup>
+</div>
+
+&emsp;O mapa de calor evidencia uma melhoria necessária no fluxo inicial da aplicação. Antes de realizar o upload da base de clientes, parte dos usuários clicou primeiro em **Nova Execução**, presente no menu lateral, ou em **Ver Execuções**, disponível nos cartões da página inicial. Esse comportamento indica que o botão de upload não comunica de forma clara que representa o primeiro passo do processo, levando os usuários a acessar as telas de parametrização antes de adicionar uma base de clientes.
+
+### **Teste 2: Testar um cenário e interpretar o impacto**
+
+<div align="center">
+<img src="/assets/testar_um_cenario_e_interpretar_o_impacto.png" alt="Mapa de calor - Configuração do cenário" width="700"><br>
+<sup>Figura X - Mapa de calor do Teste 2 - Configuração do cenário</sup>
+</div>
+
+<div align="center">
+<img src="/assets/testar_um_cenario_e_interpretar_o_impacto_2.png" alt="Mapa de calor - Interpretação do impacto" width="700"><br>
+<sup>Figura X - Mapa de calor do Teste 2 - Interpretação do impacto</sup>
+</div>
+
+&emsp;Os mapas de calor mostram que os participantes conseguiram seguir o fluxo de configuração do cenário e interpretar os resultados sem dificuldades significativas, demonstrando que o fluxo foi compreendido pelos usuários.
+
+### **Teste 3: Salvar e recuperar um cenário**
+
+<div align="center">
+<img src="/assets/salvar_e_recuperar_um_cenario.png" alt="Mapa de calor - Salvar e recuperar um cenário" width="700"><br>
+<sup>Figura X - Mapa de calor do Teste 3: Salvar e recuperar um cenário</sup>
+</div>
+
+&emsp;O mapa de calor mostra que os participantes localizaram facilmente as funcionalidades de salvar e recuperar cenários. As interações ficaram concentradas nos controles esperados, indicando que esse fluxo foi executado de maneira intuitiva.
+
+### **Teste 4: Comparar duas políticas e gerar material para a liderança**
+
+<div align="center">
+<img src="/assets/comparar_duas_politicas_e_gerar material_para_a_lideranca.png" alt="Mapa de calor - Comparar duas políticas e gerar material para a liderança" width="700"><br>
+<sup>Figura X - Mapa de calor do Teste 4: Comparar duas políticas e gerar material para a liderança</sup>
+</div>
+
+&emsp;Durante a comparação entre políticas, os usuários concentraram seus cliques principalmente nos indicadores financeiros e nas opções de comparação. A distribuição das interações demonstra que os participantes compreenderam a organização da interface e conseguiram realizar a análise entre os cenários de forma eficiente.
 
 ## Lista de ações de melhoria
 
