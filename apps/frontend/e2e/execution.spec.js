@@ -23,17 +23,20 @@ test.describe('Nova Execução — formulário de dois passos', () => {
     await page.getByText('Nova Execução').click();
   });
 
+  /** Verifica que o passo 1 exibe o formulário de parâmetros e o botão "Próximo →". */
   test('exibe o formulário de parâmetros no passo 1', async ({ page }) => {
     await expect(page.getByText('Próximo →')).toBeVisible();
     // Campos principais do passo 1
     await expect(page.getByText(/Inadimplência|interchange|Utilização/i).first()).toBeVisible();
   });
 
+  /** Verifica que clicar em "Próximo →" avança para o passo 2 (botão "Executar Solver →"). */
   test('avança para passo 2 ao clicar em "Próximo →"', async ({ page }) => {
     await page.getByRole('button', { name: 'Próximo →' }).click();
     await expect(page.getByRole('button', { name: 'Executar Solver →' })).toBeVisible();
   });
 
+  /** Verifica que submeter a execução exibe um indicador de progresso/loading. */
   test('exibe tela de loading após submeter execução', async ({ page }) => {
     await page.getByRole('button', { name: 'Próximo →' }).click();
     await page.getByRole('button', { name: 'Executar Solver →' }).click();
@@ -49,6 +52,7 @@ test.describe('Nova Execução — integração completa com backend', () => {
     await page.getByText('Nova Execução').click();
   });
 
+  /** Verifica que, após a execução concluir, a tela de Resultados é exibida. */
   test('navega para Resultados após execução concluída', async ({ page }) => {
     // Submete o formulário com os valores padrão
     await page.getByRole('button', { name: 'Próximo →' }).click();
@@ -59,6 +63,7 @@ test.describe('Nova Execução — integração completa com backend', () => {
     await expect(page.getByText('Resultados', { exact: true })).toBeVisible({ timeout: 45_000 });
   });
 
+  /** Verifica que, após a conclusão, exatamente um POST /comparisons é disparado ao backend. */
   test('após conclusão, POST /comparisons é disparado para o backend', async ({ page, request }) => {
     // Interceptar chamadas ao backend para verificar que a comparação foi criada
     const comparisonRequests = [];
@@ -78,6 +83,7 @@ test.describe('Nova Execução — integração completa com backend', () => {
     expect(comparisonRequests).toHaveLength(1);
   });
 
+  /** Verifica que o corpo do POST /comparisons inclui um primary_execucao_id numérico e positivo. */
   test('o POST /comparisons inclui primary_execucao_id', async ({ page }) => {
     let comparisonBody = null;
     page.on('request', (req) => {
@@ -95,6 +101,7 @@ test.describe('Nova Execução — integração completa com backend', () => {
     expect(comparisonBody.primary_execucao_id).toBeGreaterThan(0);
   });
 
+  /** Verifica que a comparação fica registrada no localStorage (execucao_id → comparacao_id) após a execução. */
   test('comparação fica registrada no localStorage após execução', async ({ page }) => {
     await page.getByRole('button', { name: 'Próximo →' }).click();
     await page.getByRole('button', { name: 'Executar Solver →' }).click();

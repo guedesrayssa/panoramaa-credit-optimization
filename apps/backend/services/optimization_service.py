@@ -1,9 +1,47 @@
+"""Módulo de serviço de otimização (geração mock de resultados).
+
+Este módulo é responsável por:
+- Produzir um conjunto de resultados sintéticos por cliente para uma execução
+- Derivar métricas de crédito (PD recalibrada, faixa de PD, lucros) de forma
+  determinística para fins de desenvolvimento e teste
+- Classificar clientes em elegíveis/aprovados e atribuir motivo de rejeição
+
+Exemplo de uso:
+    >>> service = OptimizationService()
+    >>> resultados = await service.run_optimization(execucao_id=1, parametros={"mock_total_clientes": 10})
+"""
+
 from decimal import Decimal
 from typing import Any
 
 
 class OptimizationService:
+    """Gera resultados mock de otimização por cliente.
+
+    Esta classe produz dados sintéticos e determinísticos de otimização de
+    crédito, usados como substituto do solver real em ambientes de
+    desenvolvimento e teste. Não possui dependências externas injetadas.
+    """
+
     async def run_optimization(self, execucao_id: int, parametros: dict[str, Any]) -> list[dict[str, Any]]:
+        """Gera resultados sintéticos por cliente para uma execução.
+
+        Constrói uma lista determinística de resultados, calculando PD
+        original e recalibrada, elegibilidade, aprovação, valores de lucro
+        (LP e realizado) e o motivo de rejeição quando aplicável. O número de
+        clientes é limitado ao intervalo [1, 100] para manter cargas mock
+        razoáveis.
+
+        Args:
+            execucao_id (int): ID da execução à qual os resultados pertencem.
+            parametros (dict[str, Any]): Parâmetros da otimização; usa
+                'mock_total_clientes' (int) para o número de clientes e 'lgd'
+                para a Loss Given Default aplicada a cada linha.
+
+        Returns:
+            list[dict[str, Any]]: Lista de resultados por cliente, cada um com
+            métricas de crédito e classificação de aprovação.
+        """
         total = int(parametros.get("mock_total_clientes", 5))
         total = max(1, min(total, 100))
         rows: list[dict[str, Any]] = []
@@ -55,6 +93,14 @@ class OptimizationService:
 
     @staticmethod
     def _faixa_pd(value: Decimal) -> str:
+        """Classifica um valor de PD recalibrada em faixa de risco.
+
+        Args:
+            value (Decimal): Probabilidade de default recalibrada.
+
+        Returns:
+            str: Faixa de risco: 'baixa' (< 0.03), 'media' (< 0.08) ou 'alta'.
+        """
         if value < Decimal("0.03000000"):
             return "baixa"
         if value < Decimal("0.08000000"):

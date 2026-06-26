@@ -1,3 +1,12 @@
+"""Módulo do solver de programação linear baseado no OR-Tools (GLOP).
+
+Este módulo é responsável por:
+- Adaptar o solver GLOP do Google OR-Tools ao contrato BaseSolver
+- Montar o modelo de programação linear (variáveis, restrições e objetivo)
+  a partir das entradas padronizadas
+- Medir o tempo de resolução e normalizar a saída em um SolverResult
+"""
+
 import time
 from ortools.linear_solver import pywraplp
 
@@ -10,9 +19,40 @@ _RHS_EPSILON = 1e-6
 
 
 class ORToolsSolver(BaseSolver):
+    """Solver de programação linear baseado no OR-Tools (backend GLOP).
+
+    Implementação concreta de BaseSolver que utiliza o solver GLOP do Google
+    OR-Tools para resolver problemas de maximização linear contínuos.
+
+    Attributes:
+        nome (str): Identificador do solver ('or_tools').
+    """
+
     nome = "or_tools"
 
     def solve(self, c, A, b, bounds, **kwargs) -> SolverResult:
+        """Resolve o problema de programação linear usando o GLOP do OR-Tools.
+
+        Monta o modelo criando uma variável contínua por coluna (respeitando
+        seus limites), adicionando uma restrição do tipo A·x <= b por linha e
+        configurando a função objetivo para maximização. Em seguida resolve o
+        modelo, mede o tempo de execução e mapeia o código de status do
+        OR-Tools para um rótulo textual padronizado.
+
+        Args:
+            c: Vetor de coeficientes da função objetivo.
+            A: Matriz de coeficientes das restrições.
+            b: Vetor de termos independentes (lado direito) das restrições.
+            bounds: Limites inferior e superior de cada variável de decisão,
+                no formato [(lower, upper), ...].
+            **kwargs: Parâmetros adicionais (não utilizados por este solver).
+
+        Returns:
+            SolverResult: Resultado da resolução, contendo o vetor solução, o
+            valor da função objetivo, o número de iterações, o tempo gasto em
+            milissegundos e o status mapeado ('OPTIMAL', 'FEASIBLE',
+            'INFEASIBLE', 'UNBOUNDED' ou 'UNKNOWN').
+        """
         solver = pywraplp.Solver.CreateSolver("GLOP")
         n = len(c)
 

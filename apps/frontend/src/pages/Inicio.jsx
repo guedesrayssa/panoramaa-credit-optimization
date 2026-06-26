@@ -1,8 +1,26 @@
+/**
+ * @file Página inicial (dashboard) com a visão geral da última otimização.
+ *
+ * Responsável por:
+ * - Buscar os dados do dashboard da execução mais recente
+ * - Calcular e exibir KPIs da carteira (inadimplência, aprovados, limites, ROI)
+ * - Oferecer cartões de acesso rápido às demais áreas do app
+ */
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import Divider from '../components/Divider';
 import './Inicio.css';
 
+/**
+ * Página inicial com KPIs e atalhos de navegação.
+ *
+ * Carrega os dados do dashboard ao montar e deriva os indicadores exibidos.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {(tab: string) => void} props.setActiveTab - Callback para navegar a outra aba.
+ * @param {Object} [props.user] - Usuário autenticado (usado para a saudação).
+ * @returns {JSX.Element} O dashboard renderizado.
+ */
 function Inicio({ setActiveTab, user }) {
   const displayName = user?.nome || user?.name || 'Usuário';
   const firstName = displayName.split(' ')[0];
@@ -16,9 +34,22 @@ function Inicio({ setActiveTab, user }) {
       .finally(() => setLoading(false));
   }, []);
 
+  /**
+   * Formata um número com vírgula decimal (padrão pt-BR).
+   *
+   * @param {number|null} val - Valor a formatar.
+   * @param {number} [decimals=2] - Casas decimais.
+   * @returns {string} Valor formatado, ou '—' se nulo.
+   */
   const fmt = (val, decimals = 2) =>
     val != null ? Number(val).toFixed(decimals).replace('.', ',') : '—';
 
+  /**
+   * Formata um valor monetário em reais, abreviando milhões com sufixo " M".
+   *
+   * @param {number|null} val - Valor em reais.
+   * @returns {string} Valor formatado em BRL, ou '—' se nulo.
+   */
   const fmtBRL = (val) => {
     if (val == null) return '—';
     const n = Number(val);

@@ -1,7 +1,7 @@
 /**
- * Test helpers for authentication.
+ * @file Helpers de autenticação para os testes E2E (Playwright).
  *
- * All helpers assume the Docker stack is running with:
+ * Todos os helpers assumem que a stack Docker está rodando com:
  *   - Frontend:  http://localhost:5173
  *   - Backend:   http://localhost:8001
  */
@@ -15,8 +15,14 @@ export const TEST_USER = {
 const API_BASE = 'http://localhost:8001/api/v1';
 
 /**
- * Registers the test user (ignores 409 if already exists), then
- * performs a login and returns the full session object.
+ * Garante a existência do usuário de teste e retorna sua sessão.
+ *
+ * Registra o usuário (ignora 409 se já existir), faz login e retorna o
+ * objeto de sessão completo.
+ *
+ * @param {import('@playwright/test').APIRequestContext} request - Contexto de
+ *   requisição HTTP do Playwright.
+ * @returns {Promise<Object>} Objeto de sessão (inclui o access_token).
  */
 export async function ensureTestUser(request) {
   await request.post(`${API_BASE}/auth/register`, { data: TEST_USER });
@@ -27,8 +33,12 @@ export async function ensureTestUser(request) {
 }
 
 /**
- * Injects the auth session into localStorage before the page loads,
- * so tests can skip the login UI flow.
+ * Injeta a sessão de autenticação no localStorage antes da página carregar,
+ * permitindo que os testes pulem o fluxo de login pela interface.
+ *
+ * @param {import('@playwright/test').Page} page - Página do Playwright.
+ * @param {Object} session - Objeto de sessão a ser persistido no localStorage.
+ * @returns {Promise<void>} Promise resolvida após registrar o init script.
  */
 export async function injectSession(page, session) {
   await page.addInitScript((s) => {
@@ -37,8 +47,14 @@ export async function injectSession(page, session) {
 }
 
 /**
- * Convenience: register / login and inject in one step.
- * Usage:
+ * Atalho que registra/loga o usuário de teste e injeta a sessão em um passo.
+ *
+ * @param {import('@playwright/test').Page} page - Página do Playwright.
+ * @param {import('@playwright/test').APIRequestContext} request - Contexto de
+ *   requisição HTTP do Playwright.
+ * @returns {Promise<Object>} A sessão autenticada (inclui o access_token).
+ *
+ * @example
  *   test.beforeEach(async ({ page, request }) => {
  *     await setupAuth(page, request);
  *     await page.goto('/');

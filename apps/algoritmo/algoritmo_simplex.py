@@ -11,11 +11,35 @@ import numpy as np
 
 
 def print_tableau(tableau):
+    """Imprime o tableau final do Simplex no stdout.
+
+    Utilitário de depuração para inspecionar visualmente o estado da
+    matriz do Simplex (restrições, slacks e linha objetivo).
+
+    Args:
+        tableau (numpy.ndarray): Matriz do tableau (m+1) × (total+1) ao
+            final da otimização.
+
+    Returns:
+        None: A função apenas escreve no stdout.
+    """
     print("\nTableau final:")
     print(tableau)
 
 
 def print_result(tableau, it, z):
+    """Imprime um resumo do resultado do Simplex no stdout.
+
+    Exibe o número de iterações executadas e o tableau final.
+
+    Args:
+        tableau (numpy.ndarray): Matriz do tableau final.
+        it (int): Número de iterações realizadas pelo Simplex.
+        z (float): Valor da função objetivo na solução ótima.
+
+    Returns:
+        None: A função apenas escreve no stdout.
+    """
     print("\nResultado do Simplex")
     print(f"Iteracoes: {it}")
     print_tableau(tableau)

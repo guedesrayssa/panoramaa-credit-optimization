@@ -1,3 +1,11 @@
+/**
+ * @file Barra lateral de navegação principal da aplicação.
+ *
+ * Responsável por:
+ * - Renderizar a marca, o menu de navegação e o rodapé de perfil
+ * - Destacar a aba ativa e disparar a troca de aba
+ * - Exibir as iniciais do usuário e a ação de logout
+ */
 import './Sidebar.css';
 
 // SVG Icons defined as inline components for ease of use and high performance
@@ -44,6 +52,19 @@ const AjustesIcon = () => (
   </svg>
 );
 
+/**
+ * Barra lateral de navegação principal.
+ *
+ * Renderiza os links de navegação, destaca a rota/aba ativa e exibe o bloco
+ * de perfil com as iniciais do usuário e o botão de logout.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {string} props.activeTab - Identificador da aba atualmente ativa.
+ * @param {(tab: string) => void} props.setActiveTab - Callback para trocar a aba ativa.
+ * @param {Object} [props.user] - Usuário autenticado (usado para nome/iniciais).
+ * @param {() => void} [props.onLogout] - Callback de logout; o botão só aparece se fornecido.
+ * @returns {JSX.Element} A barra lateral renderizada.
+ */
 function Sidebar({ activeTab, setActiveTab, user, onLogout }) {
   const name = user?.nome || user?.name || 'Joana Amorim';
   const initials = name

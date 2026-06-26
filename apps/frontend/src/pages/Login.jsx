@@ -1,3 +1,12 @@
+/**
+ * @file Página de login (autenticação de usuário).
+ *
+ * Responsável por:
+ * - Coletar e validar e-mail e senha do usuário
+ * - Submeter as credenciais via serviço de autenticação
+ * - Exibir mensagens de erro e o estado de carregamento
+ * - Oferecer navegação para a tela de cadastro e alternância de visibilidade da senha
+ */
 import { useState } from 'react';
 import { loginUser } from '../services/auth';
 import './Login.css';
@@ -17,6 +26,14 @@ const EyeOffIcon = () => (
   </svg>
 );
 
+/**
+ * Tela de login da aplicação.
+ *
+ * @param {Object} props - Propriedades do componente.
+ * @param {(session: Object) => void} props.onLogin - Callback invocado com a sessão após login bem-sucedido.
+ * @param {() => void} props.onNavigateToSignup - Callback para navegar à tela de cadastro.
+ * @returns {JSX.Element} A página de login renderizada.
+ */
 function Login({ onLogin, onNavigateToSignup }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,6 +41,15 @@ function Login({ onLogin, onNavigateToSignup }) {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  /**
+   * Processa o envio do formulário de login.
+   *
+   * Valida o preenchimento dos campos, autentica via `loginUser` e propaga a
+   * sessão ao componente pai; em caso de falha, exibe a mensagem de erro.
+   *
+   * @param {React.FormEvent} e - Evento de submit do formulário.
+   * @returns {Promise<void>}
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {

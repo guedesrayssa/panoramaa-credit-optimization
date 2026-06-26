@@ -1,7 +1,26 @@
+"""Dados mock para testes e demonstrações do otimizador.
+
+Este módulo é responsável por:
+- Fornecer uma amostra fixa de clientes no formato bruto da base real
+  (token, pd_produto, score, capacidade, flags de filtro e grupo de amostra).
+- Permitir rodar o pipeline sem depender de arquivos externos ou storage.
+"""
+
 import pandas as pd
 
 
 def load_mock_data():
+    """Retorna uma base mock de clientes no formato bruto de entrada.
+
+    Os registros reproduzem as colunas esperadas pelo pré-processamento e
+    cobrem variações relevantes (PDs altas/baixas, capacidade nula, flags de
+    filtro ligadas/desligadas) para exercitar o pipeline.
+
+    Returns:
+        pandas.DataFrame: Base mock com colunas ``token``, ``pd_produto``,
+        ``score_propensao_contrato``, ``capacidade_pagamento``,
+        ``flag_filtros`` e ``grupo_amostra``.
+    """
     data = [
         {'token': 8774592, 'pd_produto': 0.815, 'score_propensao_contrato': 608.0, 'capacidade_pagamento': 150.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},
         {'token': 3860107, 'pd_produto': 0.798, 'score_propensao_contrato': 281.0, 'capacidade_pagamento': 25.0, 'flag_filtros': 0, 'grupo_amostra': 'considera_flag_filtros'},

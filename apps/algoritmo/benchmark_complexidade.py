@@ -128,6 +128,24 @@ def simplex_instrumented(c, A, b, *, bounds=None, tol=1e-9, max_iter=10_000):
 # Bottom-up instrumentado — devolve (out, pd_media, n_cortes)
 # ─────────────────────────────────────────────────────────────────────────────
 def bottomup_instrumented(df, x, l_min, pd_ref):
+    """Reproduz o pós-processamento bottom-up contando o número de cortes.
+
+    Replica a lógica de ``postprocess`` (piso de limite, clamp na capacidade,
+    arredondamento em múltiplos de 50) e, em seguida, aplica o corte bottom-up
+    de PD: enquanto a PD média da carteira ofertada exceder ``pd_ref``, zera o
+    limite do cliente de maior PD, contando cada corte. Serve para medir
+    empiricamente quantas remoções o controle de risco demanda em função de N.
+
+    Args:
+        df (pandas.DataFrame): Base pré-processada com colunas ``C``, ``PD``.
+        x (numpy.ndarray): Limites ótimos (L*) retornados pelo solver.
+        l_min (float): Limite mínimo aceitável; abaixo dele o limite vira 0.
+        pd_ref (float): PD média máxima tolerada na carteira ofertada.
+
+    Returns:
+        tuple[pandas.DataFrame, float, int]: DataFrame com ``L_star`` ajustado,
+        a PD média final e o número de cortes bottom-up executados.
+    """
     out = df.copy()
     out["L_star"] = x
 
@@ -163,6 +181,23 @@ def bottomup_instrumented(df, x, l_min, pd_ref):
 # Funcao principal de benchmark
 # ─────────────────────────────────────────────────────────────────────────────
 def run_benchmark(df_full, tamanhos):
+    """Executa o pipeline para vários tamanhos de N e coleta métricas.
+
+    Para cada tamanho ``n``, sorteia uma amostra (seed=42) da base completa,
+    roda pré-processamento, montagem do LP, Simplex instrumentado e o
+    bottom-up instrumentado, medindo o número de iterações e o tempo total.
+    Amostras sem clientes elegíveis ou que levantem exceção são registradas
+    com métricas zeradas para não interromper o benchmark.
+
+    Args:
+        df_full (pandas.DataFrame): Base de dados real completa.
+        tamanhos (list[int]): Tamanhos de amostra N a testar.
+
+    Returns:
+        pandas.DataFrame: Uma linha por tamanho com as colunas ``N``,
+        ``N_prime`` (clientes elegíveis), ``iter_simplex``, ``iter_bottomup``
+        e ``tempo_s``.
+    """
     resultados = []
 
     for n in tamanhos:
@@ -226,6 +261,19 @@ PALETTE = {
 
 
 def _apply_dark_style(ax, fig):
+    """Aplica o tema escuro do projeto a um eixo e figura do matplotlib.
+
+    Padroniza cores de fundo, bordas, ticks, rótulos e grade conforme a
+    paleta ``PALETTE``, para que os gráficos gerados tenham aparência
+    consistente com o restante do material visual.
+
+    Args:
+        ax (matplotlib.axes.Axes): Eixo a ser estilizado.
+        fig (matplotlib.figure.Figure): Figura à qual o eixo pertence.
+
+    Returns:
+        None: Modifica ``ax`` e ``fig`` no local.
+    """
     fig.patch.set_facecolor(PALETTE["bg"])
     ax.set_facecolor(PALETTE["bg"])
     for spine in ax.spines.values():
@@ -239,6 +287,23 @@ def _apply_dark_style(ax, fig):
 
 
 def plot_complexidade(df, out_path):
+    """Gera o gráfico de complexidade empírica vs. teórica e salva em disco.
+
+    Produz uma figura com dois painéis: (1) iterações em escala log-log com
+    curvas de referência O(N) e O(N²) normalizadas no menor ponto medido e o
+    expoente empírico ajustado por regressão linear no espaço log-log; (2)
+    tempo de execução vs. N com ajustes linear e quadrático. Linhas com
+    ``N_prime`` igual a zero são descartadas antes de plotar.
+
+    Args:
+        df (pandas.DataFrame): Resultados do benchmark (saída de
+            ``run_benchmark``).
+        out_path (str | pathlib.Path): Caminho de saída do PNG.
+
+    Returns:
+        None: Salva o gráfico em ``out_path``; não há retorno. Se não houver
+        dados suficientes, apenas registra a ausência e retorna.
+    """
     df = df[df["N_prime"] > 0].copy()
     if df.empty:
         print("Sem dados suficientes para plotar.")
@@ -363,6 +428,16 @@ def plot_complexidade(df, out_path):
 # Entrypoint
 # ─────────────────────────────────────────────────────────────────────────────
 def main():
+    """Ponto de entrada do benchmark de complexidade via linha de comando.
+
+    Lê os argumentos (``--data``, ``--out``, ``--pontos``), carrega a base
+    (.parquet ou .csv), distribui os tamanhos de N em escala logarítmica até
+    o total de registros, executa o benchmark e salva o gráfico e o CSV de
+    dados brutos resultantes.
+
+    Returns:
+        None: Escreve os artefatos em disco e imprime o progresso no stdout.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--data",

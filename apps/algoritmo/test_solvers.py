@@ -1,9 +1,17 @@
+"""Testes dos solvers de PL (Bounded Simplex e OR-Tools).
+
+Verificam:
+- Que ambos os solvers concordam no valor ótimo e na solução por variável.
+- Que o BoundedSimplexSolver reporta metadados de execução (iterações e tempo).
+"""
+
 import numpy as np
 from algoritmo.solvers.bounded_simplex_solver import BoundedSimplexSolver
 from algoritmo.solvers.or_tools_solver import ORToolsSolver
 
 
 def test_solvers_concordam():
+    """Verifica que Bounded Simplex e OR-Tools retornam status OPTIMAL com mesmo objetivo e solução."""
     c      = np.array([1.0, 0.6, 0.4])
     A      = np.array([[-0.01, 0.02, 0.04]])
     b      = np.array([0.0])
@@ -21,6 +29,7 @@ def test_solvers_concordam():
 
 
 def test_solver_retorna_iteracoes():
+    """Verifica que o Bounded Simplex retorna status OPTIMAL e metadados (iterações e tempo) válidos."""
     c      = np.array([1.0, 0.5])
     A      = np.array([[-0.01, 0.02]])
     b      = np.array([0.0])

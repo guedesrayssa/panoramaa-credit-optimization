@@ -1,3 +1,17 @@
+"""Módulo de orquestração do pipeline de otimização de crédito.
+
+Este módulo é responsável por:
+- Carregar o dataframe de entrada (mock ou arquivo Parquet)
+- Executar o pipeline síncrono de otimização (preprocess, LP, simplex, postprocess)
+- Enfileirar execuções no Celery e mapear status de tarefas
+- Consultar, revogar tarefas e pausar/retomar filas de processamento
+- Sincronizar o estado das execuções no banco a partir do status do Celery
+
+Exemplo de uso:
+    >>> response = run_optimization(req, settings)
+    >>> task_id = await enqueue_optimization(req, settings, conn)
+"""
+
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +39,23 @@ from apps.backend.schemas.optimize import (
 
 
 def _load_dataframe(req: OptimizeRequest, settings: Settings) -> pd.DataFrame:
+    """Carrega o dataframe de entrada conforme a origem solicitada.
+
+    Para dataset 'mock', gera dados sintéticos; para dataset baseado em
+    arquivo, lê um Parquet do caminho configurado, aplicando o limite de
+    linhas quando informado.
+
+    Args:
+        req (OptimizeRequest): Requisição com a origem do dataset e o limite.
+        settings (Settings): Configurações da aplicação, incluindo data_path.
+
+    Returns:
+        pd.DataFrame: Dataframe de clientes a otimizar.
+
+    Raises:
+        HTTPException: 400 se dataset='file' sem data_path configurado; 404 se
+            o arquivo configurado não existir.
+    """
     if req.dataset == "mock":
         return load_mock_data()
 
@@ -48,6 +79,25 @@ def _load_dataframe(req: OptimizeRequest, settings: Settings) -> pd.DataFrame:
 
 
 def run_optimization(req: OptimizeRequest, settings: Settings) -> OptimizeResponse:
+    """Executa o pipeline síncrono de otimização de crédito.
+
+    Carrega os dados, aplica preprocessamento, constrói o problema de
+    programação linear, resolve via simplex e pós-processa os resultados,
+    classificando cada cliente como ACEITO/RECUSADO conforme L_star >= L_min.
+    Quando o LP não pode ser construído, retorna um resultado REPROVADO vazio.
+
+    Args:
+        req (OptimizeRequest): Parâmetros da requisição (lgd, referências de
+            PD, dataset, limite).
+        settings (Settings): Configurações do modelo (r, u, T, l_min, l_max).
+
+    Returns:
+        OptimizeResponse: Resumo agregado e lista de resultados por cliente.
+
+    Raises:
+        HTTPException: Propagada de _load_dataframe (400/404) quando a origem
+            de dados é inválida.
+    """
     df = _load_dataframe(req, settings)
 
     df_s = preprocess(df, settings.r, settings.u, req.lgd, settings.T)
@@ -107,6 +157,17 @@ def run_optimization(req: OptimizeRequest, settings: Settings) -> OptimizeRespon
 
 
 def _map_status(celery_status: str) -> str:
+    """Mapeia um status do Celery para o status de execução do domínio.
+
+    Args:
+        celery_status (str): Status reportado pelo Celery (ex: 'PENDING',
+            'STARTED', 'SUCCESS', 'FAILURE', 'REVOKED').
+
+    Returns:
+        str: Status do domínio: 'em_fila', 'em_execucao', 'concluida',
+        'falhou' ou 'revogada'. Estados desconhecidos mapeiam para
+        'em_execucao'.
+    """
     if celery_status == "PENDING":
         return "em_fila"
     if celery_status in {"RECEIVED", "STARTED", "RETRY"}:
@@ -121,6 +182,18 @@ def _map_status(celery_status: str) -> str:
 
 
 async def _ensure_user(conn, usuario_id: int) -> None:
+    """Garante a existência de um usuário, criando-o se necessário.
+
+    Insere um usuário placeholder de forma idempotente (ON CONFLICT DO
+    NOTHING) para satisfazer a chave estrangeira da execução.
+
+    Args:
+        conn: Conexão ativa com o banco de dados.
+        usuario_id (int): ID do usuário a garantir.
+
+    Returns:
+        None: Não retorna valor.
+    """
     await conn.execute(
         """
         INSERT INTO usuarios (usuario_id, nome, email)
@@ -134,6 +207,27 @@ async def _ensure_user(conn, usuario_id: int) -> None:
 
 
 async def enqueue_optimization(req: OptimizeRequest, settings: Settings, conn) -> str:
+    """Enfileira uma otimização no Celery e registra a execução.
+
+    Monta o payload do worker com parâmetros do modelo, resolve a origem dos
+    dados (mock ou upload validado), envia a tarefa para a fila 'otimizacao',
+    garante a existência do usuário e cria o registro da execução em estado
+    'em_fila'.
+
+    Args:
+        req (OptimizeRequest): Parâmetros da requisição, incluindo dataset,
+            file_id e usuário.
+        settings (Settings): Configurações do modelo e do storage.
+        conn: Conexão ativa com o banco de dados.
+
+    Returns:
+        str: O task_id da tarefa Celery enfileirada.
+
+    Raises:
+        HTTPException: 400 se dataset='file' sem file_id ou data_path; 404 se
+            o upload não for encontrado; 409 se o upload não estiver validado
+            ou se o usuário já possuir execução ativa.
+    """
     if req.dataset == "file" and not settings.data_path and not req.file_id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -216,6 +310,23 @@ async def enqueue_optimization(req: OptimizeRequest, settings: Settings, conn) -
 
 
 async def get_task_status(task_id: str, conn) -> dict:
+    """Consulta o status de uma tarefa e sincroniza a execução no banco.
+
+    Recupera o estado da tarefa no Celery, mapeia-o para o status do domínio
+    e atualiza o registro da execução correspondente (timestamps, valor
+    objetivo, lucro realizado ou mensagem de erro) conforme o estado. Para
+    execuções concluídas, calcula o lucro total realizado somando apenas os
+    clientes com status 'ACEITO'.
+
+    Args:
+        task_id (str): Identificador da tarefa Celery.
+        conn: Conexão ativa com o banco de dados.
+
+    Returns:
+        dict: Dicionário com 'task_id', 'status' (estado bruto do Celery),
+        'result' (resultado quando bem-sucedida) e 'error' (mensagem quando
+        falha).
+    """
     result = AsyncResult(task_id, app=celery_app)
     response = {
         "task_id": task_id,
@@ -295,6 +406,17 @@ async def get_task_status(task_id: str, conn) -> dict:
 
 
 async def revoke_task(task_id: str, conn, terminate: bool = False) -> dict:
+    """Revoga uma tarefa Celery e marca a execução como revogada.
+
+    Args:
+        task_id (str): Identificador da tarefa a revogar.
+        conn: Conexão ativa com o banco de dados.
+        terminate (bool, optional): Se True, encerra o worker que executa a
+            tarefa. Defaults to False.
+
+    Returns:
+        dict: Dicionário com 'task_id' e 'revoked' (True).
+    """
     result = AsyncResult(task_id, app=celery_app)
     result.revoke(terminate=terminate)
     await conn.execute(
@@ -313,6 +435,18 @@ async def revoke_task(task_id: str, conn, terminate: bool = False) -> dict:
 
 
 def pause_queue(queue: str) -> dict:
+    """Pausa o consumo de uma fila de processamento no Celery.
+
+    Cancela o consumer da fila, impedindo que os workers consumam novas
+    tarefas dela.
+
+    Args:
+        queue (str): Nome da fila a pausar.
+
+    Returns:
+        dict: Dicionário com 'queue', 'action' ('pause') e 'detail' (resposta
+        do broadcast de controle do Celery).
+    """
     reply = celery_app.control.cancel_consumer(queue)
     return {
         "queue": queue,
@@ -322,6 +456,18 @@ def pause_queue(queue: str) -> dict:
 
 
 def resume_queue(queue: str) -> dict:
+    """Retoma o consumo de uma fila de processamento no Celery.
+
+    Readiciona o consumer da fila, permitindo que os workers voltem a
+    consumir tarefas dela.
+
+    Args:
+        queue (str): Nome da fila a retomar.
+
+    Returns:
+        dict: Dicionário com 'queue', 'action' ('resume') e 'detail' (resposta
+        do broadcast de controle do Celery).
+    """
     reply = celery_app.control.add_consumer(queue)
     return {
         "queue": queue,
