@@ -285,6 +285,14 @@ Conforme os feedbacks apontados durantes os testes, a equipe começou a trabalha
 
 **Solução:** Padronizar a apresentação dos resultados utilizando percentuais, milhares e milhões de forma consistente, além de tornar os indicadores mais autoexplicativos, como substituir **"PD Média"** por **"Percentual médio de PD da carteira"** e reforçar descrições como **"Limite individual por cliente"**.
 
+Conforme os feedbacks apontados durantes os testes, a equipe começou a trabalhar em melhorias incrementais, priorizando ajustes que impactam diretamente a experiência do usuário e a eficiência da aplicação. Começamos redesenhando a interface de upload, tornando o botão mais visível e adicionando uma mensagem de confirmação clara após o carregamento bem-sucedido, tornando a primeira etapa, obrigatória, para a continuidade da execução da simulação.
+
+<div align="center">
+<img src="/assets/tela-upload-nova.png" alt="Nova tela de upload" width="700"><br>
+<sup>Figura 6 - Nova tela de upload</sup>
+</div>
+
+Dessa maneira, buscamos utilizar os resultados dos testes de usabilidade para orientar o refinamento final da aplicação, garantindo que a solução seja mais intuitiva, eficiente e alinhada às necessidades dos usuários finais.
 
 ## Fotos dos testes
 
@@ -295,27 +303,27 @@ Durante a realização dos testes, foram registradas fotos dos participantes int
 <tr>
 <td align="center">
 <img src="/assets/teste-1.jpeg" alt="Hugo durante teste" width="300"><br>
-<sup>Figura 6 - Hugo realizando testes da aplicação</sup>
+<sup>Figura 7 - Hugo realizando testes da aplicação</sup>
 </td>
 <td align="center">
 <img src="/assets/teste-2.jpeg" alt="Hugo durante teste" width="300"><br>
-<sup>Figura 7 - Hugo realizando testes da aplicação</sup>
+<sup>Figura 8 - Hugo realizando testes da aplicação</sup>
 </td>
 </tr>
 <tr>
 <td align="center">
 <img src="/assets/teste-3.jpeg" alt="Rafael durante teste" width="300"><br>
-<sup>Figura 8 - Rafael realizando testes da aplicação</sup>
+<sup>Figura 9 - Rafael realizando testes da aplicação</sup>
 </td>
 <td align="center">
 <img src="/assets/teste-4.jpeg" alt="Marcelo durante teste" width="300"><br>
-<sup>Figura 9 - Marcelo realizando testes da aplicação</sup>
+<sup>Figura 10 - Marcelo realizando testes da aplicação</sup>
 </td>
 </tr>
 <tr>
 <td align="center" colspan="2">
 <img src="/assets/teste-5.jpeg" alt="Natália durante teste" width="300"><br>
-<sup>Figura 10 - Natália realizando testes da aplicação</sup>
+<sup>Figura 11 - Natália realizando testes da aplicação</sup>
 </td>
 </tr>
 </table>
